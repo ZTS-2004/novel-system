@@ -251,7 +251,9 @@ const handleSubmit = async () => {
       userStore.setToken(res.data.token)
       userStore.setUser(res.data.user)
       ElMessage.success('登录成功')
-      router.push('/home')
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin')
+      sessionStorage.removeItem('redirectAfterLogin')
+      router.push(redirectPath || '/home')
     } else {
       const res = await request({
         method: 'POST',

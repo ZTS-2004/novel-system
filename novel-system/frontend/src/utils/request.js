@@ -70,6 +70,8 @@ const API = {
     comments: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/comments` }),
     addComment: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/comments` }),
     deleteComment: (novelId, commentId) => ({ method: 'DELETE', path: `/novels/${novelId}/comments/${commentId}` }),
+    replyComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/replies` }),
+    getReplies: (novelId, commentId) => ({ method: 'GET', path: `/novels/${novelId}/comments/${commentId}/replies` }),
     likeComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/like` }),
     rating: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/rating` }),
     rate: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/rating` })
@@ -213,7 +215,9 @@ request.interceptors.response.use(
       if (!isGetRequest || !SILENT_ERROR_CODES.includes(res.code)) {
         ElMessage.error(res.message || '请求失败')
       }
-      return Promise.reject(new Error(res.message || '请求失败'))
+      const err = new Error(res.message || '请求失败')
+      err.code = res.code
+      return Promise.reject(err)
     }
     return res
   },

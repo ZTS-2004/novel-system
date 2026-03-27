@@ -68,6 +68,14 @@
                   <el-icon><Star /></el-icon>
                   {{ isFavorite ? '已收藏' : '加入书架' }}
                 </el-button>
+                <el-button
+                  size="large"
+                  class="secondary-btn"
+                  @click="handleSubscribe"
+                >
+                  <el-icon><Bell /></el-icon>
+                  {{ isSubscribed ? '已订阅' : '订阅' }}
+                </el-button>
                 
               </div>
             </div>
@@ -207,6 +215,7 @@ const userStore = useUserStore()
 const novel = ref(null)
 const loading = ref(true)
 const isFavorite = ref(false)
+const isSubscribed = ref(false)
 
 const loadNovelDetail = async () => {
   loading.value = true
@@ -218,6 +227,7 @@ const loadNovelDetail = async () => {
     novel.value = res.data
     if (userStore.isLoggedIn) {
       loadFavoriteStatus()
+      loadSubscriptionStatus()
     }
   } catch (error) {
     ElMessage.error(error.message || '加载失败')
@@ -235,6 +245,46 @@ const loadFavoriteStatus = async () => {
     isFavorite.value = res.data
   } catch (error) {
     console.error('加载收藏状态失败', error)
+  }
+}
+
+const loadSubscriptionStatus = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.subscriptions.status(route.params.id).path
+    })
+    isSubscribed.value = res.data?.subscribed || false
+  } catch (error) {
+    console.error('加载订阅状态失败', error)
+  }
+}
+
+const handleSubscribe = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    sessionStorage.setItem('redirectAfterLogin', route.fullPath)
+    router.push('/login')
+    return
+  }
+  try {
+    if (isSubscribed.value) {
+      await request({
+        method: 'DELETE',
+        url: API.subscriptions.unsubscribe(route.params.id).path
+      })
+      isSubscribed.value = false
+      ElMessage.success('已取消订阅')
+    } else {
+      await request({
+        method: 'POST',
+        url: API.subscriptions.subscribe(route.params.id).path
+      })
+      isSubscribed.value = true
+      ElMessage.success('订阅成功')
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
   }
 }
 
