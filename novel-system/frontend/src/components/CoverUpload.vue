@@ -78,7 +78,7 @@ import { Plus, Refresh, RefreshLeft, RefreshRight } from '@element-plus/icons-vu
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import VueCropper from 'vue-cropper'
-import 'vue-cropper/dist/index.css'
+import 'vue-cropper/next/dist/index.css'
 
 const props = defineProps({
   modelValue: {
