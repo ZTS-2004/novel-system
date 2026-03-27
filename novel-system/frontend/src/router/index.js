@@ -134,6 +134,12 @@ router.beforeEach(async (to, from, next) => {
     const serverUser = await refreshUserFromServer()
     if (serverUser) {
       user = serverUser
+    } else if (to.meta.role === 'ADMIN') {
+      next('/admin/login')
+      return
+    } else {
+      next('/login')
+      return
     }
   }
 
