@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
 
     private int mapToHttpStatus(int bizCode) {
         if (bizCode >= 200 && bizCode < 300) return HttpStatus.OK.value();
-        if (bizCode >= 400 && bizCode < 500) {
+        if (bizCode >= 400) {
             if (bizCode == 400) return HttpStatus.BAD_REQUEST.value();
             if (bizCode == 401) return HttpStatus.UNAUTHORIZED.value();
             if (bizCode == 403) return HttpStatus.FORBIDDEN.value();
@@ -39,7 +39,6 @@ public class GlobalExceptionHandler {
             if (bizCode == 422) return HttpStatus.UNPROCESSABLE_ENTITY.value();
             return HttpStatus.BAD_REQUEST.value();
         }
-        if (bizCode >= 500) return HttpStatus.INTERNAL_SERVER_ERROR.value();
         return HttpStatus.OK.value();
     }
 
