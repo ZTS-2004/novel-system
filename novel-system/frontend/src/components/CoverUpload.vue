@@ -98,7 +98,7 @@ let currentRotation = 0
 const getFullUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  return path
+  return `${window.location.origin}${path}`
 }
 
 watch(() => props.modelValue, (val) => {

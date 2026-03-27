@@ -401,33 +401,33 @@ const editNovel = (novel) => openNovelDialog(novel)
 
 const handleSubmitNovel = async () => {
   if (!novelFormRef.value) return
-  await novelFormRef.value.validate(async (valid) => {
-    if (!valid) return
+  try {
+    await novelFormRef.value.validate()
     submitLoading.value = true
-    try {
-      if (editingNovel.value) {
-        await request({
-          method: 'PUT',
-          url: API.author.updateNovel(editingNovel.value.id).path,
-          data: novelForm
-        })
-        ElMessage.success('更新成功')
-      } else {
-        await request({
-          method: 'POST',
-          url: API.author.createNovel.path,
-          data: novelForm
-        })
-        ElMessage.success('发布成功，等待审核')
-      }
-      showNovelDialog.value = false
-      loadNovels()
-    } catch (error) {
-      ElMessage.error(error.message || '操作失败')
-    } finally {
-      submitLoading.value = false
+    if (editingNovel.value) {
+      await request({
+        method: 'PUT',
+        url: API.author.updateNovel(editingNovel.value.id).path,
+        data: novelForm
+      })
+      ElMessage.success('更新成功')
+    } else {
+      await request({
+        method: 'POST',
+        url: API.author.createNovel.path,
+        data: novelForm
+      })
+      ElMessage.success('发布成功，等待审核')
     }
-  })
+    showNovelDialog.value = false
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '操作失败')
+    }
+  } finally {
+    submitLoading.value = false
+  }
 }
 
 const deleteNovel = async (novel) => {
@@ -475,37 +475,37 @@ const editChapter = (chapter) => {
 
 const handleSubmitChapter = async () => {
   if (!chapterFormRef.value) return
-  await chapterFormRef.value.validate(async (valid) => {
-    if (!valid) return
+  try {
+    await chapterFormRef.value.validate()
     chapterLoading.value = true
-    try {
-      if (editingChapter.value) {
-        await request({
-          method: 'PUT',
-          url: API.author.updateChapter(editingChapter.value.id).path,
-          data: chapterForm
-        })
-        ElMessage.success('章节更新成功')
-      } else {
-        await request({
-          method: 'POST',
-          url: API.author.createChapter(currentNovel.value.id).path,
-          data: { ...chapterForm, novelId: currentNovel.value.id }
-        })
-        ElMessage.success('章节添加成功')
-      }
-      showAddChapterDialog.value = false
-      const res = await request({
-        method: 'GET',
-        url: API.author.chapters(currentNovel.value.id).path
+    if (editingChapter.value) {
+      await request({
+        method: 'PUT',
+        url: API.author.updateChapter(editingChapter.value.id).path,
+        data: chapterForm
       })
-      chapters.value = res.data
-    } catch (error) {
-      ElMessage.error(error.message || '操作失败')
-    } finally {
-      chapterLoading.value = false
+      ElMessage.success('章节更新成功')
+    } else {
+      await request({
+        method: 'POST',
+        url: API.author.createChapter(currentNovel.value.id).path,
+        data: { ...chapterForm, novelId: currentNovel.value.id }
+      })
+      ElMessage.success('章节添加成功')
     }
-  })
+    showAddChapterDialog.value = false
+    const res = await request({
+      method: 'GET',
+      url: API.author.chapters(currentNovel.value.id).path
+    })
+    chapters.value = res.data
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '操作失败')
+    }
+  } finally {
+    chapterLoading.value = false
+  }
 }
 
 const deleteChapter = async (chapter) => {
