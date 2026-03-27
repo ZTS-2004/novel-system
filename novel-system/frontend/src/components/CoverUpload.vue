@@ -23,34 +23,29 @@
       <p>建议尺寸比例 2:3</p>
       <p>可裁剪调整图片</p>
     </div>
-    <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="700px" append-to-body>
-      <div class="cropper-wrapper">
-        <div class="cropper-main">
-          <img ref="cropperImgRef" :src="cropperSrc" alt="裁剪图片" class="cropper-image" />
+    <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="800px" append-to-body destroy-on-close>
+      <div class="cropper-container-wrapper">
+        <div class="cropper-area">
+          <img ref="cropperImgRef" :src="cropperSrc" alt="裁剪图片" crossorigin="anonymous" />
         </div>
         <div class="cropper-sidebar">
           <div class="preview-title">预览效果</div>
           <div class="preview-box">
-            <img v-if="croppedImage" :src="croppedImage" alt="裁剪预览" />
-            <div v-else class="preview-placeholder-small">等待裁剪...</div>
+            <canvas ref="previewCanvasRef" width="80" height="120"></canvas>
           </div>
           <div class="cropper-actions">
             <el-button-group>
-              <el-button @click="rotateLeft" title="向左旋转90度">
+              <el-button @click="rotate(-90)" title="向左旋转90度">
                 <el-icon><RefreshLeft /></el-icon>
               </el-button>
-              <el-button @click="rotateRight" title="向右旋转90度">
+              <el-button @click="rotate(90)" title="向右旋转90度">
                 <el-icon><RefreshRight /></el-icon>
               </el-button>
             </el-button-group>
           </div>
-          <div class="cropper-zoom">
-            <span class="zoom-label">缩放</span>
-            <el-slider v-model="zoomValue" :min="-50" :max="50" :show-tooltip="false" @input="handleZoom" />
-          </div>
           <div class="size-tips">
-            <p>拖动图片可调整位置</p>
-            <p>拖动裁剪框可调整区域</p>
+            <p>拖动裁剪框调整区域</p>
+            <p>点击确认上传</p>
           </div>
         </div>
       </div>
@@ -89,15 +84,15 @@ const emit = defineEmits(['update:modelValue', 'success'])
 
 const fileInputRef = ref(null)
 const cropperImgRef = ref(null)
+const previewCanvasRef = ref(null)
 const previewUrl = ref(props.modelValue)
 const cropperVisible = ref(false)
 const cropperSrc = ref('')
-const croppedImage = ref('')
 const uploading = ref(false)
 const originalFile = ref(null)
-const zoomValue = ref(0)
 
 let cropperInstance = null
+let currentRotation = 0
 
 const getFullUrl = (path) => {
   if (!path) return ''
@@ -112,89 +107,63 @@ watch(() => props.modelValue, (val) => {
 watch(cropperVisible, async (val) => {
   if (val) {
     await nextTick()
-    setTimeout(() => {
-      initCropper()
-    }, 100)
+    initCropper()
   } else {
-    if (cropperInstance) {
-      cropperInstance.destroy()
-      cropperInstance = null
-    }
+    destroyCropper()
   }
 })
 
-const initCropper = () => {
+const destroyCropper = () => {
   if (cropperInstance) {
     cropperInstance.destroy()
     cropperInstance = null
   }
+  currentRotation = 0
+}
 
-  const imgEl = cropperImgRef.value
-  if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) {
+const initCropper = () => {
+  destroyCropper()
+
+  const imageElement = cropperImgRef.value
+  if (!imageElement) {
     setTimeout(initCropper, 100)
     return
   }
 
-  cropperInstance = new Cropper(imgEl, {
-    aspectRatio: 2 / 3,
-    viewMode: 1,
-    dragMode: 'crop',
-    autoCropArea: 0.8,
-    restore: false,
-    guides: true,
-    center: true,
-    highlight: false,
-    cropBoxMovable: true,
-    cropBoxResizable: true,
-    toggleDragModeOnDblclick: false,
-    background: true,
-    responsive: true,
-    ready: () => {
-      updatePreview()
-    },
-    crop: () => {
-      updatePreview()
-    }
-  })
+  imageElement.onload = () => {
+    cropperInstance = new Cropper(imageElement, {
+      aspectRatio: 2 / 3,
+      viewMode: 1,
+      dragMode: 'move',
+      autoCropArea: 0.9,
+      restore: false,
+      guides: true,
+      center: true,
+      highlight: false,
+      cropBoxMovable: true,
+      cropBoxResizable: true,
+      toggleDragModeOnDblclick: false,
+      background: false,
+      responsive: true,
+      preview: previewCanvasRef.value,
+      crop: () => {
+        updatePreview()
+      }
+    })
+  }
+
+  if (imageElement.complete && imageElement.naturalWidth > 0) {
+    imageElement.dispatchEvent(new Event('load'))
+  }
 }
 
 const updatePreview = () => {
-  if (!cropperInstance) return
-  const canvas = cropperInstance.getCroppedCanvas({
-    width: 300,
-    height: 450,
-    imageSmoothingEnabled: true,
-    imageSmoothingQuality: 'high'
-  })
-  if (canvas) {
-    croppedImage.value = canvas.toDataURL('image/jpeg', 0.9)
-  }
 }
 
-const rotateLeft = () => {
+const rotate = (degree) => {
   if (!cropperInstance) return
-  cropperInstance.rotate(-90)
-}
-
-const rotateRight = () => {
-  if (!cropperInstance) return
-  cropperInstance.rotate(90)
-}
-
-const handleZoom = (value) => {
-  if (!cropperInstance) return
-  try {
-    const imageData = cropperInstance.getImageData()
-    if (imageData && typeof imageData.scaleX === 'number') {
-      const currentScale = imageData.scaleX
-      const scaleDelta = (value - zoomValue.value) * 0.01
-      const newScale = currentScale + scaleDelta
-      cropperInstance.zoomTo(newScale)
-    }
-  } catch (e) {
-    console.warn('Zoom failed:', e)
-  }
-  zoomValue.value = value
+  currentRotation += degree
+  cropperInstance.rotate(degree)
 }
 
 const handleConfirm = async () => {
@@ -216,8 +185,11 @@ const handleConfirm = async () => {
       throw new Error('裁剪失败')
     }
 
-    const blob = await new Promise((resolve) => {
-      canvas.toBlob(resolve, 'image/jpeg', 0.9)
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => {
+        if (b) resolve(b)
+        else reject(new Error('生成blob失败'))
+      }, 'image/jpeg', 0.9)
     })
 
     const formData = new FormData()
@@ -236,10 +208,13 @@ const handleConfirm = async () => {
     ElMessage.success('封面上传成功')
     cropperVisible.value = false
   } catch (error) {
+    console.error('上传失败:', error)
     ElMessage.error(error.message || '上传失败')
   } finally {
     uploading.value = false
-    fileInputRef.value.value = ''
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
     originalFile.value = null
   }
 }
@@ -255,7 +230,9 @@ const handleFileChange = (e) => {
   const allowedTypes = ['image/jpeg', 'image/png']
   if (!allowedTypes.includes(file.type)) {
     ElMessage.error('仅支持 JPG、PNG 格式图片')
-    fileInputRef.value.value = ''
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
     return
   }
 
@@ -264,17 +241,13 @@ const handleFileChange = (e) => {
   const reader = new FileReader()
   reader.onload = (e) => {
     cropperSrc.value = e.target?.result
-    croppedImage.value = ''
-    zoomValue.value = 0
     cropperVisible.value = true
   }
   reader.readAsDataURL(file)
 }
 
 onUnmounted(() => {
-  if (cropperInstance) {
-    cropperInstance.destroy()
-  }
+  destroyCropper()
 })
 </script>
 
@@ -367,40 +340,35 @@ onUnmounted(() => {
   margin: 2px 0;
 }
 
-.cropper-wrapper {
+.cropper-container-wrapper {
   display: flex;
   gap: 20px;
-  height: 400px;
-  width: 100%;
+  height: 450px;
 }
 
-.cropper-main {
+.cropper-area {
   flex: 1;
-  min-height: 350px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #f5f7fa;
   border-radius: 8px;
   overflow: hidden;
+  min-height: 400px;
 }
 
-.cropper-image {
+.cropper-area img {
   display: block;
   max-width: 100%;
-  max-height: 100%;
 }
 
 .cropper-sidebar {
-  width: 130px;
+  width: 140px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .preview-title {
-  font-size: 13px;
+  font-size: 14px;
   color: #606266;
   font-weight: 500;
 }
@@ -414,20 +382,10 @@ onUnmounted(() => {
   background: #f5f7fa;
 }
 
-.preview-box img {
+.preview-box canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.preview-placeholder-small {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: #909399;
 }
 
 .cropper-actions {
@@ -435,64 +393,38 @@ onUnmounted(() => {
   gap: 8px;
 }
 
-.cropper-zoom {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.zoom-label {
-  font-size: 12px;
-  color: #606266;
-}
-
 .size-tips {
-  font-size: 11px;
+  font-size: 12px;
   color: #909399;
   text-align: center;
 }
 
 .size-tips p {
-  margin: 2px 0;
+  margin: 4px 0;
 }
+</style>
 
-:deep(.cropper-view-box) {
+<style>
+.cropper-view-box {
   outline: 2px solid #409eff;
   outline-color: rgba(64, 158, 255, 0.75);
 }
 
-:deep(.cropper-line) {
+.cropper-line {
   background-color: #409eff;
 }
 
-:deep(.cropper-point) {
+.cropper-point {
   background-color: #409eff;
-  width: 8px;
-  height: 8px;
-  opacity: 1;
+  width: 10px;
+  height: 10px;
 }
 
-:deep(.cropper-modal) {
+.cropper-modal {
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-:deep(.cropper-crop-box) {
+.cropper-crop-box {
   border: 1px solid #fff;
-}
-
-:deep(.cropper-container) {
-  width: 100%;
-  height: 100%;
-}
-
-:deep(.cropper-canvas) {
-  width: 100%;
-  height: 100%;
-}
-
-:deep(img) {
-  max-width: 100%;
 }
 </style>
