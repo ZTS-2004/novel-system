@@ -1009,12 +1009,10 @@ watch(() => route.params.chapterId, () => {
   position: fixed;
   top: 56px;
   bottom: 80px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   overflow-y: auto;
   padding: 20px;
-  width: 100%;
-  max-width: 1000px;
   box-sizing: border-box;
 }
 
