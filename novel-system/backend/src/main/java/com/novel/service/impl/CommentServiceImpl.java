@@ -269,6 +269,7 @@ public class CommentServiceImpl implements CommentService {
                 .likes(comment.getLikes())
                 .replyTo(comment.getReplyTo())
                 .replyToUsername(comment.getReplyToUsername())
+                .status(comment.getStatus())
                 .isLiked(isLiked)
                 .createTime(comment.getCreateTime())
                 .build();

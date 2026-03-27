@@ -20,6 +20,7 @@ public class CommentVO {
     private Integer likes;
     private Long replyTo;
     private String replyToUsername;
+    private Integer status;
     private Boolean isLiked;
     private Integer replyCount;
     private List<CommentReplyVO> replies;

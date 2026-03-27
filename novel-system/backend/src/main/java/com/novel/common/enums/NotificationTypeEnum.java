@@ -12,6 +12,9 @@ public enum NotificationTypeEnum {
     SYSTEM("SYSTEM", "系统通知"),
     WITHDRAWAL("WITHDRAWAL", "提现通知"),
     COMMENT("COMMENT", "评论通知"),
+    COMMENT_REPLY("COMMENT_REPLY", "评论回复通知"),
+    COMMENT_LIKE("COMMENT_LIKE", "评论点赞通知"),
+    CHAPTER_UPDATE("CHAPTER_UPDATE", "章节更新通知"),
     RATING("RATING", "评分通知");
 
     private final String code;
