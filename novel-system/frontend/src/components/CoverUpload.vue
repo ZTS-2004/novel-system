@@ -25,7 +25,7 @@
     </div>
     <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="700px" append-to-body>
       <div class="cropper-wrapper">
-        <div class="cropper-container">
+        <div class="cropper-main">
           <img ref="cropperImgRef" :src="cropperSrc" alt="裁剪图片" class="cropper-image" />
         </div>
         <div class="cropper-sidebar">
@@ -173,9 +173,17 @@ const rotateRight = () => {
 
 const handleZoom = (value) => {
   if (!cropperInstance) return
-  const currentScale = cropperInstance.getImageData().scaleX
-  const newScale = currentScale + (value - zoomValue.value) * 0.01
-  cropperInstance.zoomTo(newScale)
+  try {
+    const imageData = cropperInstance.getImageData()
+    if (imageData && typeof imageData.scaleX === 'number') {
+      const currentScale = imageData.scaleX
+      const scaleDelta = (value - zoomValue.value) * 0.01
+      const newScale = currentScale + scaleDelta
+      cropperInstance.zoomTo(newScale)
+    }
+  } catch (e) {
+    console.warn('Zoom failed:', e)
+  }
   zoomValue.value = value
 }
 
@@ -355,7 +363,7 @@ onUnmounted(() => {
   height: 380px;
 }
 
-.cropper-container {
+.cropper-main {
   flex: 1;
   background: #f5f7fa;
   border-radius: 8px;
