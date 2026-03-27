@@ -1006,12 +1006,15 @@ watch(() => route.params.chapterId, () => {
 }
 
 .reader-main {
-  height: 0;
-  flex: 1 1 auto;
-  margin: 80px auto 100px;
-  padding: 0 20px;
+  position: fixed;
+  top: 56px;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
   overflow-y: auto;
+  padding: 20px;
   width: 100%;
+  max-width: 1000px;
   box-sizing: border-box;
 }
 
