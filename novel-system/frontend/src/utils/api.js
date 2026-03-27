@@ -1,4 +1,4 @@
-﻿const API = {
+const API = {
   auth: {
     login: { method: 'POST', path: '/users/login' },
     register: { method: 'POST', path: '/users/register' },
@@ -105,13 +105,18 @@
     withdrawals: { method: 'GET', path: '/authors/me/income/withdrawals' },
     withdrawalHistory: { method: 'GET', path: '/authors/me/income/withdrawals/history' }
   },
-  subscriptions: { method: 'GET', path: '/users/me/subscriptions' },
-    history: {
+  subscriptions: {
+    list: { method: 'GET', path: '/users/me/subscriptions' },
+    subscribe: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/subscribe` }),
+    unsubscribe: (novelId) => ({ method: 'DELETE', path: `/novels/${novelId}/subscribe` }),
+    status: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/subscribe/status` })
+  },
+  history: {
     save: { method: 'POST', path: '/users/me/history' },
     list: { method: 'GET', path: '/users/me/history' },
     progress: (novelId) => ({ method: 'GET', path: `/users/me/history/${novelId}` })
   },
-  similar: (id) => ({ method: 'GET', path: /novels//similar }),
+  similar: (id) => ({ method: 'GET', path: `/novels/${id}/similar` }),
   ai: {
     expand: { method: 'POST', path: '/ai/expand' },
     config: { method: 'GET', path: '/ai/config' },

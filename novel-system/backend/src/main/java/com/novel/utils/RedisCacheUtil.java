@@ -60,4 +60,29 @@ public class RedisCacheUtil {
     public boolean isAvailable() {
         return redisTemplate != null;
     }
+
+    public <T> void setCacheList(String key, java.util.List<T> list, long timeoutMinutes) {
+        if (redisTemplate != null && list != null) {
+            try {
+                redisTemplate.opsForValue().set(key, list, timeoutMinutes, TimeUnit.MINUTES);
+            } catch (Exception e) {
+                // 缓存失败不影响主流程
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> java.util.List<T> getCacheList(String key, Class<T> clazz) {
+        if (redisTemplate != null) {
+            try {
+                Object value = redisTemplate.opsForValue().get(key);
+                if (value != null && java.util.List.class.isAssignableFrom(value.getClass())) {
+                    return (java.util.List<T>) value;
+                }
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return null;
+    }
 }

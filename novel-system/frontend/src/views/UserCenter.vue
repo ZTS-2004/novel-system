@@ -141,6 +141,14 @@
             <el-icon><ShoppingBag /></el-icon>
             <span>已购小说</span>
           </div>
+          <div :class="['tab-item', { active: activeTab === 'subscriptions' }]" @click="activeTab = 'subscriptions'">
+            <el-icon><Bell /></el-icon>
+            <span>我的订阅</span>
+          </div>
+          <div :class="['tab-item', { active: activeTab === 'recommendations' }]" @click="activeTab = 'recommendations'">
+            <el-icon><Star /></el-icon>
+            <span>猜你喜欢</span>
+          </div>
           <div :class="['tab-item', { active: activeTab === 'settings' }]" @click="activeTab = 'settings'">
             <el-icon><Setting /></el-icon>
             <span>账户设置</span>
@@ -189,6 +197,53 @@
                 <div class="novel-info">
                   <h3 class="novel-title">{{ novel.title }}</h3>
                   <p class="novel-author">{{ novel.authorName }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-show="activeTab === 'subscriptions'" class="panel">
+            <div v-if="subscriptionsLoading" class="loading-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <span>加载中...</span>
+            </div>
+            <el-empty v-else-if="subscriptions.length === 0" description="还没有订阅任何小说">
+              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            </el-empty>
+            <div v-else class="novel-list">
+              <div v-for="sub in subscriptions" :key="sub.id" class="novel-item" @click="goNovelDetail(sub.novelId)">
+                <div class="novel-cover">
+                  <span class="cover-text">{{ sub.novelTitle?.charAt(0) || '书' }}</span>
+                </div>
+                <div class="novel-info">
+                  <h3 class="novel-title">{{ sub.novelTitle }}</h3>
+                  <p class="novel-author">{{ sub.authorName }}</p>
+                  <p class="novel-update" v-if="sub.latestChapter">最新：{{ sub.latestChapter }}</p>
+                </div>
+                <el-button type="danger" size="small" text @click.stop="cancelSubscription(sub.novelId)">
+                  取消订阅
+                </el-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-show="activeTab === 'recommendations'" class="panel">
+            <div v-if="recommendationsLoading" class="loading-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <span>加载中...</span>
+            </div>
+            <el-empty v-else-if="recommendations.length === 0" description="暂无推荐，看看热门小说吧">
+              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            </el-empty>
+            <div v-else class="novel-list">
+              <div v-for="novel in recommendations" :key="novel.id" class="novel-item" @click="goNovelDetail(novel.id)">
+                <div class="novel-cover">
+                  <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+                </div>
+                <div class="novel-info">
+                  <h3 class="novel-title">{{ novel.title }}</h3>
+                  <p class="novel-author">{{ novel.authorName }}</p>
+                  <p class="novel-meta">{{ novel.category }} | {{ novel.readCount }}阅读</p>
                 </div>
               </div>
             </div>
@@ -281,12 +336,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
-  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading
+  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
@@ -300,8 +355,12 @@ const activeTab = ref('favorites')
 const balance = ref(0)
 const favorites = ref([])
 const purchased = ref([])
+const subscriptions = ref([])
+const recommendations = ref([])
 const favoritesLoading = ref(false)
 const purchasedLoading = ref(false)
+const subscriptionsLoading = ref(false)
+const recommendationsLoading = ref(false)
 const showRecharge = ref(false)
 const rechargeLoading = ref(false)
 const passwordLoading = ref(false)
@@ -381,6 +440,49 @@ const loadPurchased = async () => {
     console.error('加载已购小说失败', error)
   } finally {
     purchasedLoading.value = false
+  }
+}
+
+const loadSubscriptions = async () => {
+  subscriptionsLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.subscriptions.list.path
+    })
+    subscriptions.value = res.data?.records || res.data || []
+  } catch (error) {
+    console.error('加载订阅列表失败', error)
+  } finally {
+    subscriptionsLoading.value = false
+  }
+}
+
+const cancelSubscription = async (novelId) => {
+  try {
+    await request({
+      method: 'DELETE',
+      url: API.subscriptions.unsubscribe(novelId).path
+    })
+    subscriptions.value = subscriptions.value.filter(s => s.novelId !== novelId)
+    ElMessage.success('已取消订阅')
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const loadRecommendations = async () => {
+  recommendationsLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.reader.recommendations.path
+    })
+    recommendations.value = res.data?.records || res.data || []
+  } catch (error) {
+    console.error('加载推荐失败', error)
+  } finally {
+    recommendationsLoading.value = false
   }
 }
 
@@ -567,7 +669,7 @@ onMounted(async () => {
     router.push('/login')
     return
   }
-  
+
   const freshUser = await refreshUserInfo()
   if (freshUser && (freshUser.role === 'AUTHOR' || freshUser.role === 'ADMIN')) {
     userStore.updateUser(freshUser)
@@ -575,7 +677,14 @@ onMounted(async () => {
   loadBalance()
   loadFavorites()
   loadPurchased()
+  loadSubscriptions()
   loadAuthorApplyStatus()
+})
+
+watch(activeTab, (newTab) => {
+  if (newTab === 'recommendations' && recommendations.value.length === 0) {
+    loadRecommendations()
+  }
 })
 </script>
 
