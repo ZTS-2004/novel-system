@@ -110,8 +110,7 @@ const handleConfirm = async () => {
     const res = await request({
       method: 'POST',
       url: API.upload.cover.path,
-      data: formData,
-      headers: { 'Content-Type': 'multipart/form-data' }
+      data: formData
     })
 
     const coverUrl = res.data

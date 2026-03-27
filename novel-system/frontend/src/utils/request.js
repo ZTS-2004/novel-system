@@ -195,6 +195,9 @@ request.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type']
+    }
     config._isGetRequest = config.method === 'GET' || config.method === 'get'
     return config
   },
