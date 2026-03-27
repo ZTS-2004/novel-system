@@ -46,7 +46,6 @@ public class WebConfig implements WebMvcConfigurer {
                         "/search",
                         "/categories",
                         "/ai/**",
-                        "/upload/**",
                         "/error"
                 );
 
@@ -61,7 +60,6 @@ public class WebConfig implements WebMvcConfigurer {
                         "/search",
                         "/categories",
                         "/ai/**",
-                        "/upload/**",
                         "/error"
                 );
     }
