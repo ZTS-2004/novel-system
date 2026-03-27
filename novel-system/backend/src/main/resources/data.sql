@@ -1,12 +1,11 @@
 -- 管理员账号：admin / 111111 (6 位密码，符合密码长度至少 6 位的要求)
 -- 使用 BCrypt 加密，密码：111111
 INSERT INTO user (id, username, password, role, balance, status, create_time, update_time) VALUES
-(1, 'admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN', 0.00, 1, NOW(), NOW()),
-(2, 'user1', '$2a$10$aN2vY91mOnTcY88I3GG0O.bQyl/ZmhKV2W5i9U/rvzUb24yw/LPAS', 'USER', 100.00, 1, NOW(), NOW()),
-(3, 'author1', '$2a$10$aN2vY91mOnTcY88I3GG0O.bQyl/ZmhKV2W5i9U/rvzUb24yw/LPAS', 'AUTHOR', 200.00, 1, NOW(), NOW()),
-(4, 'author2', '$2a$10$aN2vY91mOnTcY88I3GG0O.bQyl/ZmhKV2W5i9U/rvzUb24yw/LPAS', 'AUTHOR', 150.00, 1, NOW(), NOW()),
-(5, 'author3', '$2a$10$aN2vY91mOnTcY88I3GG0O.bQyl/ZmhKV2W5i9U/rvzUb24yw/LPAS', 'AUTHOR', 180.00, 1, NOW(), NOW()),
-(6, 'author4', '$2a$10$aN2vY91mOnTcY88I3GG0O.bQyl/ZmhKV2W5i9U/rvzUb24yw/LPAS', 'AUTHOR', 220.00, 1, NOW(), NOW())
+(1, 'admin', '$2a$10$ZKoqRfZNK4pqbYW4v0.ua.i7nZqhsyZlRlX5MPqbu22f3CEv1aig6', 'ADMIN', 0.00, 1, NOW(), NOW()),
+(2, 'reader01', '$2a$10$ZKoqRfZNK4pqbYW4v0.ua.i7nZqhsyZlRlX5MPqbu22f3CEv1aig6', 'USER', 100.00, 1, NOW(), NOW()),
+(3, 'reader02', '$2a$10$ZKoqRfZNK4pqbYW4v0.ua.i7nZqhsyZlRlX5MPqbu22f3CEv1aig6', 'USER', 200.00, 1, NOW(), NOW()),
+(4, 'reader03', '$2a$10$ZKoqRfZNK4pqbYW4v0.ua.i7nZqhsyZlRlX5MPqbu22f3CEv1aig6', 'USER', 150.00, 1, NOW(), NOW()),
+(5, 'reader04', '$2a$10$ZKoqRfZNK4pqbYW4v0.ua.i7nZqhsyZlRlX5MPqbu22f3CEv1aig6', 'USER', 180.00, 1, NOW(), NOW())
 ON DUPLICATE KEY UPDATE role=VALUES(role);
 
 INSERT INTO novel (id, title, author_id, author_name, category, intro, cover, price, status, read_count, word_count, create_time, update_time) VALUES

@@ -120,6 +120,7 @@ public class AuthServiceImpl implements AuthService {
                 .role(user.getRole())
                 .balance(user.getBalance())
                 .status(user.getStatus())
+                .createTime(user.getCreateTime())
                 .build();
     }
 }
