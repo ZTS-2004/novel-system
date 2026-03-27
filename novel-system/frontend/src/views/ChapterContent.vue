@@ -460,15 +460,36 @@ const loadChapterContent = async () => {
       ElMessage.error('参数错误')
       return
     }
-    
+
     const res = await request({
       method: 'GET',
       url: API.chapters.content(route.params.novelId, route.params.chapterId).path
     })
     chapter.value = res.data
     loadChapters(res.data.novelId)
+    loadReadingProgress()
   } catch (error) {
     ElMessage.error(error.message || '加载章节内容失败')
+  }
+}
+
+const loadReadingProgress = async () => {
+  if (!userStore.isLoggedIn) {
+    currentProgress.value = 0
+    return
+  }
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.reader.historyProgress(route.params.novelId).path
+    })
+    if (res.data && res.data.chapterId === Number(route.params.chapterId)) {
+      currentProgress.value = res.data.progress || 0
+    } else {
+      currentProgress.value = 0
+    }
+  } catch (error) {
+    currentProgress.value = 0
   }
 }
 

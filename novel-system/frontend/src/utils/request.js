@@ -1,7 +1,6 @@
 ﻿import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
-import { useUserStore } from '@/stores/user'
 
 const PUBLIC_PATHS = [
   '/home',
@@ -82,6 +81,8 @@ const API = {
     recent: { method: 'GET', path: '/novels/recent' },
     search: { method: 'GET', path: '/search' },
     saveHistory: { method: 'POST', path: '/users/me/history' },
+    history: { method: 'GET', path: '/users/me/history' },
+    historyProgress: (novelId) => ({ method: 'GET', path: `/users/me/history/${novelId}` }),
     recommendations: { method: 'GET', path: '/users/me/recommendations' }
   },
   chapters: {
@@ -224,18 +225,25 @@ request.interceptors.response.use(
   (error) => {
     const isGetRequest = error.config?._isGetRequest
     if (error.response) {
-      if (error.response.status === 401) {
+      const status = error.response.status
+      const data = error.response.data
+      if (status === 401) {
         localStorage.removeItem('token')
         localStorage.removeItem('user')
         if (!isPublicPath()) {
           router.push('/login')
         }
-      } else if (error.response.status === 403) {
+      } else if (status === 403) {
         ElMessage.error('没有权限访问')
-      } else if (error.response.status >= 500) {
+      } else if (status >= 500) {
         ElMessage.error('服务器错误，请稍后再试')
-      } else if (error.response.status === 404 && !isGetRequest) {
+      } else if (status === 404 && !isGetRequest) {
         ElMessage.error('请求的资源不存在')
+      }
+      if (data && data.code !== undefined) {
+        const err = new Error(data.message || '请求失败')
+        err.code = data.code
+        return Promise.reject(err)
       }
     } else if (error.request) {
       ElMessage.error('网络错误，请检查您的网络连接')
@@ -306,19 +314,24 @@ export const vLazy = {
           }
         })
       },
-      { rootMargin: '50px' }
+      { threshold: 0.1 }
     )
 
-    el._lazyObserver = observer
     observer.observe(el)
-  },
 
-  unmounted(el) {
+    el._lazyObserver = observer
+  },
+  beforeUnmount(el) {
     if (el._lazyObserver) {
       el._lazyObserver.disconnect()
-      delete el._lazyObserver
     }
   }
+}
+
+export const getFileUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  return `${axios.defaults.baseURL.replace('/api', '')}${path}`
 }
 
 export default request

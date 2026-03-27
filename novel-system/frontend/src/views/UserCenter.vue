@@ -145,6 +145,10 @@
             <el-icon><Bell /></el-icon>
             <span>我的订阅</span>
           </div>
+          <div :class="['tab-item', { active: activeTab === 'history' }]" @click="activeTab = 'history'">
+            <el-icon><Clock /></el-icon>
+            <span>阅读历史</span>
+          </div>
           <div :class="['tab-item', { active: activeTab === 'recommendations' }]" @click="activeTab = 'recommendations'">
             <el-icon><Star /></el-icon>
             <span>猜你喜欢</span>
@@ -223,6 +227,32 @@
                 <el-button type="danger" size="small" text @click.stop="cancelSubscription(sub.novelId)">
                   取消订阅
                 </el-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-show="activeTab === 'history'" class="panel">
+            <div v-if="historyLoading" class="loading-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <span>加载中...</span>
+            </div>
+            <el-empty v-else-if="readingHistory.length === 0" description="还没有阅读历史">
+              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            </el-empty>
+            <div v-else class="novel-list">
+              <div v-for="item in readingHistory" :key="item.id" class="novel-item" @click="goReadHistory(item)">
+                <div class="novel-cover">
+                  <span class="cover-text">{{ item.novelTitle?.charAt(0) || '书' }}</span>
+                  <div class="reading-progress-bar">
+                    <div class="reading-progress-fill" :style="{ width: item.progress + '%' }"></div>
+                  </div>
+                </div>
+                <div class="novel-info">
+                  <h3 class="novel-title">{{ item.novelTitle }}</h3>
+                  <p class="novel-author">{{ item.authorName }}</p>
+                  <p class="novel-meta">读到：第{{ item.chapterOrder }}章 {{ item.chapterTitle }}</p>
+                  <p class="novel-meta">进度：{{ item.progress }}%</p>
+                </div>
               </div>
             </div>
           </div>
@@ -341,7 +371,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
-  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell
+  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell, Clock
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
@@ -361,6 +391,8 @@ const favoritesLoading = ref(false)
 const purchasedLoading = ref(false)
 const subscriptionsLoading = ref(false)
 const recommendationsLoading = ref(false)
+const historyLoading = ref(false)
+const readingHistory = ref([])
 const showRecharge = ref(false)
 const rechargeLoading = ref(false)
 const passwordLoading = ref(false)
@@ -469,6 +501,25 @@ const cancelSubscription = async (novelId) => {
   } catch (error) {
     ElMessage.error(error.message || '操作失败')
   }
+}
+
+const loadHistory = async () => {
+  historyLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.reader.history.path
+    })
+    readingHistory.value = res.data?.records || res.data || []
+  } catch (error) {
+    console.error('加载阅读历史失败', error)
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+const goReadHistory = (item) => {
+  router.push(`/novel/${item.novelId}/chapter/${item.chapterId}`)
 }
 
 const loadRecommendations = async () => {
@@ -684,6 +735,9 @@ onMounted(async () => {
 watch(activeTab, (newTab) => {
   if (newTab === 'recommendations' && recommendations.value.length === 0) {
     loadRecommendations()
+  }
+  if (newTab === 'history' && readingHistory.value.length === 0) {
+    loadHistory()
   }
 })
 </script>
@@ -1044,6 +1098,21 @@ watch(activeTab, (newTab) => {
   font-size: 9px;
   padding: 1px 4px;
   border-radius: 2px;
+}
+
+.reading-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.reading-progress-fill {
+  height: 100%;
+  background: var(--primary-color);
+  transition: width 0.3s ease;
 }
 
 .novel-info {
