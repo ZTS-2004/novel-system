@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" viewBox="0 0 200 280">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4facfe"/>
+      <stop offset="100%" style="stop-color:#00f2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="280" fill="url(#bg)"/>
+  <text x="100" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#fff">凡人修仙传</text>
+  <text x="100" y="140" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#fff" opacity="0.8">忘语</text>
+  <rect x="30" y="180" width="140" height="60" fill="rgba(255,255,255,0.2)" rx="8"/>
+  <text x="100" y="215" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#fff">仙侠 · 修真</text>
+</svg>

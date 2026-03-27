@@ -1,0 +1,65 @@
+package com.novel.controller;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.Result;
+import com.novel.entity.AuthorIncome;
+import com.novel.entity.Withdrawal;
+import com.novel.service.IncomeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/authors/me/income")
+public class IncomeController {
+
+    @Autowired
+    private IncomeService incomeService;
+
+    @GetMapping("/stats")
+    public Result<Map<String, Object>> getIncomeStats(@RequestAttribute("userId") Long userId) {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalIncome", incomeService.getTotalIncome(userId));
+        stats.put("availableIncome", incomeService.getAvailableIncome(userId));
+        return Result.success(stats);
+    }
+
+    @GetMapping("/records")
+    public Result<Page<AuthorIncome>> getIncomeList(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return Result.success(incomeService.getIncomeList(userId, page, size));
+    }
+
+    @PostMapping("/withdrawals")
+    public Result<Void> applyWithdrawal(
+            @RequestAttribute("userId") Long userId,
+            @RequestBody Map<String, Object> params) {
+        BigDecimal amount = new BigDecimal(params.get("amount").toString());
+        String bankName = params.get("bankName").toString();
+        String bankAccount = params.get("bankAccount").toString();
+        String realName = params.get("realName").toString();
+        incomeService.applyWithdrawal(userId, amount, bankName, bankAccount, realName);
+        return Result.created(null);
+    }
+
+    @GetMapping("/withdrawals")
+    public Result<Page<Withdrawal>> getWithdrawalList(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return Result.success(incomeService.getWithdrawalList(userId, page, size));
+    }
+
+    @GetMapping("/withdrawals/history")
+    public Result<Page<Withdrawal>> getWithdrawalHistory(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return Result.success(incomeService.getWithdrawalHistory(userId, page, size));
+    }
+}

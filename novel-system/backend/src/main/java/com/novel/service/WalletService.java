@@ -1,0 +1,12 @@
+package com.novel.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.dto.RechargeDTO;
+import com.novel.entity.Recharge;
+import java.math.BigDecimal;
+
+public interface WalletService {
+    BigDecimal recharge(Long userId, RechargeDTO dto);
+    BigDecimal getBalance(Long userId);
+    Page<Recharge> getRechargeList(Long userId, int page, int size);
+}

@@ -1,0 +1,261 @@
+package com.novel.controller;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.PageResult;
+import com.novel.common.Result;
+import com.novel.common.enums.ErrorCode;
+import com.novel.common.enums.RoleEnum;
+import com.novel.dto.LoginDTO;
+import com.novel.dto.ReviewDTO;
+import com.novel.exception.BizException;
+import com.novel.service.AdminService;
+import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.ChapterVO;
+import com.novel.vo.DashboardStatsVO;
+import com.novel.vo.LoginVO;
+import com.novel.vo.NovelVO;
+import com.novel.vo.PurchaseVO;
+import com.novel.vo.RechargeVO;
+import com.novel.vo.UserVO;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/admin")
+public class AdminController {
+
+    @Autowired
+    private AdminService adminService;
+
+    @PostMapping("/login")
+    public Result<LoginVO> adminLogin(@Valid @RequestBody LoginDTO dto) {
+        return Result.success(adminService.adminLogin(dto));
+    }
+
+    @GetMapping("/stats")
+    public Result<DashboardStatsVO> getDashboardStats(@RequestAttribute("role") String role) {
+        checkAdmin(role);
+        return Result.success(adminService.getDashboardStats());
+    }
+
+    @GetMapping("/reviews/novels")
+    public Result<PageResult<NovelVO>> getPendingNovels(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size) {
+        checkAdmin(role);
+        return Result.success(adminService.getPendingNovels(page, size));
+    }
+
+    @PostMapping("/reviews/novels/{id}")
+    public Result<Void> reviewNovel(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @Valid @RequestBody ReviewDTO dto) {
+        checkAdmin(role);
+        adminService.reviewNovel(id, dto);
+        return Result.noContent();
+    }
+
+    @GetMapping("/reviews/chapters")
+    public Result<PageResult<ChapterVO>> getPendingChapters(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword) {
+        checkAdmin(role);
+        return Result.success(adminService.getPendingChapters(page, size, keyword));
+    }
+
+    @PostMapping("/reviews/chapters/{id}")
+    public Result<Void> reviewChapter(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @Valid @RequestBody ReviewDTO dto) {
+        checkAdmin(role);
+        adminService.reviewChapter(id, dto);
+        return Result.noContent();
+    }
+
+    @GetMapping("/users")
+    public Result<PageResult<UserVO>> getUserList(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String roleFilter) {
+        checkAdmin(role);
+        return Result.success(adminService.getUserList(page, size, keyword, roleFilter));
+    }
+
+    @PatchMapping("/users/{id}/status")
+    public Result<Void> updateUserStatus(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @RequestParam Integer status) {
+        checkAdmin(role);
+        adminService.updateUserStatus(id, status);
+        return Result.noContent();
+    }
+
+    @PatchMapping("/users/{id}/role")
+    public Result<Void> updateUserRole(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body) {
+        checkAdmin(role);
+        adminService.updateUserRole(id, body.get("role"));
+        return Result.noContent();
+    }
+
+    @GetMapping("/novels")
+    public Result<PageResult<NovelVO>> getAllNovels(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String category) {
+        checkAdmin(role);
+        return Result.success(adminService.getAllNovels(page, size, keyword, status, category));
+    }
+
+    @PatchMapping("/novels/{id}/offline")
+    public Result<Void> offlineNovel(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.offlineNovel(id);
+        return Result.noContent();
+    }
+
+    @PatchMapping("/novels/{id}/online")
+    public Result<Void> onlineNovel(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.onlineNovel(id);
+        return Result.noContent();
+    }
+
+    @DeleteMapping("/novels/{id}")
+    public Result<Void> deleteNovel(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.deleteNovel(id);
+        return Result.noContent();
+    }
+
+    @PostMapping("/author-applies/{userId}/approve")
+    public Result<Void> approveAuthorApply(
+            @RequestAttribute("role") String role,
+            @PathVariable Long userId) {
+        checkAdmin(role);
+        adminService.approveAuthorApply(userId);
+        return Result.noContent();
+    }
+
+    @GetMapping("/author-applies")
+    public Result<PageResult<AuthorApplyVO>> getAuthorApplies(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String keyword) {
+        checkAdmin(role);
+        return Result.success(adminService.getAuthorApplies(page, size, status, keyword));
+    }
+
+    @PostMapping("/author-applies/{id}/review")
+    public Result<Void> reviewAuthorApply(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestParam boolean approved,
+            @RequestParam(required = false) String rejectReason) {
+        checkAdmin(role);
+        adminService.reviewAuthorApply(id, approved, rejectReason, adminId);
+        return Result.noContent();
+    }
+
+    @GetMapping("/recharges")
+    public Result<PageResult<RechargeVO>> getRechargeList(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String username) {
+        checkAdmin(role);
+        return Result.success(adminService.getRechargeList(page, size, username));
+    }
+
+    @GetMapping("/purchases")
+    public Result<PageResult<PurchaseVO>> getPurchaseList(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String novelTitle) {
+        checkAdmin(role);
+        return Result.success(adminService.getPurchaseList(page, size, username, novelTitle));
+    }
+
+    @GetMapping("/withdrawals")
+    public Result<Page<com.novel.entity.Withdrawal>> getWithdrawalList(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size) {
+        checkAdmin(role);
+        return Result.success(adminService.getPendingWithdrawals(page, size));
+    }
+
+    @PatchMapping("/withdrawals/{id}")
+    public Result<Void> approveWithdrawal(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @RequestParam boolean approved,
+            @RequestParam(required = false) String reason) {
+        checkAdmin(role);
+        adminService.approveWithdrawal(id, approved, reason);
+        return Result.noContent();
+    }
+
+    @PostMapping("/purchases/{id}/refund")
+    public Result<Void> refundPurchase(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestParam String reason) {
+        checkAdmin(role);
+        adminService.refundPurchase(id, reason, adminId);
+        return Result.noContent();
+    }
+
+    @GetMapping("/purchases/search")
+    public Result<PageResult<PurchaseVO>> searchPurchases(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String orderNo,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String novelTitle,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String minAmount,
+            @RequestParam(required = false) String maxAmount,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) Integer status) {
+        checkAdmin(role);
+        return Result.success(adminService.searchPurchases(page, size, orderNo, username, novelTitle, keyword, minAmount, maxAmount, startDate, endDate, status));
+    }
+
+    private void checkAdmin(String role) {
+        if (!RoleEnum.ADMIN.getCode().equals(role)) {
+            throw new BizException(ErrorCode.FORBIDDEN);
+        }
+    }
+}

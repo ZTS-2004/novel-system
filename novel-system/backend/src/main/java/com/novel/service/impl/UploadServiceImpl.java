@@ -1,0 +1,117 @@
+package com.novel.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.novel.common.enums.RoleEnum;
+import com.novel.entity.User;
+import com.novel.exception.BizException;
+import com.novel.mapper.UserMapper;
+import com.novel.service.UploadService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
+
+@Service
+public class UploadServiceImpl implements UploadService {
+
+    @Value("${upload.path}")
+    private String uploadPath;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("jpg", "jpeg", "png");
+    private static final long MAX_SIZE = 2 * 1024 * 1024;
+
+    @Override
+    public String uploadCover(MultipartFile file, Long userId, String role) {
+        if (!RoleEnum.AUTHOR.getCode().equals(role)) {
+            throw new BizException(403, "无权限，仅作者可上传封面");
+        }
+
+        if (file == null || file.isEmpty()) {
+            throw new BizException(400, "请选择要上传的文件");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new BizException(4015, "文件格式不正确，仅支持JPG/PNG格式");
+        }
+
+        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
+        if (!ALLOWED_TYPES.contains(extension)) {
+            throw new BizException(4015, "文件格式不支持，仅支持JPG/PNG格式");
+        }
+
+        if (file.getSize() > MAX_SIZE) {
+            throw new BizException(4016, "文件大小超过限制，最大支持2MB");
+        }
+
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        String newFilename = userId + "_" + timestamp + "." + extension;
+
+        File coverDir = new File(uploadPath, "covers");
+        if (!coverDir.exists()) {
+            coverDir.mkdirs();
+        }
+
+        File destFile = new File(coverDir, newFilename);
+        try {
+            file.transferTo(destFile);
+        } catch (IOException e) {
+            throw new BizException(500, "文件上传失败，请稍后重试");
+        }
+
+        return "/covers/" + newFilename;
+    }
+
+    @Override
+    public String uploadAvatar(MultipartFile file, Long userId) {
+        if (file == null || file.isEmpty()) {
+            throw new BizException(400, "请选择要上传的文件");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new BizException(4015, "文件格式不正确，仅支持JPG/PNG格式");
+        }
+
+        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
+        if (!ALLOWED_TYPES.contains(extension)) {
+            throw new BizException(4015, "文件格式不支持，仅支持JPG/PNG格式");
+        }
+
+        if (file.getSize() > MAX_SIZE) {
+            throw new BizException(4016, "文件大小超过限制，最大支持2MB");
+        }
+
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        String newFilename = "avatar_" + userId + "_" + timestamp + "." + extension;
+
+        File avatarDir = new File(uploadPath, "avatars");
+        if (!avatarDir.exists()) {
+            avatarDir.mkdirs();
+        }
+
+        File destFile = new File(avatarDir, newFilename);
+        try {
+            file.transferTo(destFile);
+        } catch (IOException e) {
+            throw new BizException(500, "文件上传失败，请稍后重试");
+        }
+
+        String avatarUrl = "/avatars/" + newFilename;
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, userId).set(User::getAvatar, avatarUrl);
+        userMapper.update(null, updateWrapper);
+
+        return avatarUrl;
+    }
+}

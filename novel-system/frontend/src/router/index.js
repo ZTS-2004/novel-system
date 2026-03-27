@@ -1,0 +1,155 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/stores/user'
+
+const routes = [
+  {
+    path: '/',
+    redirect: '/home'
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login.vue')
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/Register.vue')
+  },
+  {
+    path: '/home',
+    name: 'Home',
+    component: () => import('@/views/Home.vue')
+  },
+  {
+    path: '/search',
+    name: 'Search',
+    component: () => import('@/views/Search.vue')
+  },
+  {
+    path: '/hot',
+    name: 'HotRank',
+    component: () => import('@/views/HotRank.vue')
+  },
+  {
+    path: '/new',
+    name: 'NewRank',
+    component: () => import('@/views/NewRank.vue')
+  },
+  {
+    path: '/novel/:id',
+    name: 'NovelDetail',
+    component: () => import('@/views/NovelDetail.vue')
+  },
+  {
+    path: '/novel/:novelId/chapter/:chapterId',
+    name: 'ChapterContent',
+    component: () => import('@/views/ChapterContent.vue')
+  },
+  {
+    path: '/author',
+    name: 'AuthorCenter',
+    component: () => import('@/views/AuthorCenter.vue'),
+    meta: { requiresAuth: true, role: 'AUTHOR' }
+  },
+  {
+    path: '/user',
+    name: 'UserCenter',
+    component: () => import('@/views/UserCenter.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/login',
+    name: 'AdminLogin',
+    component: () => import('@/views/AdminLogin.vue')
+  },
+  {
+    path: '/admin/dashboard',
+    name: 'AdminDashboard',
+    component: () => import('@/views/Admin.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/admin',
+    redirect: '/admin/login'
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+const apiClient = axios.create({
+  baseURL: '/api',
+  timeout: 10000
+})
+
+const refreshUserFromServer = async () => {
+  try {
+    const token = localStorage.getItem('token')
+    const res = await apiClient.get('/users/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    if (res.data?.code === 200 && res.data?.data) {
+      localStorage.setItem('user', JSON.stringify(res.data.data))
+      const userStore = useUserStore()
+      userStore.updateUser(res.data.data)
+      return res.data.data
+    }
+  } catch (error) {
+    console.error('刷新用户信息失败', error)
+    if (error.response?.status === 401 || error.response?.status === 403) {
+      const userStore = useUserStore()
+      userStore.logout()
+    }
+  }
+  return null
+}
+
+const hasPermission = (userRole, requiredRole) => {
+  if (!requiredRole) return true
+  if (userRole === 'ADMIN') return true
+  return userRole === requiredRole
+}
+
+router.beforeEach(async (to, from, next) => {
+  const token = localStorage.getItem('token')
+  let user = JSON.parse(localStorage.getItem('user') || 'null')
+
+  if (to.meta.requiresAuth && !token) {
+    if (to.meta.role === 'ADMIN') {
+      next('/admin/login')
+    } else if (to.meta.role === 'AUTHOR') {
+      next('/login')
+    } else {
+      next('/login')
+    }
+    return
+  }
+
+  if (to.meta.role && token) {
+    const serverUser = await refreshUserFromServer()
+    if (serverUser) {
+      user = serverUser
+    }
+  }
+
+  if (to.meta.role && !hasPermission(user?.role, to.meta.role)) {
+    if (to.meta.role === 'ADMIN') {
+      next('/admin/login')
+    } else if (to.meta.role === 'AUTHOR') {
+      ElMessage.warning('您还不是作者，请先申请成为作者')
+      next('/user')
+    } else {
+      next('/home')
+    }
+    return
+  }
+
+  next()
+})
+
+export default router

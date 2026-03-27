@@ -1,0 +1,161 @@
+package com.novel.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.entity.Chapter;
+import com.novel.entity.Novel;
+import com.novel.entity.Notification;
+import com.novel.exception.BizException;
+import com.novel.mapper.ChapterMapper;
+import com.novel.mapper.NovelMapper;
+import com.novel.mapper.NotificationMapper;
+import com.novel.service.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class NotificationServiceImpl implements NotificationService {
+
+    @Autowired
+    private NotificationMapper notificationMapper;
+
+    @Autowired
+    private NovelMapper novelMapper;
+
+    @Autowired
+    private ChapterMapper chapterMapper;
+
+    @Override
+    public void sendNotification(Long userId, String type, String title, String content, Long relatedId, String relatedType) {
+        if (type == null || type.trim().isEmpty()) {
+            throw new BizException(400, "通知类型不能为空");
+        }
+
+        List<String> validTypes = Arrays.asList("REVIEW", "AUTHOR_APPLY", "INCOME", "WITHDRAWAL", "SYSTEM");
+        if (!validTypes.contains(type)) {
+            throw new BizException(400, "非法的通知类型");
+        }
+
+        int maxRetries = 3;
+        int retryCount = 0;
+        String lastError = null;
+
+        while (retryCount < maxRetries) {
+            try {
+                Notification notification = new Notification();
+                notification.setUserId(userId);
+                notification.setType(type);
+                notification.setTitle(title);
+                notification.setContent(content);
+                notification.setRelatedId(relatedId);
+                notification.setRelatedType(relatedType);
+                notification.setIsRead(0);
+                notification.setRetryCount(retryCount);
+                notification.setCreateTime(LocalDateTime.now());
+                notificationMapper.insert(notification);
+                return;
+            } catch (Exception e) {
+                lastError = e.getMessage();
+                retryCount++;
+                if (retryCount < maxRetries) {
+                    try {
+                        Thread.sleep(1000 * retryCount);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
+        }
+
+        Notification failedNotification = new Notification();
+        failedNotification.setUserId(userId);
+        failedNotification.setType(type);
+        failedNotification.setTitle(title);
+        failedNotification.setContent(content);
+        failedNotification.setRelatedId(relatedId);
+        failedNotification.setRelatedType(relatedType);
+        failedNotification.setIsRead(0);
+        failedNotification.setRetryCount(retryCount);
+        failedNotification.setLastError(lastError);
+        failedNotification.setCreateTime(LocalDateTime.now());
+        notificationMapper.insert(failedNotification);
+    }
+
+    @Override
+    public Page<Notification> getUserNotifications(Long userId, int page, int size) {
+        Page<Notification> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Notification::getUserId, userId)
+                .orderByDesc(Notification::getCreateTime);
+        return notificationMapper.selectPage(pageParam, wrapper);
+    }
+
+    @Override
+    public int getUnreadCount(Long userId) {
+        LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Notification::getUserId, userId)
+                .eq(Notification::getIsRead, 0);
+        long count = notificationMapper.selectCount(wrapper);
+        return count > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) count;
+    }
+
+    @Override
+    public void markAsRead(Long id, Long userId) {
+        LambdaUpdateWrapper<Notification> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(Notification::getId, id)
+                .eq(Notification::getUserId, userId)
+                .set(Notification::getIsRead, 1)
+                .set(Notification::getReadTime, LocalDateTime.now());
+        notificationMapper.update(null, wrapper);
+    }
+
+    @Override
+    public void markAllAsRead(Long userId) {
+        LambdaUpdateWrapper<Notification> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(Notification::getUserId, userId)
+                .eq(Notification::getIsRead, 0)
+                .set(Notification::getIsRead, 1)
+                .set(Notification::getReadTime, LocalDateTime.now());
+        notificationMapper.update(null, wrapper);
+    }
+
+    @Override
+    public void deleteNotification(Long id, Long userId) {
+        LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Notification::getId, id)
+                .eq(Notification::getUserId, userId);
+        notificationMapper.delete(wrapper);
+    }
+
+    @Override
+    public Map<String, Object> getNotificationDetail(Long id, Long userId) {
+        Notification notification = notificationMapper.selectById(id);
+        if (notification == null || !notification.getUserId().equals(userId)) {
+            return null;
+        }
+
+        Map<String, Object> detail = new HashMap<>();
+        detail.put("notification", notification);
+
+        if ("NOVEL".equals(notification.getRelatedType())) {
+            Novel novel = novelMapper.selectById(notification.getRelatedId());
+            if (novel != null) {
+                detail.put("relatedObject", novel);
+            }
+        } else if ("CHAPTER".equals(notification.getRelatedType())) {
+            Chapter chapter = chapterMapper.selectById(notification.getRelatedId());
+            if (chapter != null) {
+                detail.put("relatedObject", chapter);
+            }
+        }
+
+        return detail;
+    }
+}

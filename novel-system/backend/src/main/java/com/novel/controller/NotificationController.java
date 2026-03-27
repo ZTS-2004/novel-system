@@ -1,0 +1,70 @@
+package com.novel.controller;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.Result;
+import com.novel.entity.Notification;
+import com.novel.service.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/users/me/notifications")
+public class NotificationController {
+
+    @Autowired
+    private NotificationService notificationService;
+
+    @GetMapping
+    public Result<Map<String, Object>> getNotifications(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<Notification> pageResult = notificationService.getUserNotifications(userId, page, size);
+        Map<String, Object> result = new HashMap<>();
+        result.put("records", pageResult.getRecords());
+        result.put("total", pageResult.getTotal());
+        result.put("unreadCount", notificationService.getUnreadCount(userId));
+        return Result.success(result);
+    }
+
+    @GetMapping("/unread-count")
+    public Result<Integer> getUnreadCount(@RequestAttribute("userId") Long userId) {
+        return Result.success(notificationService.getUnreadCount(userId));
+    }
+
+    @PatchMapping("/{id}/read")
+    public Result<Void> markAsRead(
+            @PathVariable Long id,
+            @RequestAttribute("userId") Long userId) {
+        notificationService.markAsRead(id, userId);
+        return Result.noContent();
+    }
+
+    @PatchMapping("/read-all")
+    public Result<Void> markAllAsRead(@RequestAttribute("userId") Long userId) {
+        notificationService.markAllAsRead(userId);
+        return Result.noContent();
+    }
+
+    @DeleteMapping("/{id}")
+    public Result<Void> deleteNotification(
+            @PathVariable Long id,
+            @RequestAttribute("userId") Long userId) {
+        notificationService.deleteNotification(id, userId);
+        return Result.noContent();
+    }
+
+    @GetMapping("/{id}")
+    public Result<Map<String, Object>> getNotificationDetail(
+            @PathVariable Long id,
+            @RequestAttribute("userId") Long userId) {
+        Map<String, Object> detail = notificationService.getNotificationDetail(id, userId);
+        if (detail == null) {
+            return Result.notFound("通知不存在");
+        }
+        return Result.success(detail);
+    }
+}

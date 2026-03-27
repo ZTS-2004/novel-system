@@ -1,0 +1,16 @@
+package com.novel.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.entity.Notification;
+import java.util.List;
+import java.util.Map;
+
+public interface NotificationService {
+    void sendNotification(Long userId, String type, String title, String content, Long relatedId, String relatedType);
+    Page<Notification> getUserNotifications(Long userId, int page, int size);
+    int getUnreadCount(Long userId);
+    void markAsRead(Long id, Long userId);
+    void markAllAsRead(Long userId);
+    void deleteNotification(Long id, Long userId);
+    Map<String, Object> getNotificationDetail(Long id, Long userId);
+}

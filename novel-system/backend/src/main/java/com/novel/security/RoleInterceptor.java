@@ -1,0 +1,41 @@
+package com.novel.security;
+
+import com.novel.common.Constants;
+import com.novel.exception.BizException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Component
+public class RoleInterceptor implements HandlerInterceptor {
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        if (request.getMethod().equals("OPTIONS")) {
+            return true;
+        }
+
+        String path = request.getRequestURI();
+        String role = (String) request.getAttribute("role");
+
+        if (path.startsWith("/api/author")) {
+            if (path.equals("/api/author/apply") || path.equals("/api/author/apply/status")
+                    || path.equals("/api/authors/apply") || path.equals("/api/authors/apply/status")) {
+                return true;
+            }
+            if (!Constants.ROLE_AUTHOR.equals(role) && !Constants.ROLE_ADMIN.equals(role)) {
+                throw new BizException(403, "无权限访问作者后台");
+            }
+        }
+
+        if (path.startsWith("/api/admin") && !path.contains("/login")) {
+            if (!Constants.ROLE_ADMIN.equals(role)) {
+                throw new BizException(403, "无权限访问管理后台");
+            }
+        }
+
+        return true;
+    }
+}

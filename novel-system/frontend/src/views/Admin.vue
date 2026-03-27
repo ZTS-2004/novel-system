@@ -1,0 +1,3539 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+  <div class="admin-layout">
+    <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
+    <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
+      <div class="sidebar-header">
+        <div class="brand" @click="$router.push('/admin/dashboard')">
+          <div class="brand-icon">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="6" width="24" height="30" rx="2" fill="var(--color-ink)"/>
+              <rect x="12" y="6" width="24" height="30" rx="2" fill="var(--color-ink-light)"/>
+              <path d="M20 6V36" stroke="var(--color-paper)" stroke-width="1.5"/>
+              <rect x="8" y="10" width="8" height="1.5" rx="0.75" fill="var(--color-paper)"/>
+              <rect x="8" y="14" width="6" height="1" rx="0.5" fill="var(--color-paper)" opacity="0.6"/>
+              <rect x="24" y="10" width="8" height="1.5" rx="0.75" fill="var(--color-paper)"/>
+              <rect x="24" y="14" width="6" height="1" rx="0.5" fill="var(--color-paper)" opacity="0.6"/>
+            </svg>
+          </div>
+          <transition name="fade">
+            <div v-if="!sidebarCollapsed" class="brand-text">
+              <span class="brand-name">墨韵书阁</span>
+              <span class="admin-badge">管理后台</span>
+            </div>
+          </transition>
+        </div>
+        <button class="collapse-btn" @click="sidebarCollapsed = !sidebarCollapsed">
+          <el-icon><Expand v-if="sidebarCollapsed" /><Fold v-else /></el-icon>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <transition name="fade">
+            <span v-if="!sidebarCollapsed" class="nav-section-title">导航菜单</span>
+          </transition>
+          <div
+            v-for="item in menuItems"
+            :key="item.key"
+            :class="['nav-item', { active: activeMenu === item.key }]"
+            @click="activeMenu = item.key; mobileMenuOpen = false"
+          >
+            <div class="nav-item-icon">
+              <el-icon><component :is="item.icon" /></el-icon>
+            </div>
+            <transition name="fade">
+              <span v-if="!sidebarCollapsed" class="nav-item-text">{{ item.label }}</span>
+            </transition>
+            <transition name="fade">
+              <el-badge v-if="item.badge && !sidebarCollapsed" :value="item.badge" :max="99" class="nav-badge" />
+            </transition>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card" :class="{ compact: sidebarCollapsed }">
+          <div class="user-avatar-wrapper">
+            <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar">
+              {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+            </el-avatar>
+            <div class="avatar-status"></div>
+          </div>
+          <transition name="fade">
+            <div v-if="!sidebarCollapsed" class="user-info">
+              <span class="username">{{ userStore.user?.username }}</span>
+              <span class="role">超级管理员</span>
+            </div>
+          </transition>
+        </div>
+        <transition name="fade">
+          <button v-if="!sidebarCollapsed" class="logout-btn" @click="handleLogout">
+            <el-icon><SwitchButton /></el-icon>
+            <span>退出登录</span>
+          </button>
+        </transition>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar glass-effect-strong">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" @click="mobileMenuOpen = !mobileMenuOpen">
+            <el-icon><Menu /></el-icon>
+          </button>
+          <div class="breadcrumb">
+            <div class="breadcrumb-icon">
+              <el-icon><HomeFilled /></el-icon>
+            </div>
+            <span class="separator">/</span>
+            <span class="current">{{ currentPageTitle }}</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <el-button text class="topbar-btn" @click="$router.push('/home')">
+            <el-icon><Monitor /></el-icon>
+            <span>访问前台</span>
+          </el-button>
+          <div class="topbar-divider"></div>
+          <el-popover
+            placement="bottom-end"
+            :width="360"
+            trigger="click"
+            v-model:visible="showNotifications"
+          >
+            <template #reference>
+              <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="notification-badge">
+                <el-button text class="topbar-btn icon-btn">
+                  <el-icon><Bell /></el-icon>
+                </el-button>
+              </el-badge>
+            </template>
+            <div class="notification-panel">
+              <div class="notification-header">
+                <span class="title">通知消息</span>
+                <el-button text type="primary" size="small" @click="markAllAsRead" v-if="unreadCount > 0">
+                  全部已读
+                </el-button>
+              </div>
+              <div class="notification-list" v-loading="notificationsLoading">
+                <div v-if="notifications.length === 0" class="empty-notification">
+                  暂无通知
+                </div>
+                <div 
+                  v-for="item in notifications" 
+                  :key="item.id" 
+                  :class="['notification-item', { unread: item.isRead === 0 }]"
+                  @click="handleNotificationClick(item)"
+                >
+                  <div class="notification-icon">
+                    <el-icon v-if="item.type === 'AUTHOR_APPLY'"><EditPen /></el-icon>
+                    <el-icon v-else><Bell /></el-icon>
+                  </div>
+                  <div class="notification-content">
+                    <div class="notification-title">{{ item.title }}</div>
+                    <div class="notification-text">{{ item.content }}</div>
+                    <div class="notification-time">{{ formatTime(item.createTime) }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-popover>
+          <div class="datetime">
+            <span class="time">{{ currentTime }}</span>
+            <span class="date">{{ currentDate }}</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-wrapper">
+        <transition name="page-fade" mode="out-in">
+          <template v-if="activeMenu === 'dashboard'">
+            <div class="dashboard-page" key="dashboard">
+              <div class="welcome-banner glass-effect animate-fadeIn">
+                <div class="banner-content">
+                  <div class="banner-badge">
+                    <span class="badge-dot"></span>
+                    <span>管理控制台</span>
+                  </div>
+                  <h1>欢迎回来，{{ userStore.user?.username }}</h1>
+                  <p>{{ currentDate }} · 祝您工作愉快</p>
+                </div>
+                <div class="banner-illustration">
+                  <div class="illustration-bg"></div>
+                  <span class="illustration-icon">📊</span>
+                </div>
+              </div>
+
+              <div class="stats-grid animate-fadeInUp" style="animation-delay: 0.1s">
+                <div class="stat-card">
+                  <div class="stat-header">
+                    <div class="stat-icon users">
+                      <el-icon><User /></el-icon>
+                    </div>
+                    <div class="stat-trend up">
+                      <el-icon><Top /></el-icon>
+                      <span>12%</span>
+                    </div>
+                  </div>
+                  <div class="stat-body">
+                    <span class="stat-value">{{ animatedStats.totalUsers }}</span>
+                    <span class="stat-label">用户总数</span>
+                  </div>
+                  <div class="stat-footer">
+                    <span>较上月增长 156 人</span>
+                  </div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-header">
+                    <div class="stat-icon novels">
+                      <el-icon><Notebook /></el-icon>
+                    </div>
+                    <div class="stat-trend up">
+                      <el-icon><Top /></el-icon>
+                      <span>8%</span>
+                    </div>
+                  </div>
+                  <div class="stat-body">
+                    <span class="stat-value">{{ animatedStats.totalNovels }}</span>
+                    <span class="stat-label">小说总数</span>
+                  </div>
+                  <div class="stat-footer">
+                    <span>本月新增 23 本</span>
+                  </div>
+                </div>
+
+                <div class="stat-card highlight">
+                  <div class="stat-header">
+                    <div class="stat-icon pending">
+                      <el-icon><Clock /></el-icon>
+                    </div>
+                    <div class="stat-trend neutral">
+                      <el-icon><Minus /></el-icon>
+                    </div>
+                  </div>
+                  <div class="stat-body">
+                    <span class="stat-value">{{ animatedStats.pendingNovels }}</span>
+                    <span class="stat-label">待审核</span>
+                  </div>
+                  <div class="stat-footer">
+                    <span class="action-link" @click="activeMenu = 'novels'">立即处理</span>
+                  </div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-header">
+                    <div class="stat-icon income">
+                      <el-icon><Coin /></el-icon>
+                    </div>
+                    <div class="stat-trend up">
+                      <el-icon><Top /></el-icon>
+                      <span>30%</span>
+                    </div>
+                  </div>
+                  <div class="stat-body">
+                    <span class="stat-value">¥{{ animatedStats.platformIncome }}</span>
+                    <span class="stat-label">平台收益(30%)</span>
+                  </div>
+                  <div class="stat-footer">
+                    <span>作者收益 ¥{{ animatedStats.authorIncome }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.2s">
+                <div class="recent-section">
+                  <div class="section-header">
+                    <div class="section-title-wrapper">
+                      <div class="section-icon">
+                        <el-icon><ShoppingCart /></el-icon>
+                      </div>
+                      <h3>最近订单</h3>
+                    </div>
+                    <el-button text type="primary" class="view-all-btn" @click="activeMenu = 'orders'">
+                      查看全部 <el-icon><ArrowRight /></el-icon>
+                    </el-button>
+                  </div>
+                  <div class="order-list">
+                    <div v-for="order in recentOrders" :key="order.id" class="order-item">
+                      <div class="order-user">
+                        <el-avatar :size="40" class="order-avatar">{{ order.username?.charAt(0) }}</el-avatar>
+                        <div class="user-detail">
+                          <span class="name">{{ order.username }}</span>
+                          <span class="novel">{{ order.novelTitle }}</span>
+                        </div>
+                      </div>
+                      <div class="order-info">
+                        <div class="order-amount">¥{{ order.amount }}</div>
+                        <div class="order-time">{{ order.createTime }}</div>
+                      </div>
+                    </div>
+                    <el-empty v-if="recentOrders.length === 0" description="暂无订单" />
+                  </div>
+                </div>
+
+                <div class="quick-actions">
+                  <div class="section-header">
+                    <div class="section-title-wrapper">
+                      <div class="section-icon">
+                        <el-icon><Operation /></el-icon>
+                      </div>
+                      <h3>快捷操作</h3>
+                    </div>
+                  </div>
+                  <div class="action-grid">
+                    <div class="action-item" @click="activeMenu = 'novels'">
+                      <div class="action-icon novels">
+                        <el-icon><Document /></el-icon>
+                      </div>
+                      <span>审核小说</span>
+                    </div>
+                    <div class="action-item" @click="activeMenu = 'users'">
+                      <div class="action-icon users">
+                        <el-icon><User /></el-icon>
+                      </div>
+                      <span>用户管理</span>
+                    </div>
+                    <div class="action-item" @click="activeMenu = 'orders'">
+                      <div class="action-icon orders">
+                        <el-icon><ShoppingCart /></el-icon>
+                      </div>
+                      <span>订单查询</span>
+                    </div>
+                    <div class="action-item" @click="$router.push('/home')">
+                      <div class="action-icon site">
+                        <el-icon><Monitor /></el-icon>
+                      </div>
+                      <span>访问前台</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="activeMenu === 'novels'">
+            <div class="novels-page" key="novels">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>小说管理</h2>
+                  <p>管理平台所有小说，审核新上传作品</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-select v-model="novelFilter.status" placeholder="审核状态" clearable @change="loadNovels(true)" class="filter-select">
+                    <el-option label="待审核" :value="0" />
+                    <el-option label="已通过" :value="1" />
+                    <el-option label="已拒绝" :value="2" />
+                    <el-option label="已下架" :value="3" />
+                  </el-select>
+                  <el-select v-model="novelFilter.category" placeholder="分类" clearable @change="loadNovels(true)" class="filter-select">
+                    <el-option label="玄幻" value="玄幻" />
+                    <el-option label="都市" value="都市" />
+                    <el-option label="穿越" value="穿越" />
+                    <el-option label="科幻" value="科幻" />
+                    <el-option label="仙侠" value="仙侠" />
+                  </el-select>
+                  <el-input v-model="novelFilter.keyword" placeholder="搜索小说标题或作者" clearable @keyup.enter="loadNovels(true)" @clear="loadNovels(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                </div>
+                <el-button type="primary" class="search-btn" @click="loadNovels(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="novels" style="width: 100%" v-loading="novelsLoading" class="modern-table">
+                  <el-table-column prop="id" label="ID" width="80" />
+                  <el-table-column label="小说信息" min-width="220">
+                    <template #default="{ row }">
+                      <div class="novel-cell">
+                        <img :src="getCoverUrl(row.cover)" class="novel-cover" @error="handleImageError" />
+                        <div class="novel-info">
+                          <span class="novel-title">{{ row.title }}</span>
+                          <span class="novel-author">{{ row.authorName }}</span>
+                        </div>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="category" label="分类" width="100">
+                    <template #default="{ row }">
+                      <el-tag size="small" class="category-tag">{{ row.category }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="price" label="价格" width="100">
+                    <template #default="{ row }">
+                      <span :class="['price', { free: row.price === 0 }]">
+                        {{ row.price > 0 ? row.price + '书币' : '免费' }}
+                      </span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="readCount" label="阅读量" width="100" />
+                  <el-table-column prop="status" label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="getStatusType(row.status)" size="small" effect="dark" class="status-tag">
+                        {{ getStatusText(row.status) }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="80" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="viewNovel(row)">查看详情</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="novelsTotal > 0"
+                    :current-page="novelFilter.page"
+                    :page-size="10"
+                    :total="novelsTotal"
+                    @current-change="handleNovelPageChange"
+                    layout="total, prev, pager, next"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="activeMenu === 'users'">
+            <div class="users-page" key="users">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>用户管理</h2>
+                  <p>管理平台用户，分配用户角色权限</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-select v-model="userFilter.role" placeholder="用户角色" clearable @change="loadUsers(true)" class="filter-select">
+                    <el-option label="普通用户" value="USER" />
+                    <el-option label="作者" value="AUTHOR" />
+                    <el-option label="管理员" value="ADMIN" />
+                  </el-select>
+                  <el-input v-model="userFilter.keyword" placeholder="搜索用户名或邮箱" clearable @keyup.enter="loadUsers(true)" @clear="loadUsers(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                </div>
+                <el-button type="primary" class="search-btn" @click="loadUsers(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="users" style="width: 100%" v-loading="usersLoading" class="modern-table">
+                  <el-table-column prop="id" label="ID" width="80" />
+                  <el-table-column label="用户信息" min-width="220">
+                    <template #default="{ row }">
+                      <div class="user-cell">
+                        <el-avatar :size="42" class="user-avatar">{{ row.username?.charAt(0)?.toUpperCase() }}</el-avatar>
+                        <div class="user-info">
+                          <span class="username">{{ row.username }}</span>
+                          <span class="email">{{ row.email || '未设置邮箱' }}</span>
+                        </div>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="balance" label="余额" width="120">
+                    <template #default="{ row }">
+                      <span class="balance">{{ row.balance }} 书币</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="role" label="角色" width="120">
+                    <template #default="{ row }">
+                      <el-tag :type="getRoleType(row.role)" size="small" effect="dark" class="role-tag">
+                        {{ getRoleText(row.role) }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="status" label="状态" width="120">
+                    <template #default="{ row }">
+                      <div class="status-cell">
+                        <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small" effect="dark" class="status-indicator">
+                          {{ row.status === 1 ? '正常' : '禁用' }}
+                        </el-tag>
+                        <el-switch
+                          v-model="row.status"
+                          :active-value="1"
+                          :inactive-value="0"
+                          @change="handleUserStatusChange(row, $event)"
+                          :loading="row.statusLoading"
+                          :disabled="row.isCurrentUser"
+                          class="status-switch"
+                        />
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createTime" label="注册时间" width="180" />
+                  <el-table-column label="操作" width="150" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" class="action-btn" @click="editUserRole(row)">修改角色</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="usersTotal > 0"
+                    :current-page="userFilter.page"
+                    :page-size="10"
+                    :total="usersTotal"
+                    @current-change="handleUserPageChange"
+                    layout="total, prev, pager, next"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="activeMenu === 'authorApplies'">
+            <div class="author-applies-page" key="authorApplies">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>作者申请管理</h2>
+                  <p>审核用户提交的作者申请</p>
+                </div>
+                <div class="filter-section">
+                  <el-input v-model="applyFilter.keyword" placeholder="搜索申请人" clearable @keyup.enter="loadAuthorApplies(true)" @clear="loadAuthorApplies(true)" style="width: 160px; margin-right: 10px;">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                  <el-select v-model="applyFilter.status" placeholder="申请状态" clearable @change="loadAuthorApplies" style="width: 140px">
+                    <el-option label="全部" value="" />
+                    <el-option label="待审核" :value="0" />
+                    <el-option label="已通过" :value="1" />
+                    <el-option label="已拒绝" :value="2" />
+                  </el-select>
+                </div>
+              </div>
+
+              <div class="table-container animate-fadeInUp">
+                <el-table :data="authorApplies" style="width: 100%" v-loading="appliesLoading" class="modern-table">
+                  <el-table-column prop="id" label="申请ID" width="100" />
+                  <el-table-column prop="username" label="申请人" width="150" />
+                  <el-table-column prop="reason" label="申请理由" min-width="250">
+                    <template #default="{ row }">
+                      <el-tooltip :content="row.reason" placement="top" :disabled="!row.reason || row.reason.length < 30">
+                        <span class="reason-text">{{ row.reason || '无' }}</span>
+                      </el-tooltip>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="statusText" label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="getApplyStatusType(row.status)" size="small">{{ row.statusText }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createTime" label="申请时间" width="180">
+                    <template #default="{ row }">
+                      {{ formatTime(row.createTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="adminName" label="处理人" width="120">
+                    <template #default="{ row }">
+                      {{ row.adminName || '-' }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="120" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="showApplyDetail(row)">查看详情</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="appliesTotal > 0"
+                    :current-page="applyFilter.page"
+                    :page-size="10"
+                    :total="appliesTotal"
+                    @current-change="handleApplyPageChange"
+                    layout="total, prev, pager, next"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="activeMenu === 'chapters'">
+            <div class="chapters-page" key="chapters">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>章节审核</h2>
+                  <p>审核作者提交的章节内容</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-input v-model="chapterFilter.keyword" placeholder="搜索小说/章节/章节ID" clearable @keyup.enter="loadPendingChapters(true)" @clear="loadPendingChapters(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                </div>
+                <el-button type="primary" class="search-btn" @click="loadPendingChapters(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp">
+                <el-alert
+                  v-if="chaptersTotal > 0"
+                  :title="`有 ${chaptersTotal} 个章节待审核`"
+                  type="info"
+                  :closable="false"
+                  show-icon
+                  class="audit-tip"
+                >
+                  <template #default>
+                    <span>请仔细审核章节内容，点击「查看详情」进行审核操作。审核通过后，用户即可阅读该章节。</span>
+                  </template>
+                </el-alert>
+                <el-table :data="pendingChapters" style="width: 100%" v-loading="chaptersLoading" class="modern-table">
+                  <el-table-column prop="id" label="ID" width="80" />
+                  <el-table-column prop="novelTitle" label="所属小说" min-width="150" />
+                  <el-table-column prop="title" label="章节标题" min-width="200" />
+                  <el-table-column prop="chapterOrder" label="章节序号" width="100" />
+                  <el-table-column prop="createTime" label="提交时间" width="180" />
+                  <el-table-column label="操作" width="100" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="viewChapterDetail(row)">查看详情</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="chaptersTotal > 0"
+                    :current-page="chapterFilter.page"
+                    :page-size="10"
+                    :total="chaptersTotal"
+                    @current-change="handleChapterPageChange"
+                    layout="total, prev, pager, next"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="activeMenu === 'orders'">
+            <div class="orders-page" key="orders">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>订单管理</h2>
+                  <p>查看平台所有交易订单记录</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-input v-model="orderFilter.keyword" placeholder="搜索订单号/用户名/小说名" clearable @keyup.enter="loadOrders(true)" @clear="loadOrders(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                  <el-select v-model="orderFilter.status" placeholder="订单状态" clearable @change="loadOrders(true)" class="filter-select">
+                    <el-option label="待支付" :value="0" />
+                    <el-option label="已支付" :value="1" />
+                    <el-option label="已取消" :value="2" />
+                    <el-option label="已退款" :value="3" />
+                  </el-select>
+                </div>
+                <el-button type="primary" class="search-btn" @click="loadOrders(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="orders" style="width: 100%" v-loading="ordersLoading" class="modern-table">
+                  <el-table-column prop="id" label="订单ID" width="100" />
+                  <el-table-column prop="username" label="用户" width="120" />
+                  <el-table-column prop="novelTitle" label="小说" min-width="180" />
+                  <el-table-column prop="amount" label="金额" width="100">
+                    <template #default="{ row }">
+                      <span class="amount">¥{{ row.amount }}</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="statusText" label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="getOrderStatusType(row.status)" size="small">
+                        {{ row.statusText || '已支付' }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createTime" label="下单时间" width="160">
+                    <template #default="{ row }">
+                      {{ formatTime(row.createTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="120" fixed="right">
+                    <template #default="{ row }">
+                      <el-button
+                        v-if="row.status !== 3 && row.status !== 2"
+                        type="danger"
+                        size="small"
+                        @click="showRefundDialog(row)"
+                      >
+                        退款
+                      </el-button>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="ordersTotal > 0"
+                    :current-page="orderFilter.page"
+                    :page-size="10"
+                    :total="ordersTotal"
+                    @current-change="handleOrderPageChange"
+                    layout="total, prev, pager, next"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else-if="activeMenu === 'aiConfig'">
+            <div class="ai-config-page" key="aiConfig">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>AI服务配置</h2>
+                  <p>配置AI写作服务，支持阿里通义、DeepSeek等多种大模型</p>
+                </div>
+                <el-button type="primary" @click="openAddAiConfig">
+                  <el-icon><Plus /></el-icon>
+                  添加配置
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="aiConfigs" style="width: 100%" v-loading="aiConfigsLoading" class="modern-table">
+                  <el-table-column prop="provider" label="服务商" width="150">
+                    <template #default="{ row }">
+                      <el-tag type="info">{{ getProviderName(row.provider) }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="model" label="模型" width="180" />
+                  <el-table-column prop="apiUrl" label="API地址" min-width="250" show-overflow-tooltip />
+                  <el-table-column prop="isDefault" label="默认" width="80">
+                    <template #default="{ row }">
+                      <el-tag v-if="row.isDefault === 1" type="success" size="small">默认</el-tag>
+                      <span v-else>-</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="status" label="状态" width="80">
+                    <template #default="{ row }">
+                      <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
+                        {{ row.status === 1 ? '启用' : '禁用' }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createTime" label="创建时间" width="160">
+                    <template #default="{ row }">
+                      {{ formatTime(row.createTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="200" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="editAiConfig(row)">编辑</el-button>
+                      <el-button v-if="row.isDefault !== 1" type="warning" size="small" @click="setAiDefault(row)">设为默认</el-button>
+                      <el-button type="danger" size="small" @click="deleteAiConfig(row)">删除</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </div>
+
+              <div class="ai-config-tip animate-fadeInUp" style="animation-delay: 0.2s">
+                <el-alert type="info" :closable="false">
+                  <template #title>
+                    <strong>配置说明</strong>
+                  </template>
+                  <ul>
+                    <li>阿里通义千问：需要阿里云百炼API密钥，模型推荐 qwen-turbo（免费额度大）</li>
+                    <li>DeepSeek：需要 DeepSeek API密钥，模型推荐 deepseek-chat</li>
+                    <li>硅基流动：提供多种免费模型，注册送额度</li>
+                    <li>配置完成后，作者在创作小说时即可使用AI扩写功能</li>
+                  </ul>
+                </el-alert>
+              </div>
+            </div>
+          </template>
+        </transition>
+      </div>
+    </main>
+
+    <el-dialog v-model="showRoleDialog" title="修改用户角色" width="420px" class="modern-dialog">
+      <div class="role-dialog-content">
+        <div class="user-preview">
+          <el-avatar :size="52" class="preview-avatar">{{ editRoleForm.username?.charAt(0)?.toUpperCase() }}</el-avatar>
+          <div class="user-detail">
+            <span class="username">{{ editRoleForm.username }}</span>
+            <span class="current-role">当前角色：{{ getRoleText(editRoleForm.currentRole) }}</span>
+          </div>
+        </div>
+        <el-radio-group v-model="editRoleForm.role" class="role-radio-group">
+          <el-radio value="USER" class="role-radio">
+            <div class="role-option">
+              <span class="role-name">普通用户</span>
+              <span class="role-desc">可阅读、购买小说</span>
+            </div>
+          </el-radio>
+          <el-radio value="AUTHOR" class="role-radio">
+            <div class="role-option">
+              <span class="role-name">作者</span>
+              <span class="role-desc">可创作、发布小说</span>
+            </div>
+          </el-radio>
+          <el-radio value="ADMIN" class="role-radio">
+            <div class="role-option">
+              <span class="role-name">管理员</span>
+              <span class="role-desc">拥有全部权限</span>
+            </div>
+          </el-radio>
+        </el-radio-group>
+      </div>
+      <template #footer>
+        <el-button @click="showRoleDialog = false">取消</el-button>
+        <el-button type="primary" :loading="roleLoading" @click="submitRoleChange">确认修改</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showRejectApplyDialog" title="拒绝申请" width="500px" class="modern-dialog">
+      <div class="reject-dialog-content">
+        <div class="apply-preview">
+          <el-avatar :size="52" class="preview-avatar">{{ rejectApplyForm.username?.charAt(0)?.toUpperCase() }}</el-avatar>
+          <div class="user-detail">
+            <span class="username">{{ rejectApplyForm.username }}</span>
+            <span class="apply-time">申请时间：{{ formatTime(rejectApplyForm.createTime) }}</span>
+          </div>
+        </div>
+        <el-form :model="rejectApplyForm" label-position="top">
+          <el-form-item label="拒绝理由（最多500字）" required>
+            <el-input
+              v-model="rejectApplyForm.rejectReason"
+              type="textarea"
+              :rows="5"
+              placeholder="请详细说明拒绝理由，帮助用户了解原因..."
+              maxlength="500"
+              show-word-limit
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+      <template #footer>
+        <el-button @click="showRejectApplyDialog = false">取消</el-button>
+        <el-button type="danger" :loading="rejectLoading" :disabled="!rejectApplyForm.rejectReason || rejectApplyForm.rejectReason.length > 500" @click="submitRejectApply">确认拒绝</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showApplyDetailDialog" title="申请详情" width="500px" class="modern-dialog">
+      <div class="apply-detail-content" v-if="currentApplyDetail">
+        <div class="detail-item">
+          <span class="label">申请人：</span>
+          <span class="value">{{ currentApplyDetail.username }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">申请状态：</span>
+          <el-tag :type="getApplyStatusType(currentApplyDetail.status)" size="small">{{ currentApplyDetail.statusText }}</el-tag>
+        </div>
+        <div class="detail-item">
+          <span class="label">申请时间：</span>
+          <span class="value">{{ formatTime(currentApplyDetail.createTime) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">申请理由：</span>
+          <p class="reason-content">{{ currentApplyDetail.reason || '无' }}</p>
+        </div>
+        <div class="detail-item" v-if="currentApplyDetail.adminName">
+          <span class="label">处理人：</span>
+          <span class="value">{{ currentApplyDetail.adminName }}</span>
+        </div>
+        <div class="detail-item" v-if="currentApplyDetail.handleTime">
+          <span class="label">处理时间：</span>
+          <span class="value">{{ formatTime(currentApplyDetail.handleTime) }}</span>
+        </div>
+        <div class="detail-item" v-if="currentApplyDetail.rejectReason">
+          <span class="label">拒绝理由：</span>
+          <p class="reason-content reject">{{ currentApplyDetail.rejectReason }}</p>
+        </div>
+      </div>
+      <template #footer>
+        <template v-if="currentApplyDetail?.status === 0">
+          <el-button @click="showApplyDetailDialog = false">取消</el-button>
+          <el-button type="danger" @click="showRejectDialog(currentApplyDetail); showApplyDetailDialog = false">拒绝</el-button>
+          <el-button type="primary" @click="handleApproveApply(currentApplyDetail, true)">通过</el-button>
+        </template>
+        <el-button v-else @click="showApplyDetailDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showNovelDetailDialog" title="小说详情" width="600px" class="modern-dialog">
+      <div class="apply-detail-content" v-if="currentNovelDetail">
+        <div class="novel-detail-header">
+          <img :src="getCoverUrl(currentNovelDetail.cover)" class="novel-cover-large" @error="handleImageError" />
+          <div class="novel-info-large">
+            <h3>{{ currentNovelDetail.title }}</h3>
+            <p class="author-name">作者：{{ currentNovelDetail.authorName }}</p>
+            <div class="novel-meta">
+              <el-tag size="small">{{ currentNovelDetail.category }}</el-tag>
+              <span class="price">{{ currentNovelDetail.price > 0 ? currentNovelDetail.price + '书币' : '免费' }}</span>
+            </div>
+            <div class="novel-stats">
+              <span>阅读量：{{ currentNovelDetail.readCount || 0 }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="detail-item">
+          <span class="label">审核状态：</span>
+          <el-tag :type="getStatusType(currentNovelDetail.status)" size="small">{{ getStatusText(currentNovelDetail.status) }}</el-tag>
+        </div>
+        <div class="detail-item">
+          <span class="label">小说简介：</span>
+          <p class="reason-content">{{ currentNovelDetail.intro || '暂无简介' }}</p>
+        </div>
+        <div class="detail-item" v-if="currentNovelDetail.reviewReason">
+          <span class="label">审核备注：</span>
+          <p class="reason-content">{{ currentNovelDetail.reviewReason }}</p>
+        </div>
+        <div v-if="currentNovelDetail.status === 0" class="reject-section">
+          <el-divider />
+          <el-form-item label="拒绝理由（审核不通过时必填）">
+            <el-input
+              v-model="novelRejectReason"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入拒绝理由..."
+              maxlength="500"
+              show-word-limit
+            />
+          </el-form-item>
+        </div>
+      </div>
+      <template #footer>
+        <template v-if="currentNovelDetail?.status === 0">
+          <el-button @click="showNovelDetailDialog = false">取消</el-button>
+          <el-button type="danger" :loading="novelRejectLoading" :disabled="!novelRejectReason" @click="submitNovelReject">拒绝</el-button>
+          <el-button type="primary" @click="reviewNovelPass(currentNovelDetail)">通过</el-button>
+        </template>
+        <template v-else-if="currentNovelDetail?.status === 1">
+          <el-button @click="showNovelDetailDialog = false">关闭</el-button>
+          <el-button type="warning" @click="offlineNovel(currentNovelDetail); showNovelDetailDialog = false">下架</el-button>
+        </template>
+        <template v-else-if="currentNovelDetail?.status === 3">
+          <el-button @click="showNovelDetailDialog = false">关闭</el-button>
+          <el-button type="success" @click="onlineNovel(currentNovelDetail); showNovelDetailDialog = false">上架</el-button>
+        </template>
+        <el-button v-else @click="showNovelDetailDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showChapterDetailDialog" title="章节详情" width="700px" class="modern-dialog">
+      <div class="apply-detail-content" v-if="currentChapterDetail">
+        <el-alert
+          title="审核操作提示"
+          type="info"
+          :closable="false"
+          show-icon
+          class="chapter-audit-tip"
+        >
+          <template #default>
+            <div>• 点击「通过」后，该章节将立即发布，用户可阅读</div>
+            <div>• 点击「拒绝」需填写拒绝理由，作者可修改后重新提交</div>
+          </template>
+        </el-alert>
+        <el-divider />
+        <div class="detail-item">
+          <span class="label">所属小说：</span>
+          <span class="value">{{ currentChapterDetail.novelTitle }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">章节标题：</span>
+          <span class="value">{{ currentChapterDetail.title }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">章节序号：</span>
+          <span class="value">第{{ currentChapterDetail.chapterOrder }}章</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">提交时间：</span>
+          <span class="value">{{ formatTime(currentChapterDetail.createTime) }}</span>
+        </div>
+        <el-divider />
+        <div class="detail-item">
+          <span class="label">章节内容：</span>
+          <div class="chapter-content-preview">
+            {{ currentChapterDetail.content || '暂无内容' }}
+          </div>
+        </div>
+        <div class="reject-section">
+          <el-divider />
+          <el-form-item label="拒绝理由（审核不通过时必填）">
+            <el-input
+              v-model="rejectChapterForm.reason"
+              type="textarea"
+              :rows="3"
+              placeholder="请输入拒绝理由..."
+              maxlength="500"
+              show-word-limit
+            />
+          </el-form-item>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="showChapterDetailDialog = false">取消</el-button>
+        <el-button type="danger" :loading="rejectChapterLoading" :disabled="!rejectChapterForm.reason" @click="submitRejectChapter">拒绝</el-button>
+        <el-button type="primary" @click="reviewChapterPass(currentChapterDetail)">通过</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showRefundDialogModal" title="订单退款" width="450px" class="modern-dialog">
+      <div class="refund-dialog-content" v-if="currentRefundOrder">
+        <div class="refund-order-info">
+          <div class="info-row">
+            <span class="label">订单编号：</span>
+            <span class="value">{{ currentRefundOrder.id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">用户：</span>
+            <span class="value">{{ currentRefundOrder.username }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">小说：</span>
+            <span class="value">{{ currentRefundOrder.novelTitle }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">退款金额：</span>
+            <span class="value amount">¥{{ currentRefundOrder.amount }}</span>
+          </div>
+        </div>
+        <el-divider />
+        <div class="refund-reason-section">
+          <p class="warning-text">退款操作将把金额返还给用户，请谨慎操作！</p>
+          <el-form :model="{}" label-position="top">
+            <el-form-item label="退款原因" required>
+              <el-select v-model="refundReason" placeholder="请选择退款原因" style="width: 100%">
+                <el-option label="重复购买" value="重复购买" />
+                <el-option label="误购买" value="误购买" />
+                <el-option label="小说内容问题" value="小说内容问题" />
+                <el-option label="其他" value="其他" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="详细说明" v-if="refundReason === '其他'">
+              <el-input
+                v-model="refundReason"
+                type="textarea"
+                :rows="3"
+                placeholder="请详细说明退款原因..."
+                maxlength="200"
+              />
+            </el-form-item>
+          </el-form>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="showRefundDialogModal = false">取消</el-button>
+        <el-button type="danger" :loading="refundLoading" @click="submitRefund">确认退款</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showAiConfigDialog" title="AI服务配置" width="600px" class="modern-dialog">
+      <el-form :model="aiConfigForm" label-position="top" class="ai-config-form">
+        <el-form-item label="服务提供商">
+          <el-select v-model="aiConfigForm.provider" placeholder="请选择AI服务提供商" style="width: 100%">
+            <el-option label="阿里通义千问 (Qwen)" value="qwen" />
+            <el-option label="DeepSeek" value="deepseek" />
+            <el-option label="OpenAI" value="openai" />
+            <el-option label="硅基流动 (SiliconFlow)" value="siliconflow" />
+            <el-option label="智谱 GLM" value="zhipu" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="API密钥">
+          <el-input v-model="aiConfigForm.apiKey" :placeholder="editingAiConfig ? '不修改请留空，将保留原密钥' : '请输入API密钥'" show-password />
+          <div v-if="editingAiConfig" class="form-tip">留空则保留原密钥，仅在需要更换时填写</div>
+        </el-form-item>
+        <el-form-item label="API地址（可选）">
+          <el-input v-model="aiConfigForm.apiUrl" placeholder="留空则使用默认值" />
+          <div class="form-tip">如使用代理或特殊接口，可在此处填写完整API地址</div>
+        </el-form-item>
+        <el-form-item label="模型名称">
+          <el-input v-model="aiConfigForm.model" placeholder="如 qwen-turbo、gpt-3.5-turbo" />
+          <div class="form-tip">不同提供商的默认模型：通义qwen-turbo、DeepSeek deepseek-chat、OpenAI gpt-3.5-turbo</div>
+        </el-form-item>
+        <el-form-item>
+          <el-checkbox v-model="aiConfigForm.isDefault">设为默认配置</el-checkbox>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showAiConfigDialog = false">取消</el-button>
+        <el-button type="primary" :loading="aiConfigLoading" @click="submitAiConfig">保存配置</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { 
+  User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor, 
+  Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled, 
+  Top, Minus, ArrowRight, Operation, EditPen 
+} from '@element-plus/icons-vue'
+import request from '@/utils/request'
+import { API } from '@/utils/request'
+import { useUserStore } from '@/stores/user'
+import AppLogo from '@/components/AppLogo.vue'
+
+const router = useRouter()
+const userStore = useUserStore()
+
+const showSuccess = (msg) => ElMessage.success({ message: msg, duration: 5000, showClose: false })
+const showError = (msg) => ElMessage.error({ message: msg, duration: 0, showClose: true })
+const showWarning = (msg) => ElMessage.warning({ message: msg, duration: 3000, showClose: true })
+
+const sidebarCollapsed = ref(false)
+const mobileMenuOpen = ref(false)
+const activeMenu = ref('dashboard')
+
+const menuItems = [
+  { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
+  { key: 'novels', label: '小说管理', icon: 'Notebook', badge: null },
+  { key: 'chapters', label: '章节审核', icon: 'Document', badge: null },
+  { key: 'users', label: '用户管理', icon: 'User', badge: null },
+  { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
+  { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
+  { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
+]
+
+const currentPageTitle = computed(() => {
+  const item = menuItems.find(m => m.key === activeMenu.value)
+  return item?.label || '仪表盘'
+})
+
+const currentDate = ref('')
+const currentTime = ref('')
+
+const showNotifications = ref(false)
+const notifications = ref([])
+const unreadCount = ref(0)
+const notificationsLoading = ref(false)
+
+const updateDateTime = () => {
+  const now = new Date()
+  currentDate.value = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })
+  currentTime.value = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
+const stats = ref({ totalUsers: 0, totalNovels: 0, pendingNovels: 0, totalIncome: 0, platformIncome: 0, authorIncome: 0 })
+const animatedStats = ref({ totalUsers: 0, totalNovels: 0, pendingNovels: 0, totalIncome: 0, platformIncome: 0, authorIncome: 0 })
+const recentOrders = ref([])
+
+const novels = ref([])
+const novelsTotal = ref(0)
+const novelsLoading = ref(false)
+const novelFilter = ref({ page: 1, status: null, category: null, keyword: '' })
+
+const users = ref([])
+const usersTotal = ref(0)
+const usersLoading = ref(false)
+const userFilter = ref({ page: 1, role: null, keyword: '' })
+
+const orders = ref([])
+const ordersTotal = ref(0)
+const ordersLoading = ref(false)
+const orderFilter = ref({ page: 1, keyword: '', status: null })
+const showRefundDialogModal = ref(false)
+const currentRefundOrder = ref(null)
+const refundReason = ref('')
+const refundLoading = ref(false)
+
+const pendingChapters = ref([])
+const chaptersTotal = ref(0)
+const chaptersLoading = ref(false)
+const chapterFilter = ref({ page: 1, keyword: '' })
+const currentChapterDetail = ref(null)
+const showChapterDetailDialog = ref(false)
+const rejectChapterForm = ref({ reason: '' })
+const rejectChapterLoading = ref(false)
+
+const authorApplies = ref([])
+const appliesTotal = ref(0)
+const appliesLoading = ref(false)
+const applyFilter = ref({ page: 1, status: null, keyword: '' })
+
+const showRejectApplyDialog = ref(false)
+const rejectLoading = ref(false)
+const rejectApplyForm = ref({ id: null, username: '', createTime: null, rejectReason: '' })
+
+const showApplyDetailDialog = ref(false)
+const currentApplyDetail = ref(null)
+
+const showNovelDetailDialog = ref(false)
+const currentNovelDetail = ref(null)
+const novelRejectReason = ref('')
+const novelRejectLoading = ref(false)
+
+const showRoleDialog = ref(false)
+const roleLoading = ref(false)
+const editRoleForm = ref({ userId: null, username: '', currentRole: 'USER', role: 'USER' })
+
+const aiConfigs = ref([])
+const aiConfigsLoading = ref(false)
+const showAiConfigDialog = ref(false)
+const aiConfigForm = ref({ id: null, provider: '', apiKey: '', apiUrl: '', model: '', isDefault: false })
+const aiConfigLoading = ref(false)
+const editingAiConfig = ref(false)
+
+const animateValue = (target, key, end, duration = 1000) => {
+  const start = target.value[key]
+  const range = end - start
+  const startTime = performance.now()
+  const animate = (currentTime) => {
+    const elapsed = currentTime - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    const easeProgress = 1 - Math.pow(1 - progress, 3)
+    target.value[key] = Math.floor(start + range * easeProgress)
+    if (progress < 1) requestAnimationFrame(animate)
+  }
+  requestAnimationFrame(animate)
+}
+
+const loadStats = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.stats.path
+    })
+    animateValue(animatedStats, 'totalUsers', res.data.totalUsers || 0)
+    animateValue(animatedStats, 'totalNovels', res.data.totalNovels || 0)
+    animateValue(animatedStats, 'pendingNovels', res.data.pendingNovels || 0)
+    animateValue(animatedStats, 'totalIncome', res.data.totalPurchase || 0)
+    animateValue(animatedStats, 'platformIncome', res.data.platformIncome || 0)
+    animateValue(animatedStats, 'authorIncome', res.data.authorIncome || 0)
+    recentOrders.value = res.data.recentOrders || []
+
+    const pendingNovelsItem = menuItems.find(m => m.key === 'novels')
+    if (pendingNovelsItem) pendingNovelsItem.badge = res.data.pendingNovels || null
+
+    const chaptersItem = menuItems.find(m => m.key === 'chapters')
+    if (chaptersItem) chaptersItem.badge = res.data.pendingChaptersCount || null
+
+    const authorAppliesItem = menuItems.find(m => m.key === 'authorApplies')
+    if (authorAppliesItem) authorAppliesItem.badge = res.data.pendingAuthorAppliesCount || null
+  } catch (error) {
+    console.error('加载统计失败', error)
+  }
+}
+
+const loadPendingCounts = async () => {
+  try {
+    const [chaptersRes, appliesRes] = await Promise.all([
+      request({ method: 'GET', url: API.admin.pendingChapters.path, params: { size: 1 } }),
+      request({ method: 'GET', url: API.admin.authorApplies.path, params: { status: 0, size: 1 } })
+    ])
+    const chaptersItem = menuItems.find(m => m.key === 'chapters')
+    if (chaptersItem) chaptersItem.badge = chaptersRes.data.total || null
+    const appliesItem = menuItems.find(m => m.key === 'authorApplies')
+    if (appliesItem) appliesItem.badge = appliesRes.data.total || null
+  } catch (error) {
+    console.error('加载待审核数量失败', error)
+  }
+}
+
+const loadNovels = async (resetPage = false) => { if (resetPage) { novelFilter.value.page = 1 }
+  novelsLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.novels.path,
+      params: { ...novelFilter.value, size: 10 }
+    })
+    novels.value = res.data.records || res.data
+    novelsTotal.value = res.data.total || 0
+  } catch (error) {
+    console.error('加载小说失败', error)
+  } finally {
+    novelsLoading.value = false
+  }
+}
+
+const loadUsers = async (resetPage = false) => { if (resetPage) { userFilter.value.page = 1 }
+  usersLoading.value = true
+  try {
+    const params = {
+      page: userFilter.value.page,
+      size: 10
+    }
+    if (userFilter.value.keyword) {
+      params.keyword = userFilter.value.keyword
+    }
+    if (userFilter.value.role) {
+      params.roleFilter = userFilter.value.role
+    }
+    const currentUserId = userStore.user?.id
+    const res = await request({
+      method: 'GET',
+      url: API.admin.users.path,
+      params
+    })
+    const userList = res.data.records || res.data
+    users.value = userList.map(u => ({
+      ...u,
+      isCurrentUser: u.id === currentUserId
+    }))
+    usersTotal.value = res.data.total || 0
+  } catch (error) {
+    console.error('加载用户失败', error)
+  } finally {
+    usersLoading.value = false
+  }
+}
+
+const loadOrders = async (resetPage = false) => {
+  if (resetPage) {
+    orderFilter.value.page = 1
+  }
+  ordersLoading.value = true
+  try {
+    const params = { page: orderFilter.value.page, size: 10 }
+    if (orderFilter.value.keyword) {
+      params.keyword = orderFilter.value.keyword
+    }
+    if (orderFilter.value.status !== null && orderFilter.value.status !== '') {
+      params.status = orderFilter.value.status
+    }
+    const res = await request({
+      method: 'GET',
+      url: API.admin.searchPurchases.path,
+      params
+    })
+    orders.value = res.data.records || res.data
+    ordersTotal.value = res.data.total || 0
+  } catch (error) {
+    console.error('加载订单失败', error)
+  } finally {
+    ordersLoading.value = false
+  }
+}
+
+const showRefundDialog = (order) => {
+  currentRefundOrder.value = order
+  refundReason.value = ''
+  showRefundDialogModal.value = true
+}
+
+const submitRefund = async () => {
+  if (!refundReason.value || refundReason.value.trim().length === 0) {
+    showWarning('请输入退款原因')
+    return
+  }
+  refundLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: API.admin.purchaseRefund(currentRefundOrder.value.id).path,
+      params: { reason: refundReason.value }
+    })
+    showSuccess('退款成功，金额已退回用户账户')
+    showRefundDialogModal.value = false
+    loadOrders()
+    loadStats()
+  } catch (error) {
+    showError('退款失败：' + (error.message || '未知错误'))
+  } finally {
+    refundLoading.value = false
+  }
+}
+
+const getOrderStatusType = (status) => {
+  switch (status) {
+    case 1: return 'success'
+    case 0: return 'warning'
+    case 2: return 'info'
+    case 3: return 'danger'
+    default: return 'info'
+  }
+}
+
+const getProviderName = (provider) => {
+  const names = {
+    qwen: '阿里通义',
+    deepseek: 'DeepSeek',
+    openai: 'OpenAI',
+    siliconflow: '硅基流动',
+    zhipu: '智谱GLM'
+  }
+  return names[provider] || provider
+}
+
+const loadAiConfigs = async () => {
+  aiConfigsLoading.value = true
+  try {
+    const res = await request({ method: 'GET', url: API.ai.config.path })
+    aiConfigs.value = res.data || []
+  } catch (error) {
+    ElMessage.error('加载AI配置失败')
+  } finally {
+    aiConfigsLoading.value = false
+  }
+}
+
+const openAddAiConfig = () => {
+  editingAiConfig.value = false
+  aiConfigForm.value = { id: null, provider: '', apiKey: '', apiUrl: '', model: '', isDefault: aiConfigs.value.length === 0 }
+  showAiConfigDialog.value = true
+}
+
+const editAiConfig = (row) => {
+  editingAiConfig.value = true
+  aiConfigForm.value = { ...row, apiKey: '', originalApiKey: row.apiKey, isDefault: row.isDefault === 1 }
+  showAiConfigDialog.value = true
+}
+
+const submitAiConfig = async () => {
+  if (!aiConfigForm.value.provider) {
+    ElMessage.warning('请选择服务提供商')
+    return
+  }
+  if (!aiConfigForm.value.apiKey && !aiConfigForm.value.originalApiKey) {
+    ElMessage.warning('请输入API密钥')
+    return
+  }
+  aiConfigLoading.value = true
+  try {
+    const data = {
+      provider: aiConfigForm.value.provider,
+      apiKey: aiConfigForm.value.apiKey || aiConfigForm.value.originalApiKey,
+      apiUrl: aiConfigForm.value.apiUrl || null,
+      model: aiConfigForm.value.model || null,
+      isDefault: aiConfigForm.value.isDefault ? 1 : 0,
+      status: 1
+    }
+    if (editingAiConfig.value) {
+      data.id = aiConfigForm.value.id
+      await request({ method: 'PUT', url: API.ai.configUpdate.path, data })
+      ElMessage.success('更新成功')
+    } else {
+      await request({ method: 'POST', url: API.ai.configSave.path, data })
+      ElMessage.success('添加成功')
+    }
+    showAiConfigDialog.value = false
+    loadAiConfigs()
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  } finally {
+    aiConfigLoading.value = false
+  }
+}
+
+const setAiDefault = async (row) => {
+  try {
+    await request({ method: 'POST', url: API.ai.configSetDefault(row.id).path })
+    ElMessage.success('已设为默认')
+    loadAiConfigs()
+  } catch (error) {
+    ElMessage.error('设置失败')
+  }
+}
+
+const deleteAiConfig = async (row) => {
+  try {
+    await await ElMessageBox.confirm('确定删除该配置吗？', '提示', { type: 'warning' })
+    await request({ method: 'DELETE', url: API.ai.configDelete(row.id).path })
+    ElMessage.success('删除成功')
+    loadAiConfigs()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error('删除失败')
+  }
+}
+
+const reviewNovel = async (novel, status) => {
+  try {
+    const reason = status === 2 ? await ElMessageBox.prompt('请输入拒绝原因', '拒绝审核', { inputPattern: /.+/, inputErrorMessage: '请输入拒绝原因' }) : null
+    await request({
+      method: 'POST',
+      url: API.admin.reviewNovel(novel.id).path,
+      data: { result: status, reason: reason?.value }
+    })
+    if (status === 1) {
+      ElMessage.success('审核通过')
+    } else {
+      ElMessage.error('已拒绝')
+    }
+    loadNovels()
+    loadStats()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const viewNovel = (novel) => {
+  currentNovelDetail.value = novel
+  novelRejectReason.value = ''
+  showNovelDetailDialog.value = true
+}
+
+const reviewNovelPass = async (novel) => {
+  try {
+    await ElMessageBox.confirm('确定通过该小说审核吗？', '确认操作', { type: 'warning' })
+    await request({
+      method: 'POST',
+      url: API.admin.reviewNovel(novel.id).path,
+      data: { result: 1 }
+    })
+    ElMessage.success('审核通过')
+    showNovelDetailDialog.value = false
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const showNovelRejectDialog = () => {
+  if (!novelRejectReason.value) {
+    ElMessage.warning('请输入拒绝理由')
+    return
+  }
+}
+
+const submitNovelReject = async () => {
+  if (!novelRejectReason.value) {
+    ElMessage.warning('请输入拒绝理由')
+    return
+  }
+  novelRejectLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: API.admin.reviewNovel(currentNovelDetail.value.id).path,
+      data: {
+        result: 2,
+        reason: novelRejectReason.value
+      }
+    })
+    ElMessage.error('已拒绝该小说')
+    showNovelDetailDialog.value = false
+    loadNovels()
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  } finally {
+    novelRejectLoading.value = false
+  }
+}
+
+const offlineNovel = async (novel) => {
+  try {
+    await ElMessageBox.confirm('确定下架该小说吗？下架后前台将无法阅读', '警告', { type: 'warning' })
+    await request({
+      method: 'PATCH',
+      url: API.admin.offlineNovel(novel.id).path
+    })
+    ElMessage.success('下架成功')
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const onlineNovel = async (novel) => {
+  try {
+    await ElMessageBox.confirm('确定重新上架该小说吗？', '提示', { type: 'info' })
+    await request({
+      method: 'PATCH',
+      url: API.admin.onlineNovel(novel.id).path
+    })
+    ElMessage.success('上架成功')
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const deleteNovel = async (novel) => {
+  try {
+    await ElMessageBox.confirm('确定删除该小说吗？删除后将无法恢复，相关章节、评论、收藏等数据也将被删除！', '警告', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteNovel(novel.id).path
+    })
+    ElMessage.success('删除成功')
+    loadNovels()
+    loadStats()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const editUserRole = (user) => {
+  editRoleForm.value.userId = user.id
+  editRoleForm.value.username = user.username
+  editRoleForm.value.currentRole = user.role
+  editRoleForm.value.role = user.role
+  showRoleDialog.value = true
+}
+
+const submitRoleChange = async () => {
+  roleLoading.value = true
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.admin.updateUserRole(editRoleForm.value.userId).path,
+      data: { role: editRoleForm.value.role }
+    })
+    ElMessage.success('修改成功')
+    showRoleDialog.value = false
+    loadUsers()
+  } catch (error) {
+    ElMessage.error(error.message || '修改失败')
+  } finally {
+    roleLoading.value = false
+  }
+}
+
+const handleUserStatusChange = async (user, newStatus) => {
+  const status = Number(newStatus)
+  const oldStatus = user.status
+  user.statusLoading = true
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.admin.updateUserStatus(user.id).path + `?status=${status}`
+    })
+    user.status = status
+    user.statusLoading = false
+    ElMessage.success(status === 1 ? '已启用该账号' : '已禁用该账号')
+  } catch (error) {
+    user.status = oldStatus
+    user.statusLoading = false
+    ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleNovelPageChange = (page) => { novelFilter.value.page = page; loadNovels() }
+const handleUserPageChange = (page) => { userFilter.value.page = page; loadUsers() }
+const handleOrderPageChange = (page) => { orderFilter.value.page = page; loadOrders() }
+const handleApplyPageChange = (page) => { applyFilter.value.page = page; loadAuthorApplies() }
+const handleChapterPageChange = (page) => { chapterFilter.value.page = page; loadPendingChapters() }
+
+const loadPendingChapters = async (resetPage = false) => { if (resetPage) { chapterFilter.value.page = 1 }
+  chaptersLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.pendingChapters.path,
+      params: { ...chapterFilter.value, size: 10 }
+    })
+    pendingChapters.value = res.data.records || res.data
+    chaptersTotal.value = res.data.total || 0
+  } catch (error) {
+    console.error('加载章节失败', error)
+  } finally {
+    chaptersLoading.value = false
+  }
+}
+
+const viewChapterDetail = (chapter) => {
+  currentChapterDetail.value = chapter
+  rejectChapterForm.value.reason = ''
+  showChapterDetailDialog.value = true
+}
+
+const reviewChapterPass = async (chapter) => {
+  try {
+    await ElMessageBox.confirm('确定通过该章节审核吗？', '确认操作', { type: 'warning' })
+    await request({
+      method: 'POST',
+      url: API.admin.reviewChapter(chapter.id).path,
+      data: { result: 1 }
+    })
+    ElMessage.success('审核通过')
+    showChapterDetailDialog.value = false
+    loadPendingChapters()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const submitRejectChapter = async () => {
+  if (!rejectChapterForm.value.reason) {
+    ElMessage.warning('请输入拒绝理由')
+    return
+  }
+  rejectChapterLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: API.admin.reviewChapter(currentChapterDetail.value.id).path,
+      data: {
+        result: 2,
+        reason: rejectChapterForm.value.reason
+      }
+    })
+    ElMessage.error('已拒绝该章节')
+    showChapterDetailDialog.value = false
+    loadPendingChapters()
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  } finally {
+    rejectChapterLoading.value = false
+  }
+}
+
+const loadAuthorApplies = async (resetPage = false) => { if (resetPage) { applyFilter.value.page = 1 }
+  appliesLoading.value = true
+  try {
+    const params = { page: applyFilter.value.page, size: 10 }
+    if (applyFilter.value.status !== null && applyFilter.value.status !== '') {
+      params.status = applyFilter.value.status
+    }
+    const res = await request({
+      method: 'GET',
+      url: API.admin.authorApplies.path,
+      params: params
+    })
+    authorApplies.value = res.data.records || res.data
+    appliesTotal.value = res.data.total || 0
+  } catch (error) {
+    console.error('加载作者申请失败', error)
+  } finally {
+    appliesLoading.value = false
+  }
+}
+
+const handleApproveApply = async (row, approved) => {
+  if (approved) {
+    try {
+      await ElMessageBox.confirm('确定通过该用户的作者申请吗？', '确认操作', { type: 'warning' })
+      await request({
+        method: 'POST',
+        url: API.admin.reviewApply(row.id).path,
+        params: { approved: true }
+      })
+      ElMessage.success('已通过申请')
+      loadAuthorApplies()
+    } catch (error) {
+      if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+    }
+  }
+}
+
+const showRejectDialog = (row) => {
+  rejectApplyForm.value = {
+    id: row.id,
+    username: row.username,
+    createTime: row.createTime,
+    rejectReason: ''
+  }
+  showRejectApplyDialog.value = true
+}
+
+const submitRejectApply = async () => {
+  if (!rejectApplyForm.value.rejectReason || rejectApplyForm.value.rejectReason.trim() === '') {
+    ElMessage.warning('请填写拒绝理由')
+    return
+  }
+  if (rejectApplyForm.value.rejectReason.length > 500) {
+    ElMessage.warning('拒绝理由不能超过500字')
+    return
+  }
+  rejectLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: `/admin/author-applies/${rejectApplyForm.value.id}/review`,
+      params: { approved: false, rejectReason: rejectApplyForm.value.rejectReason }
+    })
+    ElMessage.error('已拒绝申请')
+    showRejectApplyDialog.value = false
+    loadAuthorApplies()
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  } finally {
+    rejectLoading.value = false
+  }
+}
+
+const showApplyDetail = (row) => {
+  currentApplyDetail.value = row
+  showApplyDetailDialog.value = true
+}
+
+const getApplyStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[status] || 'info')
+
+const formatTime = (time) => {
+  if (!time) return '-'
+  return new Date(time).toLocaleString('zh-CN')
+}
+
+const handleLogout = () => {
+  userStore.logout()
+  ElMessage.success('已退出')
+  router.push('/admin/login')
+}
+
+const loadNotifications = async () => {
+  notificationsLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.notification.list.path,
+      params: { page: 1, size: 10 }
+    })
+    notifications.value = res.data.records || res.data || []
+  } catch (error) {
+    console.error('加载通知失败', error)
+  } finally {
+    notificationsLoading.value = false
+  }
+}
+
+const loadUnreadCount = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.notification.unreadCount.path
+    })
+    unreadCount.value = (res && res.data != null) ? (res.data.unreadCount ?? res.data ?? 0) : 0
+  } catch (error) {
+    console.error('获取未读数失败', error)
+    unreadCount.value = 0
+  }
+}
+
+const markAllAsRead = async () => {
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.notification.markAllRead.path
+    })
+    unreadCount.value = 0
+    loadNotifications()
+  } catch (error) {
+    console.error('标记已读失败', error)
+  }
+}
+
+const handleNotificationClick = async (item) => {
+  if (item.isRead === 0) {
+    try {
+      await request({
+        method: 'PATCH',
+        url: API.notification.markRead(item.id).path
+      })
+      item.isRead = 1
+      unreadCount.value = Math.max(0, unreadCount.value - 1)
+    } catch (error) {
+      console.error('标记已读失败', error)
+    }
+  }
+
+  showNotifications.value = false
+
+  const relatedType = item.relatedType || item.type
+
+  if (relatedType === 'AUTHOR_APPLY' || item.type === 'AUTHOR_APPLY' || item.type === 'AUTHOR_APPLICATION') {
+    activeMenu.value = 'authorApplies'
+  } else if (relatedType === 'NOVEL' || item.type === 'NOVEL' || item.type === 'NOVEL_REVIEW') {
+    activeMenu.value = 'novels'
+  } else if (relatedType === 'CHAPTER' || item.type === 'CHAPTER' || item.type === 'CHAPTER_REVIEW' || item.type === 'REVIEW') {
+    activeMenu.value = 'chapters'
+  } else if (item.type === 'SYSTEM' || item.type === 'INCOME' || item.type === 'COMMENT') {
+  }
+}
+
+const getStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger', 3: 'info' }[status] || 'info')
+const getStatusText = (status) => ({ 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已下架' }[status] || '未知')
+const getRoleType = (role) => ({ 'USER': 'primary', 'AUTHOR': 'warning', 'ADMIN': 'danger' }[role] || 'primary')
+const getRoleText = (role) => ({ 'USER': '普通用户', 'AUTHOR': '作者', 'ADMIN': '管理员' }[role] || '未知')
+
+const getCoverUrl = (cover) => {
+  if (!cover) return '/default-cover.svg'
+  if (cover.startsWith('http')) return cover
+  return '/default-cover.svg'
+}
+
+const handleImageError = (e) => { e.target.src = '/default-cover.svg' }
+
+watch(activeMenu, (val) => {
+  if (val === 'novels') loadNovels()
+  else if (val === 'users') loadUsers()
+  else if (val === 'orders') loadOrders()
+  else if (val === 'authorApplies') loadAuthorApplies()
+  else if (val === 'chapters') loadPendingChapters()
+  else if (val === 'aiConfig') loadAiConfigs()
+})
+
+let timeInterval = null
+
+onMounted(() => {
+  loadStats()
+  loadPendingCounts()
+  loadUnreadCount()
+  updateDateTime()
+  timeInterval = setInterval(updateDateTime, 1000)
+})
+
+watch(showNotifications, (val) => {
+  if (val) loadNotifications()
+})
+
+onUnmounted(() => {
+  if (timeInterval) clearInterval(timeInterval)
+})
+</script>
+
+<style scoped>
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-primary);
+}
+
+.sidebar {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  transition: width var(--transition-normal);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+}
+
+.sidebar.collapsed {
+  width: 80px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.brand:hover {
+  transform: scale(1.02);
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.brand-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+}
+
+.admin-badge {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.collapse-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.collapse-btn:hover {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.nav-section-title {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-fast);
+  margin-bottom: 4px;
+  position: relative;
+}
+
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  box-shadow: var(--shadow-glow);
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: white;
+  border-radius: 0 2px 2px 0;
+}
+
+.nav-item-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-item-text {
+  flex: 1;
+}
+
+.nav-badge :deep(.el-badge__content) {
+  background: var(--danger-color);
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-tertiary);
+  border-radius: var(--border-radius);
+  margin-bottom: 12px;
+  transition: all var(--transition-fast);
+}
+
+.user-card:hover {
+  background: var(--bg-hover);
+}
+
+.user-card.compact {
+  justify-content: center;
+  padding: 8px;
+}
+
+.user-avatar-wrapper {
+  position: relative;
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+}
+
+.avatar-status {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  background: var(--success-color);
+  border: 2px solid var(--bg-tertiary);
+  border-radius: 50%;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.username {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+}
+
+.role {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.logout-btn:hover {
+  border-color: var(--danger-color);
+  color: var(--danger-color);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.main-area {
+  flex: 1;
+  margin-left: 280px;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left var(--transition-normal);
+}
+
+.sidebar.collapsed + .main-area {
+  margin-left: 80px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 32px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobile-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.mobile-menu-btn:hover {
+  background: var(--bg-hover);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.breadcrumb-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius-sm);
+}
+
+.separator {
+  color: var(--border-color);
+}
+
+.breadcrumb .current {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  padding: 8px 12px;
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+}
+
+.topbar-btn:hover {
+  color: var(--primary-color);
+  background: var(--bg-hover);
+}
+
+.topbar-btn.icon-btn {
+  padding: 8px;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-color);
+}
+
+.notification-badge :deep(.el-badge__content) {
+  background: var(--danger-color);
+}
+
+.notification-panel {
+  max-height: 400px;
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notification-header .title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.notification-list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 340px;
+}
+
+.empty-notification {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notification-item:hover {
+  background: var(--bg-hover);
+}
+
+.notification-item.unread {
+  background: rgba(255, 77, 79, 0.05);
+}
+
+.notification-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-title {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.notification-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notification-time {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.datetime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+}
+
+.datetime .time {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.datetime .date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.content-wrapper {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+}
+
+.welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px 40px;
+  border-radius: var(--border-radius-xl);
+  border: 1px solid var(--border-color);
+  margin-bottom: 32px;
+  background: linear-gradient(135deg, var(--primary-100), transparent);
+  position: relative;
+  overflow: hidden;
+}
+
+.banner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-full);
+  margin-bottom: 16px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--success-color);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.banner-content h1 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: 8px;
+}
+
+.banner-content p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.banner-illustration {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.illustration-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-radius: 50%;
+  opacity: 0.15;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.illustration-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 56px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--color-ink-light);
+  background: linear-gradient(135deg, var(--color-ink-light), var(--color-ink));
+  transition: all var(--transition-normal);
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card .stat-value,
+.stat-card .stat-label,
+.stat-card .stat-footer,
+.stat-card .action-link {
+  color: white;
+}
+
+.stat-card .stat-trend {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.stat-card .stat-icon {
+  background: rgba(255, 255, 255, 0.25);
+  color: white;
+}
+
+.stat-card .action-link:hover {
+  color: var(--color-paper);
+}
+
+.stat-card.highlight {
+  background: linear-gradient(135deg, var(--color-ink), var(--color-ink-dark));
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-glow);
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius);
+  font-size: 24px;
+}
+
+.stat-icon.users { background: var(--primary-100); color: var(--primary-color); }
+.stat-icon.novels { background: rgba(16, 185, 129, 0.15); color: var(--success-color); }
+.stat-icon.income { background: rgba(236, 72, 153, 0.15); color: var(--secondary-color); }
+
+.stat-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: var(--border-radius-full);
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.stat-trend.up {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success-color);
+}
+
+.stat-trend.neutral {
+  background: var(--bg-tertiary);
+}
+
+.stat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.stat-value {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-extrabold);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.stat-footer {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.action-link {
+  color: white;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: opacity var(--transition-fast);
+}
+
+.action-link:hover {
+  opacity: 0.8;
+}
+
+.dashboard-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.recent-section,
+.quick-actions {
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-100);
+  color: var(--primary-color);
+  border-radius: var(--border-radius);
+  font-size: 18px;
+}
+
+.section-header h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.view-all-btn {
+  gap: 4px;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+}
+
+.order-item:hover {
+  background: var(--bg-hover);
+}
+
+.order-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-avatar {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  font-weight: var(--font-weight-bold);
+}
+
+.user-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-detail .name {
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+}
+
+.user-detail .novel {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.order-info {
+  text-align: right;
+}
+
+.order-amount {
+  font-weight: var(--font-weight-semibold);
+  color: var(--success-color);
+  font-size: var(--font-size-sm);
+}
+
+.order-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.action-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-color);
+  transform: translateY(-2px);
+}
+
+.action-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius);
+  font-size: 24px;
+}
+
+.action-icon.novels { background: var(--primary-100); color: var(--primary-color); }
+.action-icon.users { background: rgba(16, 185, 129, 0.15); color: var(--success-color); }
+.action-icon.orders { background: rgba(236, 72, 153, 0.15); color: var(--secondary-color); }
+.action-icon.site { background: rgba(245, 158, 11, 0.15); color: var(--warning-color); }
+
+.action-item span {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-title-section h2 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: 8px;
+}
+
+.page-title-section p {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  margin-bottom: 24px;
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+  gap: 16px;
+}
+
+.filter-left {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-select {
+  width: 160px;
+}
+
+.filter-input {
+  width: 280px;
+}
+
+.search-btn {
+  flex-shrink: 0;
+  gap: 6px;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.refund-dialog-content {
+  padding: 8px 0;
+}
+
+.refund-order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.info-row .label {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  min-width: 70px;
+}
+
+.info-row .value {
+  font-weight: var(--font-weight-medium);
+}
+
+.info-row .amount {
+  color: var(--success-color);
+  font-weight: var(--font-weight-semibold);
+}
+
+.warning-text {
+  color: var(--danger-color);
+  font-size: var(--font-size-sm);
+  margin-bottom: 16px;
+  padding: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: var(--border-radius);
+}
+
+.table-container {
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+}
+
+.modern-table :deep(.el-table__header-wrapper) {
+  background: var(--bg-secondary);
+}
+
+.modern-table :deep(.el-table__header th) {
+  background: transparent;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.modern-table :deep(.el-table__body tr:hover > td) {
+  background: var(--bg-hover);
+}
+
+.novel-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.novel-cover {
+  width: 48px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--border-radius-sm);
+}
+
+.novel-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.novel-title {
+  font-weight: var(--font-weight-medium);
+}
+
+.novel-author {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.category-tag {
+  background: var(--primary-100);
+  color: var(--primary-color);
+  border: none;
+}
+
+.price.free {
+  color: var(--success-color);
+  font-weight: var(--font-weight-medium);
+}
+
+.status-tag {
+  border-radius: var(--border-radius-full);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  border-radius: var(--border-radius-sm);
+}
+
+.action-btn.approve {
+  background: linear-gradient(135deg, var(--success-color), var(--success-dark));
+  border: none;
+}
+
+.action-btn.reject {
+  background: linear-gradient(135deg, var(--danger-color), var(--danger-dark));
+  border: none;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-cell .user-avatar {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  font-weight: var(--font-weight-bold);
+}
+
+.user-cell .user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.user-cell .username {
+  font-weight: var(--font-weight-medium);
+}
+
+.user-cell .email {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.balance {
+  font-weight: var(--font-weight-medium);
+  color: var(--accent-color);
+}
+
+.role-tag {
+  border-radius: var(--border-radius-full);
+}
+
+.amount {
+  font-weight: var(--font-weight-semibold);
+  color: var(--success-color);
+}
+
+.pagination-wrapper {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modern-dialog :deep(.el-dialog) {
+  border-radius: var(--border-radius-xl);
+}
+
+.reject-dialog-content,
+.apply-detail-content {
+  padding: 8px 0;
+}
+
+.apply-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  margin-bottom: 20px;
+}
+
+.apply-preview .user-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.apply-preview .username {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+}
+
+.apply-time {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.detail-item {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.detail-item .label {
+  width: 80px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.detail-item .value {
+  flex: 1;
+  font-size: var(--font-size-sm);
+}
+
+.reason-content {
+  flex: 1;
+  margin: 0;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
+.reason-content.reject {
+  background: rgba(245, 108, 108, 0.1);
+  color: var(--danger-color);
+}
+
+.novel-detail-header {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+}
+
+.novel-cover-large {
+  width: 120px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: var(--border-radius);
+}
+
+.novel-info-large {
+  flex: 1;
+}
+
+.novel-info-large h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.novel-info-large .author-name {
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.novel-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.novel-meta .price {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.novel-stats {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.chapter-content-preview {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.reject-section {
+  margin-top: 16px;
+}
+
+.audit-tip {
+  margin-bottom: 16px;
+}
+
+.chapter-audit-tip {
+  margin-bottom: 0;
+}
+
+.reason-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  max-width: 250px;
+}
+
+.role-dialog-content {
+  padding: 8px 0;
+}
+
+.user-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  margin-bottom: 20px;
+}
+
+.preview-avatar {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  font-weight: var(--font-weight-bold);
+}
+
+.user-preview .user-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-preview .username {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+}
+
+.current-role {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.role-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.role-radio {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  margin: 0;
+  transition: all var(--transition-fast);
+}
+
+.role-radio:hover {
+  background: var(--bg-hover);
+}
+
+.role-radio :deep(.el-radio__input.is-checked + .el-radio__label) {
+  color: var(--primary-color);
+}
+
+.role-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.role-name {
+  font-weight: var(--font-weight-medium);
+}
+
+.role-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: opacity var(--transition-fast);
+}
+
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+.page-fade-enter-active, .page-fade-leave-active {
+  transition: all var(--transition-normal);
+}
+
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (max-width: 1400px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1200px) {
+  .dashboard-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  
+  .sidebar.collapsed {
+    transform: translateX(-100%);
+  }
+  
+  .main-area {
+    margin-left: 0;
+  }
+  
+  .sidebar.collapsed + .main-area {
+    margin-left: 0;
+  }
+  
+  .mobile-menu-btn {
+    display: flex;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 12px 20px;
+  }
+  
+  .content-wrapper {
+    padding: 20px;
+  }
+  
+  .filter-bar {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .filter-left {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    z-index: 200;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .sidebar.mobile-open {
+    transform: translateY(0);
+    height: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  
+  .sidebar-header {
+    padding: 12px 16px;
+  }
+  
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .brand-name {
+    font-size: 16px;
+  }
+  
+  .collapse-btn {
+    display: none;
+  }
+  
+  .sidebar-nav {
+    padding: 12px;
+  }
+  
+  .nav-section-title {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+  
+  .nav-item {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  
+  .nav-item .el-icon {
+    font-size: 18px;
+  }
+  
+  .main-area {
+    margin-left: 0;
+    margin-top: 0;
+    padding-top: 56px;
+  }
+  
+  .topbar {
+    padding: 10px 12px;
+    height: 56px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+  }
+  
+  .mobile-menu-btn {
+    display: flex;
+    width: 36px;
+    height: 36px;
+  }
+  
+  .topbar-title {
+    font-size: 15px;
+  }
+  
+  .topbar-actions .user-name {
+    display: none;
+  }
+  
+  .content-wrapper {
+    padding: 12px;
+  }
+  
+  .page-title {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  
+  .stat-card {
+    padding: 14px;
+  }
+  
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+  
+  .stat-value {
+    font-size: 20px;
+  }
+  
+  .stat-label {
+    font-size: 11px;
+  }
+  
+  .dashboard-row {
+    gap: 12px;
+  }
+  
+  .chart-card {
+    padding: 14px;
+  }
+  
+  .chart-card h3 {
+    font-size: 14px;
+  }
+  
+  .filter-bar {
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px;
+  }
+  
+  .filter-left {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+  }
+  
+  .filter-left .el-input,
+  .filter-left .el-select {
+    width: 100%;
+  }
+  
+  .filter-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .data-table {
+    font-size: 12px;
+  }
+  
+  .data-table :deep(.el-table__header th) {
+    padding: 8px 0;
+    font-size: 12px;
+  }
+  
+  .data-table :deep(.el-table__body td) {
+    padding: 10px 0;
+  }
+  
+  .data-table :deep(.cell) {
+    padding: 0 8px;
+  }
+  
+  .pagination-wrapper {
+    padding: 12px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .pagination-wrapper .el-pagination {
+    justify-content: center;
+  }
+  
+  .modern-dialog {
+    width: 95% !important;
+    max-width: 95% !important;
+    margin: 5vh auto !important;
+  }
+  
+  .modern-dialog .el-dialog__body {
+    padding: 16px;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  
+  .apply-detail-content {
+    padding: 0;
+  }
+  
+  .detail-item {
+    padding: 10px 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .detail-item .label {
+    font-size: 12px;
+  }
+  
+  .detail-item .value {
+    font-size: 13px;
+  }
+  
+  .novel-detail-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .novel-detail-cover {
+    width: 100px;
+    height: 140px;
+    margin: 0 auto;
+  }
+  
+  .chapter-content-preview {
+    max-height: 200px;
+    font-size: 13px;
+  }
+  
+  .reject-section {
+    padding: 12px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stat-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  
+  .filter-right .el-button {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  
+  .data-table :deep(.el-button) {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  
+  .modern-dialog .el-dialog__footer {
+    padding: 12px;
+  }
+  
+  .modern-dialog .el-dialog__footer .el-button {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 150;
+}
+
+@media (max-width: 767px) {
+  .sidebar-overlay.show {
+    display: block;
+  }
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-indicator {
+  min-width: 42px;
+  text-align: center;
+}
+</style>
+
+
+
+
+

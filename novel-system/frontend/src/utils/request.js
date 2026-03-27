@@ -1,0 +1,314 @@
+﻿import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import router from '@/router'
+import { useUserStore } from '@/stores/user'
+
+const PUBLIC_PATHS = [
+  '/home',
+  '/search',
+  '/hot',
+  '/new',
+  '/novel',
+  '/chapter',
+  '/login',
+  '/register'
+]
+
+const isPublicPath = () => {
+  const currentPath = window.location.pathname
+  return PUBLIC_PATHS.some(path => currentPath.startsWith(path))
+}
+
+const DEFAULT_CACHE_TIME = 5 * 60 * 1000
+
+const cacheManager = {
+  cache: new Map(),
+
+  get(key) {
+    const item = this.cache.get(key)
+    if (!item) return null
+    if (Date.now() > item.expireTime) {
+      this.cache.delete(key)
+      return null
+    }
+    return item.data
+  },
+
+  set(key, data, ttl = DEFAULT_CACHE_TIME) {
+    this.cache.set(key, {
+      data,
+      expireTime: Date.now() + ttl
+    })
+  },
+
+  delete(key) {
+    this.cache.delete(key)
+  },
+
+  clear() {
+    this.cache.clear()
+  }
+}
+
+const requestQueue = new Map()
+
+const API = {
+  auth: {
+    login: { method: 'POST', path: '/users/login' },
+    register: { method: 'POST', path: '/users/register' },
+    currentUser: { method: 'GET', path: '/users/me' },
+    updatePassword: { method: 'PUT', path: '/users/password' }
+  },
+  novels: {
+    list: { method: 'GET', path: '/novels' },
+    detail: (id) => ({ method: 'GET', path: `/novels/${id}` }),
+    hot: { method: 'GET', path: '/novels/hot' },
+    new: { method: 'GET', path: '/novels/new' },
+    recent: { method: 'GET', path: '/novels/recent' },
+    chapters: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
+    chapterContent: (novelId, chapterId) => ({ method: 'GET', path: `/novels/${novelId}/chapters/${chapterId}` }),
+    comments: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/comments` }),
+    addComment: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/comments` }),
+    deleteComment: (novelId, commentId) => ({ method: 'DELETE', path: `/novels/${novelId}/comments/${commentId}` }),
+    likeComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/like` }),
+    rating: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/rating` }),
+    rate: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/rating` })
+  },
+  reader: {
+    hot: { method: 'GET', path: '/novels/hot' },
+    new: { method: 'GET', path: '/novels/new' },
+    recent: { method: 'GET', path: '/novels/recent' },
+    search: { method: 'GET', path: '/search' },
+    saveHistory: { method: 'POST', path: '/users/me/history' }
+  },
+  chapters: {
+    list: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
+    content: (novelId, id) => ({ method: 'GET', path: `/novels/${novelId}/chapters/${id}` })
+  },
+  wallet: {
+    recharge: { method: 'POST', path: '/users/me/wallet/recharge' },
+    balance: { method: 'GET', path: '/users/me/wallet/balance' },
+    rechargeHistory: { method: 'GET', path: '/users/me/wallet/recharges' }
+  },
+  purchases: {
+    create: { method: 'POST', path: '/users/me/purchases' },
+    list: { method: 'GET', path: '/users/me/purchases' },
+    history: { method: 'GET', path: '/users/me/purchases/history' }
+  },
+  favorites: {
+    add: (novelId) => ({ method: 'POST', path: `/users/me/favorites/${novelId}` }),
+    remove: (novelId) => ({ method: 'DELETE', path: `/users/me/favorites/${novelId}` }),
+    check: (novelId) => ({ method: 'GET', path: `/users/me/favorites/${novelId}/status` }),
+    list: { method: 'GET', path: '/users/me/favorites' }
+  },
+  subscriptions: { method: 'GET', path: '/users/me/subscriptions' },
+  notification: {
+    list: { method: 'GET', path: '/users/me/notifications' },
+    unreadCount: { method: 'GET', path: '/users/me/notifications/unread-count' },
+    markRead: (id) => ({ method: 'PATCH', path: `/users/me/notifications/${id}/read` }),
+    markAllRead: { method: 'PATCH', path: '/users/me/notifications/read-all' },
+    delete: (id) => ({ method: 'DELETE', path: `/users/me/notifications/${id}` })
+  },
+  similar: (id) => ({ method: 'GET', path: `/novels/${id}/similar` }),
+  upload: {
+    cover: { method: 'POST', path: '/upload/cover' },
+    avatar: { method: 'POST', path: '/upload/avatar' }
+  },
+  author: {
+    apply: { method: 'POST', path: '/authors/apply' },
+    applyStatus: { method: 'GET', path: '/authors/apply/status' },
+    novels: { method: 'GET', path: '/authors/novels' },
+    novelDetail: (id) => ({ method: 'GET', path: `/authors/novels/${id}` }),
+    createNovel: { method: 'POST', path: '/authors/novels' },
+    updateNovel: (id) => ({ method: 'PUT', path: `/authors/novels/${id}` }),
+    deleteNovel: (id) => ({ method: 'DELETE', path: `/authors/novels/${id}` }),
+    chapters: (novelId) => ({ method: 'GET', path: `/authors/novels/${novelId}/chapters` }),
+    chapterDetail: (id) => ({ method: 'GET', path: `/authors/chapters/${id}` }),
+    createChapter: (novelId) => ({ method: 'POST', path: `/authors/novels/${novelId}/chapters` }),
+    updateChapter: (id) => ({ method: 'PUT', path: `/authors/chapters/${id}` }),
+    deleteChapter: (id) => ({ method: 'DELETE', path: `/authors/chapters/${id}` }),
+    chapterOrder: (novelId) => ({ method: 'PUT', path: `/authors/novels/${novelId}/chapters/order` }),
+    stats: { method: 'GET', path: '/authors/stats' }
+  },
+  admin: {
+    login: { method: 'POST', path: '/admin/login' },
+    stats: { method: 'GET', path: '/admin/stats' },
+    pendingNovels: { method: 'GET', path: '/admin/reviews/novels' },
+    pendingChapters: { method: 'GET', path: '/admin/reviews/chapters' },
+    reviewNovel: (id) => ({ method: 'POST', path: `/admin/reviews/novels/${id}` }),
+    reviewChapter: (id) => ({ method: 'POST', path: `/admin/reviews/chapters/${id}` }),
+    users: { method: 'GET', path: '/admin/users' },
+    updateUserStatus: (id) => ({ method: 'PATCH', path: `/admin/users/${id}/status` }),
+    updateUserRole: (id) => ({ method: 'PATCH', path: `/admin/users/${id}/role` }),
+    novels: { method: 'GET', path: '/admin/novels' },
+    offlineNovel: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/offline` }),
+    onlineNovel: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/online` }),
+    deleteNovel: (id) => ({ method: 'DELETE', path: `/admin/novels/${id}` }),
+    approveAuthor: (userId) => ({ method: 'POST', path: `/admin/author-applies/${userId}/approve` }),
+    authorApplies: { method: 'GET', path: '/admin/author-applies' },
+    reviewApply: (id) => ({ method: 'POST', path: `/admin/author-applies/${id}/review` }),
+    recharges: { method: 'GET', path: '/admin/recharges' },
+    deleteRecharge: (id) => ({ method: 'DELETE', path: `/admin/recharges/${id}` }),
+    reviews: { method: 'GET', path: '/admin/reviews' },
+    purchases: { method: 'GET', path: '/admin/purchases' },
+    searchPurchases: { method: 'GET', path: '/admin/purchases/search' },
+    purchaseRefund: (id) => ({ method: 'POST', path: `/admin/purchases/${id}/refund` }),
+    withdrawals: { method: 'GET', path: '/admin/withdrawals' },
+    approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` })
+  },
+  ai: {
+    expand: { method: 'POST', path: '/ai/expand' },
+    config: { method: 'GET', path: '/ai/config' },
+    configDefault: { method: 'GET', path: '/ai/config/default' },
+    configSave: { method: 'POST', path: '/ai/config' },
+    configUpdate: { method: 'PUT', path: '/ai/config' },
+    configDelete: (id) => ({ method: 'DELETE', path: `/ai/config/${id}` }),
+    configSetDefault: (id) => ({ method: 'POST', path: `/ai/config/default/${id}` })
+  }
+}
+
+const request = axios.create({
+  baseURL: '/api',
+  timeout: 15000,
+  headers: {
+    'Content-Type': 'application/json;charset=UTF-8'
+  }
+})
+
+request.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    config._isGetRequest = config.method === 'GET' || config.method === 'get'
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+const SILENT_ERROR_CODES = [404, 409, 410, 422]
+
+request.interceptors.response.use(
+  (response) => {
+    const res = response.data
+    const isGetRequest = response.config._isGetRequest
+    if (res.code === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      if (!isPublicPath()) {
+        router.push('/login')
+      }
+      return Promise.reject(new Error(res.message || '登录已过期'))
+    }
+    if (res.code !== 200 && res.code !== 0 && res.code !== 201 && res.code !== 204) {
+      if (!isGetRequest || !SILENT_ERROR_CODES.includes(res.code)) {
+        ElMessage.error(res.message || '请求失败')
+      }
+      return Promise.reject(new Error(res.message || '请求失败'))
+    }
+    return res
+  },
+  (error) => {
+    const isGetRequest = error.config?._isGetRequest
+    if (error.response) {
+      if (error.response.status === 401) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        if (!isPublicPath()) {
+          router.push('/login')
+        }
+      } else if (error.response.status === 403) {
+        ElMessage.error('没有权限访问')
+      } else if (error.response.status >= 500) {
+        ElMessage.error('服务器错误，请稍后再试')
+      } else if (error.response.status === 404 && !isGetRequest) {
+        ElMessage.error('请求的资源不存在')
+      }
+    } else if (error.request) {
+      ElMessage.error('网络错误，请检查您的网络连接')
+    } else {
+      if (!isGetRequest) {
+        ElMessage.error(error.message || '请求失败')
+      }
+    }
+    return Promise.reject(error)
+  }
+)
+
+const requestWithCache = async (method, url, config = {}) => {
+  const { useCache = false, cacheTime = DEFAULT_CACHE_TIME, ...rest } = config
+  const cacheKey = useCache ? `${method}:${url}:${JSON.stringify(rest.params || rest.data || {})}` : null
+
+  if (useCache && method === 'GET' && cacheKey) {
+    const cachedData = cacheManager.get(cacheKey)
+    if (cachedData) {
+      return cachedData
+    }
+  }
+
+  const response = await request({ method, url, ...rest })
+
+  if (useCache && cacheKey && response.code === 200) {
+    cacheManager.set(cacheKey, response, cacheTime)
+  }
+
+  return response
+}
+
+export { API, request, requestWithCache, cacheManager }
+
+export const formatNumber = (num) => {
+  if (!num) return '0'
+  if (num >= 10000) {
+    return (num / 10000).toFixed(1) + '万'
+  }
+  return num.toString()
+}
+
+export const formatTime = (time) => {
+  if (!time) return ''
+  const date = new Date(time)
+  const now = new Date()
+  const diff = now - date
+
+  if (diff < 60000) return '刚刚'
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`
+  if (diff < 604800000) return `${Math.floor(diff / 86400000)}天前`
+
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+export const vLazy = {
+  mounted(el, binding) {
+    const defaultSrc = el.src
+    el.src = ''
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            el.src = binding.value || defaultSrc
+            observer.unobserve(el)
+          }
+        })
+      },
+      { rootMargin: '50px' }
+    )
+
+    el._lazyObserver = observer
+    observer.observe(el)
+  },
+
+  unmounted(el) {
+    if (el._lazyObserver) {
+      el._lazyObserver.disconnect()
+      delete el._lazyObserver
+    }
+  }
+}
+
+export default request

@@ -1,0 +1,171 @@
+package com.novel.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.Constants;
+import com.novel.common.PageResult;
+import com.novel.common.enums.ErrorCode;
+import com.novel.common.enums.StatusEnum;
+import com.novel.entity.Chapter;
+import com.novel.entity.Novel;
+import com.novel.entity.Purchase;
+import com.novel.entity.User;
+import com.novel.exception.BizException;
+import com.novel.mapper.ChapterMapper;
+import com.novel.mapper.NovelMapper;
+import com.novel.mapper.PurchaseMapper;
+import com.novel.mapper.SubscriptionMapper;
+import com.novel.mapper.UserMapper;
+import com.novel.service.NovelService;
+import com.novel.vo.ChapterVO;
+import com.novel.vo.NovelDetailVO;
+import com.novel.vo.NovelVO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class NovelServiceImpl implements NovelService {
+
+    @Autowired
+    private NovelMapper novelMapper;
+
+    @Autowired
+    private ChapterMapper chapterMapper;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Autowired
+    private PurchaseMapper purchaseMapper;
+
+    @Autowired(required = false)
+    private com.novel.mapper.SubscriptionMapper subscriptionMapper;
+
+    @Override
+    public PageResult<NovelVO> getNovelList(Integer page, Integer size, String category, Long userId) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        if (category != null && !category.isEmpty()) {
+            wrapper.eq(Novel::getCategory, category);
+        }
+        wrapper.orderByDesc(Novel::getCreateTime);
+
+        Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<NovelVO> records = pageResult.getRecords().stream()
+                .map(novel -> toNovelVO(novel, userId))
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    public NovelVO getNovelById(Long id) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(4005, "小说不存在");
+        }
+        return toNovelVO(novel, null);
+    }
+
+    @Override
+    public NovelDetailVO getNovelDetail(Long id, Long userId) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(4005, "小说不存在");
+        }
+        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+            throw new BizException(ErrorCode.NOVEL_OFFLINE);
+        }
+
+        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+        chapterWrapper.eq(Chapter::getNovelId, id);
+        chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+        chapterWrapper.orderByAsc(Chapter::getChapterOrder);
+        List<Chapter> chapters = chapterMapper.selectList(chapterWrapper);
+
+        boolean isPurchased = novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0 ||
+                (userId != null && hasPurchased(userId, id));
+
+        boolean isSubscribed = false;
+        long subscribeCount = 0;
+        if (subscriptionMapper != null) {
+            try {
+                LambdaQueryWrapper<com.novel.entity.Subscription> subWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
+                subWrapper.eq(com.novel.entity.Subscription::getNovelId, id);
+                subscribeCount = subscriptionMapper.selectCount(subWrapper);
+                if (userId != null) {
+                    LambdaQueryWrapper<com.novel.entity.Subscription> mySubWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
+                    mySubWrapper.eq(com.novel.entity.Subscription::getUserId, userId)
+                            .eq(com.novel.entity.Subscription::getNovelId, id);
+                    isSubscribed = subscriptionMapper.selectCount(mySubWrapper) > 0;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        return NovelDetailVO.builder()
+                .id(novel.getId())
+                .title(novel.getTitle())
+                .cover(novel.getCover())
+                .category(novel.getCategory())
+                .intro(novel.getIntro())
+                .authorId(novel.getAuthorId())
+                .authorName(novel.getAuthorName() != null ? novel.getAuthorName() : "")
+                .price(novel.getPrice())
+                .status(novel.getStatus())
+                .readCount(novel.getReadCount())
+                .rating(novel.getRating())
+                .ratingCount(novel.getRatingCount())
+                .chapters(chapters.stream().map(this::toChapterVO).collect(Collectors.toList()))
+                .isPurchased(isPurchased)
+                .isSubscribed(isSubscribed)
+                .subscribeCount((int) subscribeCount)
+                .build();
+    }
+
+    private boolean hasPurchased(Long userId, Long novelId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        return purchaseMapper.selectCount(wrapper) > 0;
+    }
+
+    private NovelVO toNovelVO(Novel novel, Long userId) {
+        if (novel == null) {
+            return null;
+        }
+        return NovelVO.builder()
+                .id(novel.getId())
+                .title(novel.getTitle())
+                .cover(novel.getCover())
+                .category(novel.getCategory())
+                .intro(novel.getIntro())
+                .authorId(novel.getAuthorId())
+                .authorName(novel.getAuthorName() != null ? novel.getAuthorName() : "")
+                .price(novel.getPrice())
+                .status(novel.getStatus())
+                .readCount(novel.getReadCount())
+                .createTime(novel.getCreateTime())
+                .updateTime(novel.getUpdateTime())
+                .reviewReason(novel.getReviewReason())
+                .build();
+    }
+
+    private ChapterVO toChapterVO(Chapter chapter) {
+        Novel novel = novelMapper.selectById(chapter.getNovelId());
+        return ChapterVO.builder()
+                .id(chapter.getId())
+                .novelId(chapter.getNovelId())
+                .novelTitle(novel != null ? novel.getTitle() : "")
+                .title(chapter.getTitle())
+                .chapterOrder(chapter.getChapterOrder())
+                .status(chapter.getStatus())
+                .build();
+    }
+}

@@ -1,0 +1,451 @@
+{
+  "description": "小说系统测试数据 - 包含基础数据、边界条件数据、异常场景数据",
+  "version": "1.0",
+  "author": "DBA Team",
+  "categories": ["玄幻", "都市", "科幻", "悬疑", "言情", "历史", "武侠", "奇幻", "轻小说", "现实主义"],
+  "novels": {
+    "basic_data": [
+      {
+        "id": 1001,
+        "title": "星辰变之逆天改命",
+        "cover": "/covers/xingchenbian.jpg",
+        "category": "玄幻",
+        "intro": "少年秦羽，天生无法修炼内功，却意外获得流星泪，从此踏上逆天改命之路，成就一代星辰至尊。这是一个关于成长、友情和坚持的玄幻故事。",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 88.00,
+        "status": 1,
+        "readCount": 156780,
+        "reviewReason": null,
+        "rating": 4.8,
+        "ratingCount": 3256,
+        "createTime": "2024-09-15T10:30:00",
+        "updateTime": "2025-03-20T14:22:00"
+      },
+      {
+        "id": 1002,
+        "title": "都市狂少",
+        "cover": "/covers/dushikuangshao.jpg",
+        "category": "都市",
+        "intro": "五年前，他被人陷害，背负着滔天骂名，被迫离开这座城市。五年后，他王者归来，曾经的仇人颤抖，曾经的遗憾弥补。都市生活从此不再平静。",
+        "authorId": 13,
+        "authorName": "writer02",
+        "price": 0.00,
+        "status": 1,
+        "readCount": 289456,
+        "reviewReason": null,
+        "rating": 4.5,
+        "ratingCount": 5632,
+        "createTime": "2024-08-20T08:15:00",
+        "updateTime": "2025-03-22T09:10:00"
+      },
+      {
+        "id": 1003,
+        "title": "三体：黑暗森林",
+        "cover": "/covers/santi.jpg",
+        "category": "科幻",
+        "intro": "地球文明与三体文明的首次接触拉开序幕。在宇宙的黑暗森林中，每个文明都是带枪的猎人。生存还是毁灭？这是个问题。",
+        "authorId": 14,
+        "authorName": "writer03",
+        "price": 66.00,
+        "status": 1,
+        "readCount": 198234,
+        "reviewReason": null,
+        "rating": 4.9,
+        "ratingCount": 8921,
+        "createTime": "2024-07-10T12:00:00",
+        "updateTime": "2025-01-15T16:45:00"
+      },
+      {
+        "id": 1004,
+        "title": "白夜行",
+        "cover": "/covers/baiyexing.jpg",
+        "category": "悬疑",
+        "intro": "1973年，大阪的一栋废弃建筑中发现了一具男性尸体。同一天，完全不相关的两个小学生擦肩而过。十九年后，真相在黑暗中慢慢浮现。",
+        "authorId": 15,
+        "authorName": "writer04",
+        "price": 45.00,
+        "status": 1,
+        "readCount": 134567,
+        "reviewReason": null,
+        "rating": 4.7,
+        "ratingCount": 4523,
+        "createTime": "2024-10-05T15:30:00",
+        "updateTime": "2024-12-28T11:20:00"
+      },
+      {
+        "id": 1005,
+        "title": "何以笙箫默",
+        "cover": "/covers/heyishengxiaomo.jpg",
+        "category": "言情",
+        "intro": "如果世界上曾经有那个人出现过，其他人都会变成将就。而我不愿意将就。一段跨越七年的爱情故事，温柔而执着。",
+        "authorId": 16,
+        "authorName": "writer05",
+        "price": 0.00,
+        "status": 1,
+        "readCount": 256789,
+        "reviewReason": null,
+        "rating": 4.6,
+        "ratingCount": 6789,
+        "createTime": "2024-06-18T09:45:00",
+        "updateTime": "2025-02-14T20:00:00"
+      },
+      {
+        "id": 1006,
+        "title": "明朝那些事儿",
+        "cover": "/covers/mingchao.jpg",
+        "category": "历史",
+        "intro": "以史料为基础，用轻松幽默的笔调讲述明朝三百年的历史。从朱元璋到崇祯帝，每一个人物都栩栩如生。",
+        "authorId": 17,
+        "authorName": "writer06",
+        "price": 120.00,
+        "status": 1,
+        "readCount": 345678,
+        "reviewReason": null,
+        "rating": 4.8,
+        "ratingCount": 12345,
+        "createTime": "2024-05-01T10:00:00",
+        "updateTime": "2025-03-01T08:30:00"
+      },
+      {
+        "id": 1007,
+        "title": "笑傲江湖",
+        "cover": "/covers/xiaoaojianghu.jpg",
+        "category": "武侠",
+        "intro": "华山派弟子令狐冲，性格放荡不羁，却有着一颗赤子之心。在江湖纷争中，他如何保持本心，笑傲江湖？",
+        "authorId": 18,
+        "authorName": "writer07",
+        "price": 55.00,
+        "status": 1,
+        "readCount": 412345,
+        "reviewReason": null,
+        "rating": 4.9,
+        "ratingCount": 23456,
+        "createTime": "2024-04-12T14:20:00",
+        "updateTime": "2024-11-30T17:15:00"
+      },
+      {
+        "id": 1008,
+        "title": "哈利·波特与魔法石",
+        "cover": "/covers/hp.jpg",
+        "category": "奇幻",
+        "intro": "一岁的哈利·波特失去父母后，神秘地出现在姨父姨母家。他在霍格沃茨魔法学校度过了七年学习时光，逐渐发现自己肩上的责任。",
+        "authorId": 19,
+        "authorName": "writer08",
+        "price": 0.00,
+        "status": 1,
+        "readCount": 567890,
+        "reviewReason": null,
+        "rating": 4.9,
+        "ratingCount": 45678,
+        "createTime": "2024-03-20T11:10:00",
+        "updateTime": "2025-03-10T12:00:00"
+      },
+      {
+        "id": 1009,
+        "title": "我的青春恋爱物语",
+        "cover": "/covers/qingchun.jpg",
+        "category": "轻小说",
+        "intro": "高中生比企谷八幡被折本雪乃邀请加入侍奉部，却没想到这个社团只有他一个社员。独特的校园喜剧就此展开。",
+        "authorId": 20,
+        "authorName": "writer09",
+        "price": 38.00,
+        "status": 1,
+        "readCount": 178932,
+        "reviewReason": null,
+        "rating": 4.4,
+        "ratingCount": 8901,
+        "createTime": "2024-11-01T16:40:00",
+        "updateTime": "2025-03-18T15:30:00"
+      },
+      {
+        "id": 1010,
+        "title": "平凡的世界",
+        "cover": "/covers/pingfan.jpg",
+        "category": "现实主义",
+        "intro": "以中国70年代中期到80年代中期为背景，以孙少安和孙少平两兄弟为中心，刻画了当时社会各阶层普通人的形象。",
+        "authorId": 21,
+        "authorName": "writer10",
+        "price": 99.00,
+        "status": 1,
+        "readCount": 234567,
+        "reviewReason": null,
+        "rating": 4.7,
+        "ratingCount": 15678,
+        "createTime": "2024-02-28T13:25:00",
+        "updateTime": "2024-12-20T10:45:00"
+      },
+      {
+        "id": 1011,
+        "title": "斗罗大陆",
+        "cover": "/covers/douluo.jpg",
+        "category": "玄幻",
+        "intro": "唐门外门弟子唐三，因偷学内门绝学而被逼落崖，却以另种方式步入了属于他修炼者辉煌征程。属于唐三的传奇就此开始。",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 0.00,
+        "status": 1,
+        "readCount": 678901,
+        "reviewReason": null,
+        "rating": 4.6,
+        "ratingCount": 34567,
+        "createTime": "2024-01-15T08:00:00",
+        "updateTime": "2025-03-21T18:20:00"
+      },
+      {
+        "id": 1012,
+        "title": "盗墓笔记",
+        "cover": "/covers/daomu.jpg",
+        "category": "悬疑",
+        "intro": "50年前，长沙粽子辈出。50年后，某大学古董店老板吴邪得到神秘图纸，根据图纸所示找到传说中的海底墓。盗墓之旅就此开始。",
+        "authorId": 15,
+        "authorName": "writer04",
+        "price": 68.00,
+        "status": 1,
+        "readCount": 456789,
+        "reviewReason": null,
+        "rating": 4.7,
+        "ratingCount": 28901,
+        "createTime": "2024-08-01T10:15:00",
+        "updateTime": "2025-02-28T14:10:00"
+      }
+    ],
+    "boundary_data": [
+      {
+        "id": 2001,
+        "title": "A",
+        "cover": null,
+        "category": "玄幻",
+        "intro": "测试超短标题",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 0.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": null,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      },
+      {
+        "id": 2002,
+        "title": "测试<>特殊\"'字符\"标题",
+        "cover": "/covers/special.jpg",
+        "category": "测试",
+        "intro": "测试<Script>alert('xss')</Script>注入内容",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 0.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 0.0,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      },
+      {
+        "id": 2003,
+        "title": "空值测试小说",
+        "cover": null,
+        "category": null,
+        "intro": null,
+        "authorId": null,
+        "authorName": null,
+        "price": null,
+        "status": null,
+        "readCount": null,
+        "reviewReason": null,
+        "rating": null,
+        "ratingCount": null,
+        "createTime": null,
+        "updateTime": null
+      },
+      {
+        "id": 2004,
+        "title": "负数价格测试",
+        "cover": "/covers/negative.jpg",
+        "category": "测试",
+        "intro": "测试负数价格是否被正确处理",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": -99.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 0.0,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      },
+      {
+        "id": 2005,
+        "title": "超高评分测试",
+        "cover": "/covers/highrating.jpg",
+        "category": "测试",
+        "intro": "测试超出范围的评分",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 10.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 10.0,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      }
+    ],
+    "exception_data": [
+      {
+        "id": 3001,
+        "title": "重复ID测试小说A",
+        "cover": "/covers/dup1.jpg",
+        "category": "测试",
+        "intro": "测试重复ID插入",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 10.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 0.0,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      },
+      {
+        "id": 3001,
+        "title": "重复ID测试小说B",
+        "cover": "/covers/dup2.jpg",
+        "category": "测试",
+        "intro": "测试重复ID插入",
+        "authorId": 13,
+        "authorName": "writer02",
+        "price": 20.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 0.0,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      },
+      {
+        "id": 3002,
+        "title": "错误日期格式测试",
+        "cover": "/covers/wrongdate.jpg",
+        "category": "测试",
+        "intro": "测试错误日期格式",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 10.00,
+        "status": 0,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 0.0,
+        "ratingCount": 0,
+        "createTime": "2025/03/23",
+        "updateTime": "2025-13-45 25:99:99"
+      },
+      {
+        "id": 3003,
+        "title": "不存在的状态值测试",
+        "cover": "/covers/invalidstatus.jpg",
+        "category": "测试",
+        "intro": "测试无效状态值",
+        "authorId": 12,
+        "authorName": "writer01",
+        "price": 10.00,
+        "status": 99,
+        "readCount": 0,
+        "reviewReason": null,
+        "rating": 0.0,
+        "ratingCount": 0,
+        "createTime": "2025-03-23T00:00:00",
+        "updateTime": "2025-03-23T00:00:00"
+      }
+    ]
+  },
+  "test_scenarios": {
+    "crud_operations": [
+      {
+        "scenario": "创建小说",
+        "input": "basic_data[0]",
+        "expected_result": "成功创建并返回小说ID"
+      },
+      {
+        "scenario": "查询小说详情",
+        "input": "basic_data[0].id",
+        "expected_result": "返回完整小说信息，包含章节列表"
+      },
+      {
+        "scenario": "更新小说信息",
+        "input": "basic_data[0].id + 更新数据",
+        "expected_result": "成功更新并返回更新后的数据"
+      },
+      {
+        "scenario": "删除小说",
+        "input": "basic_data[0].id",
+        "expected_result": "软删除或硬删除成功"
+      }
+    ],
+    "search_functions": [
+      {
+        "scenario": "按分类搜索",
+        "input": "category=玄幻",
+        "expected_result": "返回所有玄幻类小说"
+      },
+      {
+        "scenario": "关键词搜索",
+        "input": "keyword=星辰",
+        "expected_result": "返回标题或简介包含关键词的小说"
+      },
+      {
+        "scenario": "价格区间搜索",
+        "input": "minPrice=0&maxPrice=100",
+        "expected_result": "返回价格在指定区间内的小说"
+      },
+      {
+        "scenario": "作者搜索",
+        "input": "authorId=12",
+        "expected_result": "返回该作者的所有小说"
+      }
+    ],
+    "data_validation": [
+      {
+        "scenario": "标题非空验证",
+        "input": "boundary_data[2]",
+        "expected_result": "返回验证错误，提示标题不能为空"
+      },
+      {
+        "scenario": "价格非负验证",
+        "input": "boundary_data[3]",
+        "expected_result": "返回验证错误，提示价格必须大于等于0"
+      },
+      {
+        "scenario": "评分范围验证",
+        "input": "boundary_data[4]",
+        "expected_result": "返回验证错误，提示评分必须在0-5之间"
+      }
+    ],
+    "exception_handling": [
+      {
+        "scenario": "重复ID插入",
+        "input": "exception_data[0] + exception_data[1]",
+        "expected_result": "返回错误，提示ID已存在"
+      },
+      {
+        "scenario": "错误日期格式",
+        "input": "exception_data[2]",
+        "expected_result": "返回错误，提示日期格式不正确"
+      },
+      {
+        "scenario": "无效状态值",
+        "input": "exception_data[3]",
+        "expected_result": "返回错误，提示状态值无效"
+      }
+    ]
+  }
+}

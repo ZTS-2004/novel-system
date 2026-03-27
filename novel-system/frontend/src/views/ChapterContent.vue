@@ -1,0 +1,1435 @@
+<template>
+  <div class="reader-container" :class="readerTheme" @click="handleContentClick">
+    <div class="bg-decoration">
+      <div class="bg-gradient"></div>
+      <div class="bg-circle bg-circle-1"></div>
+      <div class="bg-circle bg-circle-2"></div>
+      <div class="bg-pattern"></div>
+      <div class="bg-noise"></div>
+    </div>
+    
+    <transition name="header-fade">
+      <header v-show="showControls" class="reader-header glass-effect-strong">
+        <div class="header-inner">
+          <div class="header-left">
+            <button class="back-btn" @click.stop="router.push('/home')">
+              <el-icon><ArrowLeft /></el-icon>
+              <span>返回</span>
+            </button>
+            <div class="novel-info">
+              <span class="novel-title">{{ chapter?.novelTitle }}</span>
+              <span class="chapter-title">{{ chapter?.title }}</span>
+            </div>
+          </div>
+          <div class="header-right">
+            <button class="header-btn" @click.stop="showBookmarks = true">
+              <el-icon><BookmarkIcon /></el-icon>
+            </button>
+            <button class="header-btn" @click.stop="showNotes = true">
+              <el-icon><Edit /></el-icon>
+            </button>
+            <button class="header-btn" @click.stop="showSearch = true">
+              <el-icon><Search /></el-icon>
+            </button>
+            <button class="header-btn" @click.stop="showSettings = true">
+              <el-icon><Setting /></el-icon>
+            </button>
+            <button class="header-btn" @click.stop="showCatalog = true">
+              <el-icon><Menu /></el-icon>
+            </button>
+          </div>
+        </div>
+      </header>
+    </transition>
+
+    <main class="reader-main" :style="contentStyle" ref="contentRef" @scroll="handleScroll">
+      <article class="chapter-article glass-effect">
+        <div class="chapter-header">
+          <h1 class="chapter-heading">{{ chapter?.title }}</h1>
+          <div class="chapter-divider">
+            <span class="divider-dot"></span>
+            <span class="divider-line"></span>
+            <span class="divider-dot"></span>
+          </div>
+        </div>
+        <div class="chapter-content" v-html="formattedContent"></div>
+        <div class="chapter-end">
+          <div class="end-decoration">
+            <div class="end-line"></div>
+            <div class="end-icon">📖</div>
+            <div class="end-line"></div>
+          </div>
+          <span class="end-text">本章完</span>
+        </div>
+      </article>
+    </main>
+
+    <transition name="nav-fade">
+      <nav v-show="showControls" class="reader-nav glass-effect-strong">
+        <div class="nav-inner">
+          <div class="nav-progress">
+            <div class="progress-info">
+              <span class="progress-label">阅读进度</span>
+              <span class="progress-text">{{ currentProgress }}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" :style="{ width: currentProgress + '%' }"></div>
+              <div class="progress-glow" :style="{ width: currentProgress + '%' }"></div>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button class="nav-btn" :disabled="!hasPrev" @click.stop="prevChapter">
+              <el-icon><ArrowLeft /></el-icon>
+              <span>上一章</span>
+            </button>
+            <button class="nav-btn catalog-btn" @click.stop="showCatalog = true">
+              <el-icon><Menu /></el-icon>
+              <span>目录</span>
+            </button>
+            <button class="nav-btn" :disabled="!hasNext" @click.stop="nextChapter">
+              <span>下一章</span>
+              <el-icon><ArrowRight /></el-icon>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </transition>
+
+    <el-drawer
+      v-model="showSettings"
+      direction="rtl"
+      :size="320"
+      :with-header="false"
+      class="settings-drawer"
+    >
+      <div class="settings-panel">
+        <div class="settings-header">
+          <h3>阅读设置</h3>
+          <button class="close-btn" @click="showSettings = false">
+            <el-icon><Close /></el-icon>
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">主题模式</div>
+          <div class="theme-options">
+            <button
+              v-for="theme in themes"
+              :key="theme.value"
+              :class="['theme-btn', { active: readerTheme === theme.value }]"
+              :style="{ background: theme.bg, color: theme.color }"
+              @click="readerTheme = theme.value"
+            >
+              <span class="theme-icon">{{ theme.icon }}</span>
+              <span class="theme-name">{{ theme.label }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">字体大小</div>
+          <div class="slider-control">
+            <button class="slider-btn" @click="fontSize = Math.max(12, fontSize - 2)">
+              <el-icon><Minus /></el-icon>
+            </button>
+            <div class="slider-track">
+              <el-slider v-model="fontSize" :min="12" :max="32" :step="2" :show-tooltip="false" />
+            </div>
+            <button class="slider-btn" @click="fontSize = Math.min(32, fontSize + 2)">
+              <el-icon><Plus /></el-icon>
+            </button>
+            <span class="slider-value">{{ fontSize }}px</span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">行间距</div>
+          <div class="slider-control">
+            <button class="slider-btn" @click="lineHeight = Math.max(1.5, lineHeight - 0.25)">
+              <el-icon><Minus /></el-icon>
+            </button>
+            <div class="slider-track">
+              <el-slider v-model="lineHeight" :min="1.5" :max="3" :step="0.25" :show-tooltip="false" />
+            </div>
+            <button class="slider-btn" @click="lineHeight = Math.min(3, lineHeight + 0.25)">
+              <el-icon><Plus /></el-icon>
+            </button>
+            <span class="slider-value">{{ lineHeight }}</span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">页面宽度</div>
+          <div class="width-options">
+            <button
+              v-for="width in pageWidths"
+              :key="width.value"
+              :class="['width-btn', { active: pageWidth === width.value }]"
+              @click="pageWidth = width.value"
+            >
+              {{ width.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">页面缩放</div>
+          <div class="slider-control">
+            <button class="slider-btn" @click="zoom = Math.max(0.8, zoom - 0.1)">
+              <el-icon><Minus /></el-icon>
+            </button>
+            <div class="slider-track">
+              <el-slider v-model="zoom" :min="0.8" :max="1.5" :step="0.1" :show-tooltip="false" />
+            </div>
+            <button class="slider-btn" @click="zoom = Math.min(1.5, zoom + 0.1)">
+              <el-icon><Plus /></el-icon>
+            </button>
+            <span class="slider-value">{{ (zoom * 100).toFixed(0) }}%</span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">离线阅读</div>
+          <div class="offline-options">
+            <button class="offline-btn" @click="downloadChapter">
+              <el-icon><Download /></el-icon>
+              <span>下载当前章节</span>
+            </button>
+            <button class="offline-btn" @click="downloadAllChapters" :disabled="chapters.length === 0">
+              <el-icon><Download /></el-icon>
+              <span>下载全部章节</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </el-drawer>
+
+    <el-drawer
+      v-model="showCatalog"
+      direction="rtl"
+      :size="360"
+      :with-header="false"
+      class="catalog-drawer"
+    >
+      <div class="catalog-panel">
+        <div class="catalog-header">
+          <h3>章节目录</h3>
+          <span class="chapter-count">共 {{ chapters.length }} 章</span>
+          <button class="close-btn" @click="showCatalog = false">
+            <el-icon><Close /></el-icon>
+          </button>
+        </div>
+        <div class="catalog-list">
+          <div
+            v-for="(ch, index) in chapters"
+            :key="ch.id"
+            :class="['catalog-item', { active: ch.id === chapter?.id, locked: !ch.isPurchased && ch.price > 0 }]"
+            @click="goToChapter(ch)"
+          >
+            <div class="item-index">{{ index + 1 }}</div>
+            <div class="item-content">
+              <span class="item-title">{{ ch.title }}</span>
+              <el-tag v-if="ch.status === 0" size="small" type="warning">待审核</el-tag>
+              <el-icon v-if="!ch.isPurchased && ch.price > 0" class="lock-icon"><Lock /></el-icon>
+            </div>
+            <el-icon v-if="ch.id === chapter?.id" class="current-icon"><Check /></el-icon>
+          </div>
+        </div>
+      </div>
+    </el-drawer>
+
+    <el-drawer
+      v-model="showBookmarks"
+      direction="rtl"
+      :size="360"
+      :with-header="false"
+      class="bookmarks-drawer"
+    >
+      <div class="bookmarks-panel">
+        <div class="bookmarks-header">
+          <h3>我的书签</h3>
+          <span class="bookmarks-count">{{ bookmarks.length }} 个书签</span>
+          <button class="close-btn" @click="showBookmarks = false">
+            <el-icon><Close /></el-icon>
+          </button>
+        </div>
+        <div class="bookmarks-list">
+          <div
+            v-for="(bookmark, index) in bookmarks"
+            :key="index"
+            class="bookmark-item"
+            @click="goToBookmark(bookmark)"
+          >
+            <div class="bookmark-info">
+              <span class="bookmark-title">{{ bookmark.chapterTitle }}</span>
+              <span class="bookmark-progress">{{ bookmark.progress }}%</span>
+            </div>
+            <button class="delete-btn" @click.stop="deleteBookmark(index)">
+              <el-icon><Close /></el-icon>
+            </button>
+          </div>
+        </div>
+        <div class="add-bookmark-btn-wrapper">
+          <button class="add-bookmark-btn" @click="addBookmark">
+            <el-icon><Plus /></el-icon>
+            <span>添加当前位置到书签</span>
+          </button>
+        </div>
+      </div>
+    </el-drawer>
+
+    <el-drawer
+      v-model="showNotes"
+      direction="rtl"
+      :size="360"
+      :with-header="false"
+      class="notes-drawer"
+    >
+      <div class="notes-panel">
+        <div class="notes-header">
+          <h3>我的笔记</h3>
+          <span class="notes-count">{{ notes.length }} 条笔记</span>
+          <button class="close-btn" @click="showNotes = false">
+            <el-icon><Close /></el-icon>
+          </button>
+        </div>
+        <div class="notes-list">
+          <div
+            v-for="(note, index) in notes"
+            :key="index"
+            class="note-item"
+            @click="goToNote(note)"
+          >
+            <div class="note-info">
+              <span class="note-title">{{ note.title }}</span>
+              <span class="note-content">{{ note.content }}</span>
+            </div>
+            <button class="delete-btn" @click.stop="deleteNote(index)">
+              <el-icon><Close /></el-icon>
+            </button>
+          </div>
+        </div>
+        <div class="add-note-btn-wrapper">
+          <button class="add-note-btn" @click="addNote">
+            <el-icon><Plus /></el-icon>
+            <span>添加新笔记</span>
+          </button>
+        </div>
+      </div>
+    </el-drawer>
+
+    <el-drawer
+      v-model="showSearch"
+      direction="rtl"
+      :size="360"
+      :with-header="false"
+      class="search-drawer"
+    >
+      <div class="search-panel">
+        <div class="search-header">
+          <h3>章节内搜索</h3>
+          <button class="close-btn" @click="showSearch = false">
+            <el-icon><Close /></el-icon>
+          </button>
+        </div>
+        <div class="search-input-wrapper">
+          <el-input
+            v-model="searchKeyword"
+            placeholder="输入关键词搜索"
+            @keyup.enter="handleSearch"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+          </el-input>
+          <button class="search-btn" @click="handleSearch">
+            <el-icon><Search /></el-icon>
+          </button>
+        </div>
+        <div class="search-results">
+          <div
+            v-for="(result, index) in searchResults"
+            :key="index"
+            class="search-result-item"
+            @click="goToSearchResult(result)"
+          >
+            <span class="result-text" v-html="result.text"></span>
+            <span class="result-position">{{ result.position }}%</span>
+          </div>
+        </div>
+      </div>
+    </el-drawer>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { ArrowLeft, ArrowRight, Setting, Menu, Close, Minus, Plus, Check, Lock, Star as BookmarkIcon, Edit, Search, Download } from '@element-plus/icons-vue'
+import request from '@/utils/request'
+import { API } from '@/utils/request'
+import { useUserStore } from '@/stores/user'
+
+const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
+
+const chapter = ref(null)
+const chapters = ref([])
+const contentRef = ref(null)
+const showSettings = ref(false)
+const showCatalog = ref(false)
+const showBookmarks = ref(false)
+const showNotes = ref(false)
+const showSearch = ref(false)
+const showControls = ref(true)
+
+const fontSize = ref(18)
+const lineHeight = ref(2)
+const readerTheme = ref('light')
+const pageWidth = ref('medium')
+const zoom = ref(1.0)
+const currentProgress = ref(0)
+
+const bookmarks = ref([])
+const notes = ref([])
+const searchKeyword = ref('')
+const searchResults = ref([])
+
+const themes = [
+  { value: 'light', label: '白天', icon: '☀️', bg: '#ffffff', color: '#333333' },
+  { value: 'sepia', label: '护眼', icon: '🌿', bg: '#f5f0e6', color: '#5c4b37' },
+  { value: 'night', label: '夜间', icon: '🌙', bg: '#1a1a1a', color: '#cccccc' },
+  { value: 'green', label: '绿色', icon: '🍃', bg: '#cce8cf', color: '#2d5a30' }
+]
+
+const pageWidths = [
+  { value: 'narrow', label: '窄' },
+  { value: 'medium', label: '中' },
+  { value: 'wide', label: '宽' }
+]
+
+const contentStyle = computed(() => {
+  const widthMap = { narrow: '600px', medium: '800px', wide: '1000px' }
+  return {
+    fontSize: fontSize.value + 'px',
+    lineHeight: lineHeight.value,
+    maxWidth: widthMap[pageWidth.value],
+    transform: `scale(${zoom.value})`,
+    transformOrigin: 'top center'
+  }
+})
+
+const formattedContent = computed(() => {
+  if (!chapter.value?.content) return ''
+  
+  let content = chapter.value.content
+  
+  // 处理图片
+  content = content.replace(/\!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" class="chapter-image" />')
+  
+  // 处理音频
+  content = content.replace(/\[audio\]\((.*?)\)/g, '<audio src="$1" controls class="chapter-audio"></audio>')
+  
+  // 处理视频
+  content = content.replace(/\[video\]\((.*?)\)/g, '<video src="$1" controls class="chapter-video"></video>')
+  
+  return content
+    .split('\n')
+    .filter(p => p.trim())
+    .map(p => `<p>${p}</p>`)
+    .join('')
+})
+
+const hasPrev = computed(() => {
+  if (!chapters.value.length || !chapter.value) return false
+  const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
+  return currentIndex > 0
+})
+
+const hasNext = computed(() => {
+  if (!chapters.value.length || !chapter.value) return false
+  const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
+  return currentIndex < chapters.value.length - 1
+})
+
+const loadChapterContent = async () => {
+  try {
+    if (!route.params.novelId || !route.params.chapterId) {
+      ElMessage.error('参数错误')
+      return
+    }
+    
+    const res = await request({
+      method: 'GET',
+      url: API.chapters.content(route.params.novelId, route.params.chapterId).path
+    })
+    chapter.value = res.data
+    loadChapters(res.data.novelId)
+  } catch (error) {
+    ElMessage.error(error.message || '加载章节内容失败')
+  }
+}
+
+const loadChapters = async (novelId) => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.chapters.list(novelId).path
+    })
+    chapters.value = res.data.filter(c => c.status === 1)
+  } catch (error) {
+    console.error('加载章节列表失败', error)
+  }
+}
+
+const saveProgress = async (progress) => {
+  if (!userStore.isLoggedIn || !chapter.value) return
+  try {
+    const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
+    await request({
+      method: 'POST',
+      url: API.reader.saveHistory.path,
+      data: {
+        novelId: chapter.value.novelId,
+        chapterId: chapter.value.id,
+        chapterOrder: currentIndex + 1,
+        progress: Math.round(progress)
+      }
+    })
+  } catch (error) {
+    console.error('保存阅读进度失败', error)
+  }
+}
+
+const handleKeydown = (event) => {
+  if (contentRef.value) {
+    const scrollTop = contentRef.value.scrollTop
+    const clientHeight = contentRef.value.clientHeight
+    const scrollHeight = contentRef.value.scrollHeight
+    
+    switch (event.key) {
+      case 'PageUp':
+      case 'ArrowUp':
+        event.preventDefault()
+        contentRef.value.scrollTop = Math.max(0, scrollTop - clientHeight * 0.8)
+        break
+      case 'PageDown':
+      case 'ArrowDown':
+        event.preventDefault()
+        contentRef.value.scrollTop = Math.min(scrollHeight - clientHeight, scrollTop + clientHeight * 0.8)
+        break
+    }
+  }
+}
+
+const handleContentClick = () => {
+  showControls.value = !showControls.value
+}
+
+const handleScroll = () => {
+  if (!contentRef.value) return
+  const { scrollTop, scrollHeight, clientHeight } = contentRef.value
+  const progress = (scrollTop / (scrollHeight - clientHeight)) * 100
+  currentProgress.value = Math.min(100, Math.max(0, Math.round(progress)))
+}
+
+const prevChapter = async () => {
+  if (!hasPrev.value) return
+  const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
+  const prevCh = chapters.value[currentIndex - 1]
+  if (prevCh) {
+    if (!prevCh.isPurchased && prevCh.price > 0) {
+      ElMessage.warning('请先购买该章节')
+      return
+    }
+    router.push(`/novel/${route.params.novelId}/chapter/${prevCh.id}`)
+  }
+}
+
+const nextChapter = async () => {
+  if (!hasNext.value) return
+  const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
+  const nextCh = chapters.value[currentIndex + 1]
+  if (nextCh) {
+    if (!nextCh.isPurchased && nextCh.price > 0) {
+      ElMessage.warning('请先购买该章节')
+      return
+    }
+    router.push(`/novel/${route.params.novelId}/chapter/${nextCh.id}`)
+  }
+}
+
+const goToChapter = (ch) => {
+  if (!ch.isPurchased && ch.price > 0) {
+    ElMessage.warning('请先购买小说')
+    return
+  }
+  showCatalog.value = false
+  router.push(`/novel/${route.params.novelId}/chapter/${ch.id}`)
+}
+
+const loadSettings = () => {
+  const saved = localStorage.getItem('readerSettings')
+  if (saved) {
+    const settings = JSON.parse(saved)
+    fontSize.value = settings.fontSize || 18
+    lineHeight.value = settings.lineHeight || 2
+    readerTheme.value = settings.readerTheme || 'light'
+    pageWidth.value = settings.pageWidth || 'medium'
+    zoom.value = settings.zoom || 1.0
+  }
+  
+  const savedBookmarks = localStorage.getItem('readerBookmarks')
+  if (savedBookmarks) {
+    bookmarks.value = JSON.parse(savedBookmarks)
+  }
+  
+  const savedNotes = localStorage.getItem('readerNotes')
+  if (savedNotes) {
+    notes.value = JSON.parse(savedNotes)
+  }
+}
+
+const saveSettings = () => {
+  localStorage.setItem('readerSettings', JSON.stringify({
+    fontSize: fontSize.value,
+    lineHeight: lineHeight.value,
+    readerTheme: readerTheme.value,
+    pageWidth: pageWidth.value,
+    zoom: zoom.value
+  }))
+}
+
+const saveBookmarks = () => {
+  localStorage.setItem('readerBookmarks', JSON.stringify(bookmarks.value))
+}
+
+const saveNotes = () => {
+  localStorage.setItem('readerNotes', JSON.stringify(notes.value))
+}
+
+const addBookmark = () => {
+  const bookmark = {
+    chapterId: chapter.value.id,
+    chapterTitle: chapter.value.title,
+    progress: currentProgress.value,
+    timestamp: Date.now()
+  }
+  bookmarks.value.push(bookmark)
+  saveBookmarks()
+  ElMessage.success('书签已添加')
+}
+
+const deleteBookmark = (index) => {
+  bookmarks.value.splice(index, 1)
+  saveBookmarks()
+  ElMessage.success('书签已删除')
+}
+
+const goToBookmark = (bookmark) => {
+  showBookmarks.value = false
+  // 跳转到书签位置
+  if (contentRef.value) {
+    const scrollHeight = contentRef.value.scrollHeight - contentRef.value.clientHeight
+    const scrollTop = (bookmark.progress / 100) * scrollHeight
+    contentRef.value.scrollTop = scrollTop
+  }
+}
+
+const addNote = () => {
+  const note = {
+    chapterId: chapter.value.id,
+    chapterTitle: chapter.value.title,
+    title: '新笔记',
+    content: '',
+    progress: currentProgress.value,
+    timestamp: Date.now()
+  }
+  notes.value.push(note)
+  saveNotes()
+  ElMessage.success('笔记已添加')
+}
+
+const deleteNote = (index) => {
+  notes.value.splice(index, 1)
+  saveNotes()
+  ElMessage.success('笔记已删除')
+}
+
+const goToNote = (note) => {
+  showNotes.value = false
+  // 跳转到笔记位置
+  if (contentRef.value) {
+    const scrollHeight = contentRef.value.scrollHeight - contentRef.value.clientHeight
+    const scrollTop = (note.progress / 100) * scrollHeight
+    contentRef.value.scrollTop = scrollTop
+  }
+}
+
+const handleSearch = () => {
+  if (!searchKeyword.value.trim()) return
+  
+  const content = chapter.value.content
+  const keyword = searchKeyword.value
+  const results = []
+  
+  // 简单实现搜索功能
+  const paragraphs = content.split('\n')
+  paragraphs.forEach((paragraph, index) => {
+    if (paragraph.includes(keyword)) {
+      const start = Math.max(0, paragraph.indexOf(keyword) - 20)
+      const end = Math.min(paragraph.length, paragraph.indexOf(keyword) + keyword.length + 20)
+      const text = paragraph.substring(start, end).replace(keyword, `<span class="highlight">${keyword}</span>`)
+      const position = (index / paragraphs.length) * 100
+      
+      results.push({
+        text: text,
+        position: Math.round(position)
+      })
+    }
+  })
+  
+  searchResults.value = results
+  if (results.length === 0) {
+    ElMessage.info('未找到匹配内容')
+  }
+}
+
+const goToSearchResult = (result) => {
+  showSearch.value = false
+  // 跳转到搜索结果位置
+  if (contentRef.value) {
+    const scrollHeight = contentRef.value.scrollHeight - contentRef.value.clientHeight
+    const scrollTop = (result.position / 100) * scrollHeight
+    contentRef.value.scrollTop = scrollTop
+  }
+}
+
+const downloadChapter = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.chapters.content(route.params.novelId, route.params.chapterId).path
+    })
+    
+    const chapterData = res.data
+    const offlineData = {
+      chapterId: chapterData.id,
+      chapterTitle: chapterData.title,
+      novelTitle: chapterData.novelTitle,
+      content: chapterData.content,
+      timestamp: Date.now()
+    }
+    
+    localStorage.setItem(`offline_chapter_${chapterData.id}`, JSON.stringify(offlineData))
+    ElMessage.success('章节已下载')
+  } catch (error) {
+    ElMessage.error('下载失败')
+  }
+}
+
+const downloadAllChapters = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.chapters.list(route.params.novelId).path
+    })
+    
+    const chaptersList = res.data
+    const downloadPromises = chaptersList.map(async (ch) => {
+      const chapterRes = await request({
+        method: 'GET',
+        url: API.chapters.content(route.params.novelId, ch.id).path
+      })
+      
+      const chapterData = chapterRes.data
+      const offlineData = {
+        chapterId: chapterData.id,
+        chapterTitle: chapterData.title,
+        novelTitle: chapterData.novelTitle,
+        content: chapterData.content,
+        timestamp: Date.now()
+      }
+      
+      localStorage.setItem(`offline_chapter_${chapterData.id}`, JSON.stringify(offlineData))
+    })
+    
+    await Promise.all(downloadPromises)
+    ElMessage.success('全部章节已下载')
+  } catch (error) {
+    ElMessage.error('下载失败')
+  }
+}
+
+watch([fontSize, lineHeight, readerTheme, pageWidth, zoom], () => {
+  saveSettings()
+})
+
+let saveInterval = null
+let hideControlsTimeout = null
+
+onMounted(() => {
+  loadSettings()
+  loadChapterContent()
+  saveInterval = setInterval(() => {
+    if (currentProgress.value > 0) {
+      saveProgress(currentProgress.value)
+    }
+  }, 10000)
+  
+  // 监听键盘事件
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  if (saveInterval) clearInterval(saveInterval)
+  if (hideControlsTimeout) clearTimeout(hideControlsTimeout)
+  saveProgress(currentProgress.value)
+  
+  // 移除键盘事件监听
+  window.removeEventListener('keydown', handleKeydown)
+})
+
+watch(() => route.params.chapterId, () => {
+  if (route.params.chapterId) {
+    loadChapterContent()
+    if (contentRef.value) contentRef.value.scrollTop = 0
+    currentProgress.value = 0
+  }
+})
+</script>
+
+<style scoped>
+.reader-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: background 0.5s ease, color 0.3s ease;
+}
+
+.reader-container.light {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  color: #1e293b;
+}
+
+.reader-container.sepia {
+  background: linear-gradient(135deg, #f5f0e6 0%, #ebe4d6 100%);
+  color: #5c4b37;
+}
+
+.reader-container.night {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #cbd5e1;
+}
+
+.reader-container.green {
+  background: linear-gradient(135deg, #cce8cf 0%, #b8d8bb 100%);
+  color: #2d5a30;
+}
+
+.bg-decoration {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.08), transparent);
+}
+
+.bg-circle {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.2;
+}
+
+.bg-circle-1 {
+  width: 400px;
+  height: 400px;
+  background: var(--primary-color);
+  top: -100px;
+  right: -100px;
+}
+
+.bg-circle-2 {
+  width: 300px;
+  height: 300px;
+  background: #8b5cf6;
+  bottom: 20%;
+  left: -100px;
+}
+
+.bg-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: radial-gradient(circle at 1px 1px, currentColor 0.5px, transparent 0);
+  background-size: 40px 40px;
+  opacity: 0.03;
+}
+
+.bg-noise {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+}
+
+.reader-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0 20px;
+}
+
+.reader-header .header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: inherit;
+  transition: all 0.2s;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateX(-2px);
+}
+
+.novel-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.novel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.chapter-title {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.header-right {
+  display: flex;
+  gap: 8px;
+}
+
+.header-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: inherit;
+  transition: all 0.2s;
+}
+
+.header-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: scale(1.05);
+}
+
+.reader-main {
+  flex: 1;
+  margin: 80px auto 100px;
+  padding: 0 20px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+.chapter-article {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  padding: 40px;
+  margin: 0 auto;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+.chapter-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.chapter-heading {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: inherit;
+}
+
+.chapter-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.divider-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--primary-color);
+  border-radius: 50%;
+}
+
+.divider-line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  opacity: 0.3;
+}
+
+.chapter-content {
+  text-align: justify;
+}
+
+.chapter-content :deep(p) {
+  text-indent: 2em;
+  margin: 0 0 1em;
+  line-height: inherit;
+}
+
+.chapter-content :deep(.chapter-image) {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1em auto;
+  border-radius: 8px;
+}
+
+.chapter-content :deep(.chapter-audio) {
+  width: 100%;
+  margin: 1em 0;
+}
+
+.chapter-content :deep(.chapter-video) {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1em auto;
+  border-radius: 8px;
+}
+
+.chapter-end {
+  text-align: center;
+  margin-top: 48px;
+  padding-top: 32px;
+}
+
+.end-decoration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.end-line {
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  opacity: 0.3;
+}
+
+.end-icon {
+  font-size: 20px;
+}
+
+.end-text {
+  font-size: 14px;
+  opacity: 0.5;
+}
+
+.reader-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0 20px;
+}
+
+.reader-nav .nav-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.nav-progress {
+  margin-bottom: 12px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.progress-label {
+  opacity: 0.7;
+}
+
+.progress-text {
+  font-weight: 600;
+}
+
+.progress-bar {
+  height: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary-color);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.progress-glow {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: progressGlow 2s infinite;
+}
+
+@keyframes progressGlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: inherit;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-2px);
+}
+
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.catalog-btn {
+  background: var(--primary-color);
+  color: white;
+}
+
+.catalog-btn:hover {
+  background: var(--primary-dark);
+}
+
+.settings-panel,
+.catalog-panel {
+  padding: 20px;
+}
+
+.settings-header,
+.catalog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.settings-header h3,
+.catalog-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.chapter-count {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-left: 8px;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--bg-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.theme-btn.active {
+  border-color: var(--primary-color);
+}
+
+.theme-icon {
+  font-size: 20px;
+}
+
+.theme-name {
+  font-size: 11px;
+}
+
+.slider-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--bg-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-track {
+  flex: 1;
+}
+
+.slider-value {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  min-width: 40px;
+  text-align: right;
+}
+
+.width-options {
+  display: flex;
+  gap: 8px;
+}
+
+.width-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.width-btn.active {
+  border-color: var(--primary-color);
+  background: var(--primary-50);
+  color: var(--primary-color);
+}
+
+.catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.catalog-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.catalog-item:hover {
+  background: var(--bg-primary);
+}
+
+.catalog-item.active {
+  background: var(--primary-50);
+}
+
+.catalog-item.locked {
+  opacity: 0.6;
+}
+
+.item-index {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.item-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-title {
+  font-size: 14px;
+}
+
+.lock-icon {
+  font-size: 14px;
+  color: var(--warning-color);
+}
+
+.current-icon {
+  font-size: 16px;
+  color: var(--primary-color);
+}
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+}
+
+.glass-effect-strong {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header-fade-enter-active,
+.header-fade-leave-active,
+.nav-fade-enter-active,
+.nav-fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.header-fade-enter-from,
+.header-fade-leave-to,
+.nav-fade-enter-from,
+.nav-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.nav-fade-enter-from,
+.nav-fade-leave-to {
+  transform: translateY(20px);
+}
+
+@media (max-width: 768px) {
+  .chapter-article {
+    padding: 24px 16px;
+  }
+
+  .chapter-heading {
+    font-size: 20px;
+  }
+
+  .nav-btn span {
+    display: none;
+  }
+
+  .catalog-btn span {
+    display: inline;
+  }
+}
+</style>

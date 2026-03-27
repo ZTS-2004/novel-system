@@ -1,0 +1,1199 @@
+<template>
+  <div class="user-center-container">
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo" @click="$router.push('/home')">
+          <AppLogo title="墨韵" subtitle="书阁" />
+        </div>
+        <div class="header-actions">
+          <el-button text class="nav-btn" @click="$router.push('/home')">
+            <el-icon><HomeFilled /></el-icon>
+            首页
+          </el-button>
+          <el-button v-if="userStore.isAuthor || userStore.isAdmin" text class="nav-btn" @click="$router.push('/author')">
+            <el-icon><Edit /></el-icon>
+            作者中心
+          </el-button>
+          <el-button v-if="userStore.isAdmin" text class="nav-btn" @click="$router.push('/admin/dashboard')">
+            <el-icon><Setting /></el-icon>
+            管理后台
+          </el-button>
+          <el-button text class="nav-btn logout-btn" @click="handleLogout">
+            <el-icon><SwitchButton /></el-icon>
+            退出
+          </el-button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="profile-section">
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              <el-upload
+                class="avatar-uploader"
+                :action="uploadUrl"
+                :headers="uploadHeaders"
+                :show-file-list="false"
+                :on-success="handleAvatarSuccess"
+                :before-upload="beforeAvatarUpload"
+              >
+                <el-avatar :size="64" class="avatar" :src="userStore.user?.avatar">
+                  <template v-if="!userStore.user?.avatar">
+                    {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+                  </template>
+                </el-avatar>
+                <div class="avatar-overlay">
+                  <el-icon><Edit /></el-icon>
+                  <span>更换</span>
+                </div>
+              </el-upload>
+            </div>
+            <div class="profile-info">
+              <h1 class="username">{{ userStore.user?.username }}</h1>
+              <div class="user-role">
+                <el-tag v-if="userStore.isAdmin" type="danger" size="small">管理员</el-tag>
+                <el-tag v-else-if="userStore.isAuthor" type="warning" size="small">作者</el-tag>
+                <el-tag v-else type="primary" size="small">读者</el-tag>
+                <el-button 
+                  v-if="!userStore.isAdmin && !userStore.isAuthor && !authorApplyStatus" 
+                  type="primary" 
+                  size="small" 
+                  plain
+                  @click="showAuthorApply = true"
+                >
+                  申请成为作者
+                </el-button>
+                <el-tag 
+                  v-if="authorApplyStatus && authorApplyStatus.status === 0" 
+                  type="warning" 
+                  size="small"
+                >
+                  作者申请审核中
+                </el-tag>
+                <el-button 
+                  v-if="authorApplyStatus && authorApplyStatus.status === 2" 
+                  type="primary" 
+                  size="small" 
+                  plain
+                  @click="showApplyResult = true"
+                >
+                  申请被拒绝（查看原因）
+                </el-button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="wallet-card">
+            <div class="wallet-info">
+              <span class="wallet-label">我的钱包</span>
+              <div class="wallet-balance">
+                <span class="balance-value">{{ balance }}</span>
+                <span class="balance-unit">书币</span>
+              </div>
+            </div>
+            <el-button type="primary" class="recharge-btn" @click="showRecharge = true">
+              <el-icon><Plus /></el-icon>
+              充值
+            </el-button>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-section">
+        <div class="stat-card" @click="activeTab = 'favorites'">
+          <div class="stat-icon">
+            <el-icon><Star /></el-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ favorites.length }}</span>
+            <span class="stat-label">我的书架</span>
+          </div>
+        </div>
+        <div class="stat-card" @click="activeTab = 'purchased'">
+          <div class="stat-icon">
+            <el-icon><ShoppingBag /></el-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ purchased.length }}</span>
+            <span class="stat-label">已购小说</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <el-icon><Reading /></el-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ readingDays }}</span>
+            <span class="stat-label">阅读天数</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <div class="tabs-header">
+          <div :class="['tab-item', { active: activeTab === 'favorites' }]" @click="activeTab = 'favorites'">
+            <el-icon><Star /></el-icon>
+            <span>我的书架</span>
+          </div>
+          <div :class="['tab-item', { active: activeTab === 'purchased' }]" @click="activeTab = 'purchased'">
+            <el-icon><ShoppingBag /></el-icon>
+            <span>已购小说</span>
+          </div>
+          <div :class="['tab-item', { active: activeTab === 'settings' }]" @click="activeTab = 'settings'">
+            <el-icon><Setting /></el-icon>
+            <span>账户设置</span>
+          </div>
+        </div>
+
+        <div class="tab-content">
+          <div v-show="activeTab === 'favorites'" class="panel">
+            <div v-if="favoritesLoading" class="loading-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <span>加载中...</span>
+            </div>
+            <el-empty v-else-if="favorites.length === 0" description="书架空空如也">
+              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            </el-empty>
+            <div v-else class="novel-list">
+              <div v-for="novel in favorites" :key="novel.id" class="novel-item" @click="goNovelDetail(novel.id)">
+                <div class="novel-cover">
+                  <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+                </div>
+                <div class="novel-info">
+                  <h3 class="novel-title">{{ novel.title }}</h3>
+                  <p class="novel-author">{{ novel.authorName }}</p>
+                </div>
+                <el-button type="danger" size="small" text @click.stop="removeFavorite(novel.id)">
+                  <el-icon><Delete /></el-icon>
+                </el-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-show="activeTab === 'purchased'" class="panel">
+            <div v-if="purchasedLoading" class="loading-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <span>加载中...</span>
+            </div>
+            <el-empty v-else-if="purchased.length === 0" description="还没有购买任何小说">
+              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            </el-empty>
+            <div v-else class="novel-list">
+              <div v-for="novel in purchased" :key="novel.id" class="novel-item" @click="goNovelDetail(novel.id)">
+                <div class="novel-cover">
+                  <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+                  <span class="purchased-badge">已购</span>
+                </div>
+                <div class="novel-info">
+                  <h3 class="novel-title">{{ novel.title }}</h3>
+                  <p class="novel-author">{{ novel.authorName }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-show="activeTab === 'settings'" class="panel">
+            <div class="settings-card">
+              <h3 class="settings-title">修改密码</h3>
+              <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordRules" label-position="top">
+                <el-form-item label="原密码" prop="oldPassword">
+                  <el-input v-model="passwordForm.oldPassword" type="password" show-password placeholder="请输入原密码" />
+                </el-form-item>
+                <el-form-item label="新密码" prop="newPassword">
+                  <el-input v-model="passwordForm.newPassword" type="password" show-password placeholder="请输入新密码" />
+                </el-form-item>
+                <el-form-item label="确认密码" prop="confirmPassword">
+                  <el-input v-model="passwordForm.confirmPassword" type="password" show-password placeholder="请确认新密码" />
+                </el-form-item>
+                <el-button type="primary" :loading="passwordLoading" @click="handleChangePassword">
+                  确认修改
+                </el-button>
+              </el-form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <el-dialog v-model="showRecharge" title="充值书币" width="400px" class="recharge-dialog">
+      <div class="recharge-options">
+        <div
+          v-for="option in rechargeOptions"
+          :key="option.amount"
+          :class="['recharge-option', { selected: rechargeForm.amount === option.amount }]"
+          @click="rechargeForm.amount = option.amount"
+        >
+          <div class="option-amount">{{ option.amount }}</div>
+          <div class="option-unit">书币</div>
+          <div v-if="option.bonus" class="option-bonus">+{{ option.bonus }} 赠送</div>
+        </div>
+      </div>
+      <div class="custom-amount">
+        <span>自定义金额：</span>
+        <el-input v-model="rechargeForm.amount" type="number" placeholder="输入金额" style="width: 140px">
+          <template #append>书币</template>
+        </el-input>
+      </div>
+      <template #footer>
+        <el-button @click="showRecharge = false">取消</el-button>
+        <el-button type="primary" :loading="rechargeLoading" @click="handleRecharge">确认充值</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showAuthorApply" title="申请成为作者" width="450px">
+      <el-form :model="authorApplyForm" label-position="top">
+        <el-form-item label="申请理由">
+          <el-input
+            v-model="authorApplyForm.reason"
+            type="textarea"
+            :rows="4"
+            placeholder="请简述您的写作经历或创作计划..."
+            maxlength="200"
+            show-word-limit
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showAuthorApply = false">取消</el-button>
+        <el-button type="primary" :loading="authorApplyLoading" @click="handleAuthorApply">提交申请</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showApplyResult" title="申请结果" width="450px">
+      <div class="apply-result-content" v-if="authorApplyStatus">
+        <div class="result-icon rejected">
+          <el-icon><Close /></el-icon>
+        </div>
+        <h3 class="result-title">申请被拒绝</h3>
+        <div class="result-info">
+          <p><strong>申请时间：</strong>{{ formatTime(authorApplyStatus.createTime) }}</p>
+          <p><strong>拒绝理由：</strong></p>
+          <div class="reject-reason">{{ authorApplyStatus.rejectReason || '未说明原因' }}</div>
+        </div>
+        <div class="result-actions">
+          <el-button type="primary" @click="reApply">重新申请</el-button>
+        </div>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  HomeFilled, Edit, Setting, SwitchButton,
+  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading
+} from '@element-plus/icons-vue'
+import request from '@/utils/request'
+import { API } from '@/utils/request'
+import { useUserStore } from '@/stores/user'
+import AppLogo from '@/components/AppLogo.vue'
+
+const router = useRouter()
+const userStore = useUserStore()
+
+const activeTab = ref('favorites')
+const balance = ref(0)
+const favorites = ref([])
+const purchased = ref([])
+const favoritesLoading = ref(false)
+const purchasedLoading = ref(false)
+const showRecharge = ref(false)
+const rechargeLoading = ref(false)
+const passwordLoading = ref(false)
+const passwordFormRef = ref(null)
+const readingDays = ref(1)
+
+const uploadUrl = import.meta.env.VITE_API_BASE_URL + '/upload/avatar'
+const uploadHeaders = { Authorization: `Bearer ${localStorage.getItem('token')}` }
+
+const rechargeOptions = [
+  { amount: 50, bonus: 0 },
+  { amount: 100, bonus: 10 },
+  { amount: 200, bonus: 30 },
+  { amount: 500, bonus: 100 }
+]
+
+const rechargeForm = reactive({ amount: 100 })
+const passwordForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
+
+const showAuthorApply = ref(false)
+const showApplyResult = ref(false)
+const authorApplyLoading = ref(false)
+const authorApplyForm = reactive({ reason: '' })
+const authorApplyStatus = ref(null)
+
+const validateConfirmPassword = (rule, value, callback) => {
+  if (!value) callback(new Error('请确认密码'))
+  else if (value !== passwordForm.newPassword) callback(new Error('两次密码不一致'))
+  else callback()
+}
+
+const passwordRules = {
+  oldPassword: [{ required: true, message: '请输入原密码', trigger: 'blur' }],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 5, max: 20, message: '密码长度5-20位', trigger: 'blur' }
+  ],
+  confirmPassword: [{ validator: validateConfirmPassword, trigger: 'blur' }]
+}
+
+const loadBalance = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.wallet.balance.path
+    })
+    balance.value = res.data
+  } catch (error) {
+    console.error('加载余额失败', error)
+  }
+}
+
+const loadFavorites = async () => {
+  favoritesLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.favorites.list.path
+    })
+    favorites.value = res.data?.records || res.data || []
+  } catch (error) {
+    console.error('加载书架失败', error)
+  } finally {
+    favoritesLoading.value = false
+  }
+}
+
+const loadPurchased = async () => {
+  purchasedLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.purchases.list.path
+    })
+    purchased.value = res.data || []
+  } catch (error) {
+    console.error('加载已购小说失败', error)
+  } finally {
+    purchasedLoading.value = false
+  }
+}
+
+const removeFavorite = async (novelId) => {
+  try {
+    await request({
+      method: 'DELETE',
+      url: API.favorites.remove(novelId).path
+    })
+    favorites.value = favorites.value.filter(f => f.id !== novelId)
+    ElMessage.success('已移出书架')
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleRecharge = async () => {
+  if (!rechargeForm.amount || rechargeForm.amount <= 0) {
+    ElMessage.warning('请输入有效金额')
+    return
+  }
+  rechargeLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: API.wallet.recharge.path,
+      data: { amount: rechargeForm.amount }
+    })
+    ElMessage.success('充值成功')
+    showRecharge.value = false
+    loadBalance()
+    
+    const pendingNovelId = sessionStorage.getItem('pendingPurchaseNovelId')
+    const redirectPath = sessionStorage.getItem('redirectAfterRecharge')
+    if (pendingNovelId && redirectPath) {
+      sessionStorage.removeItem('pendingPurchaseNovelId')
+      sessionStorage.removeItem('redirectAfterRecharge')
+      setTimeout(() => {
+        ElMessageBox.confirm('充值成功，是否继续购买该小说？', '提示', {
+          confirmButtonText: '继续购买',
+          cancelButtonText: '稍后再说',
+          type: 'success'
+        }).then(() => {
+          router.push(redirectPath)
+        }).catch(() => {})
+      }, 500)
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '充值失败')
+  } finally {
+    rechargeLoading.value = false
+  }
+}
+
+const handleChangePassword = async () => {
+  if (!passwordFormRef.value) return
+  await passwordFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    passwordLoading.value = true
+    try {
+      await request({
+        method: 'PUT',
+        url: API.auth.updatePassword.path,
+        data: {
+          oldPassword: passwordForm.oldPassword,
+          newPassword: passwordForm.newPassword
+        }
+      })
+      ElMessage.success('密码修改成功，请重新登录')
+      userStore.logout()
+      router.push('/login')
+    } catch (error) {
+      ElMessage.error(error.message || '修改失败')
+    } finally {
+      passwordLoading.value = false
+    }
+  })
+}
+
+const handleLogout = () => {
+  userStore.logout()
+  ElMessage.success('已退出')
+  router.push('/login')
+}
+
+const beforeAvatarUpload = (file) => {
+  const isImage = ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)
+  const isLt2M = file.size / 1024 / 1024 < 2
+
+  if (!isImage) {
+    ElMessage.error('头像只能是 JPG/PNG 格式!')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('头像大小不能超过 2MB!')
+    return false
+  }
+  return true
+}
+
+const handleAvatarSuccess = (response) => {
+  if (response.code === 200) {
+    userStore.user.avatar = response.data
+    ElMessage.success('头像更新成功')
+  } else {
+    ElMessage.error(response.message || '头像上传失败')
+  }
+}
+
+const handleAuthorApply = async () => {
+  if (!authorApplyForm.reason.trim()) {
+    ElMessage.warning('请填写申请理由')
+    return
+  }
+  authorApplyLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: API.author.apply.path,
+      data: { reason: authorApplyForm.reason }
+    })
+    ElMessage.success('申请已提交，请等待管理员审核')
+    showAuthorApply.value = false
+    authorApplyForm.reason = ''
+    loadAuthorApplyStatus()
+  } catch (error) {
+    ElMessage.error(error.message || '申请失败')
+  } finally {
+    authorApplyLoading.value = false
+  }
+}
+
+const loadAuthorApplyStatus = async () => {
+  if (userStore.isAdmin || userStore.isAuthor) return
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.author.applyStatus.path
+    })
+    if (res.data && res.data.status !== -1) {
+      authorApplyStatus.value = res.data
+    } else {
+      authorApplyStatus.value = null
+    }
+  } catch (error) {
+    console.error('获取申请状态失败', error)
+  }
+}
+
+const reApply = () => {
+  showApplyResult.value = false
+  authorApplyStatus.value = null
+  showAuthorApply.value = true
+}
+
+const formatTime = (time) => {
+  if (!time) return '-'
+  return new Date(time).toLocaleString('zh-CN')
+}
+
+const refreshUserInfo = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.auth.currentUser.path
+    })
+    if (res.data) {
+      userStore.updateUser(res.data)
+      return res.data
+    }
+  } catch (error) {
+    console.error('刷新用户信息失败', error)
+  }
+  return null
+}
+
+const goNovelDetail = (id) => router.push(`/novel/${id}`)
+
+onMounted(async () => {
+  // 检查是否已登录
+  const token = localStorage.getItem('token')
+  if (!token) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
+  const freshUser = await refreshUserInfo()
+  if (freshUser && (freshUser.role === 'AUTHOR' || freshUser.role === 'ADMIN')) {
+    userStore.updateUser(freshUser)
+  }
+  loadBalance()
+  loadFavorites()
+  loadPurchased()
+  loadAuthorApplyStatus()
+})
+</script>
+
+<style scoped>
+.user-center-container {
+  min-height: 100vh;
+  background: var(--bg-primary);
+}
+
+.header {
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.logo-icon {
+  font-size: 24px;
+}
+
+.logo-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-btn {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 13px;
+  gap: 4px;
+}
+
+.nav-btn:hover {
+  color: var(--primary-color);
+}
+
+.logout-btn {
+  color: var(--text-tertiary);
+}
+
+.main-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.profile-section {
+  margin-bottom: 16px;
+}
+
+.profile-card {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.avatar {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+  color: white !important;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.profile-avatar {
+  position: relative;
+}
+
+.avatar-uploader {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.avatar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  color: white;
+  font-size: 12px;
+}
+
+.avatar-uploader:hover .avatar-overlay {
+  opacity: 1;
+}
+
+.avatar-overlay .el-icon {
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+
+.username {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.user-role {
+  display: flex;
+  gap: 6px;
+}
+
+.wallet-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--color-vermilion), var(--color-vermilion-dark)) !important;
+  border-radius: var(--radius-lg);
+  color: white;
+}
+
+.wallet-label {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.wallet-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.balance-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.balance-unit {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.recharge-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  border-radius: 16px;
+  font-size: 12px;
+}
+
+.recharge-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.stats-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border-color);
+}
+
+.stat-card:hover {
+  border-color: var(--primary-color);
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--primary-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
+  font-size: 20px;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.content-section {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.tabs-header {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab-item:hover {
+  color: var(--primary-color);
+}
+
+.tab-item.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+.tab-content {
+  padding: 16px;
+}
+
+.panel {
+  min-height: 180px;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+  color: var(--text-tertiary);
+  gap: 10px;
+}
+
+.loading-icon {
+  font-size: 28px;
+  animation: rotate 1s linear infinite;
+  color: var(--primary-color);
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.novel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.novel-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--bg-primary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.novel-item:hover {
+  border-color: var(--primary-color);
+}
+
+.novel-cover {
+  position: relative;
+  width: 52px;
+  height: 72px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFE8EA, #FFF1F2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cover-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-color);
+  opacity: 0.4;
+}
+
+.purchased-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  background: var(--success-color);
+  color: white;
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
+.novel-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.novel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.novel-author {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin: 0;
+}
+
+.settings-card {
+  max-width: 360px;
+}
+
+.settings-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px;
+}
+
+.recharge-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.recharge-option {
+  padding: 14px;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.recharge-option:hover {
+  border-color: var(--primary-color);
+}
+
+.recharge-option.selected {
+  border-color: var(--primary-color);
+  background: var(--primary-50);
+}
+
+.option-amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.option-unit {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.option-bonus {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.custom-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .stats-section {
+    grid-template-columns: 1fr;
+  }
+
+  .tabs-header {
+    overflow-x: auto;
+  }
+
+  .tab-item {
+    padding: 12px 14px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-inner {
+    padding: 0 12px;
+  }
+  
+  .logo-text {
+    display: none;
+  }
+  
+  .user-info {
+    gap: 6px;
+  }
+  
+  .username {
+    display: none;
+  }
+  
+  .main-content {
+    padding: 12px;
+  }
+  
+  .welcome-section {
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  
+  .welcome-title {
+    font-size: 16px;
+  }
+  
+  .stats-section {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  
+  .stat-card {
+    padding: 12px;
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+  
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  
+  .stat-value {
+    font-size: 18px;
+  }
+  
+  .content-section {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .order-item {
+    padding: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .order-book {
+    flex-direction: row;
+    width: 100%;
+  }
+  
+  .order-cover {
+    width: 50px;
+    height: 67px;
+  }
+  
+  .order-info {
+    flex: 1;
+  }
+  
+  .order-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .apply-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-section {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .stat-card {
+    padding: 10px;
+  }
+  
+  .stat-value {
+    font-size: 16px;
+  }
+}
+
+.apply-result-content {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.result-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 32px;
+}
+
+.result-icon.rejected {
+  background: rgba(245, 108, 108, 0.1);
+  color: var(--danger-color);
+}
+
+.result-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 20px;
+}
+
+.result-info {
+  text-align: left;
+  background: var(--bg-secondary);
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.result-info p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.reject-reason {
+  background: rgba(245, 108, 108, 0.1);
+  padding: 12px;
+  border-radius: 6px;
+  color: var(--danger-color);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+</style>

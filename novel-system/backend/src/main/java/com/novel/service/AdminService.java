@@ -1,0 +1,43 @@
+package com.novel.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.dto.LoginDTO;
+import com.novel.dto.ReviewDTO;
+import com.novel.common.PageResult;
+import com.novel.entity.Withdrawal;
+import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.DashboardStatsVO;
+import com.novel.vo.LoginVO;
+import com.novel.vo.NovelVO;
+import com.novel.vo.ChapterVO;
+import com.novel.vo.UserVO;
+import com.novel.vo.RechargeVO;
+import com.novel.vo.PurchaseVO;
+
+public interface AdminService {
+    LoginVO adminLogin(LoginDTO dto);
+    PageResult<NovelVO> getPendingNovels(Integer page, Integer size);
+    void reviewNovel(Long id, ReviewDTO dto);
+    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword);
+    void reviewChapter(Long id, ReviewDTO dto);
+    PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter);
+    void updateUserStatus(Long id, Integer status);
+    void updateUserRole(Long id, String role);
+    PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category);
+    void offlineNovel(Long id);
+    void onlineNovel(Long id);
+    void deleteNovel(Long id);
+    void approveAuthorApply(Long userId);
+
+    DashboardStatsVO getDashboardStats();
+    PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword);
+    void reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId);
+    PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username);
+    PageResult<PurchaseVO> getPurchaseList(Integer page, Integer size, String username, String novelTitle);
+
+    Page<Withdrawal> getPendingWithdrawals(Integer page, Integer size);
+    void approveWithdrawal(Long id, boolean approved, String reason);
+
+    void refundPurchase(Long purchaseId, String reason, Long adminId);
+    PageResult<PurchaseVO> searchPurchases(Integer page, Integer size, String orderNo, String username, String novelTitle, String keyword, String minAmount, String maxAmount, String startDate, String endDate, Integer status);
+}

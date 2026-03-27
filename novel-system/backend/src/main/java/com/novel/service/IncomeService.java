@@ -1,0 +1,19 @@
+package com.novel.service;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.entity.AuthorIncome;
+import com.novel.entity.Withdrawal;
+import java.math.BigDecimal;
+import java.util.Map;
+
+public interface IncomeService {
+    void addIncome(Long authorId, Long novelId, Long orderId, BigDecimal amount, String type);
+    BigDecimal getTotalIncome(Long authorId);
+    BigDecimal getAvailableIncome(Long authorId);
+    Page<AuthorIncome> getIncomeList(Long authorId, int page, int size);
+    void applyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName);
+    Page<Withdrawal> getWithdrawalList(Long userId, int page, int size);
+    Page<Withdrawal> getPendingWithdrawals(int page, int size);
+    void approveWithdrawal(Long id, Long adminId, boolean approved, String reason);
+    Page<Withdrawal> getWithdrawalHistory(Long userId, int page, int size);
+}

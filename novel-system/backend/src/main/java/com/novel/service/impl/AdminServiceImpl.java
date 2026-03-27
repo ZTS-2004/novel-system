@@ -1,0 +1,973 @@
+package com.novel.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.Constants;
+import com.novel.common.PageResult;
+import com.novel.common.enums.ErrorCode;
+import com.novel.common.enums.RoleEnum;
+import com.novel.common.enums.StatusEnum;
+import com.novel.dto.LoginDTO;
+import com.novel.dto.ReviewDTO;
+import com.novel.entity.*;
+import com.novel.exception.BizException;
+import com.novel.mapper.*;
+import com.novel.security.JwtUtil;
+import com.novel.service.AdminService;
+import com.novel.service.IncomeService;
+import com.novel.service.NotificationService;
+import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.ChapterVO;
+import com.novel.vo.DashboardStatsVO;
+import com.novel.vo.LoginVO;
+import com.novel.vo.NovelVO;
+import com.novel.vo.PurchaseVO;
+import com.novel.vo.RechargeVO;
+import com.novel.vo.UserVO;
+import com.novel.utils.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class AdminServiceImpl implements AdminService {
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Autowired
+    private NovelMapper novelMapper;
+
+    @Autowired
+    private ChapterMapper chapterMapper;
+
+    @Autowired
+    private AuthorApplyMapper authorApplyMapper;
+
+    @Autowired
+    private ReviewMapper reviewMapper;
+
+    @Autowired
+    private RechargeMapper rechargeMapper;
+
+    @Autowired
+    private PurchaseMapper purchaseMapper;
+
+    @Autowired
+    private CommentMapper commentMapper;
+
+    @Autowired
+    private FavoriteMapper favoriteMapper;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public LoginVO adminLogin(LoginDTO dto) {
+        if (!Constants.ADMIN_USERNAME.equals(dto.getUsername())) {
+            throw new BizException(4014, "管理员账号不正确");
+        }
+
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getUsername, dto.getUsername());
+        User user = userMapper.selectOne(wrapper);
+
+        if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            throw new BizException(4012, "用户名或密码错误");
+        }
+
+        if (!RoleEnum.ADMIN.getCode().equals(user.getRole())) {
+            throw new BizException(4014, "管理员账号不正确");
+        }
+
+        String token = jwtUtil.generateToken(user.getId(), user.getRole());
+        return LoginVO.builder()
+                .token(token)
+                .user(toUserVO(user))
+                .build();
+    }
+
+    @Override
+    public PageResult<NovelVO> getPendingNovels(Integer page, Integer size) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_PENDING);
+        wrapper.orderByDesc(Novel::getId);
+
+        Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<NovelVO> records = pageResult.getRecords().stream()
+                .map(this::toNovelVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    @Transactional
+    public void reviewNovel(Long id, ReviewDTO dto) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+
+        Integer newStatus = dto.getResult() == Constants.REVIEW_PASS 
+                ? StatusEnum.NOVEL_APPROVED 
+                : StatusEnum.NOVEL_REJECTED;
+        
+        LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(Novel::getId, id)
+                .set(Novel::getStatus, newStatus)
+                .set(Novel::getReviewReason, dto.getReason())
+                .set(Novel::getUpdateTime, LocalDateTime.now());
+        novelMapper.update(null, updateWrapper);
+
+        Review review = new Review();
+        review.setTargetType(Constants.TARGET_TYPE_NOVEL);
+        review.setTargetId(id);
+        review.setReviewerId(1L);
+        review.setResult(dto.getResult());
+        review.setReason(dto.getReason());
+        reviewMapper.insert(review);
+
+        if (notificationService != null) {
+            String title = dto.getResult() == Constants.REVIEW_PASS ? "小说审核通过" : "小说审核被拒绝";
+            String content = dto.getResult() == Constants.REVIEW_PASS
+                    ? "您的小说《" + novel.getTitle() + "》已审核通过，现已发布上线！"
+                    : "您的小说《" + novel.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
+            notificationService.sendNotification(
+                    novel.getAuthorId(),
+                    "REVIEW",
+                    title,
+                    content,
+                    novel.getId(),
+                    "NOVEL"
+            );
+        }
+    }
+
+    @Override
+    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
+
+        if (keyword != null && !keyword.isEmpty()) {
+            try {
+                Long chapterId = Long.parseLong(keyword);
+                wrapper.eq(Chapter::getId, chapterId);
+            } catch (NumberFormatException e) {
+                List<Long> matchedNovelIds = new ArrayList<>();
+                LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+                novelWrapper.like(Novel::getTitle, keyword);
+                List<Novel> novels = novelMapper.selectList(novelWrapper);
+                if (!novels.isEmpty()) {
+                    matchedNovelIds = novels.stream().map(Novel::getId).collect(Collectors.toList());
+                }
+
+                final List<Long> finalMatchedNovelIds = matchedNovelIds;
+                if (!finalMatchedNovelIds.isEmpty()) {
+                    wrapper.and(w -> w.in(Chapter::getNovelId, finalMatchedNovelIds).or().like(Chapter::getTitle, keyword));
+                } else {
+                    wrapper.and(w -> w.like(Chapter::getTitle, keyword));
+                }
+            }
+        }
+
+        wrapper.orderByDesc(Chapter::getId);
+
+        Page<Chapter> pageResult = chapterMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<ChapterVO> records = pageResult.getRecords().stream()
+                .map(this::toChapterVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    @Transactional
+    public void reviewChapter(Long id, ReviewDTO dto) {
+        Chapter chapter = chapterMapper.selectById(id);
+        if (chapter == null) {
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
+        }
+
+        Integer newStatus = dto.getResult() == Constants.REVIEW_PASS 
+                ? StatusEnum.CHAPTER_APPROVED 
+                : StatusEnum.CHAPTER_REJECTED;
+        
+        LambdaUpdateWrapper<Chapter> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(Chapter::getId, id)
+                .set(Chapter::getStatus, newStatus)
+                .set(Chapter::getReviewReason, dto.getReason())
+                .set(Chapter::getUpdateTime, LocalDateTime.now());
+        chapterMapper.update(null, updateWrapper);
+
+        Review review = new Review();
+        review.setTargetType(Constants.TARGET_TYPE_CHAPTER);
+        review.setTargetId(id);
+        review.setReviewerId(1L);
+        review.setResult(dto.getResult());
+        review.setReason(dto.getReason());
+        reviewMapper.insert(review);
+
+        if (notificationService != null) {
+            Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
+            if (chapterNovel != null) {
+                String title = dto.getResult() == Constants.REVIEW_PASS ? "章节审核通过" : "章节审核被拒绝";
+                String content = dto.getResult() == Constants.REVIEW_PASS
+                        ? "您的章节《" + chapter.getTitle() + "》已审核通过！"
+                        : "您的章节《" + chapter.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
+                notificationService.sendNotification(
+                        chapterNovel.getAuthorId(),
+                        "REVIEW",
+                        title,
+                        content,
+                        chapter.getId(),
+                        "CHAPTER"
+                );
+            }
+        }
+
+        // 章节审核通过时，通知订阅用户
+        if (dto.getResult() == Constants.REVIEW_PASS && subscriptionService != null) {
+            try {
+                subscriptionService.notifySubscribers(chapter.getNovelId(), chapter.getId(), chapter.getTitle());
+            } catch (Exception e) {
+                // 通知失败不影响审核流程
+            }
+        }
+    }
+
+    @Override
+    public PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(User::getUsername, keyword);
+        }
+        if (roleFilter != null && !roleFilter.isEmpty()) {
+            wrapper.eq(User::getRole, roleFilter);
+        }
+        wrapper.orderByDesc(User::getId);
+
+        Page<User> pageResult = userMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<UserVO> records = pageResult.getRecords().stream()
+                .map(this::toUserVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    @Transactional
+    public void updateUserStatus(Long id, Integer status) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        Integer oldStatus = user.getStatus();
+        user.setStatus(status);
+        userMapper.updateById(user);
+        
+        if (notificationService != null && !oldStatus.equals(status)) {
+            String title = status == 1 ? "账号已启用" : "账号已禁用";
+            String content = status == 1 
+                ? "您的账号已恢复正常使用，感谢您的理解与支持。"
+                : "您的账号已被禁用，如有疑问请联系管理员。";
+            notificationService.sendNotification(
+                user.getId(),
+                "SYSTEM",
+                title,
+                content,
+                user.getId(),
+                "USER"
+            );
+        }
+    }
+
+    @Override
+    public void updateUserRole(Long id, String role) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        user.setRole(role);
+        userMapper.updateById(user);
+    }
+
+    @Override
+    public PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isEmpty()) {
+            try {
+                Long authorId = Long.parseLong(keyword);
+                wrapper.eq(Novel::getAuthorId, authorId);
+            } catch (NumberFormatException e) {
+                wrapper.and(w -> w.like(Novel::getTitle, keyword).or().like(Novel::getAuthorName, keyword));
+            }
+        }
+        if (status != null) {
+            wrapper.eq(Novel::getStatus, status);
+        }
+        if (category != null && !category.isEmpty()) {
+            wrapper.eq(Novel::getCategory, category);
+        }
+        wrapper.orderByDesc(Novel::getId);
+
+        Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<NovelVO> records = pageResult.getRecords().stream()
+                .map(this::toNovelVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    @Transactional
+    public void offlineNovel(Long id) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        novel.setStatus(StatusEnum.NOVEL_DOWN);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
+    }
+
+    @Override
+    @Transactional
+    public void onlineNovel(Long id) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        novel.setStatus(StatusEnum.NOVEL_APPROVED);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
+    }
+
+    @Override
+    @Transactional
+    public void deleteNovel(Long id) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+        chapterWrapper.eq(Chapter::getNovelId, id);
+        chapterMapper.delete(chapterWrapper);
+        try {
+            LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+            commentWrapper.eq(Comment::getNovelId, id);
+            commentMapper.delete(commentWrapper);
+        } catch (Exception ignored) {
+        }
+        try {
+            LambdaQueryWrapper<Favorite> favoriteWrapper = new LambdaQueryWrapper<>();
+            favoriteWrapper.eq(Favorite::getNovelId, id);
+            favoriteMapper.delete(favoriteWrapper);
+        } catch (Exception ignored) {
+        }
+        try {
+            LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+            purchaseWrapper.eq(Purchase::getNovelId, id);
+            purchaseMapper.delete(purchaseWrapper);
+        } catch (Exception ignored) {
+        }
+        novelMapper.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public void approveAuthorApply(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+
+        user.setRole(RoleEnum.AUTHOR.getCode());
+        userMapper.updateById(user);
+
+        LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorApply::getUserId, userId);
+        AuthorApply apply = authorApplyMapper.selectOne(wrapper);
+        if (apply != null) {
+            apply.setStatus(StatusEnum.APPLY_APPROVED);
+            authorApplyMapper.updateById(apply);
+        }
+    }
+
+    @Override
+    public DashboardStatsVO getDashboardStats() {
+        Long totalUsers = userMapper.selectCount(null);
+        
+        LambdaQueryWrapper<User> authorWrapper = new LambdaQueryWrapper<>();
+        authorWrapper.eq(User::getRole, RoleEnum.AUTHOR.getCode());
+        Long authorCount = userMapper.selectCount(authorWrapper);
+
+        LambdaQueryWrapper<User> todayUserWrapper = new LambdaQueryWrapper<>();
+        todayUserWrapper.ge(User::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
+        Long todayNewUsers = userMapper.selectCount(todayUserWrapper);
+
+        Long totalNovels = novelMapper.selectCount(null);
+
+        LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
+        onlineWrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        Long onlineNovels = novelMapper.selectCount(onlineWrapper);
+
+        LambdaQueryWrapper<Novel> pendingWrapper = new LambdaQueryWrapper<>();
+        pendingWrapper.eq(Novel::getStatus, StatusEnum.NOVEL_PENDING);
+        Long pendingNovels = novelMapper.selectCount(pendingWrapper);
+
+        LambdaQueryWrapper<Chapter> pendingChapterWrapper = new LambdaQueryWrapper<>();
+        pendingChapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
+        Long pendingChaptersCount = chapterMapper.selectCount(pendingChapterWrapper);
+
+        LambdaQueryWrapper<AuthorApply> pendingApplyWrapper = new LambdaQueryWrapper<>();
+        pendingApplyWrapper.eq(AuthorApply::getStatus, 0);
+        Long pendingAuthorAppliesCount = authorApplyMapper.selectCount(pendingApplyWrapper);
+
+        List<Recharge> allRecharges = rechargeMapper.selectList(null);
+        BigDecimal totalRecharge = allRecharges.stream()
+                .map(Recharge::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<Purchase> allPurchases = purchaseMapper.selectList(null);
+        BigDecimal totalPurchase = allPurchases.stream()
+                .map(Purchase::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal platformIncome = totalPurchase.multiply(new BigDecimal("0.3"));
+        BigDecimal authorIncome = totalPurchase.multiply(new BigDecimal("0.7"));
+
+        LambdaQueryWrapper<Recharge> todayRechargeWrapper = new LambdaQueryWrapper<>();
+        todayRechargeWrapper.ge(Recharge::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
+        List<Recharge> todayRecharges = rechargeMapper.selectList(todayRechargeWrapper);
+        BigDecimal todayRecharge = todayRecharges.stream()
+                .map(Recharge::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        LambdaQueryWrapper<Purchase> recentPurchaseWrapper = new LambdaQueryWrapper<>();
+        recentPurchaseWrapper.orderByDesc(Purchase::getCreateTime);
+        recentPurchaseWrapper.last("LIMIT 10");
+        List<Purchase> recentPurchases = purchaseMapper.selectList(recentPurchaseWrapper);
+        List<PurchaseVO> recentOrders = recentPurchases.stream()
+                .map(this::toPurchaseVO)
+                .collect(Collectors.toList());
+
+        return DashboardStatsVO.builder()
+                .totalUsers(totalUsers)
+                .authorCount(authorCount)
+                .todayNewUsers(todayNewUsers)
+                .totalNovels(totalNovels)
+                .onlineNovels(onlineNovels)
+                .pendingNovels(pendingNovels)
+                .pendingChaptersCount(pendingChaptersCount)
+                .pendingAuthorAppliesCount(pendingAuthorAppliesCount)
+                .totalRecharge(totalRecharge)
+                .totalPurchase(totalPurchase)
+                .platformIncome(platformIncome)
+                .authorIncome(authorIncome)
+                .todayRecharge(todayRecharge)
+                .recentOrders(recentOrders)
+                .build();
+    }
+
+    @Override
+    public PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
+        if (status != null) {
+            wrapper.eq(AuthorApply::getStatus, status);
+        }
+        if (keyword != null && !keyword.isEmpty()) {
+            LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+            userWrapper.like(User::getUsername, keyword);
+            List<User> users = userMapper.selectList(userWrapper);
+            if (!users.isEmpty()) {
+                List<Long> userIds = users.stream().map(User::getId).collect(Collectors.toList());
+                wrapper.in(AuthorApply::getUserId, userIds);
+            } else {
+                return PageResult.of(List.of(), 0L, page, size);
+            }
+        }
+        wrapper.orderByDesc(AuthorApply::getId);
+
+        Page<AuthorApply> pageResult = authorApplyMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<AuthorApplyVO> records = pageResult.getRecords().stream()
+                .map(this::toAuthorApplyVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    @Transactional
+    public void reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId) {
+        AuthorApply apply = authorApplyMapper.selectById(applyId);
+        if (apply == null) {
+            throw new BizException(404, "申请记录不存在");
+        }
+
+        if (apply.getStatus() != StatusEnum.APPLY_PENDING) {
+            throw new BizException(4018, "该申请已审核，不可重复操作");
+        }
+
+        User user = userMapper.selectById(apply.getUserId());
+        
+        if (approved) {
+            apply.setStatus(StatusEnum.APPLY_APPROVED);
+            if (user != null) {
+                user.setRole(RoleEnum.AUTHOR.getCode());
+                userMapper.updateById(user);
+            }
+        } else {
+            if (rejectReason == null || rejectReason.trim().isEmpty()) {
+                throw new BizException(400, "拒绝申请必须填写拒绝理由");
+            }
+            if (rejectReason.length() > 500) {
+                throw new BizException(400, "拒绝理由不能超过500字");
+            }
+            apply.setStatus(StatusEnum.APPLY_REJECTED);
+            apply.setRejectReason(rejectReason);
+        }
+        
+        apply.setAdminId(adminId);
+        apply.setHandleTime(LocalDateTime.now());
+        authorApplyMapper.updateById(apply);
+        
+        if (notificationService != null) {
+            String title = approved ? "作者申请已通过" : "作者申请被拒绝";
+            String content = approved 
+                ? "恭喜您！您的作者申请已通过审核，现在可以发布作品了。"
+                : "很抱歉，您的作者申请未通过审核。拒绝理由：" + rejectReason;
+            notificationService.sendNotification(
+                apply.getUserId(), 
+                "SYSTEM", 
+                title, 
+                content, 
+                applyId, 
+                "AUTHOR_APPLY"
+            );
+        }
+    }
+
+    @Autowired(required = false)
+    private NotificationService notificationService;
+
+    @Override
+    public PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Recharge> wrapper = new LambdaQueryWrapper<>();
+        if (username != null && !username.isEmpty()) {
+            LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+            userWrapper.like(User::getUsername, username);
+            List<User> users = userMapper.selectList(userWrapper);
+            if (!users.isEmpty()) {
+                List<Long> userIds = users.stream().map(User::getId).collect(Collectors.toList());
+                wrapper.in(Recharge::getUserId, userIds);
+            } else {
+                return PageResult.of(List.of(), 0L, page, size);
+            }
+        }
+        wrapper.orderByDesc(Recharge::getId);
+
+        Page<Recharge> pageResult = rechargeMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<RechargeVO> records = pageResult.getRecords().stream()
+                .map(this::toRechargeVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
+    public PageResult<PurchaseVO> getPurchaseList(Integer page, Integer size, String username, String novelTitle) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        
+        if (username != null && !username.isEmpty()) {
+            LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+            userWrapper.like(User::getUsername, username);
+            List<User> users = userMapper.selectList(userWrapper);
+            if (!users.isEmpty()) {
+                List<Long> userIds = users.stream().map(User::getId).collect(Collectors.toList());
+                wrapper.in(Purchase::getUserId, userIds);
+            } else {
+                return PageResult.of(List.of(), 0L, page, size);
+            }
+        }
+
+        if (novelTitle != null && !novelTitle.isEmpty()) {
+            LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+            novelWrapper.like(Novel::getTitle, novelTitle);
+            List<Novel> novels = novelMapper.selectList(novelWrapper);
+            if (!novels.isEmpty()) {
+                List<Long> novelIds = novels.stream().map(Novel::getId).collect(Collectors.toList());
+                wrapper.in(Purchase::getNovelId, novelIds);
+            } else {
+                return PageResult.of(List.of(), 0L, page, size);
+            }
+        }
+
+        wrapper.orderByDesc(Purchase::getId);
+
+        Page<Purchase> pageResult = purchaseMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<PurchaseVO> records = pageResult.getRecords().stream()
+                .map(this::toPurchaseVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    private UserVO toUserVO(User user) {
+        return UserVO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .role(user.getRole())
+                .balance(user.getBalance())
+                .status(user.getStatus())
+                .createTime(user.getCreateTime())
+                .build();
+    }
+
+    private NovelVO toNovelVO(Novel novel) {
+        if (novel == null) {
+            return null;
+        }
+        return NovelVO.builder()
+                .id(novel.getId())
+                .title(novel.getTitle())
+                .cover(novel.getCover())
+                .category(novel.getCategory())
+                .intro(novel.getIntro())
+                .authorId(novel.getAuthorId())
+                .authorName(novel.getAuthorName() != null ? novel.getAuthorName() : "")
+                .price(novel.getPrice())
+                .status(novel.getStatus())
+                .readCount(novel.getReadCount())
+                .reviewReason(novel.getReviewReason())
+                .createTime(novel.getCreateTime())
+                .updateTime(novel.getUpdateTime())
+                .build();
+    }
+
+    private ChapterVO toChapterVO(Chapter chapter) {
+        Novel novel = novelMapper.selectById(chapter.getNovelId());
+        return ChapterVO.builder()
+                .id(chapter.getId())
+                .novelId(chapter.getNovelId())
+                .novelTitle(novel != null ? novel.getTitle() : "")
+                .title(chapter.getTitle())
+                .content(chapter.getContent())
+                .chapterOrder(chapter.getChapterOrder())
+                .status(chapter.getStatus())
+                .reviewReason(chapter.getReviewReason())
+                .createTime(chapter.getCreateTime())
+                .updateTime(chapter.getUpdateTime())
+                .build();
+    }
+
+    private AuthorApplyVO toAuthorApplyVO(AuthorApply apply) {
+        User user = userMapper.selectById(apply.getUserId());
+        String statusText;
+        switch (apply.getStatus()) {
+            case 0:
+                statusText = "待审核";
+                break;
+            case 1:
+                statusText = "已通过";
+                break;
+            case 2:
+                statusText = "已拒绝";
+                break;
+            default:
+                statusText = "未知状态";
+        }
+        
+        String adminName = null;
+        if (apply.getAdminId() != null) {
+            User admin = userMapper.selectById(apply.getAdminId());
+            if (admin != null) {
+                adminName = admin.getUsername();
+            }
+        }
+        
+        return AuthorApplyVO.builder()
+                .id(apply.getId())
+                .userId(apply.getUserId())
+                .username(user != null ? user.getUsername() : "未知用户")
+                .status(apply.getStatus())
+                .statusText(statusText)
+                .reason(apply.getReason())
+                .rejectReason(apply.getRejectReason())
+                .adminName(adminName)
+                .createTime(apply.getCreateTime())
+                .handleTime(apply.getHandleTime())
+                .build();
+    }
+
+    private RechargeVO toRechargeVO(Recharge recharge) {
+        User user = userMapper.selectById(recharge.getUserId());
+        return RechargeVO.builder()
+                .id(recharge.getId())
+                .userId(recharge.getUserId())
+                .username(user != null ? user.getUsername() : "")
+                .amount(recharge.getAmount())
+                .status(1)
+                .statusText("成功")
+                .orderNo(null)
+                .createTime(recharge.getCreateTime())
+                .build();
+    }
+
+    private PurchaseVO toPurchaseVO(Purchase purchase) {
+        User user = userMapper.selectById(purchase.getUserId());
+        Novel novel = novelMapper.selectById(purchase.getNovelId());
+
+        String statusText = "未知";
+        if (purchase.getStatus() != null) {
+            switch (purchase.getStatus()) {
+                case StatusEnum.PURCHASE_PAID:
+                    statusText = "已支付";
+                    break;
+                case StatusEnum.PURCHASE_UNPAID:
+                    statusText = "待支付";
+                    break;
+                case StatusEnum.PURCHASE_CANCELLED:
+                    statusText = "已取消";
+                    break;
+                case StatusEnum.PURCHASE_REFUNDED:
+                    statusText = "已退款";
+                    break;
+                default:
+                    statusText = "未知";
+            }
+        } else {
+            statusText = "已支付";
+        }
+
+        String operateName = null;
+        if (purchase.getOperateId() != null) {
+            User operateUser = userMapper.selectById(purchase.getOperateId());
+            if (operateUser != null) {
+                operateName = operateUser.getUsername();
+            }
+        }
+
+        return PurchaseVO.builder()
+                .id(purchase.getId())
+                .userId(purchase.getUserId())
+                .username(user != null ? user.getUsername() : "")
+                .novelId(purchase.getNovelId())
+                .novelTitle(novel != null ? novel.getTitle() : "")
+                .chapterId(null)
+                .chapterTitle(null)
+                .amount(purchase.getAmount())
+                .status(purchase.getStatus())
+                .statusText(statusText)
+                .cancelReason(purchase.getCancelReason())
+                .operateName(operateName)
+                .createTime(purchase.getCreateTime())
+                .updateTime(purchase.getUpdateTime())
+                .build();
+    }
+
+    @Autowired
+    private WithdrawalMapper withdrawalMapper;
+
+    @Autowired
+    private IncomeService incomeService;
+
+    @Autowired(required = false)
+    private com.novel.service.SubscriptionService subscriptionService;
+
+    @Override
+    public Page<Withdrawal> getPendingWithdrawals(Integer page, Integer size) {
+        return incomeService.getPendingWithdrawals(page, size);
+    }
+
+    @Override
+    public void approveWithdrawal(Long id, boolean approved, String reason) {
+        incomeService.approveWithdrawal(id, null, approved, reason);
+    }
+
+    @Override
+    @Transactional
+    public void refundPurchase(Long purchaseId, String reason, Long adminId) {
+        Purchase purchase = purchaseMapper.selectById(purchaseId);
+        if (purchase == null) {
+            throw new BizException(404, "订单不存在");
+        }
+
+        if (purchase.getStatus() != null && purchase.getStatus() == StatusEnum.PURCHASE_REFUNDED) {
+            throw new BizException(400, "该订单已退款，请勿重复操作");
+        }
+
+        if (purchase.getStatus() != null && purchase.getStatus() == StatusEnum.PURCHASE_CANCELLED) {
+            throw new BizException(400, "该订单已取消，无法退款");
+        }
+
+        User user = userMapper.selectById(purchase.getUserId());
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+
+        user.setBalance(user.getBalance().add(purchase.getAmount()));
+        userMapper.updateById(user);
+
+        purchase.setStatus(StatusEnum.PURCHASE_REFUNDED);
+        purchase.setCancelReason(reason);
+        purchase.setOperateId(adminId);
+        purchase.setUpdateTime(LocalDateTime.now());
+        purchaseMapper.updateById(purchase);
+
+        if (notificationService != null) {
+            notificationService.sendNotification(
+                    purchase.getUserId(),
+                    "SYSTEM",
+                    "订单已退款",
+                    "您的订单（小说ID：" + purchase.getNovelId() + "）已退款，退款金额：" + purchase.getAmount() + "元。退款原因：" + reason,
+                    purchaseId,
+                    "PURCHASE"
+            );
+        }
+    }
+
+    @Override
+    public PageResult<PurchaseVO> searchPurchases(Integer page, Integer size, String orderNo, String username, String novelTitle, String keyword,
+                                                   String minAmount, String maxAmount, String startDate, String endDate, Integer status) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+
+        if (orderNo != null && !orderNo.isEmpty()) {
+            try {
+                wrapper.eq(Purchase::getId, Long.parseLong(orderNo));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        String searchKeyword = keyword;
+        if ((searchKeyword == null || searchKeyword.isEmpty()) && username != null && !username.isEmpty()) {
+            searchKeyword = username;
+        }
+        if ((searchKeyword == null || searchKeyword.isEmpty()) && novelTitle != null && !novelTitle.isEmpty()) {
+            searchKeyword = novelTitle;
+        }
+
+        if (searchKeyword != null && !searchKeyword.isEmpty()) {
+            boolean isNumericKeyword = searchKeyword.matches("\\d+");
+
+            if (isNumericKeyword) {
+                wrapper.eq(Purchase::getId, Long.parseLong(searchKeyword));
+            } else {
+                List<Long> matchedUserIds = new ArrayList<>();
+                List<Long> matchedNovelIds = new ArrayList<>();
+
+                LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+                userWrapper.like(User::getUsername, searchKeyword);
+                List<User> users = userMapper.selectList(userWrapper);
+                if (!users.isEmpty()) {
+                    matchedUserIds = users.stream().map(User::getId).collect(Collectors.toList());
+                }
+
+                LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+                novelWrapper.like(Novel::getTitle, searchKeyword);
+                List<Novel> novels = novelMapper.selectList(novelWrapper);
+                if (!novels.isEmpty()) {
+                    matchedNovelIds = novels.stream().map(Novel::getId).collect(Collectors.toList());
+                }
+
+                final List<Long> finalUserIds = matchedUserIds;
+                final List<Long> finalNovelIds = matchedNovelIds;
+                if (!finalUserIds.isEmpty() || !finalNovelIds.isEmpty()) {
+                    wrapper.and(w -> {
+                        if (!finalUserIds.isEmpty()) {
+                            w.in(Purchase::getUserId, finalUserIds);
+                        }
+                        if (!finalNovelIds.isEmpty()) {
+                            if (!finalUserIds.isEmpty()) {
+                                w.or();
+                            }
+                            w.in(Purchase::getNovelId, finalNovelIds);
+                        }
+                    });
+                }
+            }
+        }
+
+        if (minAmount != null && !minAmount.isEmpty()) {
+            try {
+                wrapper.ge(Purchase::getAmount, new BigDecimal(minAmount));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        if (maxAmount != null && !maxAmount.isEmpty()) {
+            try {
+                wrapper.le(Purchase::getAmount, new BigDecimal(maxAmount));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        if (startDate != null && !startDate.isEmpty()) {
+            wrapper.ge(Purchase::getCreateTime, startDate + " 00:00:00");
+        }
+
+        if (endDate != null && !endDate.isEmpty()) {
+            wrapper.le(Purchase::getCreateTime, endDate + " 23:59:59");
+        }
+
+        if (status != null) {
+            wrapper.eq(Purchase::getStatus, status);
+        }
+
+        wrapper.orderByDesc(Purchase::getId);
+
+        Page<Purchase> pageResult = purchaseMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<PurchaseVO> records = pageResult.getRecords().stream()
+                .map(this::toPurchaseVO)
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+}

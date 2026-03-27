@@ -1,0 +1,131 @@
+package com.novel.controller;
+
+import com.novel.common.PageResult;
+import com.novel.common.Result;
+import com.novel.dto.AuthorApplyDTO;
+import com.novel.dto.CreateChapterDTO;
+import com.novel.dto.CreateNovelDTO;
+import com.novel.dto.UpdateChapterDTO;
+import com.novel.dto.UpdateNovelDTO;
+import com.novel.service.AuthorService;
+import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.ChapterVO;
+import com.novel.vo.NovelVO;
+import com.novel.vo.StatsVO;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/authors")
+public class AuthorController {
+
+    @Autowired
+    private AuthorService authorService;
+
+    @PostMapping("/apply")
+    public Result<Void> applyAuthor(
+            @RequestAttribute("userId") Long userId,
+            @RequestBody AuthorApplyDTO dto) {
+        authorService.applyAuthor(userId, dto.getReason());
+        return Result.created(null);
+    }
+
+    @GetMapping("/apply/status")
+    public Result<AuthorApplyVO> getApplyStatus(@RequestAttribute("userId") Long userId) {
+        return Result.success(authorService.getApplyStatus(userId));
+    }
+
+    @PostMapping("/novels")
+    public Result<NovelVO> createNovel(
+            @RequestAttribute("userId") Long userId,
+            @Valid @RequestBody CreateNovelDTO dto) {
+        return Result.created(authorService.createNovel(userId, dto));
+    }
+
+    @GetMapping("/novels")
+    public Result<PageResult<NovelVO>> getMyNovels(
+            @RequestAttribute("userId") Long userId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(authorService.getMyNovels(userId, page, size, status));
+    }
+
+    @GetMapping("/novels/{id}")
+    public Result<NovelVO> getNovelDetail(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id) {
+        return Result.success(authorService.getNovelDetail(userId, id));
+    }
+
+    @PutMapping("/novels/{id}")
+    public Result<NovelVO> updateNovel(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateNovelDTO dto) {
+        return Result.success(authorService.updateNovel(userId, id, dto));
+    }
+
+    @DeleteMapping("/novels/{id}")
+    public Result<Void> deleteNovel(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id) {
+        authorService.deleteNovel(userId, id);
+        return Result.noContent();
+    }
+
+    @PostMapping("/novels/{novelId}/chapters")
+    public Result<ChapterVO> createChapter(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId,
+            @Valid @RequestBody CreateChapterDTO dto) {
+        return Result.created(authorService.createChapter(userId, dto));
+    }
+
+    @GetMapping("/novels/{novelId}/chapters")
+    public Result<List<ChapterVO>> getMyChapters(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId) {
+        return Result.success(authorService.getMyChapters(userId, novelId));
+    }
+
+    @GetMapping("/chapters/{id}")
+    public Result<ChapterVO> getChapterDetail(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id) {
+        return Result.success(authorService.getChapterDetail(userId, id));
+    }
+
+    @PutMapping("/chapters/{id}")
+    public Result<ChapterVO> updateChapter(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateChapterDTO dto) {
+        return Result.success(authorService.updateChapter(userId, id, dto));
+    }
+
+    @DeleteMapping("/chapters/{id}")
+    public Result<Void> deleteChapter(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id) {
+        authorService.deleteChapter(userId, id);
+        return Result.noContent();
+    }
+
+    @PutMapping("/novels/{novelId}/chapters/order")
+    public Result<Void> updateChapterOrder(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId,
+            @RequestBody List<Long> chapterIds) {
+        authorService.updateChapterOrder(userId, novelId, chapterIds);
+        return Result.noContent();
+    }
+
+    @GetMapping("/stats")
+    public Result<StatsVO> getStats(@RequestAttribute("userId") Long userId) {
+        return Result.success(authorService.getStats(userId));
+    }
+}

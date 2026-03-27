@@ -1,0 +1,24 @@
+package com.novel.vo;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ChapterVO {
+    private Long id;
+    private Long novelId;
+    private String novelTitle;
+    private String title;
+    private String content;
+    private Integer chapterOrder;
+    private Integer status;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
+    private String reviewReason;
+}

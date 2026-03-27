@@ -1,0 +1,125 @@
+package com.novel.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.novel.common.enums.RoleEnum;
+import com.novel.common.enums.StatusEnum;
+import com.novel.dto.LoginDTO;
+import com.novel.dto.RegisterDTO;
+import com.novel.dto.UpdatePasswordDTO;
+import com.novel.entity.User;
+import com.novel.exception.BizException;
+import com.novel.mapper.UserMapper;
+import com.novel.security.JwtUtil;
+import com.novel.service.AuthService;
+import com.novel.utils.PasswordEncoder;
+import com.novel.vo.LoginVO;
+import com.novel.vo.UserVO;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+
+@Slf4j
+@Service
+public class AuthServiceImpl implements AuthService {
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public LoginVO register(RegisterDTO dto) {
+        if (dto.getUsername() == null || dto.getUsername().trim().isEmpty()) {
+            throw new BizException(400, "用户名不能为空");
+        }
+        
+        if (dto.getPassword() == null || dto.getPassword().trim().isEmpty()) {
+            throw new BizException(400, "密码不能为空");
+        }
+        
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getUsername, dto.getUsername());
+        if (userMapper.selectCount(wrapper) > 0) {
+            throw new BizException(4011, "用户名已存在");
+        }
+
+        User user = new User();
+        user.setUsername(dto.getUsername());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setRole(RoleEnum.USER.getCode());
+        user.setBalance(BigDecimal.ZERO);
+        user.setStatus(StatusEnum.NORMAL);
+        userMapper.insert(user);
+
+        String token = jwtUtil.generateToken(user.getId(), user.getRole());
+        return LoginVO.builder()
+                .token(token)
+                .user(toUserVO(user))
+                .build();
+    }
+
+    @Override
+    public LoginVO login(LoginDTO dto) {
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getUsername, dto.getUsername());
+        User user = userMapper.selectOne(wrapper);
+
+        if (user == null) {
+            throw new BizException(4012, "用户名或密码错误");
+        }
+
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            throw new BizException(4012, "用户名或密码错误");
+        }
+
+        if (user.getStatus().equals(StatusEnum.DISABLED)) {
+            throw new BizException(4010, "账号已禁用");
+        }
+
+        String token = jwtUtil.generateToken(user.getId(), user.getRole());
+        return LoginVO.builder()
+                .token(token)
+                .user(toUserVO(user))
+                .build();
+    }
+
+    @Override
+    public UserVO getCurrentUser(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        return toUserVO(user);
+    }
+
+    @Override
+    public void updatePassword(Long userId, UpdatePasswordDTO dto) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+
+        if (!passwordEncoder.matches(dto.getOldPassword(), user.getPassword())) {
+            throw new BizException(400, "旧密码错误");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        userMapper.updateById(user);
+    }
+
+    private UserVO toUserVO(User user) {
+        return UserVO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .role(user.getRole())
+                .balance(user.getBalance())
+                .status(user.getStatus())
+                .build();
+    }
+}
