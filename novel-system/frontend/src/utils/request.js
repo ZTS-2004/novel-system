@@ -99,6 +99,10 @@ const API = {
     list: { method: 'GET', path: '/users/me/purchases' },
     history: { method: 'GET', path: '/users/me/purchases/history' }
   },
+  orders: {
+    list: { method: 'GET', path: '/users/me/orders' },
+    detail: (orderNo) => ({ method: 'GET', path: `/users/me/orders/${orderNo}` })
+  },
   favorites: {
     add: (novelId) => ({ method: 'POST', path: `/users/me/favorites/${novelId}` }),
     remove: (novelId) => ({ method: 'DELETE', path: `/users/me/favorites/${novelId}` }),

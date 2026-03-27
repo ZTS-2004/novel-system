@@ -153,6 +153,10 @@
             <el-icon><Star /></el-icon>
             <span>猜你喜欢</span>
           </div>
+          <div :class="['tab-item', { active: activeTab === 'orders' }]" @click="activeTab = 'orders'">
+            <el-icon><Tickets /></el-icon>
+            <span>订单记录</span>
+          </div>
           <div :class="['tab-item', { active: activeTab === 'settings' }]" @click="activeTab = 'settings'">
             <el-icon><Setting /></el-icon>
             <span>账户设置</span>
@@ -279,6 +283,57 @@
             </div>
           </div>
 
+          <div v-show="activeTab === 'orders'" class="panel">
+            <div class="orders-header">
+              <div class="status-filters">
+                <button
+                  v-for="item in orderStatusOptions"
+                  :key="item.value"
+                  :class="['filter-btn', { active: orderStatusFilter === item.value }]"
+                  @click="changeOrderStatus(item.value)"
+                >
+                  {{ item.label }}
+                </button>
+              </div>
+            </div>
+            <div v-if="ordersLoading" class="loading-state">
+              <el-icon class="loading-icon"><Loading /></el-icon>
+              <span>加载中...</span>
+            </div>
+            <el-empty v-else-if="orders.length === 0" description="暂无订单记录">
+              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            </el-empty>
+            <div v-else class="order-list">
+              <div v-for="order in orders" :key="order.id + '-' + order.orderType" class="order-item" @click="viewOrderDetail(order)">
+                <div class="order-header">
+                  <span class="order-no">{{ order.orderNo }}</span>
+                  <span :class="['order-status', 'status-' + order.status]">{{ order.statusText }}</span>
+                </div>
+                <div class="order-body">
+                  <div class="order-info">
+                    <span class="order-type">{{ order.orderType === 1 ? '充值订单' : '购买订单' }}</span>
+                    <span v-if="order.novelTitle" class="order-novel">{{ order.novelTitle }}</span>
+                    <span class="order-time">{{ formatTime(order.createTime) }}</span>
+                  </div>
+                  <div class="order-amount">
+                    <span class="amount-value">{{ order.amount }}</span>
+                    <span class="amount-unit">书币</span>
+                    <span v-if="order.bonus" class="amount-bonus">+{{ order.bonus }}赠送</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-if="ordersTotal > pageSize" class="pagination">
+              <el-pagination
+                v-model:current-page="orderPage"
+                :page-size="pageSize"
+                :total="ordersTotal"
+                layout="prev, pager, next"
+                @current-change="loadOrders"
+              />
+            </div>
+          </div>
+
           <div v-show="activeTab === 'settings'" class="panel">
             <div class="settings-card">
               <h3 class="settings-title">修改密码</h3>
@@ -371,7 +426,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
-  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell, Clock
+  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell, Clock, Tickets
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
@@ -393,6 +448,17 @@ const subscriptionsLoading = ref(false)
 const recommendationsLoading = ref(false)
 const historyLoading = ref(false)
 const readingHistory = ref([])
+const ordersLoading = ref(false)
+const orders = ref([])
+const orderStatusFilter = ref(0)
+const orderPage = ref(1)
+const pageSize = ref(10)
+const ordersTotal = ref(0)
+const orderStatusOptions = [
+  { value: 0, label: '全部' },
+  { value: 1, label: '充值' },
+  { value: 2, label: '购买' }
+]
 const showRecharge = ref(false)
 const rechargeLoading = ref(false)
 const passwordLoading = ref(false)
@@ -520,6 +586,48 @@ const loadHistory = async () => {
 
 const goReadHistory = (item) => {
   router.push(`/novel/${item.novelId}/chapter/${item.chapterId}`)
+}
+
+const loadOrders = async () => {
+  ordersLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.orders.list.path,
+      params: {
+        status: orderStatusFilter.value,
+        page: orderPage.value,
+        size: pageSize.value
+      }
+    })
+    orders.value = res.data?.records || res.data || []
+    ordersTotal.value = res.data?.total || orders.value.length
+  } catch (error) {
+    console.error('加载订单失败', error)
+  } finally {
+    ordersLoading.value = false
+  }
+}
+
+const changeOrderStatus = (status) => {
+  orderStatusFilter.value = status
+  orderPage.value = 1
+  loadOrders()
+}
+
+const viewOrderDetail = (order) => {
+  ElMessageBox.confirm(
+    `<div style="text-align:left">
+      <p><strong>订单号：</strong>${order.orderNo}</p>
+      <p><strong>订单类型：</strong>${order.orderType === 1 ? '充值订单' : '购买订单'}</p>
+      <p><strong>金额：</strong>${order.amount} 书币${order.bonus ? ' + ' + order.bonus + ' 赠送' : ''}</p>
+      <p><strong>状态：</strong>${order.statusText}</p>
+      <p><strong>时间：</strong>${formatTime(order.createTime)}</p>
+      ${order.novelTitle ? '<p><strong>小说：</strong>' + order.novelTitle + '</p>' : ''}
+    </div>`,
+    '订单详情',
+    { dangerouslyUseHTMLString: true }
+  )
 }
 
 const loadRecommendations = async () => {
@@ -738,6 +846,9 @@ watch(activeTab, (newTab) => {
   }
   if (newTab === 'history' && readingHistory.value.length === 0) {
     loadHistory()
+  }
+  if (newTab === 'orders' && orders.value.length === 0) {
+    loadOrders()
   }
 })
 </script>
@@ -1113,6 +1224,142 @@ watch(activeTab, (newTab) => {
   height: 100%;
   background: var(--primary-color);
   transition: width 0.3s ease;
+}
+
+.orders-header {
+  margin-bottom: 16px;
+}
+
+.status-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 6px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.filter-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.order-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.order-item:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.order-no {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: monospace;
+}
+
+.order-status {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.order-status.status-0 {
+  background: #fff7e6;
+  color: #fa8c16;
+}
+
+.order-status.status-1 {
+  background: #e6f7e6;
+  color: #52c41a;
+}
+
+.order-status.status-2 {
+  background: #f5f5f5;
+  color: #999;
+}
+
+.order-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.order-type {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.order-novel {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.order-time {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.order-amount {
+  text-align: right;
+}
+
+.amount-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.amount-unit {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 2px;
+}
+
+.amount-bonus {
+  display: block;
+  font-size: 12px;
+  color: var(--success-color);
 }
 
 .novel-info {
