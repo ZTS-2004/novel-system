@@ -79,7 +79,8 @@ const API = {
     new: { method: 'GET', path: '/novels/new' },
     recent: { method: 'GET', path: '/novels/recent' },
     search: { method: 'GET', path: '/search' },
-    saveHistory: { method: 'POST', path: '/users/me/history' }
+    saveHistory: { method: 'POST', path: '/users/me/history' },
+    recommendations: { method: 'GET', path: '/users/me/recommendations' }
   },
   chapters: {
     list: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
@@ -101,7 +102,12 @@ const API = {
     check: (novelId) => ({ method: 'GET', path: `/users/me/favorites/${novelId}/status` }),
     list: { method: 'GET', path: '/users/me/favorites' }
   },
-  subscriptions: { method: 'GET', path: '/users/me/subscriptions' },
+  subscriptions: {
+    list: { method: 'GET', path: '/users/me/subscriptions' },
+    subscribe: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/subscribe` }),
+    unsubscribe: (novelId) => ({ method: 'DELETE', path: `/novels/${novelId}/subscribe` }),
+    status: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/subscribe/status` })
+  },
   notification: {
     list: { method: 'GET', path: '/users/me/notifications' },
     unreadCount: { method: 'GET', path: '/users/me/notifications/unread-count' },
