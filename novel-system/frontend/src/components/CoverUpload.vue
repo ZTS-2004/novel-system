@@ -64,6 +64,7 @@ import { Plus, Refresh, RefreshLeft, RefreshRight } from '@element-plus/icons-vu
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import Cropper from 'cropperjs'
+import 'cropperjs/dist/cropper.css'
 
 const props = defineProps({
   modelValue: {
@@ -206,8 +207,6 @@ const handleConfirm = async () => {
 
   uploading.value = true
   try {
-    cropperInstance.enable()
-
     const canvas = cropperInstance.getCroppedCanvas({
       width: 600,
       height: 900,
