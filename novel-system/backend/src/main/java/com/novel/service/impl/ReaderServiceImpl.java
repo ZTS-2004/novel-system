@@ -8,6 +8,7 @@ import com.novel.entity.*;
 import com.novel.exception.BizException;
 import com.novel.mapper.*;
 import com.novel.service.ReaderService;
+import com.novel.utils.RedisCacheUtil;
 import com.novel.utils.XssUtil;
 import com.novel.vo.NovelVO;
 import com.novel.vo.ReadingHistoryVO;
@@ -45,6 +46,11 @@ public class ReaderServiceImpl implements ReaderService {
 
     @Autowired
     private ReadingHistoryMapper readingHistoryMapper;
+
+    @Autowired
+    private RedisCacheUtil redisCacheUtil;
+
+    private static final int CACHE_MINUTES = 10;
 
     @Override
     public PageResult<NovelVO> searchNovels(String keyword, Integer page, Integer size) {
@@ -124,41 +130,70 @@ public class ReaderServiceImpl implements ReaderService {
     @Override
     public List<NovelVO> getHotNovels(Integer limit) {
         limit = limit == null ? 10 : limit;
-        
+
+        String cacheKey = "novel:hot:" + limit;
+        List<NovelVO> cached = redisCacheUtil.getCacheList(cacheKey, NovelVO.class);
+        if (cached != null && !cached.isEmpty()) {
+            return cached;
+        }
+
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
         wrapper.orderByDesc(Novel::getReadCount);
         wrapper.last("LIMIT " + limit);
-        
-        return novelMapper.selectList(wrapper).stream()
+
+        List<NovelVO> result = novelMapper.selectList(wrapper).stream()
                 .map(this::toNovelVO)
                 .collect(Collectors.toList());
+
+        redisCacheUtil.setCacheList(cacheKey, result, CACHE_MINUTES);
+        return result;
     }
 
     @Override
     public List<NovelVO> getNewNovels(Integer limit) {
         limit = limit == null ? 10 : limit;
-        
+
+        String cacheKey = "novel:new:" + limit;
+        List<NovelVO> cached = redisCacheUtil.getCacheList(cacheKey, NovelVO.class);
+        if (cached != null && !cached.isEmpty()) {
+            return cached;
+        }
+
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
         wrapper.orderByDesc(Novel::getCreateTime);
         wrapper.last("LIMIT " + limit);
-        
-        return novelMapper.selectList(wrapper).stream()
+
+        List<NovelVO> result = novelMapper.selectList(wrapper).stream()
                 .map(this::toNovelVO)
                 .collect(Collectors.toList());
+
+        redisCacheUtil.setCacheList(cacheKey, result, CACHE_MINUTES);
+        return result;
     }
 
     @Override
     public List<String> getCategories() {
+        String cacheKey = "novel:categories";
+        List<String> cached = redisCacheUtil.get(cacheKey, new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {});
+        if (cached != null && !cached.isEmpty()) {
+            return cached;
+        }
+
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(Novel::getCategory);
         wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
         wrapper.groupBy(Novel::getCategory);
 
-        return novelMapper.selectList(wrapper).stream()
+        List<String> result = novelMapper.selectList(wrapper).stream()
                 .map(Novel::getCategory)
                 .collect(Collectors.toList());
+
+        if (result != null && !result.isEmpty()) {
+            redisCacheUtil.set(cacheKey, result, 60, java.util.concurrent.TimeUnit.MINUTES);
+        }
+        return result;
     }
 
     @Override
