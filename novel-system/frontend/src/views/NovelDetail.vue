@@ -68,16 +68,7 @@
                   <el-icon><Star /></el-icon>
                   {{ isFavorite ? '已收藏' : '加入书架' }}
                 </el-button>
-                <el-button
-                  size="large"
-                  :type="novel.isSubscribed ? 'info' : 'success'"
-                  class="secondary-btn"
-                  @click="handleSubscribe"
-                >
-                  <el-icon><Bell /></el-icon>
-                  {{ novel.isSubscribed ? '已订阅' : '订阅' }}
-                  <span v-if="novel.subscribeCount > 0" style="margin-left: 4px;">({{ novel.subscribeCount }})</span>
-                </el-button>
+                
               </div>
             </div>
           </div>
@@ -467,30 +458,6 @@ const viewAllReplies = async (comment) => {
     comment.replies = res.data.records
   } catch (error) {
     ElMessage.error('加载回复失败')
-  }
-}
-
-const handleSubscribe = async () => {
-  try {
-    if (novel.value.isSubscribed) {
-      await request({
-        method: 'DELETE',
-        url: API.novels.unsubscribe(route.params.id).path
-      })
-      novel.value.isSubscribed = false
-      novel.value.subscribeCount = Math.max(0, (novel.value.subscribeCount || 1) - 1)
-      ElMessage.success('已取消订阅')
-    } else {
-      await request({
-        method: 'POST',
-        url: API.novels.subscribe(route.params.id).path
-      })
-      novel.value.isSubscribed = true
-      novel.value.subscribeCount = (novel.value.subscribeCount || 0) + 1
-      ElMessage.success('订阅成功')
-    }
-  } catch (error) {
-    ElMessage.error(error.message || '操作失败')
   }
 }
 
