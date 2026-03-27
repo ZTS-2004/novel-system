@@ -18,7 +18,10 @@ const API = {
     deleteComment: (novelId, commentId) => ({ method: 'DELETE', path: `/novels/${novelId}/comments/${commentId}` }),
     likeComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/like` }),
     rating: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/rating` }),
-    rate: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/rating` })
+    rate: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/rating` }),
+    subscribe: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/subscribe` }),
+    unsubscribe: (novelId) => ({ method: 'DELETE', path: `/novels/${novelId}/subscribe` }),
+    subscribeStatus: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/subscribe/status` })
   },
   chapters: {
     list: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
