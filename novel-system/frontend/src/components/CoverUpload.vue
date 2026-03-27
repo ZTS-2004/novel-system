@@ -112,7 +112,9 @@ watch(() => props.modelValue, (val) => {
 watch(cropperVisible, async (val) => {
   if (val) {
     await nextTick()
-    initCropper()
+    setTimeout(() => {
+      initCropper()
+    }, 100)
   } else {
     if (cropperInstance) {
       cropperInstance.destroy()
@@ -124,8 +126,16 @@ watch(cropperVisible, async (val) => {
 const initCropper = () => {
   if (cropperInstance) {
     cropperInstance.destroy()
+    cropperInstance = null
   }
-  cropperInstance = new Cropper(cropperImgRef.value, {
+
+  const imgEl = cropperImgRef.value
+  if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) {
+    setTimeout(initCropper, 100)
+    return
+  }
+
+  cropperInstance = new Cropper(imgEl, {
     aspectRatio: 2 / 3,
     viewMode: 1,
     dragMode: 'crop',
@@ -360,20 +370,25 @@ onUnmounted(() => {
 .cropper-wrapper {
   display: flex;
   gap: 20px;
-  height: 380px;
+  height: 400px;
+  width: 100%;
 }
 
 .cropper-main {
   flex: 1;
+  min-height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #f5f7fa;
   border-radius: 8px;
   overflow: hidden;
-  min-height: 300px;
 }
 
 .cropper-image {
   display: block;
   max-width: 100%;
+  max-height: 100%;
 }
 
 .cropper-sidebar {
