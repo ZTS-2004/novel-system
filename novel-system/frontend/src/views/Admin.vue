@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -886,7 +886,13 @@
     <el-dialog v-model="showNovelDetailDialog" title="小说详情" width="600px" class="modern-dialog">
       <div class="apply-detail-content" v-if="currentNovelDetail">
         <div class="novel-detail-header">
-          <img :src="getCoverUrl(currentNovelDetail.cover)" class="novel-cover-large" @error="handleImageError" />
+          <div class="cover-upload-wrapper">
+            <img :src="getCoverUrl(currentNovelDetail.cover)" class="novel-cover-large" @error="handleImageError" />
+            <el-button v-if="currentNovelDetail.status === 0" size="small" class="change-cover-btn" @click="showCoverUploadDialog = true">
+              <el-icon><Edit /></el-icon>
+              更换封面
+            </el-button>
+          </div>
           <div class="novel-info-large">
             <h3>{{ currentNovelDetail.title }}</h3>
             <p class="author-name">作者：{{ currentNovelDetail.authorName }}</p>
@@ -940,6 +946,16 @@
           <el-button type="success" @click="onlineNovel(currentNovelDetail); showNovelDetailDialog = false">上架</el-button>
         </template>
         <el-button v-else @click="showNovelDetailDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showCoverUploadDialog" title="更换封面" width="400px" append-to-body>
+      <div class="cover-upload-dialog-content">
+        <CoverUpload v-model="tempCoverUrl" placeholder="上传新封面" />
+      </div>
+      <template #footer>
+        <el-button @click="showCoverUploadDialog = false">取消</el-button>
+        <el-button type="primary" :loading="coverUploadLoading" @click="handleUpdateCover">确认更换</el-button>
       </template>
     </el-dialog>
 
@@ -1100,6 +1116,7 @@ import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
+import CoverUpload from '@/components/CoverUpload.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -1189,6 +1206,9 @@ const showNovelDetailDialog = ref(false)
 const currentNovelDetail = ref(null)
 const novelRejectReason = ref('')
 const novelRejectLoading = ref(false)
+const showCoverUploadDialog = ref(false)
+const tempCoverUrl = ref('')
+const coverUploadLoading = ref(false)
 
 const showRoleDialog = ref(false)
 const roleLoading = ref(false)
@@ -1578,6 +1598,30 @@ const deleteNovel = async (novel) => {
     loadStats()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleUpdateCover = async () => {
+  if (!tempCoverUrl.value) {
+    ElMessage.warning('请先上传新封面')
+    return
+  }
+  coverUploadLoading.value = true
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.admin.updateNovelCover(currentNovelDetail.value.id).path,
+      data: { cover: tempCoverUrl.value }
+    })
+    ElMessage.success('封面更新成功')
+    currentNovelDetail.value.cover = tempCoverUrl.value
+    showCoverUploadDialog.value = false
+    tempCoverUrl.value = ''
+    loadNovels()
+  } catch (error) {
+    ElMessage.error(error.message || '封面更新失败')
+  } finally {
+    coverUploadLoading.value = false
   }
 }
 
@@ -3023,6 +3067,38 @@ onUnmounted(() => {
   height: 160px;
   object-fit: cover;
   border-radius: var(--border-radius);
+}
+
+.cover-upload-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.cover-upload-wrapper .novel-cover-large {
+  transition: opacity 0.3s;
+}
+
+.cover-upload-wrapper:hover .novel-cover-large {
+  opacity: 0.7;
+}
+
+.cover-upload-wrapper .change-cover-btn {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cover-upload-wrapper:hover .change-cover-btn {
+  opacity: 1;
+}
+
+.cover-upload-dialog-content {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
 }
 
 .novel-info-large {

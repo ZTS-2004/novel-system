@@ -7,6 +7,7 @@ import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.ReviewDTO;
+import com.novel.dto.UpdateNovelCoverDTO;
 import com.novel.exception.BizException;
 import com.novel.service.AdminService;
 import com.novel.vo.AuthorApplyVO;
@@ -139,6 +140,16 @@ public class AdminController {
             @PathVariable Long id) {
         checkAdmin(role);
         adminService.onlineNovel(id);
+        return Result.noContent();
+    }
+
+    @PatchMapping("/novels/{id}/cover")
+    public Result<Void> updateNovelCover(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @RequestBody UpdateNovelCoverDTO dto) {
+        checkAdmin(role);
+        adminService.updateNovelCover(id, dto.getCover());
         return Result.noContent();
     }
 

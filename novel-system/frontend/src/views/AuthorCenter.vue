@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
@@ -130,8 +130,11 @@
       </section>
     </main>
 
-    <el-dialog v-model="showNovelDialog" :title="editingNovel ? '编辑小说' : '发布新小说'" width="480px">
+    <el-dialog v-model="showNovelDialog" :title="editingNovel ? '编辑小说' : '发布新小说'" width="560px">
       <el-form ref="novelFormRef" :model="novelForm" :rules="novelRules" label-position="top">
+        <el-form-item label="封面图片" prop="cover">
+          <CoverUpload v-model="novelForm.cover" placeholder="上传封面" :required="!editingNovel" />
+        </el-form-item>
         <el-form-item label="小说标题" prop="title">
           <el-input v-model="novelForm.title" placeholder="请输入小说标题" maxlength="50" show-word-limit />
         </el-form-item>
@@ -296,6 +299,7 @@ import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
+import CoverUpload from '@/components/CoverUpload.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -316,7 +320,7 @@ const chapterFormRef = ref(null)
 
 const stats = reactive({ totalNovels: 0, totalChapters: 0, totalReads: 0, totalIncome: 0 })
 const categories = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑']
-const novelForm = reactive({ title: '', category: '', price: 0, intro: '' })
+const novelForm = reactive({ title: '', cover: '', category: '', price: 0, intro: '' })
 const chapterForm = reactive({ title: '', content: '' })
 const aiWritingDialogVisible = ref(false)
 const aiWritingForm = reactive({ 
@@ -333,6 +337,7 @@ const showRevertButton = ref(false)
 const novelRules = {
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
   category: [{ required: true, message: '请选择分类', trigger: 'change' }],
+  cover: [{ required: true, message: '请上传封面图片', trigger: 'change' }],
   intro: [{ required: true, message: '请输入简介', trigger: 'blur' }]
 }
 
@@ -378,11 +383,13 @@ const openNovelDialog = (novel = null) => {
   editingNovel.value = novel
   if (novel) {
     novelForm.title = novel.title
+    novelForm.cover = novel.cover || ''
     novelForm.category = novel.category
     novelForm.price = novel.price
     novelForm.intro = novel.intro
   } else {
     novelForm.title = ''
+    novelForm.cover = ''
     novelForm.category = ''
     novelForm.price = 0
     novelForm.intro = ''

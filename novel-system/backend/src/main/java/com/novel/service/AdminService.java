@@ -26,6 +26,7 @@ public interface AdminService {
     PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category);
     void offlineNovel(Long id);
     void onlineNovel(Long id);
+    void updateNovelCover(Long id, String cover);
     void deleteNovel(Long id);
     void approveAuthorApply(Long userId);
 

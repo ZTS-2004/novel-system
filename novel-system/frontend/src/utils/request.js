@@ -156,6 +156,7 @@ const API = {
     novels: { method: 'GET', path: '/admin/novels' },
     offlineNovel: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/offline` }),
     onlineNovel: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/online` }),
+    updateNovelCover: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/cover` }),
     deleteNovel: (id) => ({ method: 'DELETE', path: `/admin/novels/${id}` }),
     approveAuthor: (userId) => ({ method: 'POST', path: `/admin/author-applies/${userId}/approve` }),
     authorApplies: { method: 'GET', path: '/admin/author-applies' },

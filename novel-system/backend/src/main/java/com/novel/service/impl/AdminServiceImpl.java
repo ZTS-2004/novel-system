@@ -376,6 +376,17 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public void updateNovelCover(Long id, String cover) {
+        Novel novel = novelMapper.selectById(id);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        novel.setCover(cover);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
+    }
+
+    @Override
     @Transactional
     public void deleteNovel(Long id) {
         Novel novel = novelMapper.selectById(id);
