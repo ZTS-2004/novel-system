@@ -23,7 +23,7 @@
       <p>建议尺寸比例 2:3</p>
       <p>可裁剪调整图片</p>
     </div>
-    <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="800px" append-to-body destroy-on-close>
+    <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="800px" append-to-body destroy-on-close @closed="onDialogClosed">
       <div class="cropper-container-wrapper">
         <div class="cropper-area">
           <img ref="cropperImgRef" :src="cropperSrc" alt="裁剪图片" crossorigin="anonymous" />
@@ -113,6 +113,11 @@ watch(cropperVisible, async (val) => {
   }
 })
 
+const onDialogClosed = () => {
+  destroyCropper()
+  cropperSrc.value = ''
+}
+
 const destroyCropper = () => {
   if (cropperInstance) {
     cropperInstance.destroy()
@@ -130,12 +135,17 @@ const initCropper = () => {
     return
   }
 
-  imageElement.onload = () => {
+  const initCropperInstance = () => {
+    if (!imageElement || !imageElement.complete || imageElement.naturalWidth === 0) {
+      setTimeout(initCropperInstance, 100)
+      return
+    }
+
     cropperInstance = new Cropper(imageElement, {
       aspectRatio: 2 / 3,
       viewMode: 1,
       dragMode: 'move',
-      autoCropArea: 0.9,
+      autoCropArea: 0.95,
       restore: false,
       guides: true,
       center: true,
@@ -143,21 +153,43 @@ const initCropper = () => {
       cropBoxMovable: true,
       cropBoxResizable: true,
       toggleDragModeOnDblclick: false,
-      background: false,
+      background: true,
       responsive: true,
       preview: previewCanvasRef.value,
-      crop: () => {
+      ready() {
+        updatePreview()
+      },
+      crop() {
         updatePreview()
       }
     })
   }
 
   if (imageElement.complete && imageElement.naturalWidth > 0) {
-    imageElement.dispatchEvent(new Event('load'))
+    initCropperInstance()
+  } else {
+    imageElement.onload = initCropperInstance
+    if (cropperSrc.value) {
+      imageElement.src = cropperSrc.value
+    }
   }
 }
 
 const updatePreview = () => {
+  if (!cropperInstance) return
+  const croppedCanvas = cropperInstance.getCroppedCanvas({
+    width: 80,
+    height: 120,
+    imageSmoothingEnabled: true,
+    imageSmoothingQuality: 'medium'
+  })
+  if (croppedCanvas && previewCanvasRef.value) {
+    const ctx = previewCanvasRef.value.getContext('2d')
+    if (ctx) {
+      ctx.clearRect(0, 0, previewCanvasRef.value.width, previewCanvasRef.value.height)
+      ctx.drawImage(croppedCanvas, 0, 0, previewCanvasRef.value.width, previewCanvasRef.value.height)
+    }
+  }
 }
 
 const rotate = (degree) => {
@@ -174,6 +206,8 @@ const handleConfirm = async () => {
 
   uploading.value = true
   try {
+    cropperInstance.enable()
+
     const canvas = cropperInstance.getCroppedCanvas({
       width: 600,
       height: 900,
@@ -182,15 +216,20 @@ const handleConfirm = async () => {
     })
 
     if (!canvas) {
-      throw new Error('裁剪失败')
+      throw new Error('裁剪失败，请重试')
     }
 
     const blob = await new Promise((resolve, reject) => {
       canvas.toBlob((b) => {
         if (b) resolve(b)
-        else reject(new Error('生成blob失败'))
-      }, 'image/jpeg', 0.9)
+        else reject(new Error('生成图片失败'))
+      }, 'image/jpeg', 0.92)
     })
+
+    if (blob.size > 2 * 1024 * 1024) {
+      ElMessage.error('图片大小不能超过2MB')
+      return
+    }
 
     const formData = new FormData()
     formData.append('file', blob, 'cover.jpg')
@@ -198,7 +237,10 @@ const handleConfirm = async () => {
     const res = await request({
       method: 'POST',
       url: API.upload.cover.path,
-      data: formData
+      data: formData,
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
     })
 
     const coverUrl = res.data
@@ -209,7 +251,13 @@ const handleConfirm = async () => {
     cropperVisible.value = false
   } catch (error) {
     console.error('上传失败:', error)
-    ElMessage.error(error.message || '上传失败')
+    if (error.code === 403) {
+      ElMessage.error('无权限上传，请先申请成为作者')
+    } else if (error.code === 401) {
+      ElMessage.error('请先登录')
+    } else {
+      ElMessage.error(error.message || '上传失败，请重试')
+    }
   } finally {
     uploading.value = false
     if (fileInputRef.value) {
@@ -236,12 +284,26 @@ const handleFileChange = (e) => {
     return
   }
 
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error('图片大小不能超过5MB')
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
+    return
+  }
+
   originalFile.value = file
 
   const reader = new FileReader()
   reader.onload = (e) => {
     cropperSrc.value = e.target?.result
     cropperVisible.value = true
+  }
+  reader.onerror = () => {
+    ElMessage.error('读取图片失败')
+    if (fileInputRef.value) {
+      fileInputRef.value.value = ''
+    }
   }
   reader.readAsDataURL(file)
 }
@@ -351,12 +413,17 @@ onUnmounted(() => {
   background: #f5f7fa;
   border-radius: 8px;
   overflow: hidden;
+  position: relative;
   min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cropper-area img {
   display: block;
   max-width: 100%;
+  max-height: 100%;
 }
 
 .cropper-sidebar {
@@ -365,6 +432,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  padding-top: 10px;
 }
 
 .preview-title {
@@ -379,7 +447,7 @@ onUnmounted(() => {
   border: 1px solid #dcdfe6;
   border-radius: 4px;
   overflow: hidden;
-  background: #f5f7fa;
+  background: #fff;
 }
 
 .preview-box canvas {
@@ -401,30 +469,5 @@ onUnmounted(() => {
 
 .size-tips p {
   margin: 4px 0;
-}
-</style>
-
-<style>
-.cropper-view-box {
-  outline: 2px solid #409eff;
-  outline-color: rgba(64, 158, 255, 0.75);
-}
-
-.cropper-line {
-  background-color: #409eff;
-}
-
-.cropper-point {
-  background-color: #409eff;
-  width: 10px;
-  height: 10px;
-}
-
-.cropper-modal {
-  background-color: rgba(0, 0, 0, 0.5);
-}
-
-.cropper-crop-box {
-  border: 1px solid #fff;
 }
 </style>
