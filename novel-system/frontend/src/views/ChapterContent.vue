@@ -552,7 +552,12 @@ const handleContentClick = () => {
 const handleScroll = () => {
   if (!contentRef.value) return
   const { scrollTop, scrollHeight, clientHeight } = contentRef.value
-  const progress = (scrollTop / (scrollHeight - clientHeight)) * 100
+  const scrollableHeight = scrollHeight - clientHeight
+  if (scrollableHeight <= 0) {
+    currentProgress.value = scrollTop > 0 ? 100 : 0
+    return
+  }
+  const progress = (scrollTop / scrollableHeight) * 100
   currentProgress.value = Math.min(100, Math.max(0, Math.round(progress)))
 }
 
@@ -1001,11 +1006,13 @@ watch(() => route.params.chapterId, () => {
 }
 
 .reader-main {
-  flex: 1;
+  height: 0;
+  flex: 1 1 auto;
   margin: 80px auto 100px;
   padding: 0 20px;
   overflow-y: auto;
   width: 100%;
+  box-sizing: border-box;
 }
 
 .chapter-article {
