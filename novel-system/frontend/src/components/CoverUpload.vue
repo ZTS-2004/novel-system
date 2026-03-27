@@ -64,6 +64,7 @@ const previewUrl = ref(props.modelValue)
 const cropperVisible = ref(false)
 const cropperSrc = ref('')
 const uploading = ref(false)
+const originalFile = ref(null)
 
 watch(() => props.modelValue, (val) => {
   previewUrl.value = val
@@ -90,6 +91,8 @@ const handleFileChange = (e) => {
     return
   }
 
+  originalFile.value = file
+
   const reader = new FileReader()
   reader.onload = (e) => {
     cropperSrc.value = e.target?.result
@@ -99,13 +102,12 @@ const handleFileChange = (e) => {
 }
 
 const handleConfirm = async () => {
-  if (!cropperSrc.value) return
+  if (!cropperSrc.value || !originalFile.value) return
 
   uploading.value = true
   try {
-    const blob = await fetch(cropperSrc.value).then(r => r.blob())
     const formData = new FormData()
-    formData.append('file', blob, 'cover.jpg')
+    formData.append('file', originalFile.value)
 
     const res = await request({
       method: 'POST',
@@ -124,6 +126,7 @@ const handleConfirm = async () => {
   } finally {
     uploading.value = false
     fileInputRef.value.value = ''
+    originalFile.value = null
   }
 }
 </script>

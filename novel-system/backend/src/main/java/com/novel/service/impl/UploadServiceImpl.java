@@ -66,10 +66,11 @@ public class UploadServiceImpl implements UploadService {
         try {
             file.transferTo(destFile);
         } catch (IOException e) {
-            throw new BizException(500, "文件上传失败，请稍后重试");
+            e.printStackTrace();
+            throw new BizException(500, "文件上传失败：" + e.getMessage());
         }
 
-        return "/covers/" + newFilename;
+        return "/upload/covers/" + newFilename;
     }
 
     @Override
@@ -107,7 +108,7 @@ public class UploadServiceImpl implements UploadService {
             throw new BizException(500, "文件上传失败，请稍后重试");
         }
 
-        String avatarUrl = "/avatars/" + newFilename;
+        String avatarUrl = "/upload/avatars/" + newFilename;
         LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(User::getId, userId).set(User::getAvatar, avatarUrl);
         userMapper.update(null, updateWrapper);

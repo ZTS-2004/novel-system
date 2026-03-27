@@ -16,6 +16,10 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8098',
         changeOrigin: true
+      },
+      '/upload': {
+        target: 'http://localhost:8098',
+        changeOrigin: true
       }
     }
   }
