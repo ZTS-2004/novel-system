@@ -92,14 +92,19 @@ public class AuthorServiceImpl implements AuthorService {
                 adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
                 List<User> admins = userMapper.selectList(adminWrapper);
                 for (User admin : admins) {
-                    notificationService.sendNotification(
-                        admin.getId(),
-                        "AUTHOR_APPLY",
-                        "新的作者申请",
-                        "用户【" + user.getUsername() + "】重新申请成为作者，请及时处理。",
-                        existApply.getId(),
-                        "AUTHOR_APPLY"
-                    );
+                    try {
+                        notificationService.sendNotification(
+                            admin.getId(),
+                            "AUTHOR_APPLY",
+                            "新的作者申请",
+                            "用户【" + user.getUsername() + "】重新申请成为作者，请及时处理。",
+                            existApply.getId(),
+                            "AUTHOR_APPLY"
+                        );
+                    } catch (Exception e) {
+                        logger.error("发送作者申请通知失败: applyId={}, adminId={}, error={}",
+                            existApply.getId(), admin.getId(), e.getMessage());
+                    }
                 }
             }
         } else {
@@ -114,14 +119,19 @@ public class AuthorServiceImpl implements AuthorService {
                 adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
                 List<User> admins = userMapper.selectList(adminWrapper);
                 for (User admin : admins) {
-                    notificationService.sendNotification(
-                        admin.getId(),
-                        "AUTHOR_APPLY",
-                        "新的作者申请",
-                        "用户【" + user.getUsername() + "】申请成为作者，请及时处理。",
-                        apply.getId(),
-                        "AUTHOR_APPLY"
-                    );
+                    try {
+                        notificationService.sendNotification(
+                            admin.getId(),
+                            "AUTHOR_APPLY",
+                            "新的作者申请",
+                            "用户【" + user.getUsername() + "】申请成为作者，请及时处理。",
+                            apply.getId(),
+                            "AUTHOR_APPLY"
+                        );
+                    } catch (Exception e) {
+                        logger.error("发送作者申请通知失败: applyId={}, adminId={}, error={}",
+                            apply.getId(), admin.getId(), e.getMessage());
+                    }
                 }
             }
         }
@@ -209,14 +219,19 @@ public class AuthorServiceImpl implements AuthorService {
             adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
             List<User> admins = userMapper.selectList(adminWrapper);
             for (User admin : admins) {
-                notificationService.sendNotification(
-                    admin.getId(),
-                    "NOVEL",
-                    "新小说待审核",
-                    "作者【" + user.getUsername() + "】提交了新小说《" + novel.getTitle() + "》，请审核。",
-                    novel.getId(),
-                    "NOVEL"
-                );
+                try {
+                    notificationService.sendNotification(
+                        admin.getId(),
+                        "REVIEW",
+                        "新小说待审核",
+                        "作者【" + user.getUsername() + "】提交了新小说《" + novel.getTitle() + "》，请审核。",
+                        novel.getId(),
+                        "NOVEL"
+                    );
+                } catch (Exception e) {
+                    logger.error("发送小说审核通知失败: novelId={}, adminId={}, error={}",
+                        novel.getId(), admin.getId(), e.getMessage());
+                }
             }
         }
 
@@ -340,14 +355,19 @@ public class AuthorServiceImpl implements AuthorService {
             adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
             List<User> admins = userMapper.selectList(adminWrapper);
             for (User admin : admins) {
-                notificationService.sendNotification(
-                    admin.getId(),
-                    "REVIEW",
-                    "新章节待审核",
-                    "作者【" + author.getUsername() + "】在小说《" + novel.getTitle() + "》中发布了新章节《" + chapter.getTitle() + "》，请审核。",
-                    chapter.getId(),
-                    "CHAPTER"
-                );
+                try {
+                    notificationService.sendNotification(
+                        admin.getId(),
+                        "REVIEW",
+                        "新章节待审核",
+                        "作者【" + author.getUsername() + "】在小说《" + novel.getTitle() + "》中发布了新章节《" + chapter.getTitle() + "》，请审核。",
+                        chapter.getId(),
+                        "CHAPTER"
+                    );
+                } catch (Exception e) {
+                    logger.error("发送章节审核通知失败: chapterId={}, adminId={}, error={}",
+                        chapter.getId(), admin.getId(), e.getMessage());
+                }
             }
         }
 

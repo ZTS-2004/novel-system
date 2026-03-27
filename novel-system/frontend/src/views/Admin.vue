@@ -1910,7 +1910,7 @@ const getRoleText = (role) => ({ 'USER': '普通用户', 'AUTHOR': '作者', 'AD
 const getCoverUrl = (cover) => {
   if (!cover) return '/default-cover.svg'
   if (cover.startsWith('http')) return cover
-  return '/default-cover.svg'
+  return `${window.location.origin}${cover}`
 }
 
 const handleImageError = (e) => { e.target.src = '/default-cover.svg' }

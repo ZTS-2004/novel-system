@@ -11,6 +11,8 @@ import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.NotificationMapper;
 import com.novel.service.NotificationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -21,6 +23,7 @@ import java.util.Map;
 
 @Service
 public class NotificationServiceImpl implements NotificationService {
+    private static final Logger logger = LoggerFactory.getLogger(NotificationServiceImpl.class);
 
     @Autowired
     private NotificationMapper notificationMapper;
@@ -37,10 +40,17 @@ public class NotificationServiceImpl implements NotificationService {
             throw new BizException(400, "通知类型不能为空");
         }
 
-        List<String> validTypes = Arrays.asList("REVIEW", "AUTHOR_APPLY", "INCOME", "WITHDRAWAL", "SYSTEM");
+        List<String> validTypes = Arrays.asList(
+            "REVIEW", "AUTHOR_APPLY", "INCOME", "WITHDRAWAL", "SYSTEM",
+            "NOVEL", "CHAPTER", "COMMENT", "COMMENT_REPLY", "COMMENT_LIKE",
+            "CHAPTER_UPDATE", "RATING"
+        );
         if (!validTypes.contains(type)) {
-            throw new BizException(400, "非法的通知类型");
+            throw new BizException(400, "非法的通知类型: " + type);
         }
+
+        logger.info("发送通知: userId={}, type={}, title={}, relatedId={}, relatedType={}",
+            userId, type, title, relatedId, relatedType);
 
         int maxRetries = 3;
         int retryCount = 0;
@@ -62,6 +72,8 @@ public class NotificationServiceImpl implements NotificationService {
                 return;
             } catch (Exception e) {
                 lastError = e.getMessage();
+                logger.warn("发送通知失败 (尝试 {}/{}): userId={}, type={}, error={}",
+                    retryCount + 1, maxRetries, userId, type, e.getMessage());
                 retryCount++;
                 if (retryCount < maxRetries) {
                     try {
