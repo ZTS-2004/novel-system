@@ -383,20 +383,36 @@ public class ReaderServiceImpl implements ReaderService {
     @Override
     public List<RecentUpdateVO> getRecentUpdates(Integer limit) {
         limit = limit == null ? 10 : limit;
-        
+
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
         wrapper.orderByDesc(Novel::getUpdateTime);
         wrapper.last("LIMIT " + limit);
-        
+
         List<Novel> novels = novelMapper.selectList(wrapper);
-        
+
         return novels.stream()
                 .map(novel -> {
                     RecentUpdateVO vo = new RecentUpdateVO();
                     vo.setNovelId(novel.getId());
                     vo.setNovelTitle(novel.getTitle());
+                    vo.setCategory(novel.getCategory());
+                    vo.setAuthorName(novel.getAuthorName());
                     vo.setUpdateTime(novel.getUpdateTime());
+
+                    // 查询最新章节
+                    LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+                    chapterWrapper.eq(Chapter::getNovelId, novel.getId());
+                    chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+                    chapterWrapper.orderByDesc(Chapter::getChapterOrder);
+                    chapterWrapper.last("LIMIT 1");
+                    Chapter latestChapter = chapterMapper.selectOne(chapterWrapper);
+
+                    if (latestChapter != null) {
+                        vo.setLatestChapterId(latestChapter.getId());
+                        vo.setLatestChapterTitle(latestChapter.getTitle());
+                    }
+
                     return vo;
                 })
                 .collect(Collectors.toList());
