@@ -27,10 +27,8 @@
                   <h1 class="novel-title">{{ novel.title }}</h1>
 
                   <div class="novel-tags">
-                    <span class="tag status-tag">{{ novel.status === 'SERIALIZING' ? '连载中' : '已完结' }}</span>
+                    <span class="tag status-tag">{{ novel.status === 1 ? '连载中' : '已完结' }}</span>
                     <span class="tag category-tag">{{ novel.category }}</span>
-                    <span class="tag type-tag">都市高武</span>
-                    <span class="tag type-tag">穿越</span>
                   </div>
 
                   <div class="novel-info-row">
