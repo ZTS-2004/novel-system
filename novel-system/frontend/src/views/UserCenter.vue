@@ -976,8 +976,7 @@ const confirmCrop = async () => {
     const res = await request({
       method: 'POST',
       url: API.upload.avatar.path,
-      data: formData,
-      headers: { 'Content-Type': 'multipart/form-data' }
+      data: formData
     })
 
     if (res.code === 200 || res.code === 0) {
