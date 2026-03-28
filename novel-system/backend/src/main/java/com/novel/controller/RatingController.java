@@ -18,6 +18,9 @@ public class RatingController {
             @PathVariable Long novelId,
             @RequestBody RateRequest request,
             @RequestAttribute("userId") Long userId) {
+        if (userId == null) {
+            return Result.error(401, "请先登录");
+        }
         ratingService.rate(userId, novelId, request.getScore());
         return Result.success(null);
     }

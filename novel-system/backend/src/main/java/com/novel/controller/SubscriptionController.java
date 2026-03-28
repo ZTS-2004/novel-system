@@ -21,6 +21,9 @@ public class SubscriptionController {
             @PathVariable Long novelId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error(401, "请先登录");
+        }
         return Result.success(subscriptionService.subscribe(userId, novelId));
     }
 
@@ -29,6 +32,9 @@ public class SubscriptionController {
             @PathVariable Long novelId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error(401, "请先登录");
+        }
         return Result.success(subscriptionService.unsubscribe(userId, novelId));
     }
 

@@ -34,6 +34,9 @@ public class CommentController {
             @RequestBody Map<String, String> body,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error(401, "请先登录");
+        }
         String username = (String) request.getAttribute("username");
         return Result.success(commentService.addComment(userId, username, novelId, body.get("content")));
     }
@@ -45,6 +48,9 @@ public class CommentController {
             @RequestBody Map<String, String> body,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error(401, "请先登录");
+        }
         String username = (String) request.getAttribute("username");
         return Result.success(commentService.replyComment(userId, username, novelId, commentId, body.get("content")));
     }
@@ -77,6 +83,9 @@ public class CommentController {
             @PathVariable Long commentId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error(401, "请先登录");
+        }
         return Result.success(commentService.toggleLike(commentId, userId));
     }
 }
