@@ -82,6 +82,7 @@ public class AuthorController {
             @RequestAttribute("userId") Long userId,
             @PathVariable Long novelId,
             @Valid @RequestBody CreateChapterDTO dto) {
+        dto.setNovelId(novelId);
         return Result.created(authorService.createChapter(userId, dto));
     }
 
