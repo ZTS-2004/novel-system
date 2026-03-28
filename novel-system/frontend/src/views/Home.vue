@@ -4,38 +4,9 @@
 
     <main class="main-content">
       <section class="hero-section">
-        <div class="hero-content">
-          <div class="hero-text">
-            <h1 class="hero-title">墨韵流转<br/>书香致远</h1>
-            <p class="hero-desc">探索无限故事世界，发现属于你的文字天堂</p>
-          </div>
-          <div class="hero-visual">
-            <div class="floating-book book-1">
-              <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="5" width="50" height="70" rx="3" fill="currentColor"/>
-                <path d="M30 5V75" stroke="var(--color-paper)" stroke-width="1"/>
-                <rect x="10" y="12" width="16" height="2" rx="1" fill="var(--color-paper)" opacity="0.6"/>
-                <rect x="10" y="18" width="12" height="1.5" rx="0.75" fill="var(--color-paper)" opacity="0.4"/>
-              </svg>
-            </div>
-            <div class="floating-book book-2">
-              <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="5" width="50" height="70" rx="3" fill="currentColor"/>
-                <path d="M30 5V75" stroke="var(--color-paper)" stroke-width="1"/>
-                <rect x="34" y="12" width="16" height="2" rx="1" fill="var(--color-paper)" opacity="0.6"/>
-                <rect x="34" y="18" width="12" height="1.5" rx="0.75" fill="var(--color-paper)" opacity="0.4"/>
-              </svg>
-            </div>
-            <div class="floating-book book-3">
-              <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="5" width="50" height="70" rx="3" fill="currentColor"/>
-                <path d="M30 5V75" stroke="var(--color-paper)" stroke-width="1"/>
-                <rect x="10" y="12" width="16" height="2" rx="1" fill="var(--color-paper)" opacity="0.6"/>
-                <rect x="10" y="18" width="12" height="1.5" rx="0.75" fill="var(--color-paper)" opacity="0.4"/>
-              </svg>
-            </div>
-          </div>
-        </div>
+        <CarouselBanner :banners="banners" :auto-play="true" :interval="5000" />
+        
+        <QuickAccess />
       </section>
 
       <nav class="category-nav">
@@ -257,6 +228,10 @@
         <p class="footer-copy">© 2026 墨韵书阁 · 让阅读成为一种生活方式</p>
       </div>
     </footer>
+
+    <PlatformStats />
+    
+    <MobileBottomNav v-model:show="showMobileNav" />
   </div>
 </template>
 
@@ -267,6 +242,10 @@ import request from '@/utils/request'
 import { API, formatNumber, formatTime } from '@/utils/request'
 import AppHeader from '@/components/AppHeader.vue'
 import NovelCover from '@/components/NovelCover.vue'
+import CarouselBanner from '@/components/CarouselBanner.vue'
+import QuickAccess from '@/components/QuickAccess.vue'
+import PlatformStats from '@/components/PlatformStats.vue'
+import MobileBottomNav from '@/components/MobileBottomNav.vue'
 
 const router = useRouter()
 
@@ -282,6 +261,38 @@ const loading = ref(false)
 const hotLoading = ref(false)
 const recentLoading = ref(false)
 const loadingMore = ref(false)
+
+const banners = ref([
+  {
+    id: 1,
+    title: '《逆天邪神》',
+    description: '一代少年逆天而起，踏破凌霄，主宰苍穹',
+    image: '/covers/fanren.jpg',
+    tag: '热门推荐',
+    buttonText: '立即阅读',
+    link: '/novel/1'
+  },
+  {
+    id: 2,
+    title: '《斗破苍穹》',
+    description: '莫欺少年穷，三十年河东，三十年河西',
+    image: '/covers/doupo.jpg',
+    tag: '完结精品',
+    buttonText: '加入书架',
+    link: '/novel/2'
+  },
+  {
+    id: 3,
+    title: '《完美世界》',
+    description: '一粒尘可填海，一根草斩尽日月星辰',
+    image: '/covers/wanmei.jpg',
+    tag: '玄幻经典',
+    buttonText: '了解详情',
+    link: '/novel/3'
+  }
+])
+
+const showMobileNav = ref(false)
 
 const loadHotNovels = async () => {
   hotLoading.value = true
@@ -403,7 +414,7 @@ onMounted(() => {
 
 .hero-section {
   background: linear-gradient(180deg, var(--color-bg-secondary) 0%, var(--color-bg-primary) 100%);
-  padding: var(--spacing-12) 0;
+  padding: var(--spacing-8) 0 var(--spacing-12);
   overflow: hidden;
 }
 
@@ -611,12 +622,43 @@ onMounted(() => {
   cursor: pointer;
   transition: all var(--transition-normal);
   animation: fadeInUp var(--transition-normal) ease-out backwards;
+  overflow: hidden;
+}
+
+.featured-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(27, 67, 50, 0.03) 0%, rgba(200, 75, 49, 0.03) 100%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  z-index: 0;
+}
+
+.featured-card:hover::before {
+  opacity: 1;
 }
 
 .featured-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--color-border);
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(27, 67, 50, 0.15);
+  border-color: transparent;
+}
+
+.featured-card .card-cover {
+  transition: transform var(--transition-normal);
+}
+
+.featured-card:hover .card-cover {
+  transform: scale(1.05);
+}
+
+.featured-card .card-info {
+  position: relative;
+  z-index: 1;
 }
 
 .card-rank {
@@ -716,6 +758,23 @@ onMounted(() => {
   cursor: pointer;
   transition: all var(--transition-fast);
   animation: fadeInUp var(--transition-normal) ease-out backwards;
+  position: relative;
+}
+
+.recent-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--color-vermilion);
+  transform: scaleY(0);
+  transition: transform var(--transition-fast);
+}
+
+.recent-item:hover::before {
+  transform: scaleY(1);
 }
 
 .recent-item:last-child {
@@ -724,6 +783,7 @@ onMounted(() => {
 
 .recent-item:hover {
   background: var(--color-bg-hover);
+  transform: translateX(4px);
 }
 
 .recent-indicator {
@@ -818,17 +878,59 @@ onMounted(() => {
   cursor: pointer;
   transition: all var(--transition-normal);
   animation: fadeInUp var(--transition-normal) ease-out backwards;
+  position: relative;
+}
+
+.novel-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-ink) 0%, var(--color-vermilion) 100%);
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+}
+
+.novel-card:hover::after {
+  transform: scaleX(1);
 }
 
 .novel-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-xl);
-  border-color: var(--color-border);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 32px rgba(27, 67, 50, 0.12);
+  border-color: transparent;
 }
 
 .novel-cover-wrapper {
   height: 140px;
   overflow: hidden;
+  position: relative;
+}
+
+.novel-cover-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 100%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.novel-card:hover .novel-cover-wrapper::after {
+  opacity: 1;
+}
+
+.novel-cover-wrapper :deep(img) {
+  transition: transform var(--transition-normal);
+}
+
+.novel-card:hover .novel-cover-wrapper :deep(img) {
+  transform: scale(1.1);
 }
 
 .novel-info {
