@@ -413,8 +413,14 @@
             <p>文件大小不超过 5MB</p>
           </div>
           <el-dialog v-model="showAvatarCropper" title="裁剪头像" width="400px" append-to-body>
-            <div class="cropper-container">
-              <img v-if="cropperImage" :src="cropperImage" class="cropper-image" ref="cropperImgRef">
+            <div class="cropper-wrapper">
+              <div class="cropper-container">
+                <img v-if="cropperImage" :src="cropperImage" class="cropper-image" ref="cropperImgRef">
+                <div class="cropper-circle-mask"></div>
+              </div>
+              <div class="cropper-guide">
+                <p>拖动图片调整位置，圆形区域为最终头像</p>
+              </div>
             </div>
             <template #footer>
               <el-button @click="showAvatarCropper = false">取消</el-button>
@@ -1002,6 +1008,15 @@ const dataURLtoBlob = (dataURL) => {
       const minSize = Math.min(img.width, img.height)
       const sx = (img.width - minSize) / 2
       const sy = (img.height - minSize) / 2
+
+      ctx.clearRect(0, 0, size, size)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, size, size)
+
+      ctx.beginPath()
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
+      ctx.closePath()
+      ctx.clip()
 
       ctx.drawImage(img, sx, sy, minSize, minSize, 0, 0, size, size)
 
@@ -1830,20 +1845,59 @@ watch(activeTab, (newTab) => {
   margin: 2px 0;
 }
 
-.cropper-container {
-  width: 100%;
-  height: 300px;
+.cropper-wrapper {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+}
+
+.cropper-container {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
   background: var(--bg-secondary);
-  border-radius: 8px;
 }
 
 .cropper-image {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cropper-circle-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.cropper-circle-mask::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 2px dashed rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.cropper-guide {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.cropper-guide p {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  margin: 0;
 }
 
 .gender-radio-group {
