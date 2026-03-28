@@ -114,7 +114,8 @@
           <aside class="sidebar-section">
             <div class="author-card">
               <div class="author-avatar">
-                <div class="avatar-placeholder">
+                <el-avatar v-if="novel.authorAvatar" :size="80" :src="getFileUrl(novel.authorAvatar)" />
+                <div v-else class="avatar-placeholder">
                   <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
                 </div>
               </div>

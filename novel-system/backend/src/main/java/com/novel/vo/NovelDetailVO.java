@@ -20,6 +20,7 @@ public class NovelDetailVO {
     private String intro;
     private Long authorId;
     private String authorName;
+    private String authorAvatar;
     private BigDecimal price;
     private Integer status;
     private Integer readCount;

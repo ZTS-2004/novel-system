@@ -84,6 +84,9 @@ public class NovelServiceImpl implements NovelService {
             throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
+        User author = userMapper.selectById(novel.getAuthorId());
+        String authorAvatar = author != null ? author.getAvatar() : null;
+
         List<Chapter> chapters = new java.util.ArrayList<>();
         try {
             LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
@@ -92,7 +95,6 @@ public class NovelServiceImpl implements NovelService {
             chapterWrapper.orderByAsc(Chapter::getChapterOrder);
             chapters = chapterMapper.selectList(chapterWrapper);
         } catch (Exception e) {
-            // 如果章节表不存在或查询失败，返回空列表
             System.err.println("查询章节失败：" + e.getMessage());
         }
 
@@ -123,6 +125,7 @@ public class NovelServiceImpl implements NovelService {
                 .intro(novel.getIntro())
                 .authorId(novel.getAuthorId())
                 .authorName(novel.getAuthorName() != null ? novel.getAuthorName() : "")
+                .authorAvatar(authorAvatar)
                 .price(novel.getPrice())
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
@@ -150,6 +153,8 @@ public class NovelServiceImpl implements NovelService {
         if (novel == null) {
             return null;
         }
+        User author = userMapper.selectById(novel.getAuthorId());
+        String authorAvatar = author != null ? author.getAvatar() : null;
         return NovelVO.builder()
                 .id(novel.getId())
                 .title(novel.getTitle())
@@ -158,6 +163,7 @@ public class NovelServiceImpl implements NovelService {
                 .intro(novel.getIntro())
                 .authorId(novel.getAuthorId())
                 .authorName(novel.getAuthorName() != null ? novel.getAuthorName() : "")
+                .authorAvatar(authorAvatar)
                 .price(novel.getPrice())
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
