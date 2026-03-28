@@ -19,8 +19,7 @@ export default defineConfig({
       },
       '/upload': {
         target: 'http://localhost:8103',
-        changeOrigin: true,
-        rewrite: (path) => `/api${path}`
+        changeOrigin: true
       }
     }
   }
