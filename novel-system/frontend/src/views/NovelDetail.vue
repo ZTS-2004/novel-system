@@ -15,7 +15,8 @@
             <section class="novel-hero">
               <div class="hero-content">
                 <div class="novel-cover">
-                  <div class="cover-placeholder">
+                  <img v-if="novel.cover" :src="getFileUrl(novel.cover)" alt="" class="cover-img">
+                  <div v-else class="cover-placeholder">
                     <span class="cover-text">{{ novel.title?.charAt(0) || '小' }}</span>
                   </div>
                   <div class="novel-badge" v-if="novel.price === 0">免费</div>
@@ -141,7 +142,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { User, ShoppingCart, Reading, Star, Edit } from '@element-plus/icons-vue'
 import request from '@/utils/request'
-import { API, formatTime } from '@/utils/request'
+import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppHeader from '@/components/AppHeader.vue'
 
@@ -334,6 +335,12 @@ onMounted(() => {
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   position: relative;
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cover-placeholder {

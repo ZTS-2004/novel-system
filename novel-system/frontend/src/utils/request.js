@@ -1,4 +1,4 @@
-﻿import axios from 'axios'
+import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
 
@@ -73,7 +73,8 @@ const API = {
     getReplies: (novelId, commentId) => ({ method: 'GET', path: `/novels/${novelId}/comments/${commentId}/replies` }),
     likeComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/like` }),
     rating: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/rating` }),
-    rate: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/rating` })
+    rate: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/rating` }),
+    purchase: { method: 'POST', path: '/users/me/purchases' }
   },
   reader: {
     hot: { method: 'GET', path: '/novels/hot' },
