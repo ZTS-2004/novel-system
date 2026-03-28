@@ -29,7 +29,10 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/users/me/history",
             "/users/me/purchases",
             "/users/me/notifications",
-            "/authors/apply"
+            "/authors/apply",
+            "/authors/novels",
+            "/authors/chapters",
+            "/upload"
     );
 
     @Override

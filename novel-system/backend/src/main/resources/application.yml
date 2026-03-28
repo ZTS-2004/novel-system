@@ -1,5 +1,5 @@
 server:
-  port: 8100
+  port: 8101
   servlet:
     context-path: /api
     encoding:
@@ -27,6 +27,8 @@ spring:
       test-while-idle: true
       test-on-borrow: false
       test-on-return: false
+      connection-init-sqls:
+        - SET NAMES utf8mb4
       pool-prepared-statements: true
       max-pool-prepared-statement-per-connection-size: 20
       stat-view-servlet:
