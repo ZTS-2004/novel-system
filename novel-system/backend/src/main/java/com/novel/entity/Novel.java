@@ -21,6 +21,7 @@ public class Novel {
     private BigDecimal price;
     private Integer status;
     private Integer readCount;
+    private Integer wordCount;
     private String reviewReason;
     private BigDecimal rating;
     private Integer ratingCount;
