@@ -1012,8 +1012,11 @@ watch(() => route.params.chapterId, () => {
   left: 0;
   right: 0;
   overflow-y: auto;
-  padding: 20px;
+  padding: 20px 40px;
   box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 .chapter-article {
@@ -1023,6 +1026,9 @@ watch(() => route.params.chapterId, () => {
   padding: 40px;
   margin: 0 auto;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  max-width: 800px;
+  width: 100%;
+  flex-shrink: 0;
 }
 
 .chapter-header {
@@ -1445,20 +1451,125 @@ watch(() => route.params.chapterId, () => {
 }
 
 @media (max-width: 768px) {
+  .reader-main {
+    top: 52px;
+    bottom: 70px;
+    padding: 12px 16px;
+  }
+
   .chapter-article {
     padding: 24px 16px;
+    border-radius: 12px;
   }
 
   .chapter-heading {
     font-size: 20px;
   }
 
+  .chapter-content :deep(p) {
+    font-size: inherit;
+  }
+
+  .reader-header {
+    height: 52px;
+  }
+
+  .header-inner {
+    padding: 0 12px;
+  }
+
+  .novel-info {
+    display: none;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .header-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .reader-nav {
+    padding: 0 12px;
+  }
+
+  .nav-inner {
+    padding: 12px !important;
+  }
+
   .nav-btn span {
     display: none;
   }
 
+  .nav-btn {
+    padding: 10px;
+    font-size: 12px;
+  }
+
   .catalog-btn span {
     display: inline;
+  }
+
+  .progress-label {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .reader-main {
+    padding: 8px 12px;
+  }
+
+  .chapter-article {
+    padding: 20px 12px;
+    border-radius: 10px;
+  }
+
+  .chapter-heading {
+    font-size: 18px;
+  }
+
+  .chapter-divider {
+    gap: 8px;
+  }
+
+  .divider-line {
+    width: 40px;
+  }
+
+  .nav-buttons {
+    gap: 8px;
+  }
+
+  .nav-btn {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .el-icon {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .chapter-article {
+    max-width: 900px;
+  }
+
+  .reader-main {
+    padding: 30px 60px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .chapter-article {
+    max-width: 1000px;
+  }
+
+  .reader-main {
+    padding: 40px 80px;
   }
 }
 </style>
