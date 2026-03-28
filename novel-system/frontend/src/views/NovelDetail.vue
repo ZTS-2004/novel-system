@@ -138,7 +138,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { User, ShoppingCart, Reading, Star, Edit } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime } from '@/utils/request'

@@ -1017,6 +1017,7 @@ watch(() => route.params.chapterId, () => {
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  width: 100%;
 }
 
 .chapter-article {
@@ -1024,11 +1025,11 @@ watch(() => route.params.chapterId, () => {
   backdrop-filter: blur(20px);
   border-radius: 16px;
   padding: 40px;
-  margin: 0 auto;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   max-width: 800px;
   width: 100%;
-  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .chapter-header {
