@@ -6,6 +6,7 @@ import com.novel.common.enums.StatusEnum;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.RegisterDTO;
 import com.novel.dto.UpdatePasswordDTO;
+import com.novel.dto.UpdateProfileDTO;
 import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.UserMapper;
@@ -113,6 +114,33 @@ public class AuthServiceImpl implements AuthService {
         userMapper.updateById(user);
     }
 
+    @Override
+    public void updateProfile(Long userId, UpdateProfileDTO dto) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+
+        if (dto.getUsername() != null && !dto.getUsername().trim().isEmpty()) {
+            LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(User::getUsername, dto.getUsername()).ne(User::getId, userId);
+            if (userMapper.selectCount(wrapper) > 0) {
+                throw new BizException(4011, "用户名已存在");
+            }
+            user.setUsername(dto.getUsername().trim());
+        }
+
+        if (dto.getGender() != null) {
+            user.setGender(dto.getGender());
+        }
+
+        if (dto.getEmail() != null) {
+            user.setEmail(dto.getEmail().trim());
+        }
+
+        userMapper.updateById(user);
+    }
+
     private UserVO toUserVO(User user) {
         return UserVO.builder()
                 .id(user.getId())
@@ -120,6 +148,9 @@ public class AuthServiceImpl implements AuthService {
                 .role(user.getRole())
                 .balance(user.getBalance())
                 .status(user.getStatus())
+                .gender(user.getGender())
+                .email(user.getEmail())
+                .avatar(user.getAvatar())
                 .createTime(user.getCreateTime())
                 .build();
     }

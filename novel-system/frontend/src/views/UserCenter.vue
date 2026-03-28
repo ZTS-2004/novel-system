@@ -336,6 +336,42 @@
 
           <div v-show="activeTab === 'settings'" class="panel">
             <div class="settings-card">
+              <div class="settings-section">
+                <div class="section-header">
+                  <h3 class="section-title">个人信息</h3>
+                  <el-button type="primary" plain size="small" @click="openEditProfile">
+                    <el-icon><Edit /></el-icon>
+                    编辑个人信息
+                  </el-button>
+                </div>
+                <div class="profile-info-grid">
+                  <div class="info-item">
+                    <span class="info-label">头像</span>
+                    <el-avatar :size="48" :src="userStore.user?.avatar">
+                      <template v-if="!userStore.user?.avatar">
+                        {{ userStore.user?.username?.charAt(0)?.toUpperCase() || '用户' }}
+                      </template>
+                    </el-avatar>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">昵称</span>
+                    <span class="info-value">{{ userStore.user?.username || '-' }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">性别</span>
+                    <span class="info-value">
+                      {{ genderText(userStore.user?.gender) }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">邮箱</span>
+                    <span class="info-value">{{ userStore.user?.email || '-' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-divider"></div>
+
               <h3 class="settings-title">修改密码</h3>
               <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordRules" label-position="top">
                 <el-form-item label="原密码" prop="oldPassword">
@@ -356,6 +392,90 @@
         </div>
       </section>
     </main>
+
+    <el-dialog v-model="showEditProfile" title="编辑个人信息" width="500px" class="edit-profile-dialog" :close-on-click-modal="false">
+      <div class="edit-profile-form">
+        <div class="avatar-edit-section">
+          <div class="avatar-preview" @click="triggerAvatarUpload">
+            <el-avatar :size="100" :src="editForm.avatar">
+              <template v-if="!editForm.avatar">
+                {{ editForm.username?.charAt(0)?.toUpperCase() || '用户' }}
+              </template>
+            </el-avatar>
+            <div class="avatar-edit-overlay">
+              <el-icon><Edit /></el-icon>
+              <span>更换头像</span>
+            </div>
+          </div>
+          <input ref="avatarInputRef" type="file" accept="image/jpeg,image/png,image/jpg" style="display: none" @change="handleAvatarChange">
+          <div class="avatar-tips">
+            <p>支持 JPG、PNG 格式</p>
+            <p>文件大小不超过 5MB</p>
+          </div>
+          <el-dialog v-model="showAvatarCropper" title="裁剪头像" width="400px" append-to-body>
+            <div class="cropper-container">
+              <img v-if="cropperImage" :src="cropperImage" class="cropper-image" ref="cropperImgRef">
+            </div>
+            <template #footer>
+              <el-button @click="showAvatarCropper = false">取消</el-button>
+              <el-button type="primary" :loading="avatarUploading" @click="confirmCrop">确认裁剪并上传</el-button>
+            </template>
+          </el-dialog>
+        </div>
+
+        <el-form ref="editFormRef" :model="editForm" :rules="editRules" label-position="top">
+          <el-form-item label="昵称" prop="username">
+            <el-input
+              v-model="editForm.username"
+              placeholder="请输入昵称，2-20个字符"
+              maxlength="20"
+              show-word-limit
+              clearable
+            >
+              <template #prefix>
+                <el-icon><User /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+
+          <el-form-item label="性别" prop="gender">
+            <el-radio-group v-model="editForm.gender" class="gender-radio-group">
+              <el-radio value="1">
+                <span class="gender-option">
+                  <el-icon><Male /></el-icon> 男
+                </span>
+              </el-radio>
+              <el-radio value="2">
+                <span class="gender-option">
+                  <el-icon><Female /></el-icon> 女
+                </span>
+              </el-radio>
+              <el-radio value="0">
+                <span class="gender-option">
+                  <el-icon><Hide /></el-icon> 保密
+                </span>
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
+
+          <el-form-item label="邮箱" prop="email">
+            <el-input
+              v-model="editForm.email"
+              placeholder="请输入常用邮箱"
+              clearable
+            >
+              <template #prefix>
+                <el-icon><Message /></el-icon>
+              </template>
+            </el-input>
+          </el-form-item>
+        </el-form>
+      </div>
+      <template #footer>
+        <el-button @click="cancelEdit">取消</el-button>
+        <el-button type="primary" :loading="saveLoading" @click="handleSaveProfile">保存</el-button>
+      </template>
+    </el-dialog>
 
     <el-dialog v-model="showRecharge" title="充值书币" width="400px" class="recharge-dialog">
       <div class="recharge-options">
@@ -426,7 +546,8 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
-  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell, Clock, Tickets
+  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell, Clock, Tickets,
+  User, Male, Female, Hide, Message
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
@@ -483,6 +604,47 @@ const showApplyResult = ref(false)
 const authorApplyLoading = ref(false)
 const authorApplyForm = reactive({ reason: '' })
 const authorApplyStatus = ref(null)
+
+const showEditProfile = ref(false)
+const showAvatarCropper = ref(false)
+const avatarUploading = ref(false)
+const saveLoading = ref(false)
+const avatarInputRef = ref(null)
+const cropperImage = ref('')
+const editFormRef = ref(null)
+const editForm = reactive({
+  username: '',
+  gender: '0',
+  email: '',
+  avatar: ''
+})
+
+const validateUsername = (rule, value, callback) => {
+  if (!value) {
+    callback(new Error('请输入昵称'))
+  } else if (value.length < 2 || value.length > 20) {
+    callback(new Error('昵称长度需在2-20个字符之间'))
+  } else if (!/^[\u4e00-\u9fa5a-zA-Z0-9_-]+$/.test(value)) {
+    callback(new Error('昵称只能包含中英文、数字、下划线和连字符'))
+  } else {
+    callback()
+  }
+}
+
+const validateEmail = (rule, value, callback) => {
+  if (!value) {
+    callback()
+  } else if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)) {
+    callback(new Error('请输入正确的邮箱格式'))
+  } else {
+    callback()
+  }
+}
+
+const editRules = {
+  username: [{ validator: validateUsername, trigger: 'blur' }],
+  email: [{ validator: validateEmail, trigger: 'blur' }]
+}
 
 const validateConfirmPassword = (rule, value, callback) => {
   if (!value) callback(new Error('请确认密码'))
@@ -748,6 +910,167 @@ const handleAvatarSuccess = (response) => {
     ElMessage.success('头像更新成功')
   } else {
     ElMessage.error(response.message || '头像上传失败')
+  }
+}
+
+const openEditProfile = () => {
+  editForm.username = userStore.user?.username || ''
+  editForm.gender = String(userStore.user?.gender ?? '0')
+  editForm.email = userStore.user?.email || ''
+  editForm.avatar = userStore.user?.avatar || ''
+  showEditProfile.value = true
+}
+
+const cancelEdit = () => {
+  showEditProfile.value = false
+  if (editFormRef.value) {
+    editFormRef.value.resetFields()
+  }
+}
+
+const triggerAvatarUpload = () => {
+  avatarInputRef.value?.click()
+}
+
+const handleAvatarChange = (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  const isImage = ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)
+  const isLt5M = file.size / 1024 / 1024 < 5
+
+  if (!isImage) {
+    ElMessage.error('头像只能是 JPG/PNG 格式!')
+    return
+  }
+  if (!isLt5M) {
+    ElMessage.error('头像大小不能超过 5MB!')
+    return
+  }
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    cropperImage.value = e.target?.result || ''
+    showAvatarCropper.value = true
+  }
+  reader.readAsDataURL(file)
+
+  event.target.value = ''
+}
+
+const confirmCrop = async () => {
+  if (!cropperImage.value) return
+
+  avatarUploading.value = true
+  try {
+    const blob = await dataURLtoBlob(cropperImage.value)
+    const formData = new FormData()
+    formData.append('file', blob, 'avatar.jpg')
+
+    const res = await request({
+      method: 'POST',
+      url: API.upload.avatar.path,
+      data: formData,
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+
+    if (res.code === 200 || res.code === 0) {
+      editForm.avatar = res.data
+      userStore.user.avatar = res.data
+      showAvatarCropper.value = false
+      ElMessage.success('头像上传成功')
+    } else {
+      ElMessage.error(res.message || '头像上传失败')
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '头像上传失败')
+  } finally {
+    avatarUploading.value = false
+  }
+}
+
+const dataURLtoBlob = (dataURL) => {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      const size = 200
+      canvas.width = size
+      canvas.height = size
+      const ctx = canvas.getContext('2d')
+
+      const minSize = Math.min(img.width, img.height)
+      const sx = (img.width - minSize) / 2
+      const sy = (img.height - minSize) / 2
+
+      ctx.drawImage(img, sx, sy, minSize, minSize, 0, 0, size, size)
+
+      canvas.toBlob((blob) => {
+        resolve(blob)
+      }, 'image/jpeg', 0.9)
+    }
+    img.src = dataURL
+  })
+}
+
+const handleSaveProfile = async () => {
+  if (!editFormRef.value) return
+
+  await editFormRef.value.validate(async (valid) => {
+    if (!valid) return
+
+    if (!editForm.username?.trim()) {
+      ElMessage.warning('请输入昵称')
+      return
+    }
+
+    if (editForm.username.length < 2 || editForm.username.length > 20) {
+      ElMessage.warning('昵称长度需在2-20个字符之间')
+      return
+    }
+
+    if (editForm.email && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(editForm.email)) {
+      ElMessage.warning('请输入正确的邮箱格式')
+      return
+    }
+
+    saveLoading.value = true
+    try {
+      const res = await request({
+        method: 'PUT',
+        url: API.auth.updateProfile.path,
+        data: {
+          username: editForm.username,
+          gender: Number(editForm.gender),
+          email: editForm.email
+        }
+      })
+
+      if (res.code === 200 || res.code === 0) {
+        userStore.user.username = editForm.username
+        userStore.user.gender = Number(editForm.gender)
+        userStore.user.email = editForm.email
+        if (editForm.avatar) {
+          userStore.user.avatar = editForm.avatar
+        }
+        showEditProfile.value = false
+        ElMessage.success('个人信息保存成功')
+      } else {
+        ElMessage.error(res.message || '保存失败')
+      }
+    } catch (error) {
+      ElMessage.error(error.message || '保存失败')
+    } finally {
+      saveLoading.value = false
+    }
+  })
+}
+
+const genderText = (gender) => {
+  switch (gender) {
+    case 1: return '男'
+    case 2: return '女'
+    default: return '保密'
   }
 }
 
@@ -1384,7 +1707,54 @@ watch(activeTab, (newTab) => {
 }
 
 .settings-card {
-  max-width: 360px;
+  max-width: 600px;
+}
+
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.info-label {
+  font-size: 13px;
+  color: var(--text-tertiary);
+  min-width: 50px;
+}
+
+.info-value {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.settings-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 24px 0;
 }
 
 .settings-title {
@@ -1392,6 +1762,118 @@ watch(activeTab, (newTab) => {
   font-weight: 600;
   color: var(--text-primary);
   margin: 0 0 16px;
+}
+
+.edit-profile-form {
+  padding: 10px 0;
+}
+
+.avatar-edit-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.avatar-preview {
+  position: relative;
+  cursor: pointer;
+}
+
+.avatar-preview .el-avatar {
+  border: 2px solid var(--border-color);
+  transition: all 0.3s;
+}
+
+.avatar-preview:hover .el-avatar {
+  border-color: var(--primary-color);
+}
+
+.avatar-edit-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.avatar-preview:hover .avatar-edit-overlay {
+  opacity: 1;
+}
+
+.avatar-edit-overlay .el-icon {
+  font-size: 24px;
+}
+
+.avatar-edit-overlay span {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.avatar-tips {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.avatar-tips p {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin: 2px 0;
+}
+
+.cropper-container {
+  width: 100%;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+}
+
+.cropper-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.gender-radio-group {
+  display: flex;
+  gap: 20px;
+}
+
+.gender-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gender-option .el-icon {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .profile-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gender-radio-group {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .settings-card {
+    max-width: 100%;
+  }
 }
 
 .recharge-options {

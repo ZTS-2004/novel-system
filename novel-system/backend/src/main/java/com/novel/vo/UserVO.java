@@ -17,5 +17,8 @@ public class UserVO {
     private String role;
     private BigDecimal balance;
     private Integer status;
+    private Integer gender;
+    private String email;
+    private String avatar;
     private LocalDateTime createTime;
 }

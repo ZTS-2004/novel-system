@@ -112,6 +112,7 @@
                   :src="novel.cover"
                   :title="novel.title"
                   :price="novel.price"
+                  :novel-id="novel.id"
                   width="100%"
                   height="100%"
                 />
@@ -210,6 +211,7 @@
                   :src="novel.cover"
                   :title="novel.title"
                   :price="novel.price"
+                  :novel-id="novel.id"
                   width="100%"
                   height="140px"
                 />

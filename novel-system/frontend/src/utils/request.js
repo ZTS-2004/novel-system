@@ -56,7 +56,8 @@ const API = {
     login: { method: 'POST', path: '/users/login' },
     register: { method: 'POST', path: '/users/register' },
     currentUser: { method: 'GET', path: '/users/me' },
-    updatePassword: { method: 'PUT', path: '/users/password' }
+    updatePassword: { method: 'PUT', path: '/users/password' },
+    updateProfile: { method: 'PUT', path: '/users/me/profile' }
   },
   novels: {
     list: { method: 'GET', path: '/novels' },
@@ -340,7 +341,8 @@ export const vLazy = {
 export const getFileUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  return `${axios.defaults.baseURL.replace('/api', '')}${path}`
+  const baseURL = request.defaults.baseURL || '/api'
+  return baseURL.replace('/api', '') + path
 }
 
 export default request

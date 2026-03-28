@@ -84,11 +84,17 @@ public class NovelServiceImpl implements NovelService {
             throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
-        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
-        chapterWrapper.eq(Chapter::getNovelId, id);
-        chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
-        chapterWrapper.orderByAsc(Chapter::getChapterOrder);
-        List<Chapter> chapters = chapterMapper.selectList(chapterWrapper);
+        List<Chapter> chapters = new java.util.ArrayList<>();
+        try {
+            LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+            chapterWrapper.eq(Chapter::getNovelId, id);
+            chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+            chapterWrapper.orderByAsc(Chapter::getChapterOrder);
+            chapters = chapterMapper.selectList(chapterWrapper);
+        } catch (Exception e) {
+            // 如果章节表不存在或查询失败，返回空列表
+            System.err.println("查询章节失败：" + e.getMessage());
+        }
 
         boolean isPurchased = novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0 ||
                 (userId != null && hasPurchased(userId, id));

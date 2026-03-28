@@ -179,18 +179,25 @@ const groupedChapters = computed(() => {
 const loadNovelDetail = async () => {
   loading.value = true
   try {
+    console.log('开始加载小说详情，ID:', route.params.id)
     const res = await request({
       method: 'GET',
       url: API.novels.detail(route.params.id).path
     })
+    console.log('小说详情加载成功:', res.data)
     novel.value = res.data
-    if (userStore.isLoggedIn) {
-      loadFavoriteStatus()
-    }
   } catch (error) {
+    console.error('加载小说详情失败:', error)
     ElMessage.error(error.message || '加载失败')
   } finally {
     loading.value = false
+  }
+  
+  // 异步加载收藏状态，不影响主流程
+  if (userStore.isLoggedIn) {
+    loadFavoriteStatus().catch(err => {
+      console.error('加载收藏状态失败:', err)
+    })
   }
 }
 
@@ -242,21 +249,46 @@ const handlePurchase = async () => {
     return
   }
 
+  const price = novel.value.price
+
   try {
-    ElMessageBox.confirm(`确认购买《${novel.value.title}》吗？`, '购买确认', {
+    const res = await request({
+      method: 'GET',
+      url: API.wallet.balance.path
+    })
+    const balance = res.data
+
+    if (balance < price) {
+      sessionStorage.setItem('pendingPurchaseNovelId', route.params.id)
+      sessionStorage.setItem('redirectAfterRecharge', `/novel/${route.params.id}`)
+      ElMessageBox.confirm(
+        `您的余额不足，当前余额：${balance}元，小说价格：${price}元。是否前往充值？`,
+        '余额不足',
+        {
+          confirmButtonText: '前往充值',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      ).then(() => {
+        router.push('/user')
+      }).catch(() => {})
+      return
+    }
+
+    await ElMessageBox.confirm(`确认购买《${novel.value.title}》吗？价格：${price}元`, '购买确认', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
-    }).then(async () => {
-      await request({
-        method: 'POST',
-        url: API.novels.purchase.path,
-        data: { novelId: route.params.id }
-      })
-      ElMessage.success('购买成功')
-      novel.value.isPurchased = true
-      loadNovelDetail()
     })
+
+    await request({
+      method: 'POST',
+      url: API.novels.purchase.path,
+      data: { novelId: route.params.id }
+    })
+    ElMessage.success('购买成功')
+    novel.value.isPurchased = true
+    loadNovelDetail()
   } catch (error) {
     if (error !== 'cancel') {
       ElMessage.error(error.message || '购买失败')

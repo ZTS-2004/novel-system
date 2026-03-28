@@ -33,6 +33,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { getFileUrl } from '@/utils/request'
 
 const props = defineProps({
   src: {
@@ -62,13 +63,21 @@ const props = defineProps({
   horizontal: {
     type: Boolean,
     default: false
+  },
+  novelId: {
+    type: [String, Number],
+    default: ''
   }
 })
 
 const emit = defineEmits(['click'])
 
-const imageUrl = ref(props.src)
 const imageError = ref(false)
+
+const imageUrl = computed(() => {
+  if (!props.src || imageError.value) return ''
+  return getFileUrl(props.src)
+})
 
 const displayText = computed(() => {
   return props.title?.charAt(0)?.toUpperCase() || '书'
@@ -81,11 +90,13 @@ const placeholderStyle = computed(() => ({
 
 const handleImageError = () => {
   imageError.value = true
-  imageUrl.value = ''
 }
 
 const handleClick = () => {
   emit('click')
+  if (props.novelId) {
+    window.location.href = `/novel/${props.novelId}`
+  }
 }
 </script>
 

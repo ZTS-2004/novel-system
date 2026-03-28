@@ -4,6 +4,7 @@ import com.novel.common.Result;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.RegisterDTO;
 import com.novel.dto.UpdatePasswordDTO;
+import com.novel.dto.UpdateProfileDTO;
 import com.novel.service.AuthService;
 import com.novel.vo.LoginVO;
 import com.novel.vo.UserVO;
@@ -38,6 +39,14 @@ public class AuthController {
             @RequestAttribute("userId") Long userId,
             @Valid @RequestBody UpdatePasswordDTO dto) {
         authService.updatePassword(userId, dto);
+        return Result.noContent();
+    }
+
+    @PutMapping("/me/profile")
+    public Result<Void> updateProfile(
+            @RequestAttribute("userId") Long userId,
+            @Valid @RequestBody UpdateProfileDTO dto) {
+        authService.updateProfile(userId, dto);
         return Result.noContent();
     }
 }
