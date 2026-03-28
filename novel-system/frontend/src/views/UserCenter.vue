@@ -979,7 +979,7 @@ const confirmCrop = async () => {
       data: formData
     })
 
-    if (res.code === 200 || res.code === 0) {
+    if (res.code === 200 || res.code === 0 || res.code === 201) {
       editForm.avatar = res.data
       userStore.user.avatar = res.data
       showAvatarCropper.value = false
