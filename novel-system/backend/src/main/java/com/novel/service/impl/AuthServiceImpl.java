@@ -138,6 +138,10 @@ public class AuthServiceImpl implements AuthService {
             user.setEmail(dto.getEmail().trim());
         }
 
+        if (dto.getAvatar() != null) {
+            user.setAvatar(dto.getAvatar());
+        }
+
         userMapper.updateById(user);
     }
 

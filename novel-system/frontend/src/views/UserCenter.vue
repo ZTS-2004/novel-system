@@ -1056,11 +1056,12 @@ const handleSaveProfile = async () => {
         data: {
           username: editForm.username,
           gender: Number(editForm.gender),
-          email: editForm.email
+          email: editForm.email,
+          avatar: editForm.avatar
         }
       })
 
-      if (res.code === 200 || res.code === 0) {
+      if (res.code === 200 || res.code === 0 || res.code === 204) {
         userStore.user.username = editForm.username
         userStore.user.gender = Number(editForm.gender)
         userStore.user.email = editForm.email
