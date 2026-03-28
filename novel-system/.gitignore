@@ -20,3 +20,13 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Environment
+.env
+
+# Docker volumes (local)
+mysql_data/
+redis_data/
+uploads_data/
+logs_data/
+nginx_logs/
