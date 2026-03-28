@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
@@ -96,7 +96,8 @@
         <div v-else class="novel-list">
           <div v-for="novel in novels" :key="novel.id" class="novel-item">
             <div class="novel-cover">
-              <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+              <img v-if="novel.cover" :src="getFullUrl(novel.cover)" class="cover-img" />
+              <span v-else class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
               <span :class="['status-badge', `status-${novel.status}`]">
                 {{ getStatusText(novel.status) }}
               </span>
@@ -592,6 +593,12 @@ const getStatusText = (status) => {
   return texts[status] || '未知'
 }
 
+const getFullUrl = (path) => {
+  if (!path) return ''
+  if (path.startsWith('http')) return path
+  return `${window.location.origin}${path}`
+}
+
 const formatNumber = (num) => {
   if (!num) return '0'
   if (num >= 10000) return (num / 10000).toFixed(1) + '万'
@@ -866,6 +873,13 @@ onMounted(() => {
   font-weight: 700;
   color: var(--primary-color);
   opacity: 0.4;
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
 .status-badge {
