@@ -100,6 +100,8 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
         String currentMonth = LocalDate.now().format(MONTH_FORMATTER);
         int ticketCount = dto.getTicketCount() != null ? dto.getTicketCount() : 1;
 
+        ensureUserTicketRecord(userId, currentMonth);
+
         int remainingTickets = getUserRemainingTickets(userId);
         if (ticketCount > remainingTickets) {
             throw new BizException(1001, "本月剩余月票不足，最多可投 " + remainingTickets + " 票");
@@ -147,10 +149,10 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
         wrapper.eq(UserMonthlyTicket::getUserId, userId)
                 .eq(UserMonthlyTicket::getYearMonth, currentMonth);
         UserMonthlyTicket userTicket = userMonthlyTicketMapper.selectOne(wrapper);
-        if (userTicket == null) {
-            return 0;
+        if (userTicket == null || userTicket.getBalance() == null) {
+            return MAX_TICKETS_PER_MONTH;
         }
-        return userTicket.getBalance() != null ? userTicket.getBalance() : 0;
+        return userTicket.getBalance();
     }
 
     @Override
@@ -295,5 +297,22 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
                 .eq(UserMonthlyTicket::getYearMonth, currentMonth)
                 .setSql("balance = balance - " + count);
         userMonthlyTicketMapper.update(null, wrapper);
+    }
+
+    private void ensureUserTicketRecord(Long userId, String yearMonth) {
+        LambdaQueryWrapper<UserMonthlyTicket> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(UserMonthlyTicket::getUserId, userId)
+                .eq(UserMonthlyTicket::getYearMonth, yearMonth);
+        UserMonthlyTicket userTicket = userMonthlyTicketMapper.selectOne(wrapper);
+
+        if (userTicket == null) {
+            userTicket = new UserMonthlyTicket();
+            userTicket.setUserId(userId);
+            userTicket.setYearMonth(yearMonth);
+            userTicket.setBalance(MAX_TICKETS_PER_MONTH);
+            userTicket.setCreateTime(LocalDateTime.now());
+            userTicket.setUpdateTime(LocalDateTime.now());
+            userMonthlyTicketMapper.insert(userTicket);
+        }
     }
 }
