@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -425,6 +425,10 @@
 
               <div class="filter-bar animate-fadeInUp">
                 <div class="filter-left">
+                  <el-button v-if="selectedNovels.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteNovels">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedNovels.length }})
+                  </el-button>
                   <el-select v-model="novelFilter.status" placeholder="审核状态" clearable @change="loadNovels(true)" class="filter-select">
                     <el-option label="待审核" :value="0" />
                     <el-option label="已通过" :value="1" />
@@ -451,7 +455,8 @@
               </div>
 
               <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="novels" style="width: 100%" v-loading="novelsLoading" class="modern-table">
+                <el-table :data="novels" style="width: 100%" v-loading="novelsLoading" class="modern-table" @selection-change="handleNovelSelectionChange">
+                  <el-table-column type="selection" width="55" />
                   <el-table-column prop="id" label="ID" width="80" />
                   <el-table-column label="小说信息" min-width="220">
                     <template #default="{ row }">
@@ -484,9 +489,10 @@
                       </el-tag>
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="80" fixed="right">
+                  <el-table-column label="操作" width="180" fixed="right">
                     <template #default="{ row }">
                       <el-button type="primary" size="small" @click="viewNovel(row)">查看详情</el-button>
+                      <el-button type="danger" size="small" @click="handleDeleteNovel(row)">删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -1226,7 +1232,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor, 
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled, 
-  Top, Minus, ArrowRight, Operation, EditPen, Loading 
+  Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting 
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request from '@/utils/request'
@@ -1251,6 +1257,8 @@ const avatarError = ref(false)
 const userAvatarLoading = reactive({})
 const userAvatarError = reactive({})
 let unsubscribe = null
+
+const selectedNovels = ref([])
 
 const aiMessages = ref([])
 const aiInput = ref('')
@@ -1673,6 +1681,47 @@ const viewNovel = (novel) => {
   currentNovelDetail.value = novel
   novelRejectReason.value = ''
   showNovelDetailDialog.value = true
+}
+
+const handleNovelSelectionChange = (selection) => {
+  selectedNovels.value = selection
+}
+
+const handleDeleteNovel = async (novel) => {
+  try {
+    await ElMessageBox.confirm(`确定要删除小说《${novel.title}》吗？删除后无法恢复！`, '删除警告', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteNovel(novel.id).path
+    })
+    ElMessage.success('删除成功')
+    loadNovels()
+    loadStats()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleBatchDeleteNovels = async () => {
+  if (selectedNovels.value.length === 0) {
+    ElMessage.warning('请先选择要删除的小说')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedNovels.value.length} 部小说吗？删除后无法恢复！`, '批量删除警告', { type: 'warning' })
+    const ids = selectedNovels.value.map(novel => novel.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.batchDeleteNovels.path,
+      data: ids
+    })
+    ElMessage.success(`成功删除 ${selectedNovels.value.length} 部小说`)
+    selectedNovels.value = []
+    loadNovels()
+    loadStats()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
 }
 
 const reviewNovelPass = async (novel) => {
