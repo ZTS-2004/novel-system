@@ -159,6 +159,8 @@ const API = {
     users: { method: 'GET', path: '/admin/users' },
     updateUserStatus: (id) => ({ method: 'PATCH', path: `/admin/users/${id}/status` }),
     updateUserRole: (id) => ({ method: 'PATCH', path: `/admin/users/${id}/role` }),
+    deleteUser: (id) => ({ method: 'DELETE', path: `/admin/users/${id}` }),
+    batchDeleteUsers: { method: 'DELETE', path: '/admin/users' },
     novels: { method: 'GET', path: '/admin/novels' },
     offlineNovel: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/offline` }),
     onlineNovel: (id) => ({ method: 'PATCH', path: `/admin/novels/${id}/online` }),

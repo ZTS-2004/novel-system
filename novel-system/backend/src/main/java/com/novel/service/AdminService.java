@@ -45,4 +45,6 @@ public interface AdminService {
     PageResult<PurchaseVO> searchPurchases(Integer page, Integer size, String orderNo, String username, String novelTitle, String keyword, String minAmount, String maxAmount, String startDate, String endDate, Integer status);
     void deleteChapter(Long id);
     void batchDeleteChapters(List<Long> ids);
+    void deleteUser(Long id);
+    void batchDeleteUsers(List<Long> ids);
 }

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -522,6 +522,10 @@
 
               <div class="filter-bar animate-fadeInUp">
                 <div class="filter-left">
+                  <el-button v-if="selectedUsers.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteUsers">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedUsers.length }})
+                  </el-button>
                   <el-select v-model="userFilter.role" placeholder="用户角色" clearable @change="loadUsers(true)" class="filter-select">
                     <el-option label="普通用户" value="USER" />
                     <el-option label="作者" value="AUTHOR" />
@@ -540,7 +544,8 @@
               </div>
 
               <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="users" style="width: 100%" v-loading="usersLoading" class="modern-table">
+                <el-table :data="users" style="width: 100%" v-loading="usersLoading" class="modern-table" @selection-change="handleUserSelectionChange">
+                  <el-table-column type="selection" width="55" />
                   <el-table-column prop="id" label="ID" width="80" />
                   <el-table-column label="用户信息" min-width="220">
                     <template #default="{ row }">
@@ -598,9 +603,10 @@
                     </template>
                   </el-table-column>
                   <el-table-column prop="createTime" label="注册时间" width="180" />
-                  <el-table-column label="操作" width="150" fixed="right">
+                  <el-table-column label="操作" width="180" fixed="right">
                     <template #default="{ row }">
                       <el-button type="primary" size="small" class="action-btn" @click="editUserRole(row)">修改角色</el-button>
+                      <el-button v-if="row.status === 0" type="danger" size="small" class="action-btn" @click="handleDeleteUser(row)">删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -1340,6 +1346,7 @@ const novelsLoading = ref(false)
 const novelFilter = ref({ page: 1, status: null, category: null, keyword: '' })
 
 const users = ref([])
+const selectedUsers = ref([])
 const usersTotal = ref(0)
 const usersLoading = ref(false)
 const userFilter = ref({ page: 1, role: null, keyword: '' })
@@ -1518,6 +1525,46 @@ const loadUsers = async (resetPage = false) => { if (resetPage) { userFilter.val
     console.error('加载用户失败', error)
   } finally {
     usersLoading.value = false
+  }
+}
+
+const handleUserSelectionChange = (selection) => {
+  selectedUsers.value = selection
+}
+
+const handleDeleteUser = async (user) => {
+  try {
+    await ElMessageBox.confirm(`确定要删除用户「${user.username}」吗？删除后无法恢复！`, '删除警告', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteUser(user.id).path
+    })
+    ElMessage.success('删除成功')
+    selectedUsers.value = selectedUsers.value.filter(u => u.id !== user.id)
+    loadUsers()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleBatchDeleteUsers = async () => {
+  if (selectedUsers.value.length === 0) {
+    ElMessage.warning('请先选择要删除的用户')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedUsers.value.length} 个用户吗？删除后无法恢复！`, '批量删除警告', { type: 'warning' })
+    const ids = selectedUsers.value.map(user => user.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.batchDeleteUsers.path,
+      data: ids
+    })
+    ElMessage.success(`成功删除 ${selectedUsers.value.length} 个用户`)
+    selectedUsers.value = []
+    loadUsers()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
 }
 

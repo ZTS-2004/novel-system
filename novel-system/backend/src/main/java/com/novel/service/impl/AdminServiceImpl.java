@@ -1022,4 +1022,23 @@ public class AdminServiceImpl implements AdminService {
             deleteChapter(id);
         }
     }
+
+    @Override
+    public void deleteUser(Long id) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        if (user.getStatus() != 0) {
+            throw new BizException(400, "只能删除已禁用的用户");
+        }
+        userMapper.deleteById(id);
+    }
+
+    @Override
+    public void batchDeleteUsers(List<Long> ids) {
+        for (Long id : ids) {
+            deleteUser(id);
+        }
+    }
 }

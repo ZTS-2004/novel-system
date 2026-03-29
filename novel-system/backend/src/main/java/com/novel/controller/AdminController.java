@@ -120,6 +120,24 @@ public class AdminController {
         return Result.noContent();
     }
 
+    @DeleteMapping("/users/{id}")
+    public Result<Void> deleteUser(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.deleteUser(id);
+        return Result.noContent();
+    }
+
+    @DeleteMapping("/users")
+    public Result<Void> batchDeleteUsers(
+            @RequestAttribute("role") String role,
+            @RequestBody List<Long> ids) {
+        checkAdmin(role);
+        adminService.batchDeleteUsers(ids);
+        return Result.noContent();
+    }
+
     @GetMapping("/novels")
     public Result<PageResult<NovelVO>> getAllNovels(
             @RequestAttribute("role") String role,
