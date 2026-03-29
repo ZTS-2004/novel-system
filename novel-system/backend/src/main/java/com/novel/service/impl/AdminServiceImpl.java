@@ -677,6 +677,10 @@ public class AdminServiceImpl implements AdminService {
                 .role(user.getRole())
                 .balance(user.getBalance())
                 .status(user.getStatus())
+                .gender(user.getGender())
+                .email(user.getEmail())
+                .avatar(user.getAvatar())
+                .penName(user.getPenName())
                 .createTime(user.getCreateTime())
                 .build();
     }
