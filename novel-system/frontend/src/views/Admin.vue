@@ -54,9 +54,8 @@
       <div class="sidebar-footer">
         <div class="user-card" :class="{ compact: sidebarCollapsed }">
           <div class="user-avatar-wrapper">
-            <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :key="forceUpdate">
-              <img v-if="userStore.user?.avatar" :src="userStore.user.avatar" alt="avatar" />
-              <span v-else>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
+            <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :src="userStore.user?.avatar">
+              <span v-if="!userStore.user?.avatar">{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
             </el-avatar>
             <div class="avatar-status"></div>
           </div>
@@ -1125,11 +1124,6 @@ import CoverUpload from '@/components/CoverUpload.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
-const forceUpdate = ref(0)
-
-watch(() => userStore.user?.avatar, () => {
-  forceUpdate.value++
-})
 
 const showSuccess = (msg) => ElMessage.success({ message: msg, duration: 5000, showClose: false })
 const showError = (msg) => ElMessage.error({ message: msg, duration: 0, showClose: true })
