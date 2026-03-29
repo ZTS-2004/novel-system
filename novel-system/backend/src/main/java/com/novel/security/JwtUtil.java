@@ -21,12 +21,12 @@ public class JwtUtil {
     @Value("${jwt.admin-expiration}")
     private Long adminExpiration;
 
+    private static final int MIN_KEY_LENGTH = 32;
+
     private SecretKey getSigningKey() {
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
-        if (keyBytes.length < 32) {
-            byte[] paddedKey = new byte[32];
-            System.arraycopy(keyBytes, 0, paddedKey, 0, keyBytes.length);
-            keyBytes = paddedKey;
+        if (keyBytes.length < MIN_KEY_LENGTH) {
+            throw new IllegalStateException("JWT secret key must be at least " + MIN_KEY_LENGTH + " bytes for HS256");
         }
         return Keys.hmacShaKeyFor(keyBytes);
     }
