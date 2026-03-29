@@ -154,6 +154,8 @@ const API = {
     pendingChapters: { method: 'GET', path: '/admin/reviews/chapters' },
     reviewNovel: (id) => ({ method: 'POST', path: `/admin/reviews/novels/${id}` }),
     reviewChapter: (id) => ({ method: 'POST', path: `/admin/reviews/chapters/${id}` }),
+    deleteChapter: (id) => ({ method: 'DELETE', path: `/admin/chapters/${id}` }),
+    batchDeleteChapters: { method: 'DELETE', path: '/admin/chapters' },
     users: { method: 'GET', path: '/admin/users' },
     updateUserStatus: (id) => ({ method: 'PATCH', path: `/admin/users/${id}/status` }),
     updateUserRole: (id) => ({ method: 'PATCH', path: `/admin/users/${id}/role` }),

@@ -1000,4 +1000,23 @@ public class AdminServiceImpl implements AdminService {
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
     }
+
+    @Override
+    public void deleteChapter(Long id) {
+        Chapter chapter = chapterMapper.selectById(id);
+        if (chapter == null) {
+            throw new BizException(404, "章节不存在");
+        }
+        if (chapter.getStatus() != 2) {
+            throw new BizException(400, "只能删除已拒绝的章节");
+        }
+        chapterMapper.deleteById(id);
+    }
+
+    @Override
+    public void batchDeleteChapters(List<Long> ids) {
+        for (Long id : ids) {
+            deleteChapter(id);
+        }
+    }
 }

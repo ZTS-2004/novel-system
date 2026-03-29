@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -699,6 +699,10 @@
 
               <div class="filter-bar animate-fadeInUp">
                 <div class="filter-left">
+                  <el-button v-if="selectedChapters.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteChapters">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedChapters.length }})
+                  </el-button>
                   <el-input v-model="chapterFilter.keyword" placeholder="搜索小说/章节/章节ID" clearable @keyup.enter="loadPendingChapters(true)" @clear="loadPendingChapters(true)" class="filter-input">
                     <template #prefix>
                       <el-icon><Search /></el-icon>
@@ -724,15 +728,17 @@
                     <span>请仔细审核章节内容，点击「查看详情」进行审核操作。审核通过后，用户即可阅读该章节。</span>
                   </template>
                 </el-alert>
-                <el-table :data="pendingChapters" style="width: 100%" v-loading="chaptersLoading" class="modern-table">
+                <el-table :data="pendingChapters" style="width: 100%" v-loading="chaptersLoading" class="modern-table" @selection-change="handleChapterSelectionChange">
+                  <el-table-column type="selection" width="55" />
                   <el-table-column prop="id" label="ID" width="80" />
                   <el-table-column prop="novelTitle" label="所属小说" min-width="150" />
                   <el-table-column prop="title" label="章节标题" min-width="200" />
                   <el-table-column prop="chapterOrder" label="章节序号" width="100" />
                   <el-table-column prop="createTime" label="提交时间" width="180" />
-                  <el-table-column label="操作" width="100" fixed="right">
+                  <el-table-column label="操作" width="180" fixed="right">
                     <template #default="{ row }">
                       <el-button type="primary" size="small" @click="viewChapterDetail(row)">查看详情</el-button>
+                      <el-button v-if="row.status === 2" type="danger" size="small" @click="handleDeleteChapter(row)">删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -1333,6 +1339,7 @@ const refundReason = ref('')
 const refundLoading = ref(false)
 
 const pendingChapters = ref([])
+const selectedChapters = ref([])
 const chaptersTotal = ref(0)
 const chaptersLoading = ref(false)
 const chapterFilter = ref({ page: 1, keyword: '' })
@@ -1890,7 +1897,10 @@ const handleOrderPageChange = (page) => { orderFilter.value.page = page; loadOrd
 const handleApplyPageChange = (page) => { applyFilter.value.page = page; loadAuthorApplies() }
 const handleChapterPageChange = (page) => { chapterFilter.value.page = page; loadPendingChapters() }
 
-const loadPendingChapters = async (resetPage = false) => { if (resetPage) { chapterFilter.value.page = 1 }
+const loadPendingChapters = async (resetPage = false) => {
+  if (resetPage) {
+    chapterFilter.value.page = 1
+  }
   chaptersLoading.value = true
   try {
     const res = await request({
@@ -1904,6 +1914,48 @@ const loadPendingChapters = async (resetPage = false) => { if (resetPage) { chap
     console.error('加载章节失败', error)
   } finally {
     chaptersLoading.value = false
+  }
+}
+
+const handleChapterSelectionChange = (selection) => {
+  selectedChapters.value = selection
+}
+
+const handleDeleteChapter = async (chapter) => {
+  try {
+    await ElMessageBox.confirm(`确定要删除章节《${chapter.title}》吗？删除后无法恢复！`, '删除警告', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteChapter(chapter.id).path
+    })
+    ElMessage.success('删除成功')
+    selectedChapters.value = selectedChapters.value.filter(c => c.id !== chapter.id)
+    loadPendingChapters()
+    loadStats()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleBatchDeleteChapters = async () => {
+  if (selectedChapters.value.length === 0) {
+    ElMessage.warning('请先选择要删除的章节')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedChapters.value.length} 个章节吗？删除后无法恢复！`, '批量删除警告', { type: 'warning' })
+    const ids = selectedChapters.value.map(chapter => chapter.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.batchDeleteChapters.path,
+      data: ids
+    })
+    ElMessage.success(`成功删除 ${selectedChapters.value.length} 个章节`)
+    selectedChapters.value = []
+    loadPendingChapters()
+    loadStats()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
 }
 

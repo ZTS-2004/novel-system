@@ -309,6 +309,24 @@ public class AdminController {
         return Result.noContent();
     }
 
+    @DeleteMapping("/chapters/{id}")
+    public Result<Void> deleteChapter(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.deleteChapter(id);
+        return Result.noContent();
+    }
+
+    @DeleteMapping("/chapters")
+    public Result<Void> batchDeleteChapters(
+            @RequestAttribute("role") String role,
+            @RequestBody List<Long> ids) {
+        checkAdmin(role);
+        adminService.batchDeleteChapters(ids);
+        return Result.noContent();
+    }
+
     private void checkAdmin(String role) {
         if (!RoleEnum.ADMIN.getCode().equals(role)) {
             throw new BizException(ErrorCode.FORBIDDEN);

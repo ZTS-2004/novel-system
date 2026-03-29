@@ -43,4 +43,6 @@ public interface AdminService {
 
     void refundPurchase(Long purchaseId, String reason, Long adminId);
     PageResult<PurchaseVO> searchPurchases(Integer page, Integer size, String orderNo, String username, String novelTitle, String keyword, String minAmount, String maxAmount, String startDate, String endDate, Integer status);
+    void deleteChapter(Long id);
+    void batchDeleteChapters(List<Long> ids);
 }
