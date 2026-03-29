@@ -19,7 +19,7 @@ public interface AdminService {
     LoginVO adminLogin(LoginDTO dto);
     PageResult<NovelVO> getPendingNovels(Integer page, Integer size);
     void reviewNovel(Long id, ReviewDTO dto);
-    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword);
+    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status);
     void reviewChapter(Long id, ReviewDTO dto);
     PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter);
     void updateUserStatus(Long id, Integer status);

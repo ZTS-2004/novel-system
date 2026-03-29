@@ -165,12 +165,15 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword) {
+    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
+
+        if (status != null) {
+            wrapper.eq(Chapter::getStatus, status);
+        }
 
         if (keyword != null && !keyword.isEmpty()) {
             try {

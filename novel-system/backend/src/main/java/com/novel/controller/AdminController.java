@@ -73,9 +73,10 @@ public class AdminController {
             @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String keyword) {
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status) {
         checkAdmin(role);
-        return Result.success(adminService.getPendingChapters(page, size, keyword));
+        return Result.success(adminService.getPendingChapters(page, size, keyword, status));
     }
 
     @PostMapping("/reviews/chapters/{id}")

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -703,6 +703,11 @@
                     <el-icon><Delete /></el-icon>
                     批量删除 ({{ selectedChapters.length }})
                   </el-button>
+                  <el-select v-model="chapterFilter.status" placeholder="审核状态" clearable @change="loadPendingChapters(true)" class="filter-select">
+                    <el-option label="待审核" :value="0" />
+                    <el-option label="已通过" :value="1" />
+                    <el-option label="已拒绝" :value="2" />
+                  </el-select>
                   <el-input v-model="chapterFilter.keyword" placeholder="搜索小说/章节/章节ID" clearable @keyup.enter="loadPendingChapters(true)" @clear="loadPendingChapters(true)" class="filter-input">
                     <template #prefix>
                       <el-icon><Search /></el-icon>
@@ -718,14 +723,17 @@
               <div class="table-container animate-fadeInUp">
                 <el-alert
                   v-if="chaptersTotal > 0"
-                  :title="`有 ${chaptersTotal} 个章节待审核`"
+                  :title="getChapterAlertTitle()"
                   type="info"
                   :closable="false"
                   show-icon
                   class="audit-tip"
                 >
                   <template #default>
-                    <span>请仔细审核章节内容，点击「查看详情」进行审核操作。审核通过后，用户即可阅读该章节。</span>
+                    <span v-if="chapterFilter.status === null">请仔细审核章节内容，点击「查看详情」进行审核操作。审核通过后，用户即可阅读该章节。</span>
+                    <span v-else-if="chapterFilter.status === 0">请仔细审核待审核的章节内容，点击「查看详情」进行审核操作。</span>
+                    <span v-else-if="chapterFilter.status === 1">以下是已通过的章节列表，管理员可以查看审核历史记录。</span>
+                    <span v-else-if="chapterFilter.status === 2">以下是已拒绝的章节列表，可根据需要执行删除操作。</span>
                   </template>
                 </el-alert>
                 <el-table :data="pendingChapters" style="width: 100%" v-loading="chaptersLoading" class="modern-table" @selection-change="handleChapterSelectionChange">
@@ -734,6 +742,13 @@
                   <el-table-column prop="novelTitle" label="所属小说" min-width="150" />
                   <el-table-column prop="title" label="章节标题" min-width="200" />
                   <el-table-column prop="chapterOrder" label="章节序号" width="100" />
+                  <el-table-column label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag v-if="row.status === 0" type="warning" size="small">待审核</el-tag>
+                      <el-tag v-else-if="row.status === 1" type="success" size="small">已通过</el-tag>
+                      <el-tag v-else-if="row.status === 2" type="danger" size="small">已拒绝</el-tag>
+                    </template>
+                  </el-table-column>
                   <el-table-column prop="createTime" label="提交时间" width="180" />
                   <el-table-column label="操作" width="180" fixed="right">
                     <template #default="{ row }">
@@ -1342,7 +1357,7 @@ const pendingChapters = ref([])
 const selectedChapters = ref([])
 const chaptersTotal = ref(0)
 const chaptersLoading = ref(false)
-const chapterFilter = ref({ page: 1, keyword: '' })
+const chapterFilter = ref({ page: 1, keyword: '', status: null })
 const currentChapterDetail = ref(null)
 const showChapterDetailDialog = ref(false)
 const rejectChapterForm = ref({ reason: '' })
@@ -1903,10 +1918,14 @@ const loadPendingChapters = async (resetPage = false) => {
   }
   chaptersLoading.value = true
   try {
+    const params = { ...chapterFilter.value, size: 10 }
+    if (params.status === null) {
+      delete params.status
+    }
     const res = await request({
       method: 'GET',
       url: API.admin.pendingChapters.path,
-      params: { ...chapterFilter.value, size: 10 }
+      params: params
     })
     pendingChapters.value = res.data.records || res.data
     chaptersTotal.value = res.data.total || 0
@@ -1919,6 +1938,14 @@ const loadPendingChapters = async (resetPage = false) => {
 
 const handleChapterSelectionChange = (selection) => {
   selectedChapters.value = selection
+}
+
+const getChapterAlertTitle = () => {
+  const statusText = chapterFilter.status === null ? '个章节' :
+                     chapterFilter.status === 0 ? '个待审核章节' :
+                     chapterFilter.status === 1 ? '个已通过章节' :
+                     '个已拒绝章节'
+  return `共 ${chaptersTotal.value} ${statusText}`
 }
 
 const handleDeleteChapter = async (chapter) => {
