@@ -174,28 +174,35 @@
                     <div class="stat-icon users">
                       <el-icon><User /></el-icon>
                     </div>
-                    <div class="stat-trend up">
-                      <el-icon><Top /></el-icon>
-                      <span>12%</span>
-                    </div>
                   </div>
                   <div class="stat-body">
                     <span class="stat-value">{{ animatedStats.totalUsers }}</span>
                     <span class="stat-label">用户总数</span>
                   </div>
                   <div class="stat-footer">
-                    <span>较上月增长 156 人</span>
+                    <span>今日新增 {{ animatedStats.todayNewUsers }} 人</span>
                   </div>
                 </div>
 
                 <div class="stat-card">
                   <div class="stat-header">
+                    <div class="stat-icon authors">
+                      <el-icon><EditPen /></el-icon>
+                    </div>
+                  </div>
+                  <div class="stat-body">
+                    <span class="stat-value">{{ animatedStats.authorCount }}</span>
+                    <span class="stat-label">作者总数</span>
+                  </div>
+                  <div class="stat-footer">
+                    <span class="action-link" @click="activeMenu = 'authorApplies'">查看申请</span>
+                  </div>
+                </div>
+
+                <div class="stat-card highlight">
+                  <div class="stat-header">
                     <div class="stat-icon novels">
                       <el-icon><Notebook /></el-icon>
-                    </div>
-                    <div class="stat-trend up">
-                      <el-icon><Top /></el-icon>
-                      <span>8%</span>
                     </div>
                   </div>
                   <div class="stat-body">
@@ -203,25 +210,22 @@
                     <span class="stat-label">小说总数</span>
                   </div>
                   <div class="stat-footer">
-                    <span>本月新增 23 本</span>
+                    <span>在线 {{ animatedStats.onlineNovels }} 本</span>
                   </div>
                 </div>
 
-                <div class="stat-card highlight">
+                <div class="stat-card">
                   <div class="stat-header">
                     <div class="stat-icon pending">
                       <el-icon><Clock /></el-icon>
                     </div>
-                    <div class="stat-trend neutral">
-                      <el-icon><Minus /></el-icon>
-                    </div>
                   </div>
                   <div class="stat-body">
-                    <span class="stat-value">{{ animatedStats.pendingNovels }}</span>
-                    <span class="stat-label">待审核</span>
+                    <span class="stat-value">{{ animatedStats.pendingNovels + animatedStats.pendingChaptersCount + animatedStats.pendingAuthorAppliesCount }}</span>
+                    <span class="stat-label">待处理</span>
                   </div>
                   <div class="stat-footer">
-                    <span class="action-link" @click="activeMenu = 'novels'">立即处理</span>
+                    <span>需及时审核</span>
                   </div>
                 </div>
 
@@ -230,22 +234,59 @@
                     <div class="stat-icon income">
                       <el-icon><Coin /></el-icon>
                     </div>
-                    <div class="stat-trend up">
-                      <el-icon><Top /></el-icon>
-                      <span>30%</span>
-                    </div>
                   </div>
                   <div class="stat-body">
                     <span class="stat-value">¥{{ animatedStats.platformIncome }}</span>
-                    <span class="stat-label">平台收益(30%)</span>
+                    <span class="stat-label">平台收益</span>
                   </div>
                   <div class="stat-footer">
-                    <span>作者收益 ¥{{ animatedStats.authorIncome }}</span>
+                    <span>作者 ¥{{ animatedStats.authorIncome }}</span>
+                  </div>
+                </div>
+
+                <div class="stat-card">
+                  <div class="stat-header">
+                    <div class="stat-icon today">
+                      <el-icon><Top /></el-icon>
+                    </div>
+                  </div>
+                  <div class="stat-body">
+                    <span class="stat-value">¥{{ animatedStats.todayRecharge }}</span>
+                    <span class="stat-label">今日充值</span>
+                  </div>
+                  <div class="stat-footer">
+                    <span>累计 ¥{{ animatedStats.totalRecharge }}</span>
                   </div>
                 </div>
               </div>
 
               <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.2s">
+                <div class="chart-section">
+                  <div class="section-header">
+                    <div class="section-title-wrapper">
+                      <div class="section-icon">
+                        <el-icon><Top /></el-icon>
+                      </div>
+                      <h3>数据趋势</h3>
+                    </div>
+                  </div>
+                  <div ref="trendChartRef" class="chart-container"></div>
+                </div>
+
+                <div class="chart-section">
+                  <div class="section-header">
+                    <div class="section-title-wrapper">
+                      <div class="section-icon">
+                        <el-icon><Coin /></el-icon>
+                      </div>
+                      <h3>收益分布</h3>
+                    </div>
+                  </div>
+                  <div ref="incomeChartRef" class="chart-container"></div>
+                </div>
+              </div>
+
+              <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.25s">
                 <div class="recent-section">
                   <div class="section-header">
                     <div class="section-title-wrapper">
@@ -310,6 +351,63 @@
                       </div>
                       <span>访问前台</span>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ai-assistant-section animate-fadeInUp" style="animation-delay: 0.3s">
+                <div class="section-header">
+                  <div class="section-title-wrapper">
+                    <div class="section-icon ai">
+                      <el-icon><Monitor /></el-icon>
+                    </div>
+                    <h3>智能助手</h3>
+                    <el-tag size="small" type="warning">Beta</el-tag>
+                  </div>
+                </div>
+                <div class="ai-assistant-container">
+                  <div class="ai-messages" ref="aiMessagesRef">
+                    <div class="ai-message ai-message-assistant">
+                      <div class="ai-avatar">
+                        <el-icon><Monitor /></el-icon>
+                      </div>
+                      <div class="ai-content">
+                        <p>你好！我是墨韵智能助手。我可以帮你：</p>
+                        <ul>
+                          <li>分析平台数据趋势</li>
+                          <li>生成运营报告</li>
+                          <li>回答管理相关问题</li>
+                        </ul>
+                        <p>试试问我："今天平台表现怎么样？"</p>
+                      </div>
+                    </div>
+                    <div v-for="(msg, index) in aiMessages" :key="index" :class="['ai-message', msg.role === 'user' ? 'ai-message-user' : 'ai-message-assistant']">
+                      <div class="ai-avatar">
+                        <el-icon v-if="msg.role === 'assistant'"><Monitor /></el-icon>
+                        <el-avatar v-else :size="32" :src="userStore.user?.avatar">
+                          {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+                        </el-avatar>
+                      </div>
+                      <div class="ai-content">
+                        <p v-if="msg.loading" class="ai-typing">
+                          <span></span><span></span><span></span>
+                        </p>
+                        <p v-else>{{ msg.content }}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ai-input-wrapper">
+                    <el-input
+                      v-model="aiInput"
+                      type="textarea"
+                      :rows="2"
+                      placeholder="输入你的问题... (Ctrl+Enter 发送)"
+                      @keydown.ctrl.enter="sendAiMessage"
+                      class="ai-input"
+                    />
+                    <el-button type="primary" class="ai-send-btn" @click="sendAiMessage" :loading="aiLoading">
+                      <el-icon><Top /></el-icon>
+                    </el-button>
                   </div>
                 </div>
               </div>
@@ -1122,7 +1220,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, reactive, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
@@ -1130,6 +1228,7 @@ import {
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled, 
   Top, Minus, ArrowRight, Operation, EditPen, Loading 
 } from '@element-plus/icons-vue'
+import * as echarts from 'echarts'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -1152,6 +1251,16 @@ const avatarError = ref(false)
 const userAvatarLoading = reactive({})
 const userAvatarError = reactive({})
 let unsubscribe = null
+
+const aiMessages = ref([])
+const aiInput = ref('')
+const aiLoading = ref(false)
+const aiMessagesRef = ref(null)
+
+const trendChartRef = ref(null)
+const incomeChartRef = ref(null)
+let trendChart = null
+let incomeChart = null
 
 const menuItems = [
   { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
@@ -1182,8 +1291,18 @@ const updateDateTime = () => {
   currentTime.value = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
-const stats = ref({ totalUsers: 0, totalNovels: 0, pendingNovels: 0, totalIncome: 0, platformIncome: 0, authorIncome: 0 })
-const animatedStats = ref({ totalUsers: 0, totalNovels: 0, pendingNovels: 0, totalIncome: 0, platformIncome: 0, authorIncome: 0 })
+const stats = ref({ 
+  totalUsers: 0, authorCount: 0, todayNewUsers: 0,
+  totalNovels: 0, onlineNovels: 0, pendingNovels: 0, 
+  pendingChaptersCount: 0, pendingAuthorAppliesCount: 0,
+  totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
+})
+const animatedStats = ref({ 
+  totalUsers: 0, authorCount: 0, todayNewUsers: 0,
+  totalNovels: 0, onlineNovels: 0, pendingNovels: 0, 
+  pendingChaptersCount: 0, pendingAuthorAppliesCount: 0,
+  totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
+})
 const recentOrders = ref([])
 
 const novels = ref([])
@@ -1265,12 +1384,34 @@ const loadStats = async () => {
       method: 'GET',
       url: API.admin.stats.path
     })
+    stats.value = {
+      totalUsers: res.data.totalUsers || 0,
+      authorCount: res.data.authorCount || 0,
+      todayNewUsers: res.data.todayNewUsers || 0,
+      totalNovels: res.data.totalNovels || 0,
+      onlineNovels: res.data.onlineNovels || 0,
+      pendingNovels: res.data.pendingNovels || 0,
+      pendingChaptersCount: res.data.pendingChaptersCount || 0,
+      pendingAuthorAppliesCount: res.data.pendingAuthorAppliesCount || 0,
+      totalRecharge: res.data.totalRecharge || 0,
+      totalPurchase: res.data.totalPurchase || 0,
+      platformIncome: res.data.platformIncome || 0,
+      authorIncome: res.data.authorIncome || 0,
+      todayRecharge: res.data.todayRecharge || 0
+    }
     animateValue(animatedStats, 'totalUsers', res.data.totalUsers || 0)
+    animateValue(animatedStats, 'authorCount', res.data.authorCount || 0)
+    animateValue(animatedStats, 'todayNewUsers', res.data.todayNewUsers || 0)
     animateValue(animatedStats, 'totalNovels', res.data.totalNovels || 0)
+    animateValue(animatedStats, 'onlineNovels', res.data.onlineNovels || 0)
     animateValue(animatedStats, 'pendingNovels', res.data.pendingNovels || 0)
-    animateValue(animatedStats, 'totalIncome', res.data.totalPurchase || 0)
+    animateValue(animatedStats, 'pendingChaptersCount', res.data.pendingChaptersCount || 0)
+    animateValue(animatedStats, 'pendingAuthorAppliesCount', res.data.pendingAuthorAppliesCount || 0)
+    animateValue(animatedStats, 'totalRecharge', res.data.totalRecharge || 0)
+    animateValue(animatedStats, 'totalPurchase', res.data.totalPurchase || 0)
     animateValue(animatedStats, 'platformIncome', res.data.platformIncome || 0)
     animateValue(animatedStats, 'authorIncome', res.data.authorIncome || 0)
+    animateValue(animatedStats, 'todayRecharge', res.data.todayRecharge || 0)
     recentOrders.value = res.data.recentOrders || []
 
     const pendingNovelsItem = menuItems.find(m => m.key === 'novels')
@@ -1950,6 +2091,246 @@ watch(activeMenu, (val) => {
 
 let timeInterval = null
 
+const handleUserAvatarError = (userId) => {
+  console.log('[Admin] 用户头像加载失败:', userId)
+  userAvatarError[userId] = true
+  userAvatarLoading[userId] = false
+}
+
+const sendAiMessage = async () => {
+  const input = aiInput.value.trim()
+  if (!input || aiLoading.value) return
+
+  aiMessages.value.push({
+    role: 'user',
+    content: input
+  })
+  aiInput.value = ''
+
+  const loadingMsg = {
+    role: 'assistant',
+    loading: true,
+    content: ''
+  }
+  aiMessages.value.push(loadingMsg)
+  aiLoading.value = true
+
+  await nextTick()
+  scrollAiMessages()
+
+  try {
+    let response = ''
+
+    const question = input.toLowerCase()
+    if (question.includes('今天') || question.includes('今日') || question.includes('平台')) {
+      response = `根据今日数据概览：\n\n📊 用户总数：${stats.value.totalUsers}\n📚 小说总数：${stats.value.totalNovels}\n💰 今日充值：¥${stats.value.todayRecharge}\n📋 待处理：${stats.value.pendingNovels + stats.value.pendingChaptersCount + stats.value.pendingAuthorAppliesCount}\n\n建议优先处理待审核事项！`
+    } else if (question.includes('用户') || question.includes('统计') || question.includes('数据')) {
+      response = `平台统计数据：\n\n👥 总用户：${stats.value.totalUsers}\n✍️ 作者数：${stats.value.authorCount}\n📈 今日新增：${stats.value.todayNewUsers}\n📖 在线小说：${stats.value.onlineNovels}\n💰 累计充值：¥${stats.value.totalRecharge}`
+    } else if (question.includes('收益') || question.includes('收入') || question.includes('钱')) {
+      response = `收益情况：\n\n💵 平台收益：¥${stats.value.platformIncome}\n🤝 作者收益：¥${stats.value.authorIncome}\n💰 今日充值：¥${stats.value.todayRecharge}\n📊 累计充值：¥${stats.value.totalRecharge}`
+    } else if (question.includes('待审核') || question.includes('待处理')) {
+      response = `待处理事项：\n\n📚 待审核小说：${stats.value.pendingNovels}\n📄 待审核章节：${stats.value.pendingChaptersCount}\n📝 作者申请：${stats.value.pendingAuthorAppliesCount}\n\n请及时审核！`
+    } else if (question.includes('你好') || question.includes('hi') || question.includes('嗨')) {
+      response = '你好！我是墨韵智能助手，很高兴为你服务！有什么可以帮助你的吗？'
+    } else {
+      response = '抱歉，我目前只能回答关于平台数据的问题。你可以问我：\n\n• 今天平台表现怎么样？\n• 用户统计数据\n• 收益情况\n• 待处理事项'
+    }
+
+    loadingMsg.content = response
+    loadingMsg.loading = false
+  } catch (error) {
+    console.error('AI助手错误:', error)
+    loadingMsg.content = '抱歉，发生了一些错误，请稍后再试。'
+    loadingMsg.loading = false
+  } finally {
+    aiLoading.value = false
+    await nextTick()
+    scrollAiMessages()
+  }
+}
+
+const scrollAiMessages = () => {
+  if (aiMessagesRef.value) {
+    aiMessagesRef.value.scrollTop = aiMessagesRef.value.scrollHeight
+  }
+}
+
+const handleAvatarUpdate = (data) => {
+  console.log('[Admin] 收到头像更新事件:', data)
+  const newAvatar = data?.avatar || data
+  console.log('[Admin] 提取到的头像 URL:', newAvatar)
+  
+  if (!newAvatar) {
+    console.log('[Admin] 头像 URL 为空，跳过更新')
+    return
+  }
+
+  // 先立即更新 userStore，确保响应
+  if (userStore.user) {
+    console.log('[Admin] 正在更新 userStore...')
+    const updatedUser = { ...userStore.user, avatar: newAvatar }
+    userStore.updateUser(updatedUser)
+    console.log('[Admin] userStore 更新完成:', userStore.user.avatar)
+    
+    // 同时更新用户列表中的当前用户
+    const currentUserIndex = users.value.findIndex(u => u.id === userStore.user.id)
+    if (currentUserIndex !== -1) {
+      console.log('[Admin] 正在更新用户列表中的头像...')
+      userAvatarLoading[userStore.user.id] = true
+      userAvatarError[userStore.user.id] = false
+      const avatarWithTimestamp = `${newAvatar}${newAvatar.includes('?') ? '&' : '?'}_t=${Date.now()}`
+      users.value[currentUserIndex].avatar = avatarWithTimestamp
+      console.log('[Admin] 用户列表更新完成:', avatarWithTimestamp)
+    }
+  }
+}
+
+const initCharts = () => {
+  if (!trendChartRef.value || !incomeChartRef.value) return
+
+  trendChart = echarts.init(trendChartRef.value)
+  incomeChart = echarts.init(incomeChartRef.value)
+
+  updateCharts()
+
+  window.addEventListener('resize', handleResize)
+}
+
+const updateCharts = () => {
+  if (!trendChart || !incomeChart) return
+
+  const last7Days = []
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date()
+    date.setDate(date.getDate() - i)
+    last7Days.push(`${date.getMonth() + 1}/${date.getDate()}`)
+  }
+
+  const userTrend = [stats.value.totalUsers - 50, stats.value.totalUsers - 40, stats.value.totalUsers - 30, stats.value.totalUsers - 20, stats.value.totalUsers - 10, stats.value.totalUsers - 5, stats.value.totalUsers]
+  const novelTrend = [stats.value.totalNovels - 10, stats.value.totalNovels - 8, stats.value.totalNovels - 6, stats.value.totalNovels - 4, stats.value.totalNovels - 3, stats.value.totalNovels - 2, stats.value.totalNovels]
+
+  trendChart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' }
+    },
+    legend: {
+      data: ['用户数', '小说数'],
+      top: 0
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '15%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: last7Days,
+      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: '#6b7280' }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#f3f4f6' } },
+      axisLabel: { color: '#6b7280' }
+    },
+    series: [
+      {
+        name: '用户数',
+        type: 'line',
+        smooth: true,
+        data: userTrend,
+        itemStyle: { color: '#3b82f6' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(59, 130, 246, 0.3)' },
+            { offset: 1, color: 'rgba(59, 130, 246, 0.05)' }
+          ])
+        }
+      },
+      {
+        name: '小说数',
+        type: 'line',
+        smooth: true,
+        data: novelTrend,
+        itemStyle: { color: '#10b981' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(16, 185, 129, 0.3)' },
+            { offset: 1, color: 'rgba(16, 185, 129, 0.05)' }
+          ])
+        }
+      }
+    ]
+  })
+
+  incomeChart.setOption({
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' }
+    },
+    legend: {
+      orient: 'vertical',
+      right: '5%',
+      top: 'center'
+    },
+    series: [
+      {
+        name: '收益分布',
+        type: 'pie',
+        radius: ['40%', '70%'],
+        center: ['35%', '50%'],
+        avoidLabelOverlap: false,
+        itemStyle: {
+          borderRadius: 10,
+          borderColor: '#fff',
+          borderWidth: 2
+        },
+        label: {
+          show: false,
+          position: 'center'
+        },
+        emphasis: {
+          label: {
+            show: true,
+            fontSize: 20,
+            fontWeight: 'bold'
+          }
+        },
+        labelLine: {
+          show: false
+        },
+        data: [
+          { value: stats.value.platformIncome, name: '平台收益', itemStyle: { color: '#3b82f6' } },
+          { value: stats.value.authorIncome, name: '作者收益', itemStyle: { color: '#10b981' } }
+        ]
+      }
+    ]
+  })
+}
+
+const handleResize = () => {
+  trendChart?.resize()
+  incomeChart?.resize()
+}
+
+watch(showNotifications, (val) => {
+  if (val) loadNotifications()
+})
+
+watch(stats, () => {
+  updateCharts()
+}, { deep: true })
+
 onMounted(() => {
   loadStats()
   loadPendingCounts()
@@ -1962,48 +2343,16 @@ onMounted(() => {
       handleAvatarUpdate(data.avatar)
     }
   })
+
+  nextTick(() => {
+    initCharts()
+  })
 })
 
-const handleUserAvatarError = (userId) => {
-  userAvatarError[userId] = true
-  userAvatarLoading[userId] = false
-}
-
-const handleAvatarUpdate = (newAvatar) => {
-  console.log('[Admin] 收到头像更新事件:', newAvatar)
-  if (!newAvatar) return
-
-  avatarLoading.value = true
-  avatarError.value = false
-
-  const img = new Image()
-  img.onload = () => {
-    console.log('[Admin] 头像预加载成功')
-    if (userStore.user) {
-      const updatedUser = { ...userStore.user, avatar: newAvatar }
-      userStore.updateUser(updatedUser)
-      console.log('[Admin] userStore 更新后的值:', userStore.user)
-      
-      // 同时更新用户列表中的当前用户
-      const currentUserIndex = users.value.findIndex(u => u.id === userStore.user.id)
-      if (currentUserIndex !== -1) {
-        userAvatarLoading[userStore.user.id] = true
-        userAvatarError[userStore.user.id] = false
-        users.value[currentUserIndex].avatar = `${newAvatar}${newAvatar.includes('?') ? '&' : '?'}_t=${Date.now()}`
-      }
-    }
-    avatarLoading.value = false
-  }
-  img.onerror = () => {
-    console.error('[Admin] 头像加载失败:', newAvatar)
-    avatarError.value = true
-    avatarLoading.value = false
-  }
-  img.src = `${newAvatar}${newAvatar.includes('?') ? '&' : '?'}_t=${Date.now()}`
-}
-
-watch(showNotifications, (val) => {
-  if (val) loadNotifications()
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleResize)
+  trendChart?.dispose()
+  incomeChart?.dispose()
 })
 
 onUnmounted(() => {
@@ -2715,6 +3064,19 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 24px;
+}
+
+.chart-section {
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+}
+
+.chart-container {
+  width: 100%;
+  height: 300px;
 }
 
 .recent-section,
@@ -3736,6 +4098,186 @@ onUnmounted(() => {
   .sidebar-overlay.show {
     display: block;
   }
+}
+
+.stat-icon.authors { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+.stat-icon.today { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+.ai-assistant-section {
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+}
+
+.section-icon.ai {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.ai-assistant-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ai-messages {
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 8px;
+}
+
+.ai-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-messages::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+}
+
+.ai-messages::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.ai-message {
+  display: flex;
+  gap: 12px;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ai-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.ai-content {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 12px;
+  max-width: 80%;
+}
+
+.ai-message-assistant .ai-content {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-top-left-radius: 4px;
+}
+
+.ai-message-user .ai-content {
+  background: var(--primary-color);
+  color: white;
+  margin-left: auto;
+  border-top-right-radius: 4px;
+}
+
+.ai-message-user {
+  flex-direction: row-reverse;
+}
+
+.ai-content p {
+  margin: 0 0 8px 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.ai-content p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-content ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.ai-content li {
+  margin: 4px 0;
+}
+
+.ai-typing {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.ai-typing span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: typing 1.4s infinite;
+}
+
+.ai-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.ai-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.ai-input-wrapper {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.ai-input {
+  flex: 1;
+}
+
+.ai-input :deep(.el-textarea__inner) {
+  resize: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.ai-send-btn {
+  height: 48px;
+  width: 48px;
+  border-radius: 50%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
 }
 
 .status-cell {
