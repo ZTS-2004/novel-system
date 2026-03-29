@@ -51,9 +51,13 @@
 
           <el-dropdown trigger="click" @command="handleCommand" placement="bottom-end">
             <div class="user-card">
-              <div class="user-avatar">
-                <img v-if="userStore.user?.avatar" :src="userStore.user.avatar" alt="avatar" />
+              <div class="user-avatar" :class="{ loading: avatarLoading }">
+                <img v-if="userStore.user?.avatar && !avatarError" :src="userStore.user.avatar" alt="avatar" @error="avatarError = true" />
+                <span v-else-if="avatarError">{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
                 <span v-else>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
+                <div v-if="avatarLoading" class="avatar-loading-mask">
+                  <el-icon class="loading-spinner"><Loading /></el-icon>
+                </div>
               </div>
               <div class="user-info">
                 <span class="user-name">{{ userStore.user?.username }}</span>
@@ -115,12 +119,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElIcon } from 'element-plus'
+import { Loading } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import AppLogo from './AppLogo.vue'
 import NotificationBell from './NotificationBell.vue'
+import { onAvatarUpdate } from '@/utils/eventBus'
 
 const props = defineProps({
   siteName: {
@@ -144,12 +150,51 @@ const props = defineProps({
 const router = useRouter()
 const userStore = useUserStore()
 const searchKeyword = ref('')
+const avatarLoading = ref(false)
+const avatarError = ref(false)
+let unsubscribe = null
 
 const roleLabel = computed(() => {
   if (userStore.isAdmin) return '管理员'
   if (userStore.isAuthor) return '作者'
   return '读者'
 })
+
+onMounted(() => {
+  unsubscribe = onAvatarUpdate((data) => {
+    if (data?.avatar) {
+      handleAvatarUpdate(data.avatar)
+    }
+  })
+})
+
+onUnmounted(() => {
+  if (unsubscribe) {
+    unsubscribe()
+  }
+})
+
+const handleAvatarUpdate = (newAvatar) => {
+  if (!newAvatar) return
+
+  avatarLoading.value = true
+  avatarError.value = false
+
+  const img = new Image()
+  img.onload = () => {
+    if (userStore.user) {
+      const updatedUser = { ...userStore.user, avatar: newAvatar }
+      userStore.updateUser(updatedUser)
+    }
+    avatarLoading.value = false
+  }
+  img.onerror = () => {
+    console.error('[AppHeader] 头像加载失败:', newAvatar)
+    avatarError.value = true
+    avatarLoading.value = false
+  }
+  img.src = `${newAvatar}${newAvatar.includes('?') ? '&' : '?'}_t=${Date.now()}`
+}
 
 const handleSearch = () => {
   if (searchKeyword.value.trim()) {
@@ -414,6 +459,34 @@ const handleCommand = (command) => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.user-avatar.loading img {
+  opacity: 0.5;
+}
+
+.avatar-loading-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+  color: var(--color-ink);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .user-info {

@@ -582,6 +582,7 @@ import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
+import { emitAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -937,6 +938,7 @@ const beforeAvatarUpload = (file) => {
 const handleAvatarSuccess = (response) => {
   if (response.code === 200) {
     userStore.updateUser({ ...userStore.user, avatar: response.data })
+    emitAvatarUpdate(response.data)
     ElMessage.success('头像更新成功')
   } else {
     ElMessage.error(response.message || '头像上传失败')
@@ -1007,6 +1009,7 @@ const confirmCrop = async () => {
     if (res.code === 200 || res.code === 0 || res.code === 201) {
       editForm.avatar = res.data
       userStore.user.avatar = res.data
+      emitAvatarUpdate(res.data)
       showAvatarCropper.value = false
       ElMessage.success('头像上传成功')
     } else {
@@ -1099,6 +1102,7 @@ const handleSaveProfile = async () => {
         userStore.user.email = editForm.email
         if (editForm.avatar) {
           userStore.user.avatar = editForm.avatar
+          emitAvatarUpdate(editForm.avatar)
         }
         showEditProfile.value = false
         ElMessage.success('保存成功')
