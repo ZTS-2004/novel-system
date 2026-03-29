@@ -108,6 +108,7 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
             ticket.setNovelId(dto.getNovelId());
             ticket.setTicketMonth(currentMonth);
             ticket.setTicketCount(ticketCount);
+            ticket.setCreateTime(LocalDateTime.now());
             monthlyTicketMapper.insert(ticket);
         }
 
