@@ -116,7 +116,7 @@
                   全部已读
                 </el-button>
               </div>
-              <div class="notification-list" v-loading="notificationsLoading">
+              <div class="notification-list" v-loading="adminNotificationsLoading">
                 <div v-if="notifications.length === 0" class="empty-notification">
                   暂无通知
                 </div>
@@ -751,7 +751,7 @@
               </div>
 
               <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="allNotifications" v-loading="notificationsLoading" @selection-change="handleNotificationSelection" style="width: 100%">
+                <el-table :data="allNotifications" v-loading="adminNotificationsLoading" @selection-change="handleNotificationSelection" style="width: 100%">
                   <el-table-column type="selection" width="55" />
                   <el-table-column prop="id" label="ID" width="80" />
                   <el-table-column label="用户" width="120">
@@ -1307,7 +1307,7 @@ const refundReason = ref('')
 const refundLoading = ref(false)
 
 const allNotifications = ref([])
-const notificationsLoading = ref(false)
+const adminNotificationsLoading = ref(false)
 const notificationFilter = ref({ keyword: '', type: '', isRead: null })
 const notificationPager = ref({ page: 1, size: 10, total: 0 })
 const selectedNotifications = ref([])
@@ -1991,7 +1991,7 @@ const loadAllNotifications = async (resetPage = false) => {
   if (resetPage) {
     notificationPager.value.page = 1
   }
-  notificationsLoading.value = true
+  adminNotificationsLoading.value = true
   try {
     const params = {
       page: notificationPager.value.page,
@@ -2016,7 +2016,7 @@ const loadAllNotifications = async (resetPage = false) => {
   } catch (error) {
     console.error('加载消息通知失败', error)
   } finally {
-    notificationsLoading.value = false
+    adminNotificationsLoading.value = false
   }
 }
 
