@@ -13,4 +13,7 @@ public interface NotificationService {
     void markAllAsRead(Long userId);
     void deleteNotification(Long id, Long userId);
     Map<String, Object> getNotificationDetail(Long id, Long userId);
+    Page<Notification> getAllNotifications(int page, int size, String keyword, String type, Integer isRead);
+    void deleteNotifications(List<Long> ids);
+    void markAsReadForAdmin(Long id);
 }

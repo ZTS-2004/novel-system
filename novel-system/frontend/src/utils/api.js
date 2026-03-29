@@ -87,7 +87,10 @@ const API = {
     purchaseRefund: (id) => ({ method: 'POST', path: `/admin/purchases/${id}/refund` }),
     searchPurchases: { method: 'GET', path: '/admin/purchases/search' },
     withdrawals: { method: 'GET', path: '/admin/withdrawals' },
-    approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` })
+    approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` }),
+    notifications: { method: 'GET', path: '/admin/notifications' },
+    deleteNotifications: (ids) => ({ method: 'DELETE', path: '/admin/notifications', data: { ids } }),
+    markNotificationRead: (id) => ({ method: 'PATCH', path: `/admin/notifications/${id}/read` })
   },
   reader: {
     search: { method: 'GET', path: '/search' },

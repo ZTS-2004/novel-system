@@ -8,8 +8,10 @@ import com.novel.common.enums.RoleEnum;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.ReviewDTO;
 import com.novel.dto.UpdateNovelCoverDTO;
+import com.novel.entity.Notification;
 import com.novel.exception.BizException;
 import com.novel.service.AdminService;
+import com.novel.service.NotificationService;
 import com.novel.vo.AuthorApplyVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.DashboardStatsVO;
@@ -23,6 +25,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -31,6 +34,9 @@ public class AdminController {
 
     @Autowired
     private AdminService adminService;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @PostMapping("/login")
     public Result<LoginVO> adminLogin(@Valid @RequestBody LoginDTO dto) {
@@ -262,6 +268,36 @@ public class AdminController {
             @RequestParam(required = false) Integer status) {
         checkAdmin(role);
         return Result.success(adminService.searchPurchases(page, size, orderNo, username, novelTitle, keyword, minAmount, maxAmount, startDate, endDate, status));
+    }
+
+    @GetMapping("/notifications")
+    public Result<PageResult<Notification>> getAllNotifications(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) Integer isRead) {
+        checkAdmin(role);
+        return Result.success(notificationService.getAllNotifications(page, size, keyword, type, isRead));
+    }
+
+    @DeleteMapping("/notifications")
+    public Result<Void> deleteNotifications(
+            @RequestAttribute("role") String role,
+            @RequestBody List<Long> ids) {
+        checkAdmin(role);
+        notificationService.deleteNotifications(ids);
+        return Result.noContent();
+    }
+
+    @PatchMapping("/notifications/{id}/read")
+    public Result<Void> markNotificationAsRead(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        notificationService.markAsReadForAdmin(id);
+        return Result.noContent();
     }
 
     private void checkAdmin(String role) {

@@ -713,6 +713,126 @@
             </div>
           </template>
 
+          <template v-else-if="activeMenu === 'notifications'">
+            <div class="notifications-page" key="notifications">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>消息通知</h2>
+                  <p>管理平台所有用户的消息通知</p>
+                </div>
+                <el-button type="danger" @click="batchDeleteNotifications" :disabled="selectedNotifications.length === 0">
+                  <el-icon><Delete /></el-icon>
+                  批量删除
+                </el-button>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-input v-model="notificationFilter.keyword" placeholder="搜索标题/内容" clearable @keyup.enter="loadAllNotifications(true)" @clear="loadAllNotifications(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                  <el-select v-model="notificationFilter.type" placeholder="消息类型" clearable @change="loadAllNotifications(true)" class="filter-select">
+                    <el-option label="系统通知" value="SYSTEM" />
+                    <el-option label="审核通知" value="REVIEW" />
+                    <el-option label="收入通知" value="INCOME" />
+                    <el-option label="评论通知" value="COMMENT" />
+                  </el-select>
+                  <el-select v-model="notificationFilter.isRead" placeholder="阅读状态" clearable @change="loadAllNotifications(true)" class="filter-select">
+                    <el-option label="未读" :value="0" />
+                    <el-option label="已读" :value="1" />
+                  </el-select>
+                </div>
+                <el-button type="primary" @click="loadAllNotifications(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="allNotifications" v-loading="notificationsLoading" @selection-change="handleNotificationSelection" style="width: 100%">
+                  <el-table-column type="selection" width="55" />
+                  <el-table-column prop="id" label="ID" width="80" />
+                  <el-table-column label="用户" width="120">
+                    <template #default="{ row }">
+                      <span>{{ row.userId }}</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="类型" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="getNotificationTypeTag(row.type)" size="small">
+                        {{ getNotificationTypeName(row.type) }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
+                  <el-table-column prop="content" label="内容" min-width="250" show-overflow-tooltip />
+                  <el-table-column label="状态" width="80">
+                    <template #default="{ row }">
+                      <el-tag :type="row.isRead === 0 ? 'warning' : 'success'" size="small">
+                        {{ row.isRead === 0 ? '未读' : '已读' }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="时间" width="160">
+                    <template #default="{ row }">
+                      {{ formatTime(row.createTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="150" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" link size="small" @click="viewNotificationDetail(row)">查看</el-button>
+                      <el-button type="danger" link size="small" @click="deleteSingleNotification(row.id)">删除</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+
+                <div class="pagination-container">
+                  <el-pagination
+                    v-model:current-page="notificationPager.page"
+                    :page-size="notificationPager.size"
+                    :total="notificationPager.total"
+                    :page-sizes="[10, 20, 50, 100]"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    @size-change="loadAllNotifications(true)"
+                    @current-change="loadAllNotifications(false)"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <el-dialog v-model="notificationDetailVisible" title="消息详情" width="500px">
+              <div class="notification-detail" v-if="currentNotification">
+                <el-descriptions :column="1" border>
+                  <el-descriptions-item label="ID">{{ currentNotification.id }}</el-descriptions-item>
+                  <el-descriptions-item label="用户ID">{{ currentNotification.userId }}</el-descriptions-item>
+                  <el-descriptions-item label="类型">
+                    <el-tag :type="getNotificationTypeTag(currentNotification.type)" size="small">
+                      {{ getNotificationTypeName(currentNotification.type) }}
+                    </el-tag>
+                  </el-descriptions-item>
+                  <el-descriptions-item label="标题">{{ currentNotification.title }}</el-descriptions-item>
+                  <el-descriptions-item label="内容">{{ currentNotification.content }}</el-descriptions-item>
+                  <el-descriptions-item label="关联ID">{{ currentNotification.relatedId || '-' }}</el-descriptions-item>
+                  <el-descriptions-item label="关联类型">{{ currentNotification.relatedType || '-' }}</el-descriptions-item>
+                  <el-descriptions-item label="状态">
+                    <el-tag :type="currentNotification.isRead === 0 ? 'warning' : 'success'" size="small">
+                      {{ currentNotification.isRead === 0 ? '未读' : '已读' }}
+                    </el-tag>
+                  </el-descriptions-item>
+                  <el-descriptions-item label="创建时间">{{ formatTime(currentNotification.createTime) }}</el-descriptions-item>
+                </el-descriptions>
+              </div>
+              <template #footer>
+                <el-button @click="notificationDetailVisible = false">关闭</el-button>
+                <el-button type="primary" @click="markNotificationAsRead(currentNotification.id)" v-if="currentNotification && currentNotification.isRead === 0">
+                  标记已读
+                </el-button>
+              </template>
+            </el-dialog>
+          </template>
+
           <template v-else-if="activeMenu === 'aiConfig'">
             <div class="ai-config-page" key="aiConfig">
               <div class="page-header animate-fadeIn">
@@ -1140,6 +1260,7 @@ const menuItems = [
   { key: 'users', label: '用户管理', icon: 'User', badge: null },
   { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
   { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
+  { key: 'notifications', label: '消息通知', icon: 'Bell', badge: null },
   { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
 ]
 
@@ -1184,6 +1305,14 @@ const showRefundDialogModal = ref(false)
 const currentRefundOrder = ref(null)
 const refundReason = ref('')
 const refundLoading = ref(false)
+
+const allNotifications = ref([])
+const notificationsLoading = ref(false)
+const notificationFilter = ref({ keyword: '', type: '', isRead: null })
+const notificationPager = ref({ page: 1, size: 10, total: 0 })
+const selectedNotifications = ref([])
+const notificationDetailVisible = ref(false)
+const currentNotification = ref(null)
 
 const pendingChapters = ref([])
 const chaptersTotal = ref(0)
@@ -1825,9 +1954,127 @@ const showApplyDetail = (row) => {
 
 const getApplyStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[status] || 'info')
 
+const getNotificationTypeName = (type) => {
+  const names = {
+    SYSTEM: '系统通知',
+    REVIEW: '审核通知',
+    INCOME: '收入通知',
+    COMMENT: '评论通知',
+    NOVEL: '小说通知',
+    CHAPTER: '章节通知',
+    AUTHOR_APPLY: '作者申请',
+    WITHDRAWAL: '提现通知'
+  }
+  return names[type] || type
+}
+
+const getNotificationTypeTag = (type) => {
+  const tags = {
+    SYSTEM: '',
+    REVIEW: 'success',
+    INCOME: 'warning',
+    COMMENT: 'info',
+    NOVEL: '',
+    CHAPTER: '',
+    AUTHOR_APPLY: 'danger',
+    WITHDRAWAL: 'warning'
+  }
+  return tags[type] || 'info'
+}
+
 const formatTime = (time) => {
   if (!time) return '-'
   return new Date(time).toLocaleString('zh-CN')
+}
+
+const loadAllNotifications = async (resetPage = false) => {
+  if (resetPage) {
+    notificationPager.value.page = 1
+  }
+  notificationsLoading.value = true
+  try {
+    const params = {
+      page: notificationPager.value.page,
+      size: notificationPager.value.size
+    }
+    if (notificationFilter.value.keyword) {
+      params.keyword = notificationFilter.value.keyword
+    }
+    if (notificationFilter.value.type) {
+      params.type = notificationFilter.value.type
+    }
+    if (notificationFilter.value.isRead !== null && notificationFilter.value.isRead !== '') {
+      params.isRead = notificationFilter.value.isRead
+    }
+    const res = await request({
+      method: 'GET',
+      url: API.admin.notifications.path,
+      params
+    })
+    allNotifications.value = res.data.records || []
+    notificationPager.value.total = res.data.total || 0
+  } catch (error) {
+    console.error('加载消息通知失败', error)
+  } finally {
+    notificationsLoading.value = false
+  }
+}
+
+const handleNotificationSelection = (selection) => {
+  selectedNotifications.value = selection
+}
+
+const deleteSingleNotification = async (id) => {
+  try {
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteNotifications([id]).path,
+      data: { ids: [id] }
+    })
+    showSuccess('删除成功')
+    loadAllNotifications()
+  } catch (error) {
+    showError('删除失败')
+  }
+}
+
+const batchDeleteNotifications = async () => {
+  if (selectedNotifications.value.length === 0) {
+    showWarning('请选择要删除的消息')
+    return
+  }
+  try {
+    const ids = selectedNotifications.value.map(n => n.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteNotifications(ids).path,
+      data: { ids }
+    })
+    showSuccess('批量删除成功')
+    selectedNotifications.value = []
+    loadAllNotifications()
+  } catch (error) {
+    showError('批量删除失败')
+  }
+}
+
+const viewNotificationDetail = (row) => {
+  currentNotification.value = row
+  notificationDetailVisible.value = true
+}
+
+const markNotificationAsRead = async (id) => {
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.admin.markNotificationRead(id).path
+    })
+    showSuccess('标记已读成功')
+    loadAllNotifications()
+    notificationDetailVisible.value = false
+  } catch (error) {
+    showError('操作失败')
+  }
 }
 
 const handleLogout = () => {

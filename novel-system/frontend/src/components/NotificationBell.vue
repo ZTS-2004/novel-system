@@ -111,9 +111,34 @@ const handleClick = async (item) => {
       console.error('操作失败', error)
     }
   }
-  if (item.relatedType === 'NOVEL' && item.relatedId) {
-    router.push(`/novel/${item.relatedId}`)
-    showPopover.value = false
+
+  const { relatedType, relatedId } = item
+  showPopover.value = false
+
+  switch (relatedType) {
+    case 'NOVEL':
+      if (relatedId) router.push(`/novel/${relatedId}`)
+      break
+    case 'CHAPTER':
+      if (relatedId) router.push(`/novel/${item.novelId || relatedId}`)
+      break
+    case 'AUTHOR_APPLY':
+    case 'AUTHOR_STATUS':
+      router.push('/user/author')
+      break
+    case 'REVIEW':
+      if (relatedId) router.push(`/author/novels/${relatedId}`)
+      break
+    case 'COMMENT':
+      if (relatedId) router.push(`/novel/${relatedId}`)
+      break
+    case 'PURCHASE':
+    case 'RECHARGE':
+      router.push('/user/wallet')
+      break
+    case 'SYSTEM':
+    default:
+      break
   }
 }
 

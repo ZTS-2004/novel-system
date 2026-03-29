@@ -170,4 +170,44 @@ public class NotificationServiceImpl implements NotificationService {
 
         return detail;
     }
+
+    @Override
+    public Page<Notification> getAllNotifications(int page, int size, String keyword, String type, Integer isRead) {
+        Page<Notification> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            wrapper.and(w -> w.like(Notification::getTitle, keyword)
+                    .or().like(Notification::getContent, keyword));
+        }
+        if (type != null && !type.trim().isEmpty()) {
+            wrapper.eq(Notification::getType, type);
+        }
+        if (isRead != null) {
+            wrapper.eq(Notification::getIsRead, isRead);
+        }
+
+        wrapper.orderByDesc(Notification::getCreateTime);
+        return notificationMapper.selectPage(pageParam, wrapper);
+    }
+
+    @Override
+    public void deleteNotifications(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        notificationMapper.deleteBatchIds(ids);
+    }
+
+    @Override
+    public void markAsReadForAdmin(Long id) {
+        Notification notification = notificationMapper.selectById(id);
+        if (notification != null && notification.getIsRead() == 0) {
+            LambdaUpdateWrapper<Notification> wrapper = new LambdaUpdateWrapper<>();
+            wrapper.eq(Notification::getId, id)
+                    .set(Notification::getIsRead, 1)
+                    .set(Notification::getReadTime, LocalDateTime.now());
+            notificationMapper.update(null, wrapper);
+        }
+    }
 }
