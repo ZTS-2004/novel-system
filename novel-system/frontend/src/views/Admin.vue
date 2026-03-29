@@ -53,10 +53,13 @@
 
       <div class="sidebar-footer">
         <div class="user-card" :class="{ compact: sidebarCollapsed }">
-          <div class="user-avatar-wrapper">
-            <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :src="userStore.user?.avatar">
-              <span v-if="!userStore.user?.avatar">{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
+          <div class="user-avatar-wrapper" :class="{ loading: avatarLoading }">
+            <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :src="userStore.user?.avatar && !avatarError ? userStore.user.avatar : null">
+              <span v-if="!userStore.user?.avatar || avatarError">{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
             </el-avatar>
+            <div v-if="avatarLoading" class="avatar-loading-overlay">
+              <el-icon class="loading-spinner"><Loading /></el-icon>
+            </div>
             <div class="avatar-status"></div>
           </div>
           <transition name="fade">
@@ -1114,13 +1117,14 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor, 
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled, 
-  Top, Minus, ArrowRight, Operation, EditPen 
+  Top, Minus, ArrowRight, Operation, EditPen, Loading 
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
 import CoverUpload from '@/components/CoverUpload.vue'
+import { onAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -1132,6 +1136,9 @@ const showWarning = (msg) => ElMessage.warning({ message: msg, duration: 3000, s
 const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
 const activeMenu = ref('dashboard')
+const avatarLoading = ref(false)
+const avatarError = ref(false)
+let unsubscribe = null
 
 const menuItems = [
   { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
@@ -1936,7 +1943,35 @@ onMounted(() => {
   loadUnreadCount()
   updateDateTime()
   timeInterval = setInterval(updateDateTime, 1000)
+  
+  unsubscribe = onAvatarUpdate((data) => {
+    if (data?.avatar) {
+      handleAvatarUpdate(data.avatar)
+    }
+  })
 })
+
+const handleAvatarUpdate = (newAvatar) => {
+  if (!newAvatar) return
+
+  avatarLoading.value = true
+  avatarError.value = false
+
+  const img = new Image()
+  img.onload = () => {
+    if (userStore.user) {
+      const updatedUser = { ...userStore.user, avatar: newAvatar }
+      userStore.updateUser(updatedUser)
+    }
+    avatarLoading.value = false
+  }
+  img.onerror = () => {
+    console.error('[Admin] 头像加载失败:', newAvatar)
+    avatarError.value = true
+    avatarLoading.value = false
+  }
+  img.src = `${newAvatar}${newAvatar.includes('?') ? '&' : '?'}_t=${Date.now()}`
+}
 
 watch(showNotifications, (val) => {
   if (val) loadNotifications()
@@ -1944,6 +1979,9 @@ watch(showNotifications, (val) => {
 
 onUnmounted(() => {
   if (timeInterval) clearInterval(timeInterval)
+  if (unsubscribe) {
+    unsubscribe()
+  }
 })
 </script>
 
@@ -2139,10 +2177,38 @@ onUnmounted(() => {
   position: relative;
 }
 
+.user-avatar-wrapper.loading .user-avatar {
+  opacity: 0.6;
+}
+
 .user-avatar {
   background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   font-weight: var(--font-weight-bold);
   flex-shrink: 0;
+  transition: opacity 0.3s ease;
+}
+
+.avatar-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+  color: var(--primary-color);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .avatar-status {
