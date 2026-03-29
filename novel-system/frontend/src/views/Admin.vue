@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -833,6 +833,13 @@
                       <el-tag :type="getOrderStatusType(row.status)" size="small">
                         {{ row.statusText || '已支付' }}
                       </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="cancelReason" label="退款原因" width="150">
+                    <template #default="{ row }">
+                      <span v-if="row.status === 3 && row.cancelReason" class="refund-reason">{{ row.cancelReason }}</span>
+                      <span v-else-if="row.status === 3 && !row.cancelReason" class="text-muted">-</span>
+                      <span v-else class="text-muted">-</span>
                     </template>
                   </el-table-column>
                   <el-table-column prop="createTime" label="下单时间" width="160">
