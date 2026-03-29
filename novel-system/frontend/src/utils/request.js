@@ -132,6 +132,7 @@ const API = {
   author: {
     apply: { method: 'POST', path: '/authors/apply' },
     applyStatus: { method: 'GET', path: '/authors/apply/status' },
+    updatePenName: { method: 'PUT', path: '/authors/pen-name' },
     novels: { method: 'GET', path: '/authors/novels' },
     novelDetail: (id) => ({ method: 'GET', path: `/authors/novels/${id}` }),
     createNovel: { method: 'POST', path: '/authors/novels' },
@@ -180,6 +181,11 @@ const API = {
     configUpdate: { method: 'PUT', path: '/ai/config' },
     configDelete: (id) => ({ method: 'DELETE', path: `/ai/config/${id}` }),
     configSetDefault: (id) => ({ method: 'POST', path: `/ai/config/default/${id}` })
+  },
+  monthlyTicket: {
+    info: (novelId) => ({ method: 'GET', path: `/monthly-tickets/novels/${novelId}` }),
+    vote: { method: 'POST', path: '/monthly-tickets/vote' },
+    remaining: { method: 'GET', path: '/monthly-tickets/remaining' }
   }
 }
 
