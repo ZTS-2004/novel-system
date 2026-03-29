@@ -2,12 +2,16 @@ package com.novel.controller;
 
 import com.novel.common.Result;
 import com.novel.dto.VoteMonthlyTicketDTO;
+import com.novel.dto.GrantMonthlyTicketDTO;
 import com.novel.service.MonthlyTicketService;
 import com.novel.vo.MonthlyTicketVO;
+import com.novel.vo.UserTicketVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/monthly-tickets")
@@ -37,5 +41,33 @@ public class MonthlyTicketController {
     public Result<Integer> getRemainingTickets(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         return Result.success(monthlyTicketService.getUserRemainingTickets(userId));
+    }
+
+    @GetMapping("/my")
+    public Result<UserTicketVO> getMyTicketInfo(HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        return Result.success(monthlyTicketService.getUserTicketInfo(userId));
+    }
+
+    @PostMapping("/grant")
+    public Result<Void> grantTicket(
+            @Valid @RequestBody GrantMonthlyTicketDTO dto,
+            HttpServletRequest request) {
+        monthlyTicketService.grantTicket(dto);
+        return Result.success();
+    }
+
+    @GetMapping("/rank")
+    public Result<List<MonthlyTicketVO>> getMonthlyTicketRank(
+            @RequestParam(required = false) String yearMonth,
+            @RequestParam(defaultValue = "10") int limit) {
+        return Result.success(monthlyTicketService.getMonthlyTicketRank(yearMonth, limit));
+    }
+
+    @PostMapping("/settle")
+    public Result<Void> settleMonthlyTickets(
+            @RequestParam(required = false) String yearMonth) {
+        monthlyTicketService.settleMonthlyTickets(yearMonth);
+        return Result.success();
     }
 }

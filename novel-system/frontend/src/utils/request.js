@@ -186,7 +186,10 @@ const API = {
   monthlyTicket: {
     info: (novelId) => ({ method: 'GET', path: `/monthly-tickets/novels/${novelId}` }),
     vote: { method: 'POST', path: '/monthly-tickets/vote' },
-    remaining: { method: 'GET', path: '/monthly-tickets/remaining' }
+    remaining: { method: 'GET', path: '/monthly-tickets/remaining' },
+    my: { method: 'GET', path: '/monthly-tickets/my' },
+    grant: { method: 'POST', path: '/monthly-tickets/grant' },
+    rank: { method: 'GET', path: '/monthly-tickets/rank' }
   }
 }
 

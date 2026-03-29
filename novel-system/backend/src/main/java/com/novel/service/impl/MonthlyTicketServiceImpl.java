@@ -1,30 +1,41 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.novel.common.enums.ErrorCode;
 import com.novel.dto.VoteMonthlyTicketDTO;
+import com.novel.dto.GrantMonthlyTicketDTO;
 import com.novel.entity.MonthlyTicket;
 import com.novel.entity.Novel;
 import com.novel.entity.User;
+import com.novel.entity.UserMonthlyTicket;
+import com.novel.entity.AuthorMonthlySettlement;
 import com.novel.exception.BizException;
 import com.novel.mapper.MonthlyTicketMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.UserMapper;
+import com.novel.mapper.UserMonthlyTicketMapper;
+import com.novel.mapper.AuthorMonthlySettlementMapper;
 import com.novel.service.MonthlyTicketService;
 import com.novel.vo.MonthlyTicketVO;
+import com.novel.vo.UserTicketVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class MonthlyTicketServiceImpl implements MonthlyTicketService {
 
     private static final int MAX_TICKETS_PER_MONTH = 5;
     private static final DateTimeFormatter MONTH_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
+    private static final BigDecimal TICKET_PRICE = new BigDecimal("1.00");
 
     @Autowired
     private MonthlyTicketMapper monthlyTicketMapper;
@@ -34,6 +45,12 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
 
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private UserMonthlyTicketMapper userMonthlyTicketMapper;
+
+    @Autowired
+    private AuthorMonthlySettlementMapper settlementMapper;
 
     @Override
     public MonthlyTicketVO getNovelTicketInfo(Long novelId, Long userId) {
@@ -116,6 +133,8 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
         updateNovel.setId(dto.getNovelId());
         updateNovel.setMonthlyTicketCount(novel.getMonthlyTicketCount() != null ? novel.getMonthlyTicketCount() + ticketCount : ticketCount);
         novelMapper.updateById(updateNovel);
+
+        deductUserTicketBalance(userId, ticketCount);
     }
 
     @Override
@@ -123,18 +142,158 @@ public class MonthlyTicketServiceImpl implements MonthlyTicketService {
         if (userId == null) {
             return 0;
         }
-
         String currentMonth = LocalDate.now().format(MONTH_FORMATTER);
+        LambdaQueryWrapper<UserMonthlyTicket> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(UserMonthlyTicket::getUserId, userId)
+                .eq(UserMonthlyTicket::getYearMonth, currentMonth);
+        UserMonthlyTicket userTicket = userMonthlyTicketMapper.selectOne(wrapper);
+        if (userTicket == null) {
+            return 0;
+        }
+        return userTicket.getBalance() != null ? userTicket.getBalance() : 0;
+    }
 
-        LambdaQueryWrapper<MonthlyTicket> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(MonthlyTicket::getUserId, userId)
+    @Override
+    public UserTicketVO getUserTicketInfo(Long userId) {
+        if (userId == null) {
+            throw new BizException(ErrorCode.UNAUTHORIZED);
+        }
+        String currentMonth = LocalDate.now().format(MONTH_FORMATTER);
+        LambdaQueryWrapper<UserMonthlyTicket> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(UserMonthlyTicket::getUserId, userId)
+                .eq(UserMonthlyTicket::getYearMonth, currentMonth);
+        UserMonthlyTicket userTicket = userMonthlyTicketMapper.selectOne(wrapper);
+
+        int balance = userTicket != null && userTicket.getBalance() != null ? userTicket.getBalance() : 0;
+        int totalTickets = balance;
+
+        LambdaQueryWrapper<MonthlyTicket> voteWrapper = new LambdaQueryWrapper<>();
+        voteWrapper.eq(MonthlyTicket::getUserId, userId)
                 .eq(MonthlyTicket::getTicketMonth, currentMonth);
-        var tickets = monthlyTicketMapper.selectList(wrapper);
+        var tickets = monthlyTicketMapper.selectList(voteWrapper);
+        int usedTickets = tickets.stream().mapToInt(MonthlyTicket::getTicketCount).sum();
 
-        int usedTickets = tickets.stream()
-                .mapToInt(MonthlyTicket::getTicketCount)
-                .sum();
+        return UserTicketVO.builder()
+                .totalTickets(totalTickets + usedTickets)
+                .remainingTickets(balance)
+                .usedTickets(usedTickets)
+                .build();
+    }
 
-        return MAX_TICKETS_PER_MONTH - usedTickets;
+    @Override
+    @Transactional
+    public void grantTicket(GrantMonthlyTicketDTO dto) {
+        if (dto.getUserId() == null) {
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
+        }
+        User user = userMapper.selectById(dto.getUserId());
+        if (user == null) {
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
+        }
+
+        String yearMonth = dto.getYearMonth();
+        if (yearMonth == null || yearMonth.isEmpty()) {
+            yearMonth = LocalDate.now().format(MONTH_FORMATTER);
+        }
+        int grantCount = dto.getGrantCount() != null ? dto.getGrantCount() : MAX_TICKETS_PER_MONTH;
+
+        LambdaQueryWrapper<UserMonthlyTicket> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(UserMonthlyTicket::getUserId, dto.getUserId())
+                .eq(UserMonthlyTicket::getYearMonth, yearMonth);
+        UserMonthlyTicket userTicket = userMonthlyTicketMapper.selectOne(wrapper);
+
+        if (userTicket != null) {
+            userTicket.setBalance(userTicket.getBalance() + grantCount);
+            userMonthlyTicketMapper.updateById(userTicket);
+        } else {
+            userTicket = new UserMonthlyTicket();
+            userTicket.setUserId(dto.getUserId());
+            userTicket.setYearMonth(yearMonth);
+            userTicket.setBalance(grantCount);
+            userTicket.setCreateTime(LocalDateTime.now());
+            userTicket.setUpdateTime(LocalDateTime.now());
+            userMonthlyTicketMapper.insert(userTicket);
+        }
+    }
+
+    @Override
+    public List<MonthlyTicketVO> getMonthlyTicketRank(String yearMonth, int limit) {
+        if (yearMonth == null || yearMonth.isEmpty()) {
+            yearMonth = LocalDate.now().format(MONTH_FORMATTER);
+        }
+        if (limit <= 0) {
+            limit = 10;
+        }
+
+        List<MonthlyTicket> tickets = monthlyTicketMapper.selectMonthlyTicketGroupByNovelId(yearMonth, limit);
+        List<MonthlyTicketVO> result = new ArrayList<>();
+
+        for (MonthlyTicket ticket : tickets) {
+            Novel novel = novelMapper.selectById(ticket.getNovelId());
+            if (novel != null) {
+                result.add(MonthlyTicketVO.builder()
+                        .novelId(novel.getId())
+                        .totalTickets(novel.getMonthlyTicketCount() != null ? novel.getMonthlyTicketCount() : 0)
+                        .hasVotedThisMonth(false)
+                        .userRemainingTickets(0)
+                        .build());
+            }
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public void settleMonthlyTickets(String yearMonth) {
+        if (yearMonth == null || yearMonth.isEmpty()) {
+            LocalDate lastMonth = LocalDate.now().minusMonths(1);
+            yearMonth = lastMonth.format(MONTH_FORMATTER);
+        }
+
+        List<MonthlyTicket> tickets = monthlyTicketMapper.selectMonthlyTicketGroupByNovelIdNoLimit(yearMonth);
+
+        for (MonthlyTicket ticket : tickets) {
+            Novel novel = novelMapper.selectById(ticket.getNovelId());
+            if (novel == null || novel.getAuthorId() == null) {
+                continue;
+            }
+
+            int ticketCount = ticket.getTicketCount();
+            BigDecimal amount = TICKET_PRICE.multiply(new BigDecimal(ticketCount));
+
+            LambdaQueryWrapper<AuthorMonthlySettlement> settlementWrapper = new LambdaQueryWrapper<>();
+            settlementWrapper.eq(AuthorMonthlySettlement::getNovelId, ticket.getNovelId())
+                    .eq(AuthorMonthlySettlement::getYearMonth, yearMonth);
+            AuthorMonthlySettlement settlement = settlementMapper.selectOne(settlementWrapper);
+
+            if (settlement != null) {
+                settlement.setTicketCount(ticketCount);
+                settlement.setSettlementAmount(amount);
+                settlement.setStatus(1);
+                settlement.setSettleTime(LocalDateTime.now());
+                settlementMapper.updateById(settlement);
+            } else {
+                settlement = new AuthorMonthlySettlement();
+                settlement.setNovelId(ticket.getNovelId());
+                settlement.setAuthorId(novel.getAuthorId());
+                settlement.setYearMonth(yearMonth);
+                settlement.setTicketCount(ticketCount);
+                settlement.setSettlementAmount(amount);
+                settlement.setStatus(1);
+                settlement.setSettleTime(LocalDateTime.now());
+                settlement.setCreateTime(LocalDateTime.now());
+                settlement.setUpdateTime(LocalDateTime.now());
+                settlementMapper.insert(settlement);
+            }
+        }
+    }
+
+    private void deductUserTicketBalance(Long userId, int count) {
+        String currentMonth = LocalDate.now().format(MONTH_FORMATTER);
+        LambdaUpdateWrapper<UserMonthlyTicket> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(UserMonthlyTicket::getUserId, userId)
+                .eq(UserMonthlyTicket::getYearMonth, currentMonth)
+                .setSql("balance = balance - " + count);
+        userMonthlyTicketMapper.update(null, wrapper);
     }
 }
