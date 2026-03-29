@@ -13,6 +13,7 @@ public class UserMonthlyTicket {
 
     private Long userId;
 
+    @TableField("ym")
     private String yearMonth;
 
     private Integer balance;
