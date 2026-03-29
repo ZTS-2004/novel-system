@@ -16,9 +16,7 @@
               <div class="hero-content">
                 <div class="novel-cover">
                   <img v-if="novel.cover" :src="getFileUrl(novel.cover)" alt="" class="cover-img">
-                  <div v-else class="cover-placeholder">
-                    <span class="cover-text">{{ novel.title?.charAt(0) || '小' }}</span>
-                  </div>
+                  <img v-else src="/default-cover.jpg" alt="" class="cover-img">
                   <div class="novel-badge" v-if="novel.price === 0">免费</div>
                   <div class="novel-badge paid" v-else>{{ novel.price }}阅币</div>
                 </div>
@@ -66,8 +64,9 @@
                       <el-icon><Star /></el-icon>
                       {{ isFavorite ? '已加书架' : '已加书架' }}
                     </el-button>
-                    <el-button size="large" class="text-btn">
-                      投月票
+                    <el-button size="large" class="text-btn" @click="handleVote">
+                      <el-icon><Tickets /></el-icon>
+                      投月票 <span v-if="ticketInfo?.totalTickets" class="ticket-count">({{ ticketInfo.totalTickets }})</span>
                     </el-button>
                   </div>
                 </div>
@@ -131,6 +130,25 @@
           </aside>
         </div>
       </template>
+
+      <el-dialog v-model="showVoteDialog" title="投月票" width="400px" :close-on-click-modal="false">
+        <div class="vote-dialog-content">
+          <div class="vote-info">
+            <p class="vote-novel-title">《{{ novel?.title }}》</p>
+            <p class="vote-current-tickets">当前月票：<span class="highlight">{{ ticketInfo?.totalTickets || 0 }}</span> 票</p>
+            <p class="vote-remaining">本月剩余月票：<span class="highlight">{{ ticketInfo?.userRemainingTickets || 0 }}</span> 票</p>
+          </div>
+          <div class="vote-count-selector">
+            <span>投票数量：</span>
+            <el-input-number v-model="voteCount" :min="1" :max="ticketInfo?.userRemainingTickets || 1" size="large" />
+          </div>
+          <p class="vote-tip">每月每用户最多可投 5 票给同一小说</p>
+        </div>
+        <template #footer>
+          <el-button @click="showVoteDialog = false">取消</el-button>
+          <el-button type="primary" :loading="voteLoading" @click="confirmVote">确认投票</el-button>
+        </template>
+      </el-dialog>
     </main>
   </div>
 </template>
@@ -139,7 +157,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, ShoppingCart, Reading, Star, Edit } from '@element-plus/icons-vue'
+import { User, ShoppingCart, Reading, Star, Edit, Tickets } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -152,6 +170,10 @@ const userStore = useUserStore()
 const novel = ref(null)
 const loading = ref(true)
 const isFavorite = ref(false)
+const ticketInfo = ref(null)
+const voteLoading = ref(false)
+const voteCount = ref(1)
+const showVoteDialog = ref(false)
 
 // 按卷分组章节
 const groupedChapters = computed(() => {
@@ -311,8 +333,58 @@ const goChapter = (chapterId) => {
   router.push(`/novel/${route.params.id}/chapter/${chapterId}`)
 }
 
+const loadTicketInfo = async () => {
+  if (!route.params.id) return
+  try {
+    const res = await request({
+      method: API.monthlyTicket.info(route.params.id).method,
+      url: API.monthlyTicket.info(route.params.id).path
+    })
+    ticketInfo.value = res.data
+  } catch (error) {
+    console.error('加载月票信息失败', error)
+  }
+}
+
+const handleVote = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  showVoteDialog.value = true
+}
+
+const confirmVote = async () => {
+  if (!ticketInfo.value?.userRemainingTickets || ticketInfo.value.userRemainingTickets <= 0) {
+    ElMessage.warning('本月月票已用完')
+    return
+  }
+  voteLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: '/monthly-tickets/vote',
+      data: {
+        novelId: route.params.id,
+        ticketCount: voteCount.value
+      }
+    })
+    ElMessage.success('投票成功，感谢您的支持！')
+    showVoteDialog.value = false
+    voteCount.value = 1
+    await loadTicketInfo()
+    await loadNovelDetail()
+  } catch (error) {
+    ElMessage.error(error.message || '投票失败')
+  } finally {
+    voteLoading.value = false
+  }
+}
+
 onMounted(() => {
   loadNovelDetail()
+  loadTicketInfo()
 })
 </script>
 
@@ -751,5 +823,60 @@ onMounted(() => {
   .chapter-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.ticket-count {
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+.vote-dialog-content {
+  padding: 16px 0;
+}
+
+.vote-info {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.vote-novel-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 12px 0;
+}
+
+.vote-current-tickets,
+.vote-remaining {
+  font-size: 14px;
+  color: #666;
+  margin: 8px 0;
+}
+
+.vote-current-tickets .highlight,
+.vote-remaining .highlight {
+  color: #ff6b6b;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.vote-count-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.vote-count-selector span {
+  font-size: 14px;
+  color: #666;
+}
+
+.vote-tip {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  margin: 0;
 }
 </style>

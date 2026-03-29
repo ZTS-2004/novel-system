@@ -22,6 +22,7 @@ public class Novel {
     private Integer status;
     private Integer readCount;
     private Integer wordCount;
+    private Integer monthlyTicketCount;
     private String reviewReason;
     private BigDecimal rating;
     private Integer ratingCount;
