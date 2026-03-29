@@ -247,15 +247,14 @@ const handleFavorite = async () => {
     if (isFavorite.value) {
       await request({
         method: 'DELETE',
-        url: API.favorites.delete(route.params.id).path
+        url: API.favorites.remove(route.params.id).path
       })
       isFavorite.value = false
       ElMessage.success('已移出书架')
     } else {
       await request({
         method: 'POST',
-        url: API.favorites.add.path,
-        data: { novelId: route.params.id }
+        url: API.favorites.add(route.params.id).path
       })
       isFavorite.value = true
       ElMessage.success('已加入书架')
