@@ -936,7 +936,7 @@ const beforeAvatarUpload = (file) => {
 
 const handleAvatarSuccess = (response) => {
   if (response.code === 200) {
-    userStore.user.avatar = response.data
+    userStore.updateUser({ ...userStore.user, avatar: response.data })
     ElMessage.success('头像更新成功')
   } else {
     ElMessage.error(response.message || '头像上传失败')
