@@ -5,15 +5,15 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
 import com.novel.entity.Comment;
 import com.novel.entity.CommentLike;
-import com.novel.entity.Notification;
+import com.novel.entity.Novel;
 import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.CommentLikeMapper;
 import com.novel.mapper.CommentMapper;
-import com.novel.mapper.NotificationMapper;
+import com.novel.mapper.NovelMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.CommentService;
-import com.novel.utils.XssUtil;
+import com.novel.utils.HtmlUtils;
 import com.novel.vo.CommentVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,264 +33,265 @@ public class CommentServiceImpl implements CommentService {
     private CommentLikeMapper commentLikeMapper;
 
     @Autowired
-    private NotificationMapper notificationMapper;
-
-    @Autowired
     private UserMapper userMapper;
 
-    @Override
-    public PageResult<CommentVO> getCommentsByNovelId(Long novelId, Integer page, Integer size, String sort, Long userId) {
-        page = page == null ? 1 : page;
-        size = size == null ? 20 : size;
-
-        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Comment::getNovelId, novelId)
-                .eq(Comment::getStatus, 1)
-                .isNull(Comment::getReplyTo);
-
-        if ("hot".equals(sort)) {
-            wrapper.orderByDesc(Comment::getLikes);
-        } else {
-            wrapper.orderByDesc(Comment::getCreateTime);
-        }
-
-        Page<Comment> commentPage = commentMapper.selectPage(new Page<>(page, size), wrapper);
-        List<Comment> comments = commentPage.getRecords();
-
-        List<CommentVO> vos = new ArrayList<>();
-        for (Comment comment : comments) {
-            CommentVO vo = toCommentVO(comment, userId);
-
-            // 加载前3条回复
-            LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
-            replyWrapper.eq(Comment::getReplyTo, comment.getId())
-                    .eq(Comment::getStatus, 1)
-                    .orderByAsc(Comment::getCreateTime)
-                    .last("LIMIT 3");
-            List<Comment> replies = commentMapper.selectList(replyWrapper);
-            List<CommentVO.CommentReplyVO> replyVos = replies.stream()
-                    .map(r -> toReplyVO(r, userId))
-                    .collect(Collectors.toList());
-            vo.setReplies(replyVos);
-
-            // 回复总数
-            LambdaQueryWrapper<Comment> countWrapper = new LambdaQueryWrapper<>();
-            countWrapper.eq(Comment::getReplyTo, comment.getId())
-                    .eq(Comment::getStatus, 1);
-            vo.setReplyCount(commentMapper.selectCount(countWrapper).intValue());
-
-            vos.add(vo);
-        }
-
-        return PageResult.of(vos, commentPage.getTotal(), page, size);
-    }
+    @Autowired
+    private NovelMapper novelMapper;
 
     @Override
-    public CommentVO addComment(Long userId, String username, Long novelId, String content) {
-        validateContent(content);
+    @Transactional
+    public void addComment(Long userId, Long novelId, String content, Long parentId) {
+        if (userId == null) {
+            throw new BizException(401, "请先登录");
+        }
+        if (content == null || content.trim().isEmpty()) {
+            throw new BizException(400, "评论内容不能为空");
+        }
+        if (content.length() > 1000) {
+            throw new BizException(400, "评论内容不能超过1000字");
+        }
 
-        String cleanContent = XssUtil.clean(content);
-        if (username == null || username.isEmpty()) {
-            User user = userMapper.selectById(userId);
-            username = user != null ? user.getUsername() : "用户" + userId;
+        Novel novel = novelMapper.selectById(novelId);
+        if (novel == null) {
+            throw new BizException(4005, "小说不存在");
+        }
+
+        if (parentId != null) {
+            Comment parent = commentMapper.selectById(parentId);
+            if (parent == null || !parent.getNovelId().equals(novelId)) {
+                throw new BizException(400, "回复的评论不存在");
+            }
         }
 
         Comment comment = new Comment();
         comment.setNovelId(novelId);
         comment.setUserId(userId);
-        comment.setUsername(username);
-        comment.setContent(cleanContent.trim());
-        comment.setLikes(0);
+        comment.setParentId(parentId);
+        comment.setContent(HtmlUtils.escapeHtml(content));
+        comment.setLikeCount(0);
         comment.setStatus(1);
         comment.setCreateTime(LocalDateTime.now());
-        comment.setUpdateTime(LocalDateTime.now());
         commentMapper.insert(comment);
-
-        CommentVO vo = toCommentVO(comment, userId);
-        vo.setReplies(new ArrayList<>());
-        vo.setReplyCount(0);
-        return vo;
-    }
-
-    @Override
-    public CommentVO replyComment(Long userId, String username, Long novelId, Long commentId, String content) {
-        validateContent(content);
-
-        Comment parentComment = commentMapper.selectById(commentId);
-        if (parentComment == null || !parentComment.getNovelId().equals(novelId)) {
-            throw new BizException(5001, "评论不存在");
-        }
-
-        String cleanContent = XssUtil.clean(content);
-        if (username == null || username.isEmpty()) {
-            User user = userMapper.selectById(userId);
-            username = user != null ? user.getUsername() : "用户" + userId;
-        }
-
-        Comment reply = new Comment();
-        reply.setNovelId(novelId);
-        reply.setUserId(userId);
-        reply.setUsername(username);
-        reply.setContent(cleanContent.trim());
-        reply.setLikes(0);
-        reply.setReplyTo(commentId);
-        reply.setReplyToUsername(parentComment.getUsername());
-        reply.setStatus(1);
-        reply.setCreateTime(LocalDateTime.now());
-        reply.setUpdateTime(LocalDateTime.now());
-        commentMapper.insert(reply);
-
-        // 通知被回复用户
-        if (!userId.equals(parentComment.getUserId())) {
-            Notification notification = new Notification();
-            notification.setUserId(parentComment.getUserId());
-            notification.setType("COMMENT_REPLY");
-            notification.setTitle("收到新的回复");
-            notification.setContent(username + " 回复了你的评论：" + cleanContent.trim().substring(0, Math.min(cleanContent.length(), 50)));
-            notification.setRelatedId(commentId);
-            notification.setRelatedType("COMMENT");
-            notification.setIsRead(0);
-            notification.setCreateTime(LocalDateTime.now());
-            notificationMapper.insert(notification);
-        }
-
-        return toCommentVO(reply, userId);
     }
 
     @Override
     @Transactional
-    public void deleteComment(Long userId, Long commentId, String role) {
+    public void deleteComment(Long userId, Long commentId) {
+        if (userId == null) {
+            throw new BizException(401, "请先登录");
+        }
+
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null) {
-            throw new BizException(404, "评论不存在");
+            throw new BizException(400, "评论不存在");
         }
-        if (!comment.getUserId().equals(userId) && !"ADMIN".equals(role)) {
+
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(401, "用户不存在");
+        }
+
+        boolean isOwner = comment.getUserId().equals(userId);
+        boolean isAdmin = "ADMIN".equals(user.getRole());
+        boolean isAuthor = novelMapper.selectById(comment.getNovelId()).getAuthorId().equals(userId);
+
+        if (!isOwner && !isAdmin && !isAuthor) {
             throw new BizException(403, "无权删除此评论");
         }
 
-        // 软删除评论
         comment.setStatus(0);
-        comment.setUpdateTime(LocalDateTime.now());
         commentMapper.updateById(comment);
 
-        // 如果是顶级评论，同时删除所有回复
-        if (comment.getReplyTo() == null) {
-            Comment update = new Comment();
-            update.setStatus(0);
-            update.setUpdateTime(LocalDateTime.now());
-            LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Comment::getReplyTo, commentId)
-                    .eq(Comment::getStatus, 1);
-            commentMapper.update(update, wrapper);
+        LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
+        replyWrapper.eq(Comment::getParentId, commentId);
+        List<Comment> replies = commentMapper.selectList(replyWrapper);
+        for (Comment reply : replies) {
+            reply.setStatus(0);
+            commentMapper.updateById(reply);
         }
     }
 
     @Override
     @Transactional
-    public Map<String, Object> toggleLike(Long commentId, Long userId) {
+    public void updateComment(Long userId, Long commentId, String content) {
+        if (userId == null) {
+            throw new BizException(401, "请先登录");
+        }
+        if (content == null || content.trim().isEmpty()) {
+            throw new BizException(400, "评论内容不能为空");
+        }
+        if (content.length() > 1000) {
+            throw new BizException(400, "评论内容不能超过1000字");
+        }
+
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null) {
-            throw new BizException(5001, "评论不存在");
+            throw new BizException(400, "评论不存在");
+        }
+
+        if (!comment.getUserId().equals(userId)) {
+            throw new BizException(403, "无权修改此评论");
+        }
+
+        comment.setContent(HtmlUtils.escapeHtml(content));
+        comment.setUpdateTime(LocalDateTime.now());
+        commentMapper.updateById(comment);
+    }
+
+    @Override
+    @Transactional
+    public void likeComment(Long userId, Long commentId) {
+        if (userId == null) {
+            throw new BizException(401, "请先登录");
+        }
+
+        Comment comment = commentMapper.selectById(commentId);
+        if (comment == null || comment.getStatus() == 0) {
+            throw new BizException(400, "评论不存在");
         }
 
         LambdaQueryWrapper<CommentLike> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CommentLike::getCommentId, commentId)
-                .eq(CommentLike::getUserId, userId);
-        CommentLike existing = commentLikeMapper.selectOne(wrapper);
+               .eq(CommentLike::getUserId, userId);
 
-        boolean liked;
-        if (existing != null) {
-            // 取消点赞
-            commentLikeMapper.deleteById(existing);
-            comment.setLikes(Math.max(0, comment.getLikes() - 1));
-            liked = false;
-        } else {
-            // 点赞
-            CommentLike like = new CommentLike();
-            like.setCommentId(commentId);
-            like.setUserId(userId);
-            like.setCreateTime(LocalDateTime.now());
-            commentLikeMapper.insert(like);
-            comment.setLikes(comment.getLikes() + 1);
-            liked = true;
+        if (commentLikeMapper.selectCount(wrapper) > 0) {
+            throw new BizException(400, "已点赞过此评论");
         }
 
-        comment.setUpdateTime(LocalDateTime.now());
-        commentMapper.updateById(comment);
+        CommentLike like = new CommentLike();
+        like.setCommentId(commentId);
+        like.setUserId(userId);
+        like.setCreateTime(LocalDateTime.now());
+        commentLikeMapper.insert(like);
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("liked", liked);
-        result.put("likes", comment.getLikes());
-        return result;
+        comment.setLikeCount(comment.getLikeCount() == null ? 1 : comment.getLikeCount() + 1);
+        commentMapper.updateById(comment);
     }
 
     @Override
-    public PageResult<CommentVO.CommentReplyVO> getReplies(Long commentId, Integer page, Integer size, Long userId) {
+    @Transactional
+    public void unlikeComment(Long userId, Long commentId) {
+        if (userId == null) {
+            throw new BizException(401, "请先登录");
+        }
+
+        LambdaQueryWrapper<CommentLike> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(CommentLike::getCommentId, commentId)
+               .eq(CommentLike::getUserId, userId);
+
+        CommentLike like = commentLikeMapper.selectOne(wrapper);
+        if (like == null) {
+            throw new BizException(400, "未点赞过此评论");
+        }
+
+        commentLikeMapper.deleteById(like.getId());
+
+        Comment comment = commentMapper.selectById(commentId);
+        if (comment != null) {
+            comment.setLikeCount(Math.max(0, (comment.getLikeCount() == null ? 0 : comment.getLikeCount()) - 1));
+            commentMapper.updateById(comment);
+        }
+    }
+
+    @Override
+    public PageResult<CommentVO> getComments(Long novelId, Integer page, Integer size, String sort, Long userId) {
         page = page == null ? 1 : page;
-        size = size == null ? 10 : size;
+        size = size == null ? 20 : size;
+        sort = (sort == null || (!"asc".equals(sort) && !"desc".equals(sort))) ? "desc" : sort;
 
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Comment::getReplyTo, commentId)
-                .eq(Comment::getStatus, 1)
-                .orderByAsc(Comment::getCreateTime);
+        wrapper.eq(Comment::getNovelId, novelId)
+               .eq(Comment::getStatus, 1)
+               .isNull(Comment::getParentId);
 
-        Page<Comment> replyPage = commentMapper.selectPage(new Page<>(page, size), wrapper);
-        List<CommentVO.CommentReplyVO> vos = replyPage.getRecords().stream()
-                .map(r -> toReplyVO(r, userId))
-                .collect(Collectors.toList());
-
-        return PageResult.of(vos, replyPage.getTotal(), page, size);
-    }
-
-    private void validateContent(String content) {
-        if (content == null || content.trim().isEmpty()) {
-            throw new BizException(5002, "评论内容不能为空");
+        if ("asc".equals(sort)) {
+            wrapper.orderByAsc(Comment::getCreateTime);
+        } else {
+            wrapper.orderByDesc(Comment::getCreateTime);
         }
-        if (content.length() > 500) {
-            throw new BizException(5003, "评论内容不能超过500字");
-        }
-    }
 
-    private CommentVO toCommentVO(Comment comment, Long userId) {
-        boolean isLiked = false;
+        Page<Comment> commentPage = commentMapper.selectPage(new Page<>(page, size), wrapper);
+
+        List<Comment> parentComments = commentPage.getRecords();
+        if (parentComments.isEmpty()) {
+            return new PageResult<>(new ArrayList<>(), 0L, page, size);
+        }
+
+        List<Long> parentIds = parentComments.stream().map(Comment::getId).collect(Collectors.toList());
+
+        LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
+        replyWrapper.eq(Comment::getNovelId, novelId)
+                    .eq(Comment::getStatus, 1)
+                    .in(Comment::getParentId, parentIds)
+                    .orderByDesc(Comment::getCreateTime);
+        List<Comment> allReplies = commentMapper.selectList(replyWrapper);
+
+        Map<Long, List<Comment>> repliesMap = allReplies.stream()
+                .collect(Collectors.groupingBy(Comment::getParentId));
+
+        Set<Long> likedCommentIds;
         if (userId != null) {
-            LambdaQueryWrapper<CommentLike> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(CommentLike::getCommentId, comment.getId())
-                    .eq(CommentLike::getUserId, userId);
-            isLiked = commentLikeMapper.selectCount(wrapper) > 0;
+            LambdaQueryWrapper<CommentLike> likeWrapper = new LambdaQueryWrapper<>();
+            likeWrapper.eq(CommentLike::getUserId, userId)
+                       .in(CommentLike::getCommentId, parentIds);
+            List<CommentLike> likes = commentLikeMapper.selectList(likeWrapper);
+            likedCommentIds = likes.stream().map(CommentLike::getCommentId).collect(Collectors.toSet());
+        } else {
+            likedCommentIds = new HashSet<>();
         }
 
+        List<CommentVO> voList = parentComments.stream().map(comment -> {
+            User user = userMapper.selectById(comment.getUserId());
+            List<CommentVO> replies = new ArrayList<>();
+            List<Comment> commentReplies = repliesMap.get(comment.getId());
+            if (commentReplies != null) {
+                replies = commentReplies.stream().map(reply -> {
+                    User replyUser = userMapper.selectById(reply.getUserId());
+                    return convertToVO(reply, replyUser, false);
+                }).collect(Collectors.toList());
+            }
+
+            return CommentVO.builder()
+                    .id(comment.getId())
+                    .novelId(comment.getNovelId())
+                    .userId(comment.getUserId())
+                    .username(user != null ? user.getUsername() : "")
+                    .avatar(user != null ? user.getAvatar() : "")
+                    .penName(user != null ? user.getPenName() : "")
+                    .parentId(comment.getParentId())
+                    .content(comment.getContent())
+                    .likeCount(comment.getLikeCount() != null ? comment.getLikeCount() : 0)
+                    .isLiked(likedCommentIds.contains(comment.getId()))
+                    .createTime(comment.getCreateTime())
+                    .replies(replies)
+                    .replyCount(replies.size())
+                    .build();
+        }).collect(Collectors.toList());
+
+        return new PageResult<>(voList, commentPage.getTotal(), page, size);
+    }
+
+    @Override
+    public CommentVO getCommentById(Long commentId) {
+        Comment comment = commentMapper.selectById(commentId);
+        if (comment == null || comment.getStatus() == 0) {
+            return null;
+        }
+        User user = userMapper.selectById(comment.getUserId());
+        return convertToVO(comment, user, false);
+    }
+
+    private CommentVO convertToVO(Comment comment, User user, boolean isLiked) {
         return CommentVO.builder()
                 .id(comment.getId())
                 .novelId(comment.getNovelId())
                 .userId(comment.getUserId())
-                .username(comment.getUsername())
+                .username(user != null ? user.getUsername() : "")
+                .avatar(user != null ? user.getAvatar() : "")
+                .penName(user != null ? user.getPenName() : "")
+                .parentId(comment.getParentId())
                 .content(comment.getContent())
-                .likes(comment.getLikes())
-                .replyTo(comment.getReplyTo())
-                .replyToUsername(comment.getReplyToUsername())
-                .status(comment.getStatus())
-                .isLiked(isLiked)
-                .createTime(comment.getCreateTime())
-                .build();
-    }
-
-    private CommentVO.CommentReplyVO toReplyVO(Comment comment, Long userId) {
-        boolean isLiked = false;
-        if (userId != null) {
-            LambdaQueryWrapper<CommentLike> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(CommentLike::getCommentId, comment.getId())
-                    .eq(CommentLike::getUserId, userId);
-            isLiked = commentLikeMapper.selectCount(wrapper) > 0;
-        }
-
-        return CommentVO.CommentReplyVO.builder()
-                .id(comment.getId())
-                .userId(comment.getUserId())
-                .username(comment.getUsername())
-                .content(comment.getContent())
-                .replyToUsername(comment.getReplyToUsername())
-                .likes(comment.getLikes())
+                .likeCount(comment.getLikeCount() != null ? comment.getLikeCount() : 0)
                 .isLiked(isLiked)
                 .createTime(comment.getCreateTime())
                 .build();

@@ -107,6 +107,11 @@
               </div>
               <el-empty v-else description="暂无章节" />
             </section>
+
+            <!-- 评论区域 -->
+            <section class="comment-section">
+              <CommentSection :novel-id="route.params.id" />
+            </section>
           </div>
 
           <!-- 右侧作者信息卡片 -->
@@ -162,6 +167,7 @@ import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppHeader from '@/components/AppHeader.vue'
+import CommentSection from '@/components/CommentSection.vue'
 
 const route = useRoute()
 const router = useRouter()

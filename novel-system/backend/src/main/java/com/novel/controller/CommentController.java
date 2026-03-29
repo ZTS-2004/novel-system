@@ -8,8 +8,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/novels/{novelId}/comments")
 public class CommentController {
@@ -17,75 +15,89 @@ public class CommentController {
     @Autowired
     private CommentService commentService;
 
-    @GetMapping
-    public Result<PageResult<CommentVO>> getComments(
-            @PathVariable Long novelId,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(defaultValue = "time") String sort,
-            HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        return Result.success(commentService.getCommentsByNovelId(novelId, page, size, sort, userId));
-    }
-
     @PostMapping
-    public Result<CommentVO> addComment(
+    public Result<Void> addComment(
             @PathVariable Long novelId,
-            @RequestBody Map<String, String> body,
-            HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        if (userId == null) {
-            return Result.error(401, "请先登录");
-        }
-        String username = (String) request.getAttribute("username");
-        return Result.success(commentService.addComment(userId, username, novelId, body.get("content")));
-    }
-
-    @PostMapping("/{commentId}/replies")
-    public Result<CommentVO> replyComment(
-            @PathVariable Long novelId,
-            @PathVariable Long commentId,
-            @RequestBody Map<String, String> body,
-            HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        if (userId == null) {
-            return Result.error(401, "请先登录");
-        }
-        String username = (String) request.getAttribute("username");
-        return Result.success(commentService.replyComment(userId, username, novelId, commentId, body.get("content")));
-    }
-
-    @GetMapping("/{commentId}/replies")
-    public Result<PageResult<CommentVO.CommentReplyVO>> getReplies(
-            @PathVariable Long novelId,
-            @PathVariable Long commentId,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "10") Integer size,
-            HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        return Result.success(commentService.getReplies(commentId, page, size, userId));
+            @RequestBody AddCommentRequest request,
+            HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        commentService.addComment(userId, novelId, request.getContent(), request.getParentId());
+        return Result.created(null);
     }
 
     @DeleteMapping("/{commentId}")
     public Result<Void> deleteComment(
             @PathVariable Long novelId,
             @PathVariable Long commentId,
-            HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        String role = (String) request.getAttribute("role");
-        commentService.deleteComment(userId, commentId, role);
+            HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        commentService.deleteComment(userId, commentId);
         return Result.noContent();
     }
 
-    @PostMapping("/{commentId}/like")
-    public Result<Map<String, Object>> toggleLike(
+    @PutMapping("/{commentId}")
+    public Result<Void> updateComment(
             @PathVariable Long novelId,
             @PathVariable Long commentId,
-            HttpServletRequest request) {
-        Long userId = (Long) request.getAttribute("userId");
-        if (userId == null) {
-            return Result.error(401, "请先登录");
-        }
-        return Result.success(commentService.toggleLike(commentId, userId));
+            @RequestBody UpdateCommentRequest request,
+            HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        commentService.updateComment(userId, commentId, request.getContent());
+        return Result.success(null);
+    }
+
+    @PostMapping("/{commentId}/like")
+    public Result<Void> likeComment(
+            @PathVariable Long novelId,
+            @PathVariable Long commentId,
+            HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        commentService.likeComment(userId, commentId);
+        return Result.success(null);
+    }
+
+    @DeleteMapping("/{commentId}/like")
+    public Result<Void> unlikeComment(
+            @PathVariable Long novelId,
+            @PathVariable Long commentId,
+            HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        commentService.unlikeComment(userId, commentId);
+        return Result.success(null);
+    }
+
+    @GetMapping
+    public Result<PageResult<CommentVO>> getComments(
+            @PathVariable Long novelId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(defaultValue = "desc") String sort,
+            HttpServletRequest httpRequest) {
+        Long userId = (Long) httpRequest.getAttribute("userId");
+        return Result.success(commentService.getComments(novelId, page, size, sort, userId));
+    }
+
+    @GetMapping("/{commentId}")
+    public Result<CommentVO> getCommentById(
+            @PathVariable Long novelId,
+            @PathVariable Long commentId) {
+        return Result.success(commentService.getCommentById(commentId));
+    }
+
+    public static class AddCommentRequest {
+        private String content;
+        private Long parentId;
+
+        public String getContent() { return content; }
+        public void setContent(String content) { this.content = content; }
+        public Long getParentId() { return parentId; }
+        public void setParentId(Long parentId) { this.parentId = parentId; }
+    }
+
+    public static class UpdateCommentRequest {
+        private String content;
+
+        public String getContent() { return content; }
+        public void setContent(String content) { this.content = content; }
     }
 }
