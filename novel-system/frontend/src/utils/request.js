@@ -113,12 +113,6 @@ const API = {
     check: (novelId) => ({ method: 'GET', path: `/users/me/favorites/${novelId}/status` }),
     list: { method: 'GET', path: '/users/me/favorites' }
   },
-  subscriptions: {
-    list: { method: 'GET', path: '/users/me/subscriptions' },
-    subscribe: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/subscribe` }),
-    unsubscribe: (novelId) => ({ method: 'DELETE', path: `/novels/${novelId}/subscribe` }),
-    status: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/subscribe/status` })
-  },
   notification: {
     list: { method: 'GET', path: '/users/me/notifications' },
     unreadCount: { method: 'GET', path: '/users/me/notifications/unread-count' },

@@ -62,7 +62,7 @@
                     </template>
                     <el-button size="large" class="secondary-btn" @click="handleFavorite">
                       <el-icon><Star /></el-icon>
-                      {{ isFavorite ? '已加书架' : '已加书架' }}
+                      {{ isFavorite ? '已加书架' : '加入书架' }}
                     </el-button>
                     <el-button size="large" class="text-btn" @click="handleVote">
                       <el-icon><Tickets /></el-icon>

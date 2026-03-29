@@ -141,10 +141,6 @@
             <el-icon><ShoppingBag /></el-icon>
             <span>已购小说</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'subscriptions' }]" @click="activeTab = 'subscriptions'">
-            <el-icon><Bell /></el-icon>
-            <span>我的订阅</span>
-          </div>
           <div :class="['tab-item', { active: activeTab === 'history' }]" @click="activeTab = 'history'">
             <el-icon><Clock /></el-icon>
             <span>阅读历史</span>
@@ -206,31 +202,6 @@
                   <h3 class="novel-title">{{ novel.title }}</h3>
                   <p class="novel-author">{{ novel.authorName }}</p>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div v-show="activeTab === 'subscriptions'" class="panel">
-            <div v-if="subscriptionsLoading" class="loading-state">
-              <el-icon class="loading-icon"><Loading /></el-icon>
-              <span>加载中...</span>
-            </div>
-            <el-empty v-else-if="subscriptions.length === 0" description="还没有订阅任何小说">
-              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
-            </el-empty>
-            <div v-else class="novel-list">
-              <div v-for="sub in subscriptions" :key="sub.id" class="novel-item" @click="goNovelDetail(sub.novelId)">
-                <div class="novel-cover">
-                  <span class="cover-text">{{ sub.novelTitle?.charAt(0) || '书' }}</span>
-                </div>
-                <div class="novel-info">
-                  <h3 class="novel-title">{{ sub.novelTitle }}</h3>
-                  <p class="novel-author">{{ sub.authorName }}</p>
-                  <p class="novel-update" v-if="sub.latestChapter">最新：{{ sub.latestChapter }}</p>
-                </div>
-                <el-button type="danger" size="small" text @click.stop="cancelSubscription(sub.novelId)">
-                  取消订阅
-                </el-button>
               </div>
             </div>
           </div>
@@ -575,7 +546,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
-  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Bell, Clock, Tickets,
+  Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Clock, Tickets,
   User, Male, Female, Hide, Message
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
@@ -591,11 +562,9 @@ const activeTab = ref('favorites')
 const balance = ref(0)
 const favorites = ref([])
 const purchased = ref([])
-const subscriptions = ref([])
 const recommendations = ref([])
 const favoritesLoading = ref(false)
 const purchasedLoading = ref(false)
-const subscriptionsLoading = ref(false)
 const recommendationsLoading = ref(false)
 const historyLoading = ref(false)
 const readingHistory = ref([])
@@ -731,34 +700,6 @@ const loadPurchased = async () => {
     console.error('加载已购小说失败', error)
   } finally {
     purchasedLoading.value = false
-  }
-}
-
-const loadSubscriptions = async () => {
-  subscriptionsLoading.value = true
-  try {
-    const res = await request({
-      method: 'GET',
-      url: API.subscriptions.list.path
-    })
-    subscriptions.value = res.data?.records || res.data || []
-  } catch (error) {
-    console.error('加载订阅列表失败', error)
-  } finally {
-    subscriptionsLoading.value = false
-  }
-}
-
-const cancelSubscription = async (novelId) => {
-  try {
-    await request({
-      method: 'DELETE',
-      url: API.subscriptions.unsubscribe(novelId).path
-    })
-    subscriptions.value = subscriptions.value.filter(s => s.novelId !== novelId)
-    ElMessage.success('已取消订阅')
-  } catch (error) {
-    ElMessage.error(error.message || '操作失败')
   }
 }
 
@@ -1219,7 +1160,6 @@ onMounted(async () => {
   loadBalance()
   loadFavorites()
   loadPurchased()
-  loadSubscriptions()
   loadAuthorApplyStatus()
 })
 

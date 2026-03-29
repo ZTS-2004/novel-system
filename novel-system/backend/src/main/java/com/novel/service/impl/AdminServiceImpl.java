@@ -1081,7 +1081,7 @@ public class AdminServiceImpl implements AdminService {
         days = days == null ? 7 : days;
         List<Novel> novels = novelMapper.selectList(
             new LambdaQueryWrapper<Novel>()
-                .eq(Novel::getStatus, 2)
+                .eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED)
                 .orderByDesc(Novel::getReadCount)
                 .last("LIMIT 10")
         );
