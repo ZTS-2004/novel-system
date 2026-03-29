@@ -16,6 +16,8 @@ import com.novel.vo.AuthorApplyVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.DashboardStatsVO;
 import com.novel.vo.LoginVO;
+import com.novel.vo.NovelRankVO;
+import com.novel.vo.NovelPurchaseRankVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.PurchaseVO;
 import com.novel.vo.RechargeVO;
@@ -172,6 +174,22 @@ public class AdminController {
         checkAdmin(role);
         adminService.batchDeleteOrders(ids);
         return Result.noContent();
+    }
+
+    @GetMapping("/novels/hot")
+    public Result<List<NovelRankVO>> getHotNovels(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "7") Integer days) {
+        checkAdmin(role);
+        return Result.success(adminService.getHotNovels(days));
+    }
+
+    @GetMapping("/novels/purchase-ranking")
+    public Result<List<NovelPurchaseRankVO>> getPurchaseRanking(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "7") Integer days) {
+        checkAdmin(role);
+        return Result.success(adminService.getPurchaseRanking(days));
     }
 
     @GetMapping("/novels")

@@ -180,6 +180,8 @@ const API = {
     purchaseRefund: (id) => ({ method: 'POST', path: `/admin/purchases/${id}/refund` }),
     deleteOrder: (id) => ({ method: 'DELETE', path: `/admin/orders/${id}` }),
     batchDeleteOrders: { method: 'DELETE', path: '/admin/orders' },
+    getHotNovels: { method: 'GET', path: '/admin/novels/hot' },
+    getPurchaseRanking: { method: 'GET', path: '/admin/novels/purchase-ranking' },
     withdrawals: { method: 'GET', path: '/admin/withdrawals' },
     approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` })
   },

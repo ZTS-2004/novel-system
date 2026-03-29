@@ -30,17 +30,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class AdminServiceImpl implements AdminService {
@@ -1075,5 +1070,75 @@ public class AdminServiceImpl implements AdminService {
         for (Long id : ids) {
             deleteOrder(id);
         }
+    }
+
+    @Override
+    public List<NovelRankVO> getHotNovels(Integer days) {
+        days = days == null ? 7 : days;
+        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
+        List<Novel> novels = novelMapper.selectList(
+            new LambdaQueryWrapper<Novel>()
+                .eq(Novel::getStatus, 2)
+                .orderByDesc(Novel::getViewCount)
+                .last("LIMIT 10")
+        );
+        return novels.stream().map(novel -> {
+            String authorName = "";
+            if (novel.getAuthorId() != null) {
+                User author = userMapper.selectById(novel.getAuthorId());
+                if (author != null) {
+                    authorName = author.getPenName() != null ? author.getPenName() : author.getUsername();
+                }
+            }
+            return NovelRankVO.builder()
+                    .novelId(novel.getId())
+                    .novelTitle(novel.getTitle())
+                    .author(authorName)
+                    .viewCount(novel.getViewCount() != null ? novel.getViewCount() : 0L)
+                    .likeCount(novel.getLikeCount() != null ? novel.getLikeCount() : 0L)
+                    .favoriteCount(novel.getFavoriteCount() != null ? novel.getFavoriteCount() : 0L)
+                    .chapterCount(novel.getChapterCount() != null ? novel.getChapterCount() : 0L)
+                    .build();
+        }).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<NovelPurchaseRankVO> getPurchaseRanking(Integer days) {
+        days = days == null ? 7 : days;
+        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
+        List<Purchase> purchases = purchaseMapper.selectList(
+            new LambdaQueryWrapper<Purchase>()
+                .eq(Purchase::getStatus, 1)
+                .ge(Purchase::getCreateTime, startDate)
+        );
+        Map<Long, List<Purchase>> groupByNovel = purchases.stream()
+                .collect(Collectors.groupingBy(Purchase::getNovelId));
+        return groupByNovel.entrySet().stream()
+                .map(entry -> {
+                    Long novelId = entry.getKey();
+                    List<Purchase> novelPurchases = entry.getValue();
+                    Novel novel = novelMapper.selectById(novelId);
+                    String authorName = "";
+                    if (novel != null && novel.getAuthorId() != null) {
+                        User author = userMapper.selectById(novel.getAuthorId());
+                        if (author != null) {
+                            authorName = author.getPenName() != null ? author.getPenName() : author.getUsername();
+                        }
+                    }
+                    BigDecimal totalAmount = novelPurchases.stream()
+                            .map(Purchase::getAmount)
+                            .filter(amount -> amount != null)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    return NovelPurchaseRankVO.builder()
+                            .novelId(novelId)
+                            .novelTitle(novel != null ? novel.getTitle() : "")
+                            .author(authorName)
+                            .purchaseCount((long) novelPurchases.size())
+                            .totalAmount(totalAmount)
+                            .build();
+                })
+                .sorted((a, b) -> Long.compare(b.getPurchaseCount(), a.getPurchaseCount()))
+                .limit(10)
+                .collect(Collectors.toList());
     }
 }

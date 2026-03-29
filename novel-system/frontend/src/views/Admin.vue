@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -283,6 +283,56 @@
                     </div>
                   </div>
                   <div ref="incomeChartRef" class="chart-container"></div>
+                </div>
+              </div>
+
+              <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.22s">
+                <div class="chart-section">
+                  <div class="section-header">
+                    <div class="section-title-wrapper">
+                      <div class="section-icon">
+                        <el-icon><TrendCharts /></el-icon>
+                      </div>
+                      <h3>小说热度榜</h3>
+                    </div>
+                    <el-select v-model="hotNovelTimeRange" size="small" class="time-range-select" @change="loadHotNovels">
+                      <el-option label="近7天" value="7" />
+                      <el-option label="近30天" value="30" />
+                      <el-option label="近90天" value="90" />
+                    </el-select>
+                  </div>
+                  <div v-loading="hotNovelLoading" class="chart-container-with-actions">
+                    <div ref="hotNovelChartRef" class="chart-container"></div>
+                    <div v-if="hotNovels.length > 0" class="export-btn-wrapper">
+                      <el-button size="small" @click="exportHotNovels">
+                        <el-icon><Download /></el-icon> 导出
+                      </el-button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="chart-section">
+                  <div class="section-header">
+                    <div class="section-title-wrapper">
+                      <div class="section-icon">
+                        <el-icon><ShoppingCart /></el-icon>
+                      </div>
+                      <h3>小说购买榜</h3>
+                    </div>
+                    <el-select v-model="purchaseTimeRange" size="small" class="time-range-select" @change="loadPurchaseRanking">
+                      <el-option label="近7天" value="7" />
+                      <el-option label="近30天" value="30" />
+                      <el-option label="近90天" value="90" />
+                    </el-select>
+                  </div>
+                  <div v-loading="purchaseRankLoading" class="chart-container-with-actions">
+                    <div ref="purchaseRankChartRef" class="chart-container"></div>
+                    <div v-if="purchaseRanking.length > 0" class="export-btn-wrapper">
+                      <el-button size="small" @click="exportPurchaseRanking">
+                        <el-icon><Download /></el-icon> 导出
+                      </el-button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1282,10 +1332,10 @@
 import { ref, computed, watch, onMounted, onUnmounted, reactive, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { 
-  User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor, 
-  Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled, 
-  Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting 
+import {
+  User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor,
+  Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
+  Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request from '@/utils/request'
@@ -1320,8 +1370,12 @@ const aiMessagesRef = ref(null)
 
 const trendChartRef = ref(null)
 const incomeChartRef = ref(null)
+const hotNovelChartRef = ref(null)
+const purchaseRankChartRef = ref(null)
 let trendChart = null
 let incomeChart = null
+let hotNovelChart = null
+let purchaseRankChart = null
 
 const menuItems = [
   { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
@@ -1365,6 +1419,12 @@ const animatedStats = ref({
   totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
 })
 const recentOrders = ref([])
+const hotNovels = ref([])
+const purchaseRanking = ref([])
+const hotNovelTimeRange = ref('7')
+const purchaseTimeRange = ref('7')
+const hotNovelLoading = ref(false)
+const purchaseRankLoading = ref(false)
 
 const novels = ref([])
 const novelsTotal = ref(0)
@@ -2488,7 +2548,16 @@ const initCharts = () => {
   trendChart = echarts.init(trendChartRef.value)
   incomeChart = echarts.init(incomeChartRef.value)
 
+  if (hotNovelChartRef.value) {
+    hotNovelChart = echarts.init(hotNovelChartRef.value)
+  }
+  if (purchaseRankChartRef.value) {
+    purchaseRankChart = echarts.init(purchaseRankChartRef.value)
+  }
+
   updateCharts()
+  loadHotNovels()
+  loadPurchaseRanking()
 
   window.addEventListener('resize', handleResize)
 }
@@ -2615,9 +2684,231 @@ const updateCharts = () => {
   })
 }
 
+const loadHotNovels = async () => {
+  hotNovelLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.getHotNovels.path,
+      params: { days: hotNovelTimeRange.value }
+    })
+    hotNovels.value = res.data || []
+    updateHotNovelChart()
+  } catch (error) {
+    console.error('加载小说热度榜失败', error)
+  } finally {
+    hotNovelLoading.value = false
+  }
+}
+
+const updateHotNovelChart = () => {
+  if (!hotNovelChart || hotNovels.value.length === 0) return
+
+  const titles = hotNovels.value.map(item => item.novelTitle.length > 8 ? item.novelTitle.substring(0, 8) + '...' : item.novelTitle)
+  const viewData = hotNovels.value.map(item => item.viewCount || 0)
+  const likeData = hotNovels.value.map(item => item.likeCount || 0)
+  const favoriteData = hotNovels.value.map(item => item.favoriteCount || 0)
+
+  hotNovelChart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' },
+      formatter: (params) => {
+        const idx = params[0].dataIndex
+        const novel = hotNovels.value[idx]
+        return `<strong>${novel.novelTitle}</strong><br/>作者: ${novel.author}<br/>阅读: ${novel.viewCount}<br/>点赞: ${novel.likeCount}<br/>收藏: ${novel.favoriteCount}`
+      }
+    },
+    legend: {
+      data: ['阅读', '点赞', '收藏'],
+      top: 0
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '20%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: titles,
+      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: '#6b7280', rotate: 15 }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#f3f4f6' } },
+      axisLabel: { color: '#6b7280' }
+    },
+    series: [
+      {
+        name: '阅读',
+        type: 'bar',
+        data: viewData,
+        itemStyle: { color: '#3b82f6' },
+        barMaxWidth: 40
+      },
+      {
+        name: '点赞',
+        type: 'bar',
+        data: likeData,
+        itemStyle: { color: '#10b981' },
+        barMaxWidth: 40
+      },
+      {
+        name: '收藏',
+        type: 'bar',
+        data: favoriteData,
+        itemStyle: { color: '#f59e0b' },
+        barMaxWidth: 40
+      }
+    ]
+  })
+}
+
+const loadPurchaseRanking = async () => {
+  purchaseRankLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.getPurchaseRanking.path,
+      params: { days: purchaseTimeRange.value }
+    })
+    purchaseRanking.value = res.data || []
+    updatePurchaseRankChart()
+  } catch (error) {
+    console.error('加载小说购买榜失败', error)
+  } finally {
+    purchaseRankLoading.value = false
+  }
+}
+
+const updatePurchaseRankChart = () => {
+  if (!purchaseRankChart || purchaseRanking.value.length === 0) return
+
+  const titles = purchaseRanking.value.map(item => item.novelTitle.length > 8 ? item.novelTitle.substring(0, 8) + '...' : item.novelTitle)
+  const purchaseData = purchaseRanking.value.map(item => item.purchaseCount || 0)
+  const amountData = purchaseRanking.value.map(item => item.totalAmount || 0)
+
+  purchaseRankChart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' },
+      formatter: (params) => {
+        const idx = params[0].dataIndex
+        const novel = purchaseRanking.value[idx]
+        return `<strong>${novel.novelTitle}</strong><br/>作者: ${novel.author}<br/>购买次数: ${novel.purchaseCount}<br/>总金额: ¥${novel.totalAmount}`
+      }
+    },
+    legend: {
+      data: ['购买次数', '总金额'],
+      top: 0
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '20%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: titles,
+      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: '#6b7280', rotate: 15 }
+    },
+    yAxis: [
+      {
+        type: 'value',
+        name: '购买次数',
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { color: '#6b7280' }
+      },
+      {
+        type: 'value',
+        name: '金额',
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { color: '#6b7280' }
+      }
+    ],
+    series: [
+      {
+        name: '购买次数',
+        type: 'bar',
+        data: purchaseData,
+        itemStyle: { color: '#3b82f6' },
+        barMaxWidth: 40
+      },
+      {
+        name: '总金额',
+        type: 'line',
+        yAxisIndex: 1,
+        data: amountData,
+        itemStyle: { color: '#ef4444' },
+        smooth: true
+      }
+    ]
+  })
+}
+
+const exportHotNovels = () => {
+  if (hotNovels.value.length === 0) {
+    ElMessage.warning('暂无数据可导出')
+    return
+  }
+  const headers = ['小说名称', '作者', '阅读量', '点赞量', '收藏量']
+  const rows = hotNovels.value.map(item => [
+    item.novelTitle,
+    item.author,
+    item.viewCount,
+    item.likeCount,
+    item.favoriteCount
+  ])
+  downloadCSV(headers, rows, `小说热度榜_近${hotNovelTimeRange.value}天.csv`)
+}
+
+const exportPurchaseRanking = () => {
+  if (purchaseRanking.value.length === 0) {
+    ElMessage.warning('暂无数据可导出')
+    return
+  }
+  const headers = ['小说名称', '作者', '购买次数', '总金额']
+  const rows = purchaseRanking.value.map(item => [
+    item.novelTitle,
+    item.author,
+    item.purchaseCount,
+    `¥${item.totalAmount}`
+  ])
+  downloadCSV(headers, rows, `小说购买榜_近${purchaseTimeRange.value}天.csv`)
+}
+
+const downloadCSV = (headers, rows, filename) => {
+  const csvContent = [headers.join(','), ...rows.map(row => row.join(','))].join('\n')
+  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 const handleResize = () => {
   trendChart?.resize()
   incomeChart?.resize()
+  hotNovelChart?.resize()
+  purchaseRankChart?.resize()
 }
 
 watch(showNotifications, (val) => {
@@ -3374,6 +3665,21 @@ onUnmounted(() => {
 .chart-container {
   width: 100%;
   height: 300px;
+}
+
+.chart-container-with-actions {
+  position: relative;
+}
+
+.time-range-select {
+  width: 100px;
+}
+
+.export-btn-wrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 10;
 }
 
 .recent-section,
