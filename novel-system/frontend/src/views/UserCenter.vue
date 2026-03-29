@@ -1100,22 +1100,8 @@ const handleSaveProfile = async () => {
         if (editForm.avatar) {
           userStore.user.avatar = editForm.avatar
         }
-        if (editForm.penName !== userStore.user?.penName) {
-          try {
-            await request({
-              method: 'PUT',
-              url: API.auth.updatePenName.path,
-              data: { penName: editForm.penName }
-            })
-            userStore.user.penName = editForm.penName
-            ElMessage.success('个人信息及笔名保存成功')
-          } catch (error) {
-            ElMessage.warning('基本信息已保存，但笔名更新失败：' + (error.message || '请稍后重试'))
-          }
-        } else {
-          showEditProfile.value = false
-          ElMessage.success('个人信息保存成功')
-        }
+        showEditProfile.value = false
+        ElMessage.success('保存成功')
       } else {
         ElMessage.error(res.message || '保存失败')
       }
