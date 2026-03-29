@@ -147,9 +147,9 @@
       </header>
 
       <div class="content-wrapper">
-        <transition name="page-fade" mode="out-in">
-          <template v-if="activeMenu === 'dashboard'">
-            <div class="dashboard-page" key="dashboard">
+        <transition name="page-fade">
+          <div :key="activeMenu">
+            <div v-if="activeMenu === 'dashboard'" class="dashboard-page">
               <div class="welcome-banner glass-effect animate-fadeIn">
                 <div class="banner-content">
                   <div class="banner-badge">
@@ -898,6 +898,7 @@
               </div>
             </div>
           </template>
+          </div>
         </transition>
       </div>
     </main>
