@@ -561,6 +561,9 @@ public class AdminServiceImpl implements AdminService {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             if (user != null) {
                 user.setRole(RoleEnum.AUTHOR.getCode());
+                if (apply.getPenName() != null && !apply.getPenName().isEmpty()) {
+                    user.setPenName(apply.getPenName());
+                }
                 userMapper.updateById(user);
             }
         } else {
@@ -744,6 +747,7 @@ public class AdminServiceImpl implements AdminService {
                 .id(apply.getId())
                 .userId(apply.getUserId())
                 .username(user != null ? user.getUsername() : "未知用户")
+                .penName(apply.getPenName())
                 .status(apply.getStatus())
                 .statusText(statusText)
                 .reason(apply.getReason())

@@ -13,6 +13,7 @@ public class AuthorApply {
     private Long id;
     private Long userId;
     private Integer status;
+    private String penName;
     private String reason;
     private String rejectReason;
     private Long adminId;

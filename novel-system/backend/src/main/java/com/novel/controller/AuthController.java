@@ -6,6 +6,7 @@ import com.novel.dto.RegisterDTO;
 import com.novel.dto.UpdatePasswordDTO;
 import com.novel.dto.UpdateProfileDTO;
 import com.novel.service.AuthService;
+import com.novel.service.AuthorService;
 import com.novel.vo.LoginVO;
 import com.novel.vo.UserVO;
 import jakarta.validation.Valid;
@@ -18,6 +19,9 @@ public class AuthController {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private AuthorService authorService;
 
     @PostMapping("/register")
     public Result<LoginVO> register(@Valid @RequestBody RegisterDTO dto) {
@@ -47,6 +51,14 @@ public class AuthController {
             @RequestAttribute("userId") Long userId,
             @Valid @RequestBody UpdateProfileDTO dto) {
         authService.updateProfile(userId, dto);
+        return Result.noContent();
+    }
+
+    @PutMapping("/me/pen-name")
+    public Result<Void> updatePenName(
+            @RequestAttribute("userId") Long userId,
+            @RequestBody java.util.Map<String, String> request) {
+        authorService.updatePenName(userId, request.get("penName"));
         return Result.noContent();
     }
 }

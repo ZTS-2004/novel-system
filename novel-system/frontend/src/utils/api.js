@@ -62,7 +62,8 @@ const API = {
     updateChapter: (id) => ({ method: 'PUT', path: `/authors/chapters/${id}` }),
     deleteChapter: (id) => ({ method: 'DELETE', path: `/authors/chapters/${id}` }),
     chapterOrder: (novelId) => ({ method: 'PUT', path: `/authors/novels/${novelId}/chapters/order` }),
-    stats: { method: 'GET', path: '/authors/stats' }
+    stats: { method: 'GET', path: '/authors/stats' },
+    updatePenName: { method: 'PUT', path: '/authors/pen-name' }
   },
   admin: {
     login: { method: 'POST', path: '/admin/login' },

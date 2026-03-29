@@ -9,13 +9,12 @@
         loading="lazy"
         @error="handleImageError"
       />
-      <div v-else class="cover-placeholder" :style="placeholderStyle">
-        <div class="placeholder-pattern"></div>
-        <div class="placeholder-content">
-          <span class="placeholder-char">{{ displayText }}</span>
-        </div>
-      </div>
-
+      <img
+        v-else
+        :src="DEFAULT_COVER"
+        :alt="title"
+        class="cover-image"
+      />
       <div v-if="showBadge && (price === 0 || price > 0)" class="cover-badge" :class="{ paid: price > 0 }">
         <span class="badge-text">{{ price === 0 ? '免' : `${price}币` }}</span>
       </div>
@@ -34,6 +33,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { getFileUrl } from '@/utils/request'
+
+const DEFAULT_COVER = '/default-cover.jpg'
 
 const props = defineProps({
   src: {

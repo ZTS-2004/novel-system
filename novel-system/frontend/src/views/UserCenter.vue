@@ -475,6 +475,21 @@
               </template>
             </el-input>
           </el-form-item>
+
+          <el-form-item v-if="userStore.isAuthor || userStore.isAdmin" label="笔名">
+            <el-input
+              v-model="editForm.penName"
+              placeholder="请输入作者笔名（2-20个字符）"
+              maxlength="20"
+              show-word-limit
+              clearable
+            >
+              <template #prefix>
+                <el-icon><Edit /></el-icon>
+              </template>
+            </el-input>
+            <div class="form-tip">笔名用于在作品中显示，修改后需同步更新</div>
+          </el-form-item>
         </el-form>
       </div>
       <template #footer>
@@ -510,6 +525,14 @@
 
     <el-dialog v-model="showAuthorApply" title="申请成为作者" width="450px">
       <el-form :model="authorApplyForm" label-position="top">
+        <el-form-item label="笔名" required>
+          <el-input
+            v-model="authorApplyForm.penName"
+            placeholder="请输入您的作者笔名（2-20个字符）"
+            maxlength="20"
+            show-word-limit
+          />
+        </el-form-item>
         <el-form-item label="申请理由">
           <el-input
             v-model="authorApplyForm.reason"
@@ -608,7 +631,7 @@ const passwordForm = reactive({ oldPassword: '', newPassword: '', confirmPasswor
 const showAuthorApply = ref(false)
 const showApplyResult = ref(false)
 const authorApplyLoading = ref(false)
-const authorApplyForm = reactive({ reason: '' })
+const authorApplyForm = reactive({ penName: '', reason: '' })
 const authorApplyStatus = ref(null)
 
 const showEditProfile = ref(false)
@@ -622,7 +645,8 @@ const editForm = reactive({
   username: '',
   gender: '0',
   email: '',
-  avatar: ''
+  avatar: '',
+  penName: ''
 })
 
 const validateUsername = (rule, value, callback) => {
@@ -924,6 +948,7 @@ const openEditProfile = () => {
   editForm.gender = String(userStore.user?.gender ?? '0')
   editForm.email = userStore.user?.email || ''
   editForm.avatar = userStore.user?.avatar || ''
+  editForm.penName = userStore.user?.penName || ''
   showEditProfile.value = true
 }
 
@@ -1048,6 +1073,13 @@ const handleSaveProfile = async () => {
       return
     }
 
+    if ((userStore.isAuthor || userStore.isAdmin) && editForm.penName && editForm.penName !== userStore.user?.penName) {
+      if (editForm.penName.length < 2 || editForm.penName.length > 20) {
+        ElMessage.warning('笔名长度必须在2-20个字符之间')
+        return
+      }
+    }
+
     saveLoading.value = true
     try {
       const res = await request({
@@ -1068,8 +1100,22 @@ const handleSaveProfile = async () => {
         if (editForm.avatar) {
           userStore.user.avatar = editForm.avatar
         }
-        showEditProfile.value = false
-        ElMessage.success('个人信息保存成功')
+        if (editForm.penName !== userStore.user?.penName) {
+          try {
+            await request({
+              method: 'PUT',
+              url: API.auth.updatePenName.path,
+              data: { penName: editForm.penName }
+            })
+            userStore.user.penName = editForm.penName
+            ElMessage.success('个人信息及笔名保存成功')
+          } catch (error) {
+            ElMessage.warning('基本信息已保存，但笔名更新失败：' + (error.message || '请稍后重试'))
+          }
+        } else {
+          showEditProfile.value = false
+          ElMessage.success('个人信息保存成功')
+        }
       } else {
         ElMessage.error(res.message || '保存失败')
       }
@@ -1090,6 +1136,14 @@ const genderText = (gender) => {
 }
 
 const handleAuthorApply = async () => {
+  if (!authorApplyForm.penName.trim()) {
+    ElMessage.warning('请填写笔名')
+    return
+  }
+  if (authorApplyForm.penName.trim().length < 2 || authorApplyForm.penName.trim().length > 20) {
+    ElMessage.warning('笔名长度必须在2-20个字符之间')
+    return
+  }
   if (!authorApplyForm.reason.trim()) {
     ElMessage.warning('请填写申请理由')
     return
@@ -1099,10 +1153,11 @@ const handleAuthorApply = async () => {
     await request({
       method: 'POST',
       url: API.author.apply.path,
-      data: { reason: authorApplyForm.reason }
+      data: { penName: authorApplyForm.penName, reason: authorApplyForm.reason }
     })
     ElMessage.success('申请已提交，请等待管理员审核')
     showAuthorApply.value = false
+    authorApplyForm.penName = ''
     authorApplyForm.reason = ''
     loadAuthorApplyStatus()
   } catch (error) {

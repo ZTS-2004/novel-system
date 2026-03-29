@@ -57,7 +57,9 @@ const API = {
     register: { method: 'POST', path: '/users/register' },
     currentUser: { method: 'GET', path: '/users/me' },
     updatePassword: { method: 'PUT', path: '/users/password' },
-    updateProfile: { method: 'PUT', path: '/users/me/profile' }
+    updateProfile: { method: 'PUT', path: '/users/me/profile' },
+    updatePenName: { method: 'PUT', path: '/users/me/pen-name' },
+    getUserInfo: { method: 'GET', path: '/users/me' }
   },
   novels: {
     list: { method: 'GET', path: '/novels' },
@@ -132,7 +134,6 @@ const API = {
   author: {
     apply: { method: 'POST', path: '/authors/apply' },
     applyStatus: { method: 'GET', path: '/authors/apply/status' },
-    updatePenName: { method: 'PUT', path: '/authors/pen-name' },
     novels: { method: 'GET', path: '/authors/novels' },
     novelDetail: (id) => ({ method: 'GET', path: `/authors/novels/${id}` }),
     createNovel: { method: 'POST', path: '/authors/novels' },

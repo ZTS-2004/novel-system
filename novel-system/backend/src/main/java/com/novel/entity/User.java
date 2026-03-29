@@ -20,6 +20,7 @@ public class User {
     private Integer gender;
     private String email;
     private String avatar;
+    private String penName;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

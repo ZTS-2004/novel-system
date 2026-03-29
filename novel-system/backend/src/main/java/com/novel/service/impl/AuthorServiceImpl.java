@@ -57,8 +57,16 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Override
     @Transactional
-    public void applyAuthor(Long userId, String reason) {
-        logger.info("用户[{}]申请成为作者，申请理由：{}", userId, reason);
+    public void applyAuthor(Long userId, String penName, String reason) {
+        logger.info("用户[{}]申请成为作者，笔名：{}，申请理由：{}", userId, penName, reason);
+        
+        if (penName == null || penName.trim().isEmpty()) {
+            throw new BizException(400, "笔名不能为空");
+        }
+        if (penName.length() < 2 || penName.length() > 20) {
+            throw new BizException(400, "笔名长度必须在2-20个字符之间");
+        }
+        
         User user = userMapper.selectById(userId);
         if (user == null) {
             throw new BizException(404, "用户不存在");
@@ -81,6 +89,7 @@ public class AuthorServiceImpl implements AuthorService {
                 throw new BizException(4003, "您已经是作者");
             }
             existApply.setStatus(StatusEnum.APPLY_PENDING);
+            existApply.setPenName(penName);
             existApply.setReason(reason);
             existApply.setRejectReason(null);
             existApply.setAdminId(null);
@@ -97,7 +106,7 @@ public class AuthorServiceImpl implements AuthorService {
                             admin.getId(),
                             "AUTHOR_APPLY",
                             "新的作者申请",
-                            "用户【" + user.getUsername() + "】重新申请成为作者，请及时处理。",
+                            "用户【" + user.getUsername() + "】重新申请成为作者，笔名：" + penName + "，请及时处理。",
                             existApply.getId(),
                             "AUTHOR_APPLY"
                         );
@@ -110,6 +119,7 @@ public class AuthorServiceImpl implements AuthorService {
         } else {
             AuthorApply apply = new AuthorApply();
             apply.setUserId(userId);
+            apply.setPenName(penName);
             apply.setStatus(StatusEnum.APPLY_PENDING);
             apply.setReason(reason);
             authorApplyMapper.insert(apply);
@@ -124,7 +134,7 @@ public class AuthorServiceImpl implements AuthorService {
                             admin.getId(),
                             "AUTHOR_APPLY",
                             "新的作者申请",
-                            "用户【" + user.getUsername() + "】申请成为作者，请及时处理。",
+                            "用户【" + user.getUsername() + "】申请成为作者，笔名：" + penName + "，请及时处理。",
                             apply.getId(),
                             "AUTHOR_APPLY"
                         );
@@ -148,6 +158,7 @@ public class AuthorServiceImpl implements AuthorService {
             return AuthorApplyVO.builder()
                     .status(1)
                     .statusText("已通过（管理员权限）")
+                    .penName(user.getPenName())
                     .build();
         }
 
@@ -181,12 +192,47 @@ public class AuthorServiceImpl implements AuthorService {
 
         return AuthorApplyVO.builder()
                 .id(apply.getId())
+                .penName(apply.getPenName())
                 .status(apply.getStatus())
                 .statusText(statusText)
                 .reason(apply.getReason())
                 .rejectReason(apply.getRejectReason())
                 .createTime(apply.getCreateTime())
                 .build();
+    }
+
+    @Override
+    public void updatePenName(Long userId, String penName) {
+        logger.info("用户[{}]申请修改笔名为：{}", userId, penName);
+        
+        if (penName == null || penName.trim().isEmpty()) {
+            throw new BizException(400, "笔名不能为空");
+        }
+        if (penName.length() < 2 || penName.length() > 20) {
+            throw new BizException(400, "笔名长度必须在2-20个字符之间");
+        }
+        
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        
+        if (!RoleEnum.AUTHOR.getCode().equals(user.getRole()) && !RoleEnum.ADMIN.getCode().equals(user.getRole())) {
+            throw new BizException(4009, "只有作者才能修改笔名");
+        }
+        
+        user.setPenName(penName.trim());
+        userMapper.updateById(user);
+        
+        LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+        novelWrapper.eq(Novel::getAuthorId, userId);
+        List<Novel> novels = novelMapper.selectList(novelWrapper);
+        for (Novel novel : novels) {
+            novel.setAuthorName(penName.trim());
+            novelMapper.updateById(novel);
+        }
+        
+        logger.info("用户[{}]笔名修改成功，已同步更新[{}]本小说的作者名", userId, novels.size());
     }
 
     @Override
@@ -207,7 +253,10 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setIntro(dto.getIntro());
         novel.setPrice(dto.getPrice() != null ? dto.getPrice() : BigDecimal.ZERO);
         novel.setAuthorId(userId);
-        novel.setAuthorName(user.getUsername());
+        String displayName = (user.getPenName() != null && !user.getPenName().isEmpty()) 
+            ? user.getPenName() 
+            : user.getUsername();
+        novel.setAuthorName(displayName);
         novel.setStatus(StatusEnum.NOVEL_PENDING);
         novel.setReadCount(0);
         novel.setCreateTime(LocalDateTime.now());

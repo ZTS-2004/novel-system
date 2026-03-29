@@ -12,9 +12,11 @@ import com.novel.dto.UpdateChapterDTO;
 import java.util.List;
 
 public interface AuthorService {
-    void applyAuthor(Long userId, String reason);
+    void applyAuthor(Long userId, String penName, String reason);
     
     AuthorApplyVO getApplyStatus(Long userId);
+    
+    void updatePenName(Long userId, String penName);
     
     NovelVO createNovel(Long userId, CreateNovelDTO dto);
     

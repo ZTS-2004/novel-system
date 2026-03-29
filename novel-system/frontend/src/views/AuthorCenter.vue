@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
@@ -30,7 +30,7 @@
     <main class="main-content">
       <section class="welcome-section">
         <div class="welcome-content">
-          <h1 class="welcome-title">欢迎，{{ userStore.user?.username }}</h1>
+          <h1 class="welcome-title">欢迎，{{ userStore.user?.penName || userStore.user?.username }}</h1>
           <p class="welcome-desc">用文字构建你的世界，让故事触动人心</p>
         </div>
         <el-button type="primary" class="create-btn" @click="openNovelDialog()">

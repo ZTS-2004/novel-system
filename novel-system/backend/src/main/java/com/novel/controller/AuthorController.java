@@ -29,13 +29,21 @@ public class AuthorController {
     public Result<Void> applyAuthor(
             @RequestAttribute("userId") Long userId,
             @RequestBody AuthorApplyDTO dto) {
-        authorService.applyAuthor(userId, dto.getReason());
+        authorService.applyAuthor(userId, dto.getPenName(), dto.getReason());
         return Result.created(null);
     }
 
     @GetMapping("/apply/status")
     public Result<AuthorApplyVO> getApplyStatus(@RequestAttribute("userId") Long userId) {
         return Result.success(authorService.getApplyStatus(userId));
+    }
+
+    @PutMapping("/pen-name")
+    public Result<Void> updatePenName(
+            @RequestAttribute("userId") Long userId,
+            @RequestBody java.util.Map<String, String> request) {
+        authorService.updatePenName(userId, request.get("penName"));
+        return Result.success(null);
     }
 
     @PostMapping("/novels")

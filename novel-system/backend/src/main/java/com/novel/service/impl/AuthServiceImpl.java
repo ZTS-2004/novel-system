@@ -155,6 +155,7 @@ public class AuthServiceImpl implements AuthService {
                 .gender(user.getGender())
                 .email(user.getEmail())
                 .avatar(user.getAvatar())
+                .penName(user.getPenName())
                 .createTime(user.getCreateTime())
                 .build();
     }

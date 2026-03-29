@@ -11,6 +11,7 @@ public class AuthorApplyVO {
     private Long id;
     private Long userId;
     private String username;
+    private String penName;
     private Integer status;
     private String statusText;
     private String reason;
