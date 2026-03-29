@@ -21,6 +21,8 @@ import com.novel.vo.AuthorApplyVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.DashboardStatsVO;
 import com.novel.vo.LoginVO;
+import com.novel.vo.NovelRankVO;
+import com.novel.vo.NovelPurchaseRankVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.PurchaseVO;
 import com.novel.vo.RechargeVO;
@@ -1075,29 +1077,22 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public List<NovelRankVO> getHotNovels(Integer days) {
         days = days == null ? 7 : days;
-        LocalDateTime startDate = LocalDateTime.now().minusDays(days);
         List<Novel> novels = novelMapper.selectList(
             new LambdaQueryWrapper<Novel>()
                 .eq(Novel::getStatus, 2)
-                .orderByDesc(Novel::getViewCount)
+                .orderByDesc(Novel::getReadCount)
                 .last("LIMIT 10")
         );
         return novels.stream().map(novel -> {
-            String authorName = "";
-            if (novel.getAuthorId() != null) {
-                User author = userMapper.selectById(novel.getAuthorId());
-                if (author != null) {
-                    authorName = author.getPenName() != null ? author.getPenName() : author.getUsername();
-                }
-            }
+            String authorName = novel.getAuthorName() != null ? novel.getAuthorName() : "";
             return NovelRankVO.builder()
                     .novelId(novel.getId())
                     .novelTitle(novel.getTitle())
                     .author(authorName)
-                    .viewCount(novel.getViewCount() != null ? novel.getViewCount() : 0L)
-                    .likeCount(novel.getLikeCount() != null ? novel.getLikeCount() : 0L)
-                    .favoriteCount(novel.getFavoriteCount() != null ? novel.getFavoriteCount() : 0L)
-                    .chapterCount(novel.getChapterCount() != null ? novel.getChapterCount() : 0L)
+                    .viewCount(novel.getReadCount() != null ? novel.getReadCount() : 0)
+                    .likeCount(novel.getMonthlyTicketCount() != null ? novel.getMonthlyTicketCount() : 0)
+                    .favoriteCount(0)
+                    .chapterCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
                     .build();
         }).collect(Collectors.toList());
     }

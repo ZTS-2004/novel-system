@@ -8,6 +8,8 @@ import com.novel.entity.Withdrawal;
 import com.novel.vo.AuthorApplyVO;
 import com.novel.vo.DashboardStatsVO;
 import com.novel.vo.LoginVO;
+import com.novel.vo.NovelRankVO;
+import com.novel.vo.NovelPurchaseRankVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.UserVO;
