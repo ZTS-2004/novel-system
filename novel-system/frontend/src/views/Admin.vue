@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -55,7 +55,8 @@
         <div class="user-card" :class="{ compact: sidebarCollapsed }">
           <div class="user-avatar-wrapper">
             <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar">
-              {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+              <img v-if="userStore.user?.avatar" :src="userStore.user.avatar" alt="avatar" />
+              <span v-else>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
             </el-avatar>
             <div class="avatar-status"></div>
           </div>
@@ -437,7 +438,10 @@
                   <el-table-column label="用户信息" min-width="220">
                     <template #default="{ row }">
                       <div class="user-cell">
-                        <el-avatar :size="42" class="user-avatar">{{ row.username?.charAt(0)?.toUpperCase() }}</el-avatar>
+                        <el-avatar :size="42" class="user-avatar">
+                            <img v-if="row.avatar" :src="row.avatar" alt="avatar" />
+                            <span v-else>{{ row.username?.charAt(0)?.toUpperCase() }}</span>
+                          </el-avatar>
                         <div class="user-info">
                           <span class="username">{{ row.username }}</span>
                           <span class="email">{{ row.email || '未设置邮箱' }}</span>
@@ -2948,6 +2952,13 @@ onUnmounted(() => {
 .user-cell .user-avatar {
   background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   font-weight: var(--font-weight-bold);
+  overflow: hidden;
+}
+
+.user-cell .user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .user-cell .user-info {

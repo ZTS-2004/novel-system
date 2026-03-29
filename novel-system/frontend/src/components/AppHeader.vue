@@ -52,7 +52,8 @@
           <el-dropdown trigger="click" @command="handleCommand" placement="bottom-end">
             <div class="user-card">
               <div class="user-avatar">
-                {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+                <img v-if="userStore.user?.avatar" :src="userStore.user.avatar" alt="avatar" />
+                <span v-else>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
               </div>
               <div class="user-info">
                 <span class="user-name">{{ userStore.user?.username }}</span>
@@ -406,6 +407,13 @@ const handleCommand = (command) => {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .user-info {
