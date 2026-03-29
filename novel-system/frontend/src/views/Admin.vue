@@ -441,10 +441,21 @@
                   <el-table-column label="用户信息" min-width="220">
                     <template #default="{ row }">
                       <div class="user-cell">
-                        <el-avatar :size="42" class="user-avatar">
-                            <img v-if="row.avatar" :src="row.avatar" alt="avatar" />
+                        <div class="user-avatar-wrapper" :class="{ loading: userAvatarLoading[row.id] }">
+                          <el-avatar :key="row.avatar || `default-${row.id}`" :size="42" class="user-avatar">
+                            <img 
+                              v-if="row.avatar && !userAvatarError[row.id]" 
+                              :src="row.avatar" 
+                              alt="avatar" 
+                              @load="userAvatarLoading[row.id] = false"
+                              @error="handleUserAvatarError(row.id)"
+                            />
                             <span v-else>{{ row.username?.charAt(0)?.toUpperCase() }}</span>
                           </el-avatar>
+                          <div v-if="userAvatarLoading[row.id]" class="avatar-loading-overlay">
+                            <el-icon class="loading-spinner"><Loading /></el-icon>
+                          </div>
+                        </div>
                         <div class="user-info">
                           <span class="username">{{ row.username }}</span>
                           <span class="email">{{ row.email || '未设置邮箱' }}</span>
@@ -1138,6 +1149,8 @@ const mobileMenuOpen = ref(false)
 const activeMenu = ref('dashboard')
 const avatarLoading = ref(false)
 const avatarError = ref(false)
+const userAvatarLoading = reactive({})
+const userAvatarError = reactive({})
 let unsubscribe = null
 
 const menuItems = [
@@ -1951,6 +1964,11 @@ onMounted(() => {
   })
 })
 
+const handleUserAvatarError = (userId) => {
+  userAvatarError[userId] = true
+  userAvatarLoading[userId] = false
+}
+
 const handleAvatarUpdate = (newAvatar) => {
   console.log('[Admin] 收到头像更新事件:', newAvatar)
   if (!newAvatar) return
@@ -1965,6 +1983,14 @@ const handleAvatarUpdate = (newAvatar) => {
       const updatedUser = { ...userStore.user, avatar: newAvatar }
       userStore.updateUser(updatedUser)
       console.log('[Admin] userStore 更新后的值:', userStore.user)
+      
+      // 同时更新用户列表中的当前用户
+      const currentUserIndex = users.value.findIndex(u => u.id === userStore.user.id)
+      if (currentUserIndex !== -1) {
+        userAvatarLoading[userStore.user.id] = true
+        userAvatarError[userStore.user.id] = false
+        users.value[currentUserIndex].avatar = `${newAvatar}${newAvatar.includes('?') ? '&' : '?'}_t=${Date.now()}`
+      }
     }
     avatarLoading.value = false
   }
@@ -3035,6 +3061,34 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.user-cell .user-avatar-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.user-cell .user-avatar-wrapper.loading .user-avatar {
+  opacity: 0.5;
+}
+
+.user-cell .avatar-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+}
+
+.user-cell .loading-spinner {
+  font-size: 20px;
+  color: white;
+  animation: spin 1s linear infinite;
 }
 
 .user-cell .user-info {
