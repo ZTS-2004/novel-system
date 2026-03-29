@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -633,6 +633,10 @@
                   <p>审核用户提交的作者申请</p>
                 </div>
                 <div class="filter-section">
+                  <el-button v-if="selectedAuthorApplies.length > 0" type="danger" @click="handleBatchDeleteAuthorApplies" style="margin-right: 10px;">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedAuthorApplies.length }})
+                  </el-button>
                   <el-input v-model="applyFilter.keyword" placeholder="搜索申请人" clearable @keyup.enter="loadAuthorApplies(true)" @clear="loadAuthorApplies(true)" style="width: 160px; margin-right: 10px;">
                     <template #prefix>
                       <el-icon><Search /></el-icon>
@@ -648,7 +652,8 @@
               </div>
 
               <div class="table-container animate-fadeInUp">
-                <el-table :data="authorApplies" style="width: 100%" v-loading="appliesLoading" class="modern-table">
+                <el-table :data="authorApplies" style="width: 100%" v-loading="appliesLoading" class="modern-table" @selection-change="handleAuthorApplySelectionChange">
+                  <el-table-column type="selection" width="55" />
                   <el-table-column prop="id" label="申请ID" width="100" />
                   <el-table-column prop="username" label="申请人" width="150" />
                   <el-table-column prop="reason" label="申请理由" min-width="250">
@@ -673,9 +678,10 @@
                       {{ row.adminName || '-' }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="120" fixed="right">
+                  <el-table-column label="操作" width="180" fixed="right">
                     <template #default="{ row }">
                       <el-button type="primary" size="small" @click="showApplyDetail(row)">查看详情</el-button>
+                      <el-button type="danger" size="small" @click="handleDeleteAuthorApply(row)">删除</el-button>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -1371,6 +1377,7 @@ const rejectChapterForm = ref({ reason: '' })
 const rejectChapterLoading = ref(false)
 
 const authorApplies = ref([])
+const selectedAuthorApplies = ref([])
 const appliesTotal = ref(0)
 const appliesLoading = ref(false)
 const applyFilter = ref({ page: 1, status: null, keyword: '' })
@@ -2098,6 +2105,46 @@ const loadAuthorApplies = async (resetPage = false) => { if (resetPage) { applyF
     console.error('加载作者申请失败', error)
   } finally {
     appliesLoading.value = false
+  }
+}
+
+const handleAuthorApplySelectionChange = (selection) => {
+  selectedAuthorApplies.value = selection
+}
+
+const handleDeleteAuthorApply = async (apply) => {
+  try {
+    await ElMessageBox.confirm(`确定要删除申请人「${apply.username}」的申请记录吗？删除后无法恢复！`, '删除警告', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteAuthorApply(apply.id).path
+    })
+    ElMessage.success('删除成功')
+    selectedAuthorApplies.value = selectedAuthorApplies.value.filter(a => a.id !== apply.id)
+    loadAuthorApplies()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleBatchDeleteAuthorApplies = async () => {
+  if (selectedAuthorApplies.value.length === 0) {
+    ElMessage.warning('请先选择要删除的申请记录')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedAuthorApplies.value.length} 条申请记录吗？删除后无法恢复！`, '批量删除警告', { type: 'warning' })
+    const ids = selectedAuthorApplies.value.map(apply => apply.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.batchDeleteAuthorApplies.path,
+      data: ids
+    })
+    ElMessage.success(`成功删除 ${selectedAuthorApplies.value.length} 条申请记录`)
+    selectedAuthorApplies.value = []
+    loadAuthorApplies()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
 }
 

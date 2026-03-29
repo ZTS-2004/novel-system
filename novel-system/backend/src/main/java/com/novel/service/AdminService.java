@@ -47,4 +47,6 @@ public interface AdminService {
     void batchDeleteChapters(List<Long> ids);
     void deleteUser(Long id);
     void batchDeleteUsers(List<Long> ids);
+    void deleteAuthorApply(Long id);
+    void batchDeleteAuthorApplies(List<Long> ids);
 }

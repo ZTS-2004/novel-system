@@ -1041,4 +1041,20 @@ public class AdminServiceImpl implements AdminService {
             deleteUser(id);
         }
     }
+
+    @Override
+    public void deleteAuthorApply(Long id) {
+        AuthorApply authorApply = authorApplyMapper.selectById(id);
+        if (authorApply == null) {
+            throw new BizException(404, "申请记录不存在");
+        }
+        authorApplyMapper.deleteById(id);
+    }
+
+    @Override
+    public void batchDeleteAuthorApplies(List<Long> ids) {
+        for (Long id : ids) {
+            deleteAuthorApply(id);
+        }
+    }
 }

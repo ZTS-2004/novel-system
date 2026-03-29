@@ -138,6 +138,24 @@ public class AdminController {
         return Result.noContent();
     }
 
+    @DeleteMapping("/author-applies/{id}")
+    public Result<Void> deleteAuthorApply(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.deleteAuthorApply(id);
+        return Result.noContent();
+    }
+
+    @DeleteMapping("/author-applies")
+    public Result<Void> batchDeleteAuthorApplies(
+            @RequestAttribute("role") String role,
+            @RequestBody List<Long> ids) {
+        checkAdmin(role);
+        adminService.batchDeleteAuthorApplies(ids);
+        return Result.noContent();
+    }
+
     @GetMapping("/novels")
     public Result<PageResult<NovelVO>> getAllNovels(
             @RequestAttribute("role") String role,

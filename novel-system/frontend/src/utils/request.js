@@ -170,6 +170,8 @@ const API = {
     approveAuthor: (userId) => ({ method: 'POST', path: `/admin/author-applies/${userId}/approve` }),
     authorApplies: { method: 'GET', path: '/admin/author-applies' },
     reviewApply: (id) => ({ method: 'POST', path: `/admin/author-applies/${id}/review` }),
+    deleteAuthorApply: (id) => ({ method: 'DELETE', path: `/admin/author-applies/${id}` }),
+    batchDeleteAuthorApplies: { method: 'DELETE', path: '/admin/author-applies' },
     recharges: { method: 'GET', path: '/admin/recharges' },
     deleteRecharge: (id) => ({ method: 'DELETE', path: `/admin/recharges/${id}` }),
     reviews: { method: 'GET', path: '/admin/reviews' },
