@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -795,6 +795,10 @@
 
               <div class="filter-bar animate-fadeInUp">
                 <div class="filter-left">
+                  <el-button v-if="selectedOrders.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteOrders">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedOrders.length }})
+                  </el-button>
                   <el-input v-model="orderFilter.keyword" placeholder="搜索订单号/用户名/小说名" clearable @keyup.enter="loadOrders(true)" @clear="loadOrders(true)" class="filter-input">
                     <template #prefix>
                       <el-icon><Search /></el-icon>
@@ -814,7 +818,8 @@
               </div>
 
               <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="orders" style="width: 100%" v-loading="ordersLoading" class="modern-table">
+                <el-table :data="orders" style="width: 100%" v-loading="ordersLoading" class="modern-table" @selection-change="handleOrderSelectionChange">
+                  <el-table-column type="selection" width="55" />
                   <el-table-column prop="id" label="订单ID" width="100" />
                   <el-table-column prop="username" label="用户" width="120" />
                   <el-table-column prop="novelTitle" label="小说" min-width="180" />
@@ -835,7 +840,7 @@
                       {{ formatTime(row.createTime) }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="120" fixed="right">
+                  <el-table-column label="操作" width="180" fixed="right">
                     <template #default="{ row }">
                       <el-button
                         v-if="row.status !== 3 && row.status !== 2"
@@ -845,7 +850,15 @@
                       >
                         退款
                       </el-button>
-                      <span v-else class="text-muted">-</span>
+                      <el-button
+                        v-if="row.status === 3"
+                        type="danger"
+                        size="small"
+                        @click="handleDeleteOrder(row)"
+                      >
+                        删除
+                      </el-button>
+                      <span v-if="row.status === 2" class="text-muted">已取消</span>
                     </template>
                   </el-table-column>
                 </el-table>
@@ -1358,6 +1371,7 @@ const usersLoading = ref(false)
 const userFilter = ref({ page: 1, role: null, keyword: '' })
 
 const orders = ref([])
+const selectedOrders = ref([])
 const ordersTotal = ref(0)
 const ordersLoading = ref(false)
 const orderFilter = ref({ page: 1, keyword: '', status: null })
@@ -1599,6 +1613,56 @@ const loadOrders = async (resetPage = false) => {
     console.error('加载订单失败', error)
   } finally {
     ordersLoading.value = false
+  }
+}
+
+const handleOrderSelectionChange = (selection) => {
+  selectedOrders.value = selection
+}
+
+const handleDeleteOrder = async (order) => {
+  try {
+    await ElMessageBox.confirm(`确定要删除订单「${order.id}」吗？该订单为已退款状态，删除后无法恢复！`, '删除警告', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteOrder(order.id).path
+    })
+    ElMessage.success('删除成功')
+    selectedOrders.value = selectedOrders.value.filter(o => o.id !== order.id)
+    loadOrders()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleBatchDeleteOrders = async () => {
+  if (selectedOrders.value.length === 0) {
+    ElMessage.warning('请先选择要删除的订单')
+    return
+  }
+  const refundOrders = selectedOrders.value.filter(o => o.status === 3)
+  const nonRefundOrders = selectedOrders.value.filter(o => o.status !== 3)
+  if (refundOrders.length === 0) {
+    ElMessage.warning('选中的订单中没有已退款的订单，无法执行删除操作')
+    return
+  }
+  try {
+    const confirmMessage = nonRefundOrders.length > 0
+      ? `选中的 ${selectedOrders.value.length} 个订单中，有 ${refundOrders.length} 个已退款订单将被删除，${nonRefundOrders.length} 个非退款订单将被忽略。确定继续吗？`
+      : `确定要删除选中的 ${refundOrders.length} 个已退款订单吗？删除后无法恢复！`
+    await ElMessageBox.confirm(confirmMessage, '批量删除警告', { type: 'warning' })
+    const ids = refundOrders.map(order => order.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.batchDeleteOrders.path,
+      data: ids
+    })
+    const skippedCount = nonRefundOrders.length
+    ElMessage.success(`成功删除 ${ids.length} 个订单${skippedCount > 0 ? `，${skippedCount} 个非退款订单已忽略` : ''}`)
+    selectedOrders.value = []
+    loadOrders()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
 }
 

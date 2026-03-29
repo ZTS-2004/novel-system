@@ -1057,4 +1057,23 @@ public class AdminServiceImpl implements AdminService {
             deleteAuthorApply(id);
         }
     }
+
+    @Override
+    public void deleteOrder(Long id) {
+        Purchase purchase = purchaseMapper.selectById(id);
+        if (purchase == null) {
+            throw new BizException(404, "订单不存在");
+        }
+        if (purchase.getStatus() != 3) {
+            throw new BizException(400, "只能删除已退款的订单");
+        }
+        purchaseMapper.deleteById(id);
+    }
+
+    @Override
+    public void batchDeleteOrders(List<Long> ids) {
+        for (Long id : ids) {
+            deleteOrder(id);
+        }
+    }
 }
