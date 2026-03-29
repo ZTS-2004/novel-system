@@ -14,11 +14,11 @@ export default defineConfig({
     host: '0.0.0.0',
     proxy: {
       '/api': {
-        target: 'http://localhost:8104',
+        target: 'http://localhost:8105',
         changeOrigin: true
       },
       '/upload': {
-        target: 'http://localhost:8104/api',
+        target: 'http://localhost:8105/api',
         changeOrigin: true
       }
     }
