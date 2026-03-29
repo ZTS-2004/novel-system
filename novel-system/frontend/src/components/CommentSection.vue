@@ -144,7 +144,8 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ChatDotRound, Delete, Star } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
-import { formatTime } from '@/utils/format'
+import { formatTime } from '@/utils/request'
+import request from '@/utils/request'
 
 const props = defineProps({
   novelId: {
