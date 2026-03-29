@@ -393,6 +393,9 @@ public class AdminServiceImpl implements AdminService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
+        if (novel.getStatus() != 2 && novel.getStatus() != 3) {
+            throw new BizException(400, "只能删除已拒绝或已下架的小说");
+        }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, id);
         chapterMapper.delete(chapterWrapper);
