@@ -54,8 +54,8 @@
       <div class="sidebar-footer">
         <div class="user-card" :class="{ compact: sidebarCollapsed }">
           <div class="user-avatar-wrapper" :class="{ loading: avatarLoading }">
-            <el-avatar :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :src="userStore.user?.avatar && !avatarError ? userStore.user.avatar : null">
-              <span v-if="!userStore.user?.avatar || avatarError">{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
+            <el-avatar :key="userStore.user?.avatar || 'default'" :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :src="avatarError ? null : userStore.user?.avatar">
+              <span>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
             </el-avatar>
             <div v-if="avatarLoading" class="avatar-loading-overlay">
               <el-icon class="loading-spinner"><Loading /></el-icon>
@@ -1952,6 +1952,7 @@ onMounted(() => {
 })
 
 const handleAvatarUpdate = (newAvatar) => {
+  console.log('[Admin] 收到头像更新事件:', newAvatar)
   if (!newAvatar) return
 
   avatarLoading.value = true
@@ -1959,9 +1960,11 @@ const handleAvatarUpdate = (newAvatar) => {
 
   const img = new Image()
   img.onload = () => {
+    console.log('[Admin] 头像预加载成功')
     if (userStore.user) {
       const updatedUser = { ...userStore.user, avatar: newAvatar }
       userStore.updateUser(updatedUser)
+      console.log('[Admin] userStore 更新后的值:', userStore.user)
     }
     avatarLoading.value = false
   }
