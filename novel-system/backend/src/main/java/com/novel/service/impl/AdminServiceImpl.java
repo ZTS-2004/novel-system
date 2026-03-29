@@ -33,6 +33,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -1089,10 +1091,10 @@ public class AdminServiceImpl implements AdminService {
                     .novelId(novel.getId())
                     .novelTitle(novel.getTitle())
                     .author(authorName)
-                    .viewCount(novel.getReadCount() != null ? novel.getReadCount() : 0)
-                    .likeCount(novel.getMonthlyTicketCount() != null ? novel.getMonthlyTicketCount() : 0)
-                    .favoriteCount(0)
-                    .chapterCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
+                    .viewCount(novel.getReadCount() != null ? Long.valueOf(novel.getReadCount()) : 0L)
+                    .likeCount(novel.getMonthlyTicketCount() != null ? Long.valueOf(novel.getMonthlyTicketCount()) : 0L)
+                    .favoriteCount(0L)
+                    .chapterCount(novel.getWordCount() != null ? Long.valueOf(novel.getWordCount()) : 0L)
                     .build();
         }).collect(Collectors.toList());
     }

@@ -353,7 +353,7 @@ public class AdminController {
     }
 
     @GetMapping("/notifications")
-    public Result<PageResult<Notification>> getAllNotifications(
+    public Result<Page<Notification>> getAllNotifications(
             @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
