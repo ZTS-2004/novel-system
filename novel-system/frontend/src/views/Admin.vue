@@ -2122,7 +2122,11 @@ const sendAiMessage = async () => {
     let response = ''
 
     const question = input.toLowerCase()
-    if (question.includes('今天') || question.includes('今日') || question.includes('平台')) {
+    if (question.includes('运营报告') || question.includes('报告') || question.includes('日报')) {
+      const now = new Date()
+      const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`
+      response = `📊 墨韵阅读平台 - 运营日报 (${dateStr})\n\n━━━━━━━━━━━━━━━━━━━━━━\n\n【用户数据】\n• 总用户数：${stats.value.totalUsers}人\n• 作者总数：${stats.value.authorCount}人\n• 今日新增用户：${stats.value.todayNewUsers}人\n\n【内容数据】\n• 小说总数：${stats.value.totalNovels}本\n• 在线小说：${stats.value.onlineNovels}本\n• 待审核小说：${stats.value.pendingNovels}本\n• 待审核章节：${stats.value.pendingChaptersCount}章\n\n【财务数据】\n• 今日充值：¥${stats.value.todayRecharge}\n• 累计充值：¥${stats.value.totalRecharge}\n• 平台收益：¥${stats.value.platformIncome}\n• 作者收益：¥${stats.value.authorIncome}\n\n【待办事项】\n• 待审核小说：${stats.value.pendingNovels}本\n• 待审核章节：${stats.value.pendingChaptersCount}章\n• 作者申请：${stats.value.pendingAuthorAppliesCount}个\n\n━━━━━━━━━━━━━━━━━━━━━━\n\n📌 建议优先处理待审核事项！`
+    } else if (question.includes('今天') || question.includes('今日') || question.includes('平台')) {
       response = `根据今日数据概览：\n\n📊 用户总数：${stats.value.totalUsers}\n📚 小说总数：${stats.value.totalNovels}\n💰 今日充值：¥${stats.value.todayRecharge}\n📋 待处理：${stats.value.pendingNovels + stats.value.pendingChaptersCount + stats.value.pendingAuthorAppliesCount}\n\n建议优先处理待审核事项！`
     } else if (question.includes('用户') || question.includes('统计') || question.includes('数据')) {
       response = `平台统计数据：\n\n👥 总用户：${stats.value.totalUsers}\n✍️ 作者数：${stats.value.authorCount}\n📈 今日新增：${stats.value.todayNewUsers}\n📖 在线小说：${stats.value.onlineNovels}\n💰 累计充值：¥${stats.value.totalRecharge}`
@@ -2133,7 +2137,7 @@ const sendAiMessage = async () => {
     } else if (question.includes('你好') || question.includes('hi') || question.includes('嗨')) {
       response = '你好！我是墨韵智能助手，很高兴为你服务！有什么可以帮助你的吗？'
     } else {
-      response = '抱歉，我目前只能回答关于平台数据的问题。你可以问我：\n\n• 今天平台表现怎么样？\n• 用户统计数据\n• 收益情况\n• 待处理事项'
+      response = '抱歉，我目前只能回答关于平台数据的问题。你可以问我：\n\n• 生成运营报告\n• 今天平台表现怎么样？\n• 用户统计数据\n• 收益情况\n• 待处理事项'
     }
 
     loadingMsg.content = response
