@@ -100,7 +100,8 @@ const API = {
     saveHistory: { method: 'POST', path: '/users/me/history' },
     history: { method: 'GET', path: '/users/me/history' },
     historyProgress: (novelId) => ({ method: 'GET', path: `/users/me/history/${novelId}` }),
-    recommendations: { method: 'GET', path: '/users/me/recommendations' }
+    recommendations: { method: 'GET', path: '/users/me/recommendations' },
+    stats: { method: 'GET', path: '/users/me/stats' }
   },
   chapters: {
     list: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
