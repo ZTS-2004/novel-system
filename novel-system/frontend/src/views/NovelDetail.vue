@@ -231,6 +231,7 @@ const loadNovelDetail = async () => {
 }
 
 const loadFavoriteStatus = async () => {
+  if (!userStore.isLoggedIn) return
   try {
     const res = await request({
       method: 'GET',
@@ -238,6 +239,9 @@ const loadFavoriteStatus = async () => {
     })
     isFavorite.value = res.data
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录')) {
+      return
+    }
     console.error('加载收藏状态失败', error)
   }
 }

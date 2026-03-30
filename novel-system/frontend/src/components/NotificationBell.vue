@@ -59,8 +59,10 @@ import { useRouter } from 'vue-router'
 import { Bell, Message, Document, Wallet, Promotion } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
+import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
+const userStore = useUserStore()
 const showPopover = ref(false)
 const loading = ref(false)
 const notifications = ref([])
@@ -68,6 +70,7 @@ const unreadCount = ref(0)
 const total = ref(0)
 
 const loadNotifications = async () => {
+  if (!userStore.isLoggedIn) return
   loading.value = true
   try {
     const res = await request({
@@ -79,6 +82,10 @@ const loadNotifications = async () => {
     unreadCount.value = res.data.unreadCount || 0
     total.value = res.data.total || 0
   } catch (error) {
+    // 未登录或token过期时静默处理
+    if (error.code === 401 || error.message?.includes('未登录')) {
+      return
+    }
     console.error('加载通知失败', error)
   } finally {
     loading.value = false
