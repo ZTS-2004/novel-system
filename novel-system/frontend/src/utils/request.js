@@ -191,7 +191,10 @@ const API = {
     getHotNovels: { method: 'GET', path: '/admin/novels/hot' },
     getPurchaseRanking: { method: 'GET', path: '/admin/novels/purchase-ranking' },
     withdrawals: { method: 'GET', path: '/admin/withdrawals' },
-    approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` })
+    approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` }),
+    getComments: { method: 'GET', path: '/admin/comments' },
+    deleteComment: (id) => ({ method: 'DELETE', path: `/admin/comments/${id}` }),
+    batchDeleteComments: { method: 'DELETE', path: '/admin/comments' }
   },
   ai: {
     expand: { method: 'POST', path: '/ai/expand' },
