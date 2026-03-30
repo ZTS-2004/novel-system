@@ -1144,7 +1144,6 @@ public class AdminServiceImpl implements AdminService {
     public PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order) {
         page = page == null || page < 1 ? 1 : page;
         size = size == null || size < 1 ? 10 : size;
-        sort = sort == null || sort.isEmpty() ? "createTime" : sort;
         order = order == null || order.isEmpty() ? "desc" : order;
 
         Page<Comment> commentPage = new Page<>(page, size);
@@ -1152,11 +1151,7 @@ public class AdminServiceImpl implements AdminService {
 
         if (keyword != null && !keyword.trim().isEmpty()) {
             String likeKeyword = "%" + keyword.trim() + "%";
-            wrapper.and(w -> w
-                    .like(Comment::getId, keyword.trim())
-                    .or()
-                    .like(Comment::getContent, likeKeyword)
-            );
+            wrapper.like(Comment::getContent, likeKeyword);
         }
 
         if ("asc".equalsIgnoreCase(order)) {
@@ -1196,18 +1191,6 @@ public class AdminServiceImpl implements AdminService {
                 Comment parentComment = commentMapper.selectById(comment.getParentId());
                 if (parentComment != null) {
                     vo.setParentContent(parentComment.getContent());
-                }
-            }
-
-            if (keyword != null && !keyword.trim().isEmpty()) {
-                boolean matches = false;
-                if (novelTitle.toLowerCase().contains(keyword.toLowerCase())) {
-                    matches = true;
-                } else if (username.toLowerCase().contains(keyword.toLowerCase())) {
-                    matches = true;
-                }
-                if (!matches) {
-                    continue;
                 }
             }
 
