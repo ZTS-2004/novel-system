@@ -27,4 +27,11 @@ public class UploadController {
             @RequestAttribute("userId") Long userId) {
         return Result.created(uploadService.uploadAvatar(file, userId));
     }
+
+    @PostMapping("/upload/feedback")
+    public Result<String> uploadFeedbackImage(
+            @RequestParam("file") MultipartFile file,
+            @RequestAttribute("userId") Long userId) {
+        return Result.created(uploadService.uploadFeedbackImage(file, userId));
+    }
 }

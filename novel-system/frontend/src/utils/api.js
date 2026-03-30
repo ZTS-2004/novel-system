@@ -108,6 +108,18 @@ const API = {
     delete: (id) => ({ method: 'DELETE', path: `/users/me/notifications/${id}` }),
     detail: (id) => ({ method: 'GET', path: `/users/me/notifications/${id}` })
   },
+  feedback: {
+    create: { method: 'POST', path: '/feedbacks' },
+    myList: { method: 'GET', path: '/feedbacks/my' },
+    detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` })
+  },
+  adminFeedback: {
+    list: { method: 'GET', path: '/admin/feedbacks' },
+    detail: (id) => ({ method: 'GET', path: `/admin/feedbacks/${id}` }),
+    handle: (id) => ({ method: 'POST', path: `/admin/feedbacks/${id}/handle` }),
+    delete: (id) => ({ method: 'DELETE', path: `/admin/feedbacks/${id}` }),
+    batchDelete: { method: 'DELETE', path: '/admin/feedbacks' }
+  },
   income: {
     stats: { method: 'GET', path: '/authors/me/income/stats' },
     list: { method: 'GET', path: '/authors/me/income/records' },

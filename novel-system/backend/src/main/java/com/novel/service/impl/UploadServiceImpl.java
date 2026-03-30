@@ -115,4 +115,43 @@ public class UploadServiceImpl implements UploadService {
 
         return avatarUrl;
     }
+
+    @Override
+    public String uploadFeedbackImage(MultipartFile file, Long userId) {
+        if (file == null || file.isEmpty()) {
+            throw new BizException(400, "请选择要上传的文件");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new BizException(400, "文件格式不正确，仅支持JPG/PNG格式");
+        }
+
+        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
+        if (!ALLOWED_TYPES.contains(extension)) {
+            throw new BizException(400, "文件格式不支持，仅支持JPG/PNG格式");
+        }
+
+        long maxSize = 5 * 1024 * 1024;
+        if (file.getSize() > maxSize) {
+            throw new BizException(400, "文件大小超过限制，最大支持5MB");
+        }
+
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        String newFilename = "feedback_" + userId + "_" + timestamp + "." + extension;
+
+        File feedbackDir = new File(uploadPath, "feedbacks");
+        if (!feedbackDir.exists()) {
+            feedbackDir.mkdirs();
+        }
+
+        File destFile = new File(feedbackDir, newFilename);
+        try {
+            file.transferTo(destFile);
+        } catch (IOException e) {
+            throw new BizException(500, "文件上传失败，请稍后重试");
+        }
+
+        return "/upload/feedbacks/" + newFilename;
+    }
 }

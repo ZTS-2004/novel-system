@@ -15,7 +15,8 @@ public enum NotificationTypeEnum {
     COMMENT_REPLY("COMMENT_REPLY", "评论回复通知"),
     COMMENT_LIKE("COMMENT_LIKE", "评论点赞通知"),
     CHAPTER_UPDATE("CHAPTER_UPDATE", "章节更新通知"),
-    RATING("RATING", "评分通知");
+    RATING("RATING", "评分通知"),
+    FEEDBACK("FEEDBACK", "反馈通知");
 
     private final String code;
     private final String description;

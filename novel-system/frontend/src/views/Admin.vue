@@ -1133,6 +1133,194 @@
               </div>
             </div>
           </template>
+
+          <template v-else-if="activeMenu === 'feedbacks'">
+            <div class="feedbacks-page" key="feedbacks">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>反馈管理</h2>
+                  <p>处理用户提交的反馈信息</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-button v-if="selectedFeedbacks.length > 0" type="danger" @click="handleBatchDeleteFeedbacks">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedFeedbacks.length }})
+                  </el-button>
+                  <el-select v-model="feedbackFilter.type" placeholder="反馈类型" clearable @change="loadFeedbacks(true)" class="filter-select">
+                    <el-option label="小说反馈" value="NOVEL" />
+                    <el-option label="章节反馈" value="CHAPTER" />
+                    <el-option label="评论反馈" value="COMMENT" />
+                    <el-option label="订单反馈" value="ORDER" />
+                  </el-select>
+                  <el-select v-model="feedbackFilter.status" placeholder="处理状态" clearable @change="loadFeedbacks(true)" class="filter-select">
+                    <el-option label="待处理" :value="0" />
+                    <el-option label="处理中" :value="1" />
+                    <el-option label="已处理" :value="2" />
+                    <el-option label="已驳回" :value="3" />
+                  </el-select>
+                  <el-select v-model="feedbackFilter.priority" placeholder="优先级" clearable @change="loadFeedbacks(true)" class="filter-select">
+                    <el-option label="紧急" :value="1" />
+                    <el-option label="普通" :value="2" />
+                    <el-option label="低" :value="3" />
+                  </el-select>
+                  <el-input v-model="feedbackFilter.keyword" placeholder="搜索反馈内容" clearable @keyup.enter="loadFeedbacks(true)" @clear="loadFeedbacks(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                </div>
+                <el-button type="primary" @click="loadFeedbacks(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="feedbacks" style="width: 100%" v-loading="feedbacksLoading" class="modern-table" @selection-change="handleFeedbackSelectionChange">
+                  <el-table-column type="selection" width="55" />
+                  <el-table-column prop="id" label="ID" width="80" />
+                  <el-table-column label="反馈类型" width="120">
+                    <template #default="{ row }">
+                      <el-tag :type="getFeedbackTypeTagType(row.type)" size="small">{{ row.typeDescription }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="反馈对象" min-width="180">
+                    <template #default="{ row }">
+                      <div class="feedback-target-cell">
+                        <span class="target-title" @click="jumpToTarget(row)">{{ row.targetTitle }}</span>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="userNickname" label="提交用户" width="120" />
+                  <el-table-column prop="priority" label="优先级" width="80">
+                    <template #default="{ row }">
+                      <el-tag v-if="row.priority === 1" type="danger" size="small" effect="dark">紧急</el-tag>
+                      <el-tag v-else type="info" size="small">{{ row.priorityDescription }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="status" label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="getFeedbackStatusTagType(row.status)" size="small">{{ row.statusDescription }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createdTime" label="提交时间" width="160">
+                    <template #default="{ row }">
+                      {{ formatTime(row.createdTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="200" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="viewFeedbackDetail(row)">查看</el-button>
+                      <el-button type="success" size="small" @click="openHandleDialog(row)" v-if="row.status !== 2 && row.status !== 3">处理</el-button>
+                      <el-button type="danger" size="small" @click="handleDeleteFeedback(row)">删除</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-model:current-page="feedbackFilter.page"
+                    :page-size="20"
+                    :total="feedbacksTotal"
+                    layout="total, prev, pager, next"
+                    @current-change="loadFeedbacks"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <el-dialog v-model="showFeedbackDetail" title="反馈详情" width="650px">
+              <div v-if="currentFeedback" class="feedback-detail-content">
+                <div class="detail-section">
+                  <h4>基本信息</h4>
+                  <div class="detail-grid">
+                    <div class="detail-item">
+                      <span class="label">反馈ID：</span>
+                      <span class="value">{{ currentFeedback.id }}</span>
+                    </div>
+                    <div class="detail-item">
+                      <span class="label">反馈类型：</span>
+                      <el-tag :type="getFeedbackTypeTagType(currentFeedback.type)" size="small">{{ currentFeedback.typeDescription }}</el-tag>
+                    </div>
+                    <div class="detail-item">
+                      <span class="label">优先级：</span>
+                      <el-tag v-if="currentFeedback.priority === 1" type="danger" size="small" effect="dark">紧急</el-tag>
+                      <el-tag v-else type="info" size="small">{{ currentFeedback.priorityDescription }}</el-tag>
+                    </div>
+                    <div class="detail-item">
+                      <span class="label">状态：</span>
+                      <el-tag :type="getFeedbackStatusTagType(currentFeedback.status)" size="small">{{ currentFeedback.statusDescription }}</el-tag>
+                    </div>
+                    <div class="detail-item">
+                      <span class="label">提交用户：</span>
+                      <span class="value">{{ currentFeedback.userNickname }}</span>
+                    </div>
+                    <div class="detail-item">
+                      <span class="label">提交时间：</span>
+                      <span class="value">{{ formatTime(currentFeedback.createdTime) }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="detail-section">
+                  <h4>反馈对象</h4>
+                  <div class="target-info">
+                    <span class="target-title-link" @click="jumpToTarget(currentFeedback)">
+                      <el-icon><Link /></el-icon>
+                      {{ currentFeedback.targetTitle }}（点击跳转管理页面）
+                    </span>
+                  </div>
+                </div>
+                <div class="detail-section">
+                  <h4>问题描述</h4>
+                  <div class="content-box">{{ currentFeedback.content }}</div>
+                </div>
+                <div v-if="currentFeedback.images" class="detail-section">
+                  <h4>截图凭证</h4>
+                  <div class="image-list">
+                    <el-image
+                      v-for="(img, idx) in currentFeedback.images.split(',')"
+                      :key="idx"
+                      :src="getFileUrl(img)"
+                      :preview-src-list="currentFeedback.images.split(',').map(i => getFileUrl(i))"
+                      fit="cover"
+                      class="detail-image"
+                    />
+                  </div>
+                </div>
+                <div v-if="currentFeedback.handleResult" class="detail-section">
+                  <h4>处理结果</h4>
+                  <div class="handle-result-box">
+                    <div class="result-header">
+                      <span>处理人：{{ currentFeedback.handlerName }}</span>
+                      <span>处理时间：{{ formatTime(currentFeedback.handleTime) }}</span>
+                    </div>
+                    <div class="result-content">{{ currentFeedback.handleResult }}</div>
+                  </div>
+                </div>
+              </div>
+            </el-dialog>
+
+            <el-dialog v-model="showHandleFeedbackDialog" title="处理反馈" width="500px">
+              <el-form ref="handleFeedbackFormRef" :model="handleFeedbackForm" label-width="80px">
+                <el-form-item label="处理状态">
+                  <el-select v-model="handleFeedbackForm.status" placeholder="请选择处理状态">
+                    <el-option label="处理中" :value="1" />
+                    <el-option label="已处理" :value="2" />
+                    <el-option label="已驳回" :value="3" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="处理结果" prop="handleResult">
+                  <el-input v-model="handleFeedbackForm.handleResult" type="textarea" :rows="4" placeholder="请输入处理结果说明..." />
+                </el-form-item>
+              </el-form>
+              <template #footer>
+                <el-button @click="showHandleFeedbackDialog = false">取消</el-button>
+                <el-button type="primary" :loading="handleFeedbackLoading" @click="submitHandleFeedback">确认处理</el-button>
+              </template>
+            </el-dialog>
+          </template>
         </transition>
       </div>
     </main>
@@ -1519,6 +1707,7 @@ const menuItems = [
   { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
   { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
   { key: 'comments', label: '评论管理', icon: 'ChatDotRound', badge: null },
+  { key: 'feedbacks', label: '反馈管理', icon: 'Warning', badge: null },
   { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
 ]
 
@@ -1631,6 +1820,143 @@ const showAiConfigDialog = ref(false)
 const aiConfigForm = ref({ id: null, provider: '', apiKey: '', apiUrl: '', model: '', isDefault: false })
 const aiConfigLoading = ref(false)
 const editingAiConfig = ref(false)
+
+const feedbacks = ref([])
+const feedbacksLoading = ref(false)
+const feedbacksTotal = ref(0)
+const selectedFeedbacks = ref([])
+const feedbackFilter = ref({ page: 1, type: '', status: null, priority: null, keyword: '' })
+const showFeedbackDetail = ref(false)
+const currentFeedback = ref(null)
+const showHandleFeedbackDialog = ref(false)
+const handleFeedbackForm = ref({ status: null, handleResult: '' })
+const handleFeedbackFormRef = ref(null)
+const handleFeedbackLoading = ref(false)
+
+const getFeedbackTypeTagType = (type) => {
+  const map = { NOVEL: 'danger', CHAPTER: 'warning', COMMENT: 'info', ORDER: 'success' }
+  return map[type] || 'info'
+}
+
+const getFeedbackStatusTagType = (status) => {
+  const map = { 0: 'warning', 1: 'primary', 2: 'success', 3: 'info' }
+  return map[status] || 'info'
+}
+
+const loadFeedbacks = async (reset = false) => {
+  if (reset) feedbackFilter.value.page = 1
+  feedbacksLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.adminFeedback.list.path,
+      params: {
+        page: feedbackFilter.value.page,
+        size: 20,
+        type: feedbackFilter.value.type || null,
+        status: feedbackFilter.value.status,
+        priority: feedbackFilter.value.priority,
+        keyword: feedbackFilter.value.keyword || null
+      }
+    })
+    if (res.code === 200) {
+      feedbacks.value = res.data.records || []
+      feedbacksTotal.value = res.data.total || 0
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '加载反馈列表失败')
+  } finally {
+    feedbacksLoading.value = false
+  }
+}
+
+const handleFeedbackSelectionChange = (selection) => {
+  selectedFeedbacks.value = selection
+}
+
+const viewFeedbackDetail = (row) => {
+  currentFeedback.value = row
+  showFeedbackDetail.value = true
+}
+
+const openHandleDialog = (row) => {
+  currentFeedback.value = row
+  handleFeedbackForm.value = { status: 1, handleResult: '' }
+  showHandleFeedbackDialog.value = true
+}
+
+const submitHandleFeedback = async () => {
+  if (!handleFeedbackForm.value.status) {
+    ElMessage.warning('请选择处理状态')
+    return
+  }
+  handleFeedbackLoading.value = true
+  try {
+    await request({
+      method: 'POST',
+      url: API.adminFeedback.handle(currentFeedback.value.id).path,
+      data: {
+        status: handleFeedbackForm.value.status,
+        handleResult: handleFeedbackForm.value.handleResult
+      }
+    })
+    ElMessage.success('处理成功')
+    showHandleFeedbackDialog.value = false
+    loadFeedbacks()
+  } catch (error) {
+    ElMessage.error(error.message || '处理失败')
+  } finally {
+    handleFeedbackLoading.value = false
+  }
+}
+
+const handleDeleteFeedback = async (row) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条反馈吗？', '提示', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.adminFeedback.delete(row.id).path
+    })
+    ElMessage.success('删除成功')
+    loadFeedbacks()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '删除失败')
+    }
+  }
+}
+
+const handleBatchDeleteFeedbacks = async () => {
+  if (selectedFeedbacks.value.length === 0) return
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedFeedbacks.value.length} 条反馈吗？`, '提示', { type: 'warning' })
+    await request({
+      method: 'DELETE',
+      url: API.adminFeedback.batchDelete.path,
+      data: selectedFeedbacks.value.map(f => f.id)
+    })
+    ElMessage.success('批量删除成功')
+    selectedFeedbacks.value = []
+    loadFeedbacks()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '批量删除失败')
+    }
+  }
+}
+
+const jumpToTarget = (feedback) => {
+  showFeedbackDetail.value = false
+  if (feedback.type === 'NOVEL') {
+    activeMenu.value = 'novels'
+  } else if (feedback.type === 'CHAPTER') {
+    activeMenu.value = 'chapters'
+  } else if (feedback.type === 'COMMENT') {
+    activeMenu.value = 'comments'
+  } else if (feedback.type === 'ORDER') {
+    activeMenu.value = 'orders'
+  }
+}
 
 const animateValue = (target, key, end, duration = 1000) => {
   const start = target.value[key]

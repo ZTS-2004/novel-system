@@ -1,0 +1,29 @@
+package com.novel.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+@TableName("feedback")
+public class Feedback {
+    @TableId(type = IdType.AUTO)
+    private Long id;
+    private Long userId;
+    private String userNickname;
+    private String type;
+    private Long targetId;
+    private String targetTitle;
+    private Integer priority;
+    private String content;
+    private String images;
+    private Integer status;
+    private Long handlerId;
+    private String handlerName;
+    private String handleResult;
+    private LocalDateTime handleTime;
+    private LocalDateTime createdTime;
+    private LocalDateTime updatedTime;
+    @TableLogic
+    private Integer deleted;
+}
