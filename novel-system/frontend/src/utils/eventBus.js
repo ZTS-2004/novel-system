@@ -1,6 +1,4 @@
-import { reactive } from 'vue'
-
-const listeners = reactive(new Map())
+const listeners = new Map()
 
 export const AvatarEventBus = {
   AVATAR_UPDATE_EVENT: 'avatar-updated',

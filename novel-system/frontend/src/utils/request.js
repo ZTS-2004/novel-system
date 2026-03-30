@@ -19,33 +19,46 @@ const isPublicPath = () => {
 }
 
 const DEFAULT_CACHE_TIME = 5 * 60 * 1000
+const MAX_CACHE_SIZE = 100
 
 const cacheManager = {
   cache: new Map(),
+  accessOrder: [],
 
   get(key) {
     const item = this.cache.get(key)
     if (!item) return null
     if (Date.now() > item.expireTime) {
       this.cache.delete(key)
+      this.accessOrder = this.accessOrder.filter(k => k !== key)
       return null
     }
+    this.accessOrder = this.accessOrder.filter(k => k !== key)
+    this.accessOrder.push(key)
     return item.data
   },
 
   set(key, data, ttl = DEFAULT_CACHE_TIME) {
+    if (this.cache.size >= MAX_CACHE_SIZE && !this.cache.has(key)) {
+      const oldestKey = this.accessOrder.shift()
+      if (oldestKey) this.cache.delete(oldestKey)
+    }
     this.cache.set(key, {
       data,
       expireTime: Date.now() + ttl
     })
+    this.accessOrder = this.accessOrder.filter(k => k !== key)
+    this.accessOrder.push(key)
   },
 
   delete(key) {
     this.cache.delete(key)
+    this.accessOrder = this.accessOrder.filter(k => k !== key)
   },
 
   clear() {
     this.cache.clear()
+    this.accessOrder = []
   }
 }
 
