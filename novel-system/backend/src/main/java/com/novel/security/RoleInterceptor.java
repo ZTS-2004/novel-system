@@ -20,7 +20,7 @@ public class RoleInterceptor implements HandlerInterceptor {
         String path = request.getRequestURI();
         String role = (String) request.getAttribute("role");
 
-        if (path.startsWith("/api/author")) {
+        if (path.startsWith("/api/author") || path.startsWith("/api/authors")) {
             if (path.equals("/api/author/apply") || path.equals("/api/author/apply/status")
                     || path.equals("/api/authors/apply") || path.equals("/api/authors/apply/status")) {
                 return true;

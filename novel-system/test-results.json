@@ -1,0 +1,182 @@
+﻿[
+    {
+        "Result":  "PASS",
+        "Name":  "User Login"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get User Info"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Novel List"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Hot Novels"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Novel Detail"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Chapter List"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Get Chapter Content"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Add Favorite"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Favorites"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Purchase Novel"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Purchases"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Add Comment"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Comments"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Rate Novel"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Recharge"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Balance"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Save History"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get History"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Notifications"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Search Novel"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Categories"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Admin Login"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Admin Stats"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Pending Novels"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Pending Chapters"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get User List"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get All Novels"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Author Applies"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Recharge Records"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Purchase Records"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Get Withdrawals"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Apply Author"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Get Author Stats"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Get My Novels"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Create Novel"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Get Income Stats"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Get Income Records"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Perm-User Access Admin"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Perm-Admin Access User"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Perm-No Auth Access"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Err-Wrong Password"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Err-Non-exist Resource"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Bound-Page0"
+    },
+    {
+        "Result":  "PASS",
+        "Name":  "Bound-Size100"
+    },
+    {
+        "Result":  "FAIL",
+        "Name":  "Bound-XSS"
+    }
+]
