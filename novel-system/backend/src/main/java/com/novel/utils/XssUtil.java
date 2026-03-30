@@ -1,7 +1,6 @@
 package com.novel.utils;
 
 import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
 import org.jsoup.safety.Safelist;
 
 public class XssUtil {
@@ -16,7 +15,7 @@ public class XssUtil {
         if (input == null) {
             return null;
         }
-        return Jsoup.clean(input, "", SAFE_LIST, new Document.OutputSettings().escapeMode(org.jsoup.nodes.entities.EscapeMode.xgc));
+        return Jsoup.clean(input, "", SAFE_LIST);
     }
 
     public static boolean isValid(String input) {
