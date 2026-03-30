@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -150,8 +150,7 @@
 
       <div class="content-wrapper">
         <transition name="page-fade" mode="out-in">
-          <template v-if="activeMenu === 'dashboard'">
-            <div class="dashboard-page" key="dashboard">
+          <div v-if="activeMenu === 'dashboard'" class="dashboard-page" key="dashboard">
               <div class="welcome-banner glass-effect animate-fadeIn">
                 <div class="banner-content">
                   <div class="banner-badge">
@@ -462,10 +461,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'novels'">
-            <div class="novels-page" key="novels">
+          <div v-else-if="activeMenu === 'novels'" class="novels-page" key="novels">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>小说管理</h2>
@@ -559,10 +555,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'users'">
-            <div class="users-page" key="users">
+          <div v-else-if="activeMenu === 'users'" class="users-page" key="users">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>用户管理</h2>
@@ -673,10 +666,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'authorApplies'">
-            <div class="author-applies-page" key="authorApplies">
+          <div v-else-if="activeMenu === 'authorApplies'" class="author-applies-page" key="authorApplies">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>作者申请管理</h2>
@@ -748,10 +738,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'chapters'">
-            <div class="chapters-page" key="chapters">
+          <div v-else-if="activeMenu === 'chapters'" class="chapters-page" key="chapters">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>章节审核</h2>
@@ -832,10 +819,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'orders'">
-            <div class="orders-page" key="orders">
+          <div v-else-if="activeMenu === 'orders'" class="orders-page" key="orders">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>订单管理</h2>
@@ -932,10 +916,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'comments'">
-            <div class="comments-page" key="comments">
+          <div v-else-if="activeMenu === 'comments'" class="comments-page" key="comments">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>评论管理</h2>
@@ -1066,10 +1047,7 @@
                 </div>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'aiConfig'">
-            <div class="ai-config-page" key="aiConfig">
+          <div v-else-if="activeMenu === 'aiConfig'" class="ai-config-page" key="aiConfig">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>AI服务配置</h2>
@@ -1132,10 +1110,7 @@
                 </el-alert>
               </div>
             </div>
-          </template>
-
-          <template v-else-if="activeMenu === 'feedbacks'">
-            <div class="feedbacks-page" key="feedbacks">
+          <div v-else-if="activeMenu === 'feedbacks'" class="feedbacks-page" key="feedbacks">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>反馈管理</h2>
@@ -1320,7 +1295,6 @@
                 <el-button type="primary" :loading="handleFeedbackLoading" @click="submitHandleFeedback">确认处理</el-button>
               </template>
             </el-dialog>
-          </template>
         </transition>
       </div>
     </main>
