@@ -46,8 +46,7 @@
 import { ref, reactive, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import request from '@/utils/request'
-import { API } from '@/utils/request'
+import { API, request } from '@/utils/request'
 
 const emit = defineEmits(['success'])
 

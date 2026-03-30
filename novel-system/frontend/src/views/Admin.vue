@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -1657,7 +1657,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor,
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
-  Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download
+  Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
+  Warning, ChatDotRound, Plus, View, Edit, Position
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request from '@/utils/request'
@@ -3059,6 +3060,7 @@ watch(activeMenu, (val) => {
   else if (val === 'chapters') loadPendingChapters()
   else if (val === 'aiConfig') loadAiConfigs()
   else if (val === 'comments') loadComments()
+  else if (val === 'feedbacks') loadFeedbacks()
 })
 
 let timeInterval = null

@@ -265,6 +265,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
 import { API, formatNumber, formatTime } from '@/utils/request'
 import AppHeader from '@/components/AppHeader.vue'

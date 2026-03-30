@@ -194,7 +194,12 @@ const API = {
     approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` }),
     getComments: { method: 'GET', path: '/admin/comments' },
     deleteComment: (id) => ({ method: 'DELETE', path: `/admin/comments/${id}` }),
-    batchDeleteComments: { method: 'DELETE', path: '/admin/comments' }
+    batchDeleteComments: { method: 'DELETE', path: '/admin/comments' },
+    feedbacks: { method: 'GET', path: '/admin/feedbacks' },
+    feedbackDetail: (id) => ({ method: 'GET', path: `/admin/feedbacks/${id}` }),
+    handleFeedback: (id) => ({ method: 'POST', path: `/admin/feedbacks/${id}/handle` }),
+    deleteFeedback: (id) => ({ method: 'DELETE', path: `/admin/feedbacks/${id}` }),
+    batchDeleteFeedbacks: { method: 'DELETE', path: '/admin/feedbacks' }
   },
   ai: {
     expand: { method: 'POST', path: '/ai/expand' },
@@ -212,6 +217,11 @@ const API = {
     my: { method: 'GET', path: '/monthly-tickets/my' },
     grant: { method: 'POST', path: '/monthly-tickets/grant' },
     rank: { method: 'GET', path: '/monthly-tickets/rank' }
+  },
+  feedback: {
+    create: { method: 'POST', path: '/feedbacks' },
+    myList: { method: 'GET', path: '/feedbacks/my' },
+    detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` })
   }
 }
 

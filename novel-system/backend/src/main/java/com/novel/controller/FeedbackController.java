@@ -31,7 +31,7 @@ public class FeedbackController {
         if (user == null) {
             throw new BizException("用户不存在");
         }
-        feedbackService.createFeedback(userId, user.getNickname(), dto);
+        feedbackService.createFeedback(userId, user.getUsername(), dto);
         return Result.success();
     }
 
@@ -41,7 +41,12 @@ public class FeedbackController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size) {
         Page<FeedbackVO> result = feedbackService.getUserFeedbacks(userId, page, size);
-        return Result.success(new PageResult<>(result.getTotal(), result.getRecords()));
+        return Result.success(PageResult.<FeedbackVO>builder()
+                .records(result.getRecords())
+                .total(result.getTotal())
+                .page(page)
+                .size(size)
+                .build());
     }
 
     @GetMapping("/{id}")

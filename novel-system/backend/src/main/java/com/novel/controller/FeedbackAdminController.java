@@ -36,7 +36,12 @@ public class FeedbackAdminController {
             @RequestParam(required = false) String keyword) {
         checkAdmin(role);
         Page<FeedbackVO> result = feedbackService.getAllFeedbacks(page, size, type, status, priority, keyword);
-        return Result.success(new PageResult<>(result.getTotal(), result.getRecords()));
+        return Result.success(PageResult.<FeedbackVO>builder()
+                .records(result.getRecords())
+                .total(result.getTotal())
+                .page(page)
+                .size(size)
+                .build());
     }
 
     @GetMapping("/{id}")
@@ -58,7 +63,7 @@ public class FeedbackAdminController {
         if (admin == null) {
             throw new BizException("管理员不存在");
         }
-        feedbackService.handleFeedback(id, dto, userId, admin.getNickname());
+        feedbackService.handleFeedback(id, dto, userId, admin.getUsername());
         return Result.success();
     }
 
