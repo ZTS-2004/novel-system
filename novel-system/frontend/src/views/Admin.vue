@@ -1,4 +1,4 @@
-﻿<template>
+﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -2255,13 +2255,14 @@ const handleCommentSelectionChange = (selection) => {
 }
 
 const handleDeleteComment = async (comment) => {
+  let rowIndex = -1
   try {
     await ElMessageBox.confirm(
       `确定要删除这条评论吗？\n\n评论ID：${comment.id}\n小说：${comment.novelTitle}\n用户：${comment.username}\n内容：${comment.content?.substring(0, 50)}${comment.content?.length > 50 ? '...' : ''}\n\n删除后无法恢复，且该评论的所有回复也会被一并删除！`,
       '删除确认',
       { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
     )
-    const rowIndex = comments.value.findIndex(c => c.id === comment.id)
+    rowIndex = comments.value.findIndex(c => c.id === comment.id)
     if (rowIndex !== -1) {
       comments.value[rowIndex].deleting = true
     }
@@ -2474,7 +2475,7 @@ const setAiDefault = async (row) => {
 
 const deleteAiConfig = async (row) => {
   try {
-    await await ElMessageBox.confirm('确定删除该配置吗？', '提示', { type: 'warning' })
+    await ElMessageBox.confirm('确定删除该配置吗？', '提示', { type: 'warning' })
     await request({ method: 'DELETE', url: API.ai.configDelete(row.id).path })
     ElMessage.success('删除成功')
     loadAiConfigs()
@@ -3310,7 +3311,7 @@ const loadHotNovels = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.admin.getHotNovels.path,
+      url: API.admin.hotNovels.path,
       params: { days: hotNovelTimeRange.value }
     })
     hotNovels.value = res.data || []
@@ -3397,7 +3398,7 @@ const loadPurchaseRanking = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.admin.getPurchaseRanking.path,
+      url: API.admin.purchaseRanking.path,
       params: { days: purchaseTimeRange.value }
     })
     purchaseRanking.value = res.data || []
