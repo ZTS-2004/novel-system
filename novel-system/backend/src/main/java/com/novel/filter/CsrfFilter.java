@@ -32,7 +32,8 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/authors/apply",
             "/authors/novels",
             "/authors/chapters",
-            "/upload"
+            "/upload",
+            "/comments"
     );
 
     @Override
