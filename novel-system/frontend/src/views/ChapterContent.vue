@@ -469,7 +469,14 @@ const loadChapterContent = async () => {
     loadChapters(res.data.novelId)
     loadReadingProgress()
   } catch (error) {
-    ElMessage.error(error.message || '加载章节内容失败')
+    if (error.code === 4007 || error.code === 4008) {
+      ElMessage.warning({ message: error.message || '请先购买小说', duration: 2000 })
+      setTimeout(() => {
+        router.push(`/novel/${route.params.novelId}`)
+      }, 1500)
+    } else {
+      ElMessage.error(error.message || '加载章节内容失败')
+    }
   }
 }
 

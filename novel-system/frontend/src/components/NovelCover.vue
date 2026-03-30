@@ -125,12 +125,12 @@ const handleClick = () => {
 .cover-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform var(--transition-slow);
 }
 
 .novel-cover:hover .cover-image {
-  transform: scale(1.08);
+  transform: scale(1.05);
 }
 
 .cover-placeholder {
