@@ -70,6 +70,9 @@ public class AdminServiceImpl implements AdminService {
     private CommentMapper commentMapper;
 
     @Autowired
+    private FeedbackMapper feedbackMapper;
+
+    @Autowired
     private FavoriteMapper favoriteMapper;
 
     @Autowired
@@ -481,6 +484,14 @@ public class AdminServiceImpl implements AdminService {
         pendingApplyWrapper.eq(AuthorApply::getStatus, 0);
         Long pendingAuthorAppliesCount = authorApplyMapper.selectCount(pendingApplyWrapper);
 
+        LambdaQueryWrapper<Comment> pendingCommentWrapper = new LambdaQueryWrapper<>();
+        pendingCommentWrapper.eq(Comment::getStatus, 0);
+        Long pendingCommentsCount = commentMapper.selectCount(pendingCommentWrapper);
+
+        LambdaQueryWrapper<Feedback> pendingFeedbackWrapper = new LambdaQueryWrapper<>();
+        pendingFeedbackWrapper.eq(Feedback::getStatus, 0);
+        Long pendingFeedbacksCount = feedbackMapper.selectCount(pendingFeedbackWrapper);
+
         List<Recharge> allRecharges = rechargeMapper.selectList(null);
         BigDecimal totalRecharge = allRecharges.stream()
                 .map(Recharge::getAmount)
@@ -517,6 +528,8 @@ public class AdminServiceImpl implements AdminService {
                 .pendingNovels(pendingNovels)
                 .pendingChaptersCount(pendingChaptersCount)
                 .pendingAuthorAppliesCount(pendingAuthorAppliesCount)
+                .pendingCommentsCount(pendingCommentsCount)
+                .pendingFeedbacksCount(pendingFeedbacksCount)
                 .totalRecharge(totalRecharge)
                 .totalPurchase(totalPurchase)
                 .platformIncome(platformIncome)
@@ -524,6 +537,48 @@ public class AdminServiceImpl implements AdminService {
                 .todayRecharge(todayRecharge)
                 .recentOrders(recentOrders)
                 .build();
+    }
+
+    @Override
+    public Integer getPendingNovelsCount() {
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_PENDING);
+        return Math.toIntExact(novelMapper.selectCount(wrapper));
+    }
+
+    @Override
+    public Integer getPendingChaptersCount() {
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
+        return Math.toIntExact(chapterMapper.selectCount(wrapper));
+    }
+
+    @Override
+    public Integer getPendingCommentsCount() {
+        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Comment::getStatus, 0);
+        return Math.toIntExact(commentMapper.selectCount(wrapper));
+    }
+
+    @Override
+    public Integer getPendingAuthorAppliesCount() {
+        LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorApply::getStatus, 0);
+        return Math.toIntExact(authorApplyMapper.selectCount(wrapper));
+    }
+
+    @Override
+    public Integer getPendingOrdersCount() {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getStatus, 0);
+        return Math.toIntExact(purchaseMapper.selectCount(wrapper));
+    }
+
+    @Override
+    public Integer getPendingFeedbacksCount() {
+        LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Feedback::getStatus, 0);
+        return Math.toIntExact(feedbackMapper.selectCount(wrapper));
     }
 
     @Override

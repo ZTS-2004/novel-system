@@ -32,22 +32,59 @@
           <transition name="fade">
             <span v-if="!sidebarCollapsed" class="nav-section-title">导航菜单</span>
           </transition>
-          <div
-            v-for="item in menuItems"
-            :key="item.key"
-            :class="['nav-item', { active: activeMenu === item.key }]"
-            @click="activeMenu = item.key; mobileMenuOpen = false"
-          >
-            <div class="nav-item-icon">
-              <el-icon><component :is="item.icon" /></el-icon>
+          <template v-for="item in menuItems" :key="item.key">
+            <div v-if="item.children" class="nav-item-group">
+              <div
+                :class="['nav-item', { active: activeMenu.startsWith(item.key) || activeMenu === item.key }]"
+                @click="toggleSubmenu(item.key)"
+              >
+                <div class="nav-item-icon">
+                  <el-icon><component :is="item.icon" /></el-icon>
+                </div>
+                <transition name="fade">
+                  <span v-if="!sidebarCollapsed" class="nav-item-text">{{ item.label }}</span>
+                </transition>
+                <transition name="fade">
+                  <el-icon v-if="!sidebarCollapsed" class="submenu-arrow" :class="{ expanded: expandedMenus.includes(item.key) }">
+                    <ArrowRight />
+                  </el-icon>
+                </transition>
+              </div>
+              <transition name="slide">
+                <div v-if="!sidebarCollapsed && expandedMenus.includes(item.key)" class="nav-submenu">
+                  <div
+                    v-for="child in item.children"
+                    :key="child.key"
+                    :class="['nav-item nav-item-child', { active: activeMenu === child.key }]"
+                    @click="activeMenu = child.key; mobileMenuOpen = false"
+                  >
+                    <div class="nav-item-icon">
+                      <el-icon><component :is="child.icon" /></el-icon>
+                    </div>
+                    <span class="nav-item-text">{{ child.label }}</span>
+                    <transition name="fade">
+                      <el-badge v-if="menuStore.unreadCount[getMenuKey(child.key)] > 0" :value="menuStore.unreadCount[getMenuKey(child.key)]" :max="99" class="nav-badge" />
+                    </transition>
+                  </div>
+                </div>
+              </transition>
             </div>
-            <transition name="fade">
-              <span v-if="!sidebarCollapsed" class="nav-item-text">{{ item.label }}</span>
-            </transition>
-            <transition name="fade">
-              <el-badge v-if="item.badge && !sidebarCollapsed" :value="item.badge" :max="99" class="nav-badge" />
-            </transition>
-          </div>
+            <div
+              v-else
+              :class="['nav-item', { active: activeMenu === item.key }]"
+              @click="activeMenu = item.key; mobileMenuOpen = false"
+            >
+              <div class="nav-item-icon">
+                <el-icon><component :is="item.icon" /></el-icon>
+              </div>
+              <transition name="fade">
+                <span v-if="!sidebarCollapsed" class="nav-item-text">{{ item.label }}</span>
+              </transition>
+              <transition name="fade">
+                <el-badge v-if="item.badge && !sidebarCollapsed" :value="item.badge" :max="99" class="nav-badge" />
+              </transition>
+            </div>
+          </template>
         </div>
       </nav>
 
@@ -149,8 +186,7 @@
       </header>
 
       <div class="content-wrapper">
-        <transition name="page-fade" mode="out-in">
-          <div v-if="activeMenu === 'dashboard'" class="dashboard-page" key="dashboard">
+          <div v-if="activeMenu === 'dashboard'" class="dashboard-page">
               <div class="welcome-banner glass-effect animate-fadeIn">
                 <div class="banner-content">
                   <div class="banner-badge">
@@ -376,13 +412,13 @@
                     </div>
                   </div>
                   <div class="action-grid">
-                    <div class="action-item" @click="activeMenu = 'novels'">
+                    <div class="action-item" @click="activeMenu = 'novelReview'">
                       <div class="action-icon novels">
                         <el-icon><Document /></el-icon>
                       </div>
                       <span>审核小说</span>
                     </div>
-                    <div class="action-item" @click="activeMenu = 'users'">
+                    <div class="action-item" @click="activeMenu = 'userInfo'">
                       <div class="action-icon users">
                         <el-icon><User /></el-icon>
                       </div>
@@ -461,7 +497,7 @@
                 </div>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'novels'" class="novels-page" key="novels">
+          <div v-else-if="activeMenu === 'novelReview'" class="novels-page" key="novelReview">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>小说管理</h2>
@@ -555,7 +591,7 @@
                 </div>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'users'" class="users-page" key="users">
+          <div v-else-if="activeMenu === 'userInfo'" class="users-page" key="userInfo">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>用户管理</h2>
@@ -738,7 +774,7 @@
                 </div>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'chapters'" class="chapters-page" key="chapters">
+          <div v-else-if="activeMenu === 'chapterReview'" class="chapters-page" key="chapterReview">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>章节审核</h2>
@@ -916,7 +952,7 @@
                 </div>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'comments'" class="comments-page" key="comments">
+          <div v-else-if="activeMenu === 'commentManage'" class="comments-page" key="commentManage">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
                   <h2>评论管理</h2>
@@ -1295,7 +1331,6 @@
                 <el-button type="primary" :loading="handleFeedbackLoading" @click="submitHandleFeedback">确认处理</el-button>
               </template>
             </el-dialog>
-        </transition>
       </div>
     </main>
 
@@ -1632,18 +1667,20 @@ import {
   User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor,
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
-  Warning, ChatDotRound, Plus, View, Edit, Position
+  Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
+import { useMenuStore } from '@/stores/menu'
 import AppLogo from '@/components/AppLogo.vue'
 import CoverUpload from '@/components/CoverUpload.vue'
 import { onAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
 const userStore = useUserStore()
+const menuStore = useMenuStore()
 
 const showSuccess = (msg) => ElMessage.success({ message: msg, duration: 5000, showClose: false })
 const showError = (msg) => ElMessage.error({ message: msg, duration: 0, showClose: true })
@@ -1651,12 +1688,25 @@ const showWarning = (msg) => ElMessage.warning({ message: msg, duration: 3000, s
 
 const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
+const expandedMenus = ref(['novelManage', 'userManage'])
 const activeMenu = ref('dashboard')
 const avatarLoading = ref(false)
 const avatarError = ref(false)
 const userAvatarLoading = reactive({})
 const userAvatarError = reactive({})
 let unsubscribe = null
+
+const getMenuKey = (key) => {
+  const keyMap = {
+    novelReview: 'novelAudit',
+    chapterReview: 'chapterAudit',
+    commentManage: 'commentManage',
+    authorApplies: 'authorApply',
+    orders: 'orderManage',
+    feedbacks: 'feedbackManage'
+  }
+  return keyMap[key] || key
+}
 
 const selectedNovels = ref([])
 
@@ -1674,21 +1724,43 @@ let incomeChart = null
 let hotNovelChart = null
 let purchaseRankChart = null
 
-const menuItems = [
+const menuItems = reactive([
   { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
-  { key: 'novels', label: '小说管理', icon: 'Notebook', badge: null },
-  { key: 'chapters', label: '章节审核', icon: 'Document', badge: null },
-  { key: 'users', label: '用户管理', icon: 'User', badge: null },
-  { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
-  { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
-  { key: 'comments', label: '评论管理', icon: 'ChatDotRound', badge: null },
-  { key: 'feedbacks', label: '反馈管理', icon: 'Warning', badge: null },
+  {
+    key: 'novelManage',
+    label: '小说管理',
+    icon: 'Notebook',
+    badge: null,
+    children: [
+      { key: 'novelReview', label: '小说审核', icon: 'DocumentChecked', badge: null },
+      { key: 'chapterReview', label: '章节审核', icon: 'Document', badge: null },
+      { key: 'commentManage', label: '评论管理', icon: 'ChatDotRound', badge: null }
+    ]
+  },
+  {
+    key: 'userManage',
+    label: '用户管理',
+    icon: 'User',
+    badge: null,
+    children: [
+      { key: 'userInfo', label: '用户信息', icon: 'UserFilled', badge: null },
+      { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
+      { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
+      { key: 'feedbacks', label: '反馈管理', icon: 'Warning', badge: null }
+    ]
+  },
   { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
-]
+])
 
 const currentPageTitle = computed(() => {
-  const item = menuItems.find(m => m.key === activeMenu.value)
-  return item?.label || '仪表盘'
+  for (const item of menuItems) {
+    if (item.children) {
+      const child = item.children.find(c => c.key === activeMenu.value)
+      if (child) return child.label
+    }
+    if (item.key === activeMenu.value) return item.label
+  }
+  return '仪表盘'
 })
 
 const currentDate = ref('')
@@ -1709,12 +1781,14 @@ const stats = ref({
   totalUsers: 0, authorCount: 0, todayNewUsers: 0,
   totalNovels: 0, onlineNovels: 0, pendingNovels: 0, 
   pendingChaptersCount: 0, pendingAuthorAppliesCount: 0,
+  pendingCommentsCount: 0, pendingFeedbacksCount: 0,
   totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
 })
 const animatedStats = ref({ 
   totalUsers: 0, authorCount: 0, todayNewUsers: 0,
   totalNovels: 0, onlineNovels: 0, pendingNovels: 0, 
   pendingChaptersCount: 0, pendingAuthorAppliesCount: 0,
+  pendingCommentsCount: 0, pendingFeedbacksCount: 0,
   totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
 })
 const recentOrders = ref([])
@@ -1824,7 +1898,7 @@ const loadFeedbacks = async (reset = false) => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.adminFeedback.list.path,
+      url: API.admin.feedbacks.path,
       params: {
         page: feedbackFilter.value.page,
         size: 20,
@@ -1923,11 +1997,11 @@ const handleBatchDeleteFeedbacks = async () => {
 const jumpToTarget = (feedback) => {
   showFeedbackDetail.value = false
   if (feedback.type === 'NOVEL') {
-    activeMenu.value = 'novels'
+    activeMenu.value = 'novelReview'
   } else if (feedback.type === 'CHAPTER') {
-    activeMenu.value = 'chapters'
+    activeMenu.value = 'chapterReview'
   } else if (feedback.type === 'COMMENT') {
-    activeMenu.value = 'comments'
+    activeMenu.value = 'commentManage'
   } else if (feedback.type === 'ORDER') {
     activeMenu.value = 'orders'
   }
@@ -1962,6 +2036,8 @@ const loadStats = async () => {
       pendingNovels: res.data.pendingNovels || 0,
       pendingChaptersCount: res.data.pendingChaptersCount || 0,
       pendingAuthorAppliesCount: res.data.pendingAuthorAppliesCount || 0,
+      pendingCommentsCount: res.data.pendingCommentsCount || 0,
+      pendingFeedbacksCount: res.data.pendingFeedbacksCount || 0,
       totalRecharge: res.data.totalRecharge || 0,
       totalPurchase: res.data.totalPurchase || 0,
       platformIncome: res.data.platformIncome || 0,
@@ -1983,14 +2059,11 @@ const loadStats = async () => {
     animateValue(animatedStats, 'todayRecharge', res.data.todayRecharge || 0)
     recentOrders.value = res.data.recentOrders || []
 
-    const pendingNovelsItem = menuItems.find(m => m.key === 'novels')
-    if (pendingNovelsItem) pendingNovelsItem.badge = res.data.pendingNovels || null
-
-    const chaptersItem = menuItems.find(m => m.key === 'chapters')
-    if (chaptersItem) chaptersItem.badge = res.data.pendingChaptersCount || null
-
-    const authorAppliesItem = menuItems.find(m => m.key === 'authorApplies')
-    if (authorAppliesItem) authorAppliesItem.badge = res.data.pendingAuthorAppliesCount || null
+    menuStore.unreadCount.novelAudit = res.data.pendingNovels || 0
+    menuStore.unreadCount.chapterAudit = res.data.pendingChaptersCount || 0
+    menuStore.unreadCount.commentManage = res.data.pendingCommentsCount || 0
+    menuStore.unreadCount.authorApply = res.data.pendingAuthorAppliesCount || 0
+    menuStore.unreadCount.feedbackManage = res.data.pendingFeedbacksCount || 0
   } catch (error) {
     console.error('加载统计失败', error)
   }
@@ -1998,14 +2071,13 @@ const loadStats = async () => {
 
 const loadPendingCounts = async () => {
   try {
-    const [chaptersRes, appliesRes] = await Promise.all([
-      request({ method: 'GET', url: API.admin.pendingChapters.path, params: { size: 1 } }),
-      request({ method: 'GET', url: API.admin.authorApplies.path, params: { status: 0, size: 1 } })
-    ])
-    const chaptersItem = menuItems.find(m => m.key === 'chapters')
-    if (chaptersItem) chaptersItem.badge = chaptersRes.data.total || null
-    const appliesItem = menuItems.find(m => m.key === 'authorApplies')
-    if (appliesItem) appliesItem.badge = appliesRes.data.total || null
+    const res = await request({
+      method: 'GET',
+      url: '/admin/menu/unread-count'
+    })
+    if (res.code === 200) {
+      menuStore.unreadCount = res.data
+    }
   } catch (error) {
     console.error('加载待审核数量失败', error)
   }
@@ -2473,6 +2545,7 @@ const reviewNovel = async (novel, status) => {
     }
     loadNovels()
     loadStats()
+    loadPendingCounts()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
@@ -2498,6 +2571,7 @@ const handleDeleteNovel = async (novel) => {
     ElMessage.success('删除成功')
     loadNovels()
     loadStats()
+    loadPendingCounts()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
@@ -2566,6 +2640,8 @@ const submitNovelReject = async () => {
     ElMessage.error('已拒绝该小说')
     showNovelDetailDialog.value = false
     loadNovels()
+    loadStats()
+    loadPendingCounts()
   } catch (error) {
     ElMessage.error(error.message || '操作失败')
   } finally {
@@ -2582,6 +2658,7 @@ const offlineNovel = async (novel) => {
     })
     ElMessage.success('下架成功')
     loadNovels()
+    loadStats()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
@@ -2596,6 +2673,7 @@ const onlineNovel = async (novel) => {
     })
     ElMessage.success('上架成功')
     loadNovels()
+    loadStats()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
@@ -2760,6 +2838,7 @@ const handleBatchDeleteChapters = async () => {
     selectedChapters.value = []
     loadPendingChapters()
     loadStats()
+    loadPendingCounts()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
@@ -2782,6 +2861,8 @@ const reviewChapterPass = async (chapter) => {
     ElMessage.success('审核通过')
     showChapterDetailDialog.value = false
     loadPendingChapters()
+    loadStats()
+    loadPendingCounts()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
@@ -2805,6 +2886,8 @@ const submitRejectChapter = async () => {
     ElMessage.error('已拒绝该章节')
     showChapterDetailDialog.value = false
     loadPendingChapters()
+    loadStats()
+    loadPendingCounts()
   } catch (error) {
     ElMessage.error(error.message || '操作失败')
   } finally {
@@ -2938,6 +3021,15 @@ const formatTime = (time) => {
   return new Date(time).toLocaleString('zh-CN')
 }
 
+const toggleSubmenu = (key) => {
+  const idx = expandedMenus.value.indexOf(key)
+  if (idx >= 0) {
+    expandedMenus.value.splice(idx, 1)
+  } else {
+    expandedMenus.value.push(key)
+  }
+}
+
 const handleLogout = () => {
   userStore.logout()
   ElMessage.success('已退出')
@@ -3007,9 +3099,9 @@ const handleNotificationClick = async (item) => {
   if (relatedType === 'AUTHOR_APPLY' || item.type === 'AUTHOR_APPLY' || item.type === 'AUTHOR_APPLICATION') {
     activeMenu.value = 'authorApplies'
   } else if (relatedType === 'NOVEL' || item.type === 'NOVEL' || item.type === 'NOVEL_REVIEW') {
-    activeMenu.value = 'novels'
+    activeMenu.value = 'novelReview'
   } else if (relatedType === 'CHAPTER' || item.type === 'CHAPTER' || item.type === 'CHAPTER_REVIEW' || item.type === 'REVIEW') {
-    activeMenu.value = 'chapters'
+    activeMenu.value = 'chapterReview'
   } else if (item.type === 'SYSTEM' || item.type === 'INCOME' || item.type === 'COMMENT') {
   }
 }
@@ -3028,13 +3120,13 @@ const getCoverUrl = (cover) => {
 const handleImageError = (e) => { e.target.src = '/default-cover.svg' }
 
 watch(activeMenu, (val) => {
-  if (val === 'novels') loadNovels()
-  else if (val === 'users') loadUsers()
+  if (val === 'novelReview') loadNovels()
+  else if (val === 'userInfo') loadUsers()
   else if (val === 'orders') loadOrders()
   else if (val === 'authorApplies') loadAuthorApplies()
-  else if (val === 'chapters') loadPendingChapters()
+  else if (val === 'chapterReview') loadPendingChapters()
   else if (val === 'aiConfig') loadAiConfigs()
-  else if (val === 'comments') loadComments()
+  else if (val === 'commentManage') loadComments()
   else if (val === 'feedbacks') loadFeedbacks()
 })
 
@@ -3285,7 +3377,7 @@ const loadHotNovels = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.admin.hotNovels.path,
+      url: API.admin.getHotNovels.path,
       params: { days: hotNovelTimeRange.value }
     })
     hotNovels.value = res.data || []
@@ -3372,7 +3464,7 @@ const loadPurchaseRanking = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.admin.purchaseRanking.path,
+      url: API.admin.getPurchaseRanking.path,
       params: { days: purchaseTimeRange.value }
     })
     purchaseRanking.value = res.data || []
@@ -3709,6 +3801,35 @@ onUnmounted(() => {
 
 .nav-badge :deep(.el-badge__content) {
   background: var(--danger-color);
+}
+
+.nav-item-group {
+  margin-bottom: 4px;
+}
+
+.nav-submenu {
+  margin-left: 20px;
+  border-left: 1px dashed var(--border-color);
+  padding-left: 8px;
+}
+
+.nav-item-child {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.nav-item-child .nav-item-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.submenu-arrow {
+  transition: transform var(--transition-fast);
+  font-size: 12px;
+}
+
+.submenu-arrow.expanded {
+  transform: rotate(90deg);
 }
 
 .sidebar-footer {
@@ -4946,6 +5067,20 @@ onUnmounted(() => {
 
 .fade-enter-from, .fade-leave-to {
   opacity: 0;
+}
+
+.slide-enter-active, .slide-leave-active {
+  transition: all var(--transition-fast);
+  overflow: hidden;
+}
+
+.slide-enter-from, .slide-leave-to {
+  opacity: 0;
+  max-height: 0;
+}
+
+.slide-enter-to, .slide-leave-from {
+  max-height: 500px;
 }
 
 .page-fade-enter-active, .page-fade-leave-active {

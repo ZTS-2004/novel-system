@@ -21,6 +21,12 @@ import java.util.List;
 public interface AdminService {
     LoginVO adminLogin(LoginDTO dto);
     PageResult<NovelVO> getPendingNovels(Integer page, Integer size);
+    Integer getPendingNovelsCount();
+    Integer getPendingChaptersCount();
+    Integer getPendingCommentsCount();
+    Integer getPendingAuthorAppliesCount();
+    Integer getPendingOrdersCount();
+    Integer getPendingFeedbacksCount();
     void reviewNovel(Long id, ReviewDTO dto);
     PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status);
     void reviewChapter(Long id, ReviewDTO dto);

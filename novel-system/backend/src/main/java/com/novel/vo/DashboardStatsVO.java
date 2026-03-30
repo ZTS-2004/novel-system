@@ -17,6 +17,8 @@ public class DashboardStatsVO {
     private Long pendingNovels;
     private Long pendingChaptersCount;
     private Long pendingAuthorAppliesCount;
+    private Long pendingCommentsCount;
+    private Long pendingFeedbacksCount;
     private BigDecimal totalRecharge;
     private BigDecimal totalPurchase;
     private BigDecimal platformIncome;

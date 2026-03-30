@@ -28,6 +28,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,6 +51,49 @@ public class AdminController {
     public Result<DashboardStatsVO> getDashboardStats(@RequestAttribute("role") String role) {
         checkAdmin(role);
         return Result.success(adminService.getDashboardStats());
+    }
+
+    @GetMapping("/menu/unread-count")
+    public Result<Map<String, Integer>> getMenuUnreadCount(@RequestAttribute("role") String role) {
+        checkAdmin(role);
+        Map<String, Integer> unreadMap = new HashMap<>();
+        try {
+            unreadMap.put("novelAudit", adminService.getPendingNovelsCount());
+        } catch (Exception e) {
+            System.err.println("getPendingNovelsCount error: " + e.getMessage());
+            unreadMap.put("novelAudit", 0);
+        }
+        try {
+            unreadMap.put("chapterAudit", adminService.getPendingChaptersCount());
+        } catch (Exception e) {
+            System.err.println("getPendingChaptersCount error: " + e.getMessage());
+            unreadMap.put("chapterAudit", 0);
+        }
+        try {
+            unreadMap.put("commentManage", adminService.getPendingCommentsCount());
+        } catch (Exception e) {
+            System.err.println("getPendingCommentsCount error: " + e.getMessage());
+            unreadMap.put("commentManage", 0);
+        }
+        try {
+            unreadMap.put("authorApply", adminService.getPendingAuthorAppliesCount());
+        } catch (Exception e) {
+            System.err.println("getPendingAuthorAppliesCount error: " + e.getMessage());
+            unreadMap.put("authorApply", 0);
+        }
+        try {
+            unreadMap.put("orderManage", adminService.getPendingOrdersCount());
+        } catch (Exception e) {
+            System.err.println("getPendingOrdersCount error: " + e.getMessage());
+            unreadMap.put("orderManage", 0);
+        }
+        try {
+            unreadMap.put("feedbackManage", adminService.getPendingFeedbacksCount());
+        } catch (Exception e) {
+            System.err.println("getPendingFeedbacksCount error: " + e.getMessage());
+            unreadMap.put("feedbackManage", 0);
+        }
+        return Result.success(unreadMap);
     }
 
     @GetMapping("/reviews/novels")
