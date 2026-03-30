@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="admin-layout">
     <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
@@ -934,6 +934,140 @@
             </div>
           </template>
 
+          <template v-else-if="activeMenu === 'comments'">
+            <div class="comments-page" key="comments">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>评论管理</h2>
+                  <p>管理平台所有小说评论，支持搜索、删除等操作</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-button v-if="selectedComments.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteComments" :loading="batchDeleteLoading">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedComments.length }})
+                  </el-button>
+                  <el-input v-model="commentFilter.keyword" placeholder="搜索评论ID/小说名/用户名/内容" clearable @keyup.enter="loadComments(true)" @clear="loadComments(true)" class="filter-input" :prefix-icon="Search">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                </div>
+                <div class="filter-right">
+                  <el-select v-model="commentFilter.sortOrder" placeholder="排序" clearable @change="loadComments(true)" class="filter-select">
+                    <el-option label="按时间升序" value="asc" />
+                    <el-option label="按时间降序" value="desc" />
+                  </el-select>
+                  <el-select v-model="commentFilter.pageSize" placeholder="每页条数" @change="loadComments(true)" class="filter-select">
+                    <el-option label="10条/页" :value="10" />
+                    <el-option label="20条/页" :value="20" />
+                    <el-option label="50条/页" :value="50" />
+                  </el-select>
+                  <el-button type="primary" class="search-btn" @click="loadComments(true)" :loading="commentsLoading">
+                    <el-icon><Search /></el-icon>
+                    搜索
+                  </el-button>
+                </div>
+              </div>
+
+              <div class="search-history-section" v-if="commentSearchHistory.length > 0">
+                <div class="search-history-label">
+                  <el-icon><Clock /></el-icon>
+                  搜索历史
+                </div>
+                <el-tag
+                  v-for="(item, index) in commentSearchHistory"
+                  :key="index"
+                  closable
+                  size="small"
+                  class="search-history-tag"
+                  @click="applyCommentSearchHistory(item)"
+                  @close="removeCommentSearchHistory(index)"
+                >
+                  {{ item }}
+                </el-tag>
+                <el-button text type="info" size="small" @click="clearCommentSearchHistory" v-if="commentSearchHistory.length > 1">
+                  清除历史
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="comments" style="width: 100%" v-loading="commentsLoading" class="modern-table" @selection-change="handleCommentSelectionChange" row-key="id">
+                  <el-table-column type="selection" width="55" />
+                  <el-table-column prop="id" label="评论ID" width="100" sortable />
+                  <el-table-column prop="novelTitle" label="关联小说" min-width="180" show-overflow-tooltip>
+                    <template #default="{ row }">
+                      <div class="novel-cell">
+                        <span class="novel-title" :title="row.novelTitle">{{ row.novelTitle || '-' }}</span>
+                        <span class="novel-id">(ID: {{ row.novelId }})</span>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="username" label="用户" width="120">
+                    <template #default="{ row }">
+                      <div class="user-cell">
+                        <el-avatar :size="28" class="user-avatar-mini" :src="row.avatar">
+                          {{ row.username?.charAt(0)?.toUpperCase() }}
+                        </el-avatar>
+                        <span class="username-text">{{ row.username || '-' }}</span>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="content" label="评论内容" min-width="250" show-overflow-tooltip>
+                    <template #default="{ row }">
+                      <div class="content-cell">
+                        <span v-if="row.isReply" class="reply-badge">回复</span>
+                        <span class="content-text" :title="row.content">{{ row.content }}</span>
+                        <span v-if="row.parentContent" class="parent-content">// {{ row.parentContent }}</span>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="likeCount" label="点赞数" width="90" sortable>
+                    <template #default="{ row }">
+                      <span class="like-count">
+                        <el-icon><Star /></el-icon>
+                        {{ row.likeCount || 0 }}
+                      </span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createTime" label="评论时间" width="160" sortable>
+                    <template #default="{ row }">
+                      {{ formatTime(row.createTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="120" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="danger" size="small" @click="handleDeleteComment(row)" :loading="row.deleting">
+                        <el-icon><Delete /></el-icon>
+                        删除
+                      </el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="commentsTotal > 0"
+                    :current-page="commentFilter.page"
+                    :page-size="commentFilter.pageSize"
+                    :page-sizes="[10, 20, 50]"
+                    :total="commentsTotal"
+                    @current-change="handleCommentPageChange"
+                    @size-change="handleCommentSizeChange"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    background
+                  />
+                </div>
+                <div v-if="comments.length === 0 && !commentsLoading" class="empty-state">
+                  <el-empty description="暂无评论数据">
+                    <el-button type="primary" @click="loadComments">刷新</el-button>
+                  </el-empty>
+                </div>
+              </div>
+            </div>
+          </template>
+
           <template v-else-if="activeMenu === 'aiConfig'">
             <div class="ai-config-page" key="aiConfig">
               <div class="page-header animate-fadeIn">
@@ -1384,6 +1518,7 @@ const menuItems = [
   { key: 'users', label: '用户管理', icon: 'User', badge: null },
   { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
   { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
+  { key: 'comments', label: '评论管理', icon: 'ChatDotRound', badge: null },
   { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
 ]
 
@@ -1442,6 +1577,14 @@ const selectedOrders = ref([])
 const ordersTotal = ref(0)
 const ordersLoading = ref(false)
 const orderFilter = ref({ page: 1, keyword: '', status: null })
+
+const comments = ref([])
+const selectedComments = ref([])
+const commentsTotal = ref(0)
+const commentsLoading = ref(false)
+const batchDeleteLoading = ref(false)
+const commentFilter = ref({ page: 1, keyword: '', sortOrder: 'desc', pageSize: 10 })
+const commentSearchHistory = ref([])
 const showRefundDialogModal = ref(false)
 const currentRefundOrder = ref(null)
 const refundReason = ref('')
@@ -1737,6 +1880,155 @@ const showRefundDialog = (order) => {
   currentRefundOrder.value = order
   refundReason.value = ''
   showRefundDialogModal.value = true
+}
+
+const loadComments = async (resetPage = false) => {
+  if (resetPage) {
+    if (commentFilter.value.keyword && !commentSearchHistory.value.includes(commentFilter.value.keyword)) {
+      commentSearchHistory.value.unshift(commentFilter.value.keyword)
+      if (commentSearchHistory.value.length > 10) {
+        commentSearchHistory.value.pop()
+      }
+      try {
+        localStorage.setItem('commentSearchHistory', JSON.stringify(commentSearchHistory.value))
+      } catch (e) {
+        console.error('保存搜索历史失败', e)
+      }
+    }
+    commentFilter.value.page = 1
+  }
+  commentsLoading.value = true
+  try {
+    const params = {
+      page: commentFilter.value.page,
+      size: commentFilter.value.pageSize,
+      sort: 'createTime',
+      order: commentFilter.value.sortOrder || 'desc'
+    }
+    if (commentFilter.value.keyword) {
+      params.keyword = commentFilter.value.keyword
+    }
+    const res = await request({
+      method: 'GET',
+      url: API.admin.getComments.path,
+      params
+    })
+    comments.value = (res.data.records || res.data.list || []).map(c => ({ ...c, deleting: false }))
+    commentsTotal.value = res.data.total || res.data.list?.length || 0
+  } catch (error) {
+    console.error('加载评论失败', error)
+    ElMessage.error(error.message || '加载评论失败')
+  } finally {
+    commentsLoading.value = false
+  }
+}
+
+const handleCommentSelectionChange = (selection) => {
+  selectedComments.value = selection
+}
+
+const handleDeleteComment = async (comment) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除这条评论吗？\n\n评论ID：${comment.id}\n小说：${comment.novelTitle}\n用户：${comment.username}\n内容：${comment.content?.substring(0, 50)}${comment.content?.length > 50 ? '...' : ''}\n\n删除后无法恢复，且该评论的所有回复也会被一并删除！`,
+      '删除确认',
+      { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
+    )
+    const rowIndex = comments.value.findIndex(c => c.id === comment.id)
+    if (rowIndex !== -1) {
+      comments.value[rowIndex].deleting = true
+    }
+    await request({
+      method: 'DELETE',
+      url: API.admin.deleteComment(comment.id).path
+    })
+    ElMessage.success('删除成功')
+    selectedComments.value = selectedComments.value.filter(c => c.id !== comment.id)
+    loadComments()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '删除失败')
+    }
+    if (rowIndex !== -1) {
+      comments.value[rowIndex].deleting = false
+    }
+  }
+}
+
+const handleBatchDeleteComments = async () => {
+  if (selectedComments.value.length === 0) {
+    ElMessage.warning('请先选择要删除的评论')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除选中的 ${selectedComments.value.length} 条评论吗？\n\n删除后无法恢复，且这些评论的所有回复也会被一并删除！`,
+      '批量删除确认',
+      { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
+    )
+    batchDeleteLoading.value = true
+    const ids = selectedComments.value.map(c => c.id)
+    await request({
+      method: 'DELETE',
+      url: API.admin.batchDeleteComments.path,
+      data: ids
+    })
+    ElMessage.success(`成功删除 ${ids.length} 条评论`)
+    selectedComments.value = []
+    loadComments()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '批量删除失败')
+    }
+  } finally {
+    batchDeleteLoading.value = false
+  }
+}
+
+const handleCommentPageChange = (page) => {
+  commentFilter.value.page = page
+  loadComments()
+}
+
+const handleCommentSizeChange = (size) => {
+  commentFilter.value.pageSize = size
+  commentFilter.value.page = 1
+  loadComments()
+}
+
+const applyCommentSearchHistory = (keyword) => {
+  commentFilter.value.keyword = keyword
+  loadComments(true)
+}
+
+const removeCommentSearchHistory = (index) => {
+  commentSearchHistory.value.splice(index, 1)
+  try {
+    localStorage.setItem('commentSearchHistory', JSON.stringify(commentSearchHistory.value))
+  } catch (e) {
+    console.error('保存搜索历史失败', e)
+  }
+}
+
+const clearCommentSearchHistory = () => {
+  commentSearchHistory.value = []
+  try {
+    localStorage.removeItem('commentSearchHistory')
+  } catch (e) {
+    console.error('清除搜索历史失败', e)
+  }
+}
+
+const initCommentSearchHistory = () => {
+  try {
+    const saved = localStorage.getItem('commentSearchHistory')
+    if (saved) {
+      commentSearchHistory.value = JSON.parse(saved)
+    }
+  } catch (e) {
+    console.error('加载搜索历史失败', e)
+    commentSearchHistory.value = []
+  }
 }
 
 const submitRefund = async () => {
@@ -2440,6 +2732,7 @@ watch(activeMenu, (val) => {
   else if (val === 'authorApplies') loadAuthorApplies()
   else if (val === 'chapters') loadPendingChapters()
   else if (val === 'aiConfig') loadAiConfigs()
+  else if (val === 'comments') loadComments()
 })
 
 let timeInterval = null
@@ -2924,6 +3217,7 @@ onMounted(() => {
   loadPendingCounts()
   loadUnreadCount()
   updateDateTime()
+  initCommentSearchHistory()
   timeInterval = setInterval(updateDateTime, 1000)
   
   unsubscribe = onAvatarUpdate((data) => {
@@ -4891,6 +5185,128 @@ onUnmounted(() => {
 
 .status-indicator {
   min-width: 42px;
+  text-align: center;
+}
+
+.comments-page {
+  padding: 0;
+}
+
+.filter-right {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.novel-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.novel-cell .novel-title {
+  font-weight: var(--font-weight-medium);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.novel-cell .novel-id {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.user-avatar-mini {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-cell .username-text {
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.content-cell .reply-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  background: var(--info-bg);
+  color: var(--info-color);
+  border-radius: 2px;
+  width: fit-content;
+}
+
+.content-cell .content-text {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content-cell .parent-content {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.like-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--warning-color);
+}
+
+.search-history-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+}
+
+.search-history-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.search-history-tag {
+  cursor: pointer;
+}
+
+.batch-delete-btn {
+  gap: 6px;
+}
+
+.empty-state {
+  padding: 40px 0;
   text-align: center;
 }
 </style>

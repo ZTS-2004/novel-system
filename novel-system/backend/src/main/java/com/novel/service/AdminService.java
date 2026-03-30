@@ -15,6 +15,7 @@ import com.novel.vo.ChapterVO;
 import com.novel.vo.UserVO;
 import com.novel.vo.RechargeVO;
 import com.novel.vo.PurchaseVO;
+import com.novel.vo.AdminCommentVO;
 import java.util.List;
 
 public interface AdminService {
@@ -55,4 +56,8 @@ public interface AdminService {
     void batchDeleteOrders(List<Long> ids);
     List<NovelRankVO> getHotNovels(Integer days);
     List<NovelPurchaseRankVO> getPurchaseRanking(Integer days);
+
+    PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order);
+    void deleteComment(Long id);
+    void batchDeleteComments(List<Long> ids);
 }

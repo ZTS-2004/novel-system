@@ -27,6 +27,7 @@ import com.novel.vo.NovelVO;
 import com.novel.vo.PurchaseVO;
 import com.novel.vo.RechargeVO;
 import com.novel.vo.UserVO;
+import com.novel.vo.AdminCommentVO;
 import com.novel.utils.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -1137,5 +1138,130 @@ public class AdminServiceImpl implements AdminService {
                 .sorted((a, b) -> Long.compare(b.getPurchaseCount(), a.getPurchaseCount()))
                 .limit(10)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order) {
+        page = page == null || page < 1 ? 1 : page;
+        size = size == null || size < 1 ? 10 : size;
+        sort = sort == null || sort.isEmpty() ? "createTime" : sort;
+        order = order == null || order.isEmpty() ? "desc" : order;
+
+        Page<Comment> commentPage = new Page<>(page, size);
+        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String likeKeyword = "%" + keyword.trim() + "%";
+            wrapper.and(w -> w
+                    .like(Comment::getId, keyword.trim())
+                    .or()
+                    .like(Comment::getContent, likeKeyword)
+            );
+        }
+
+        if ("asc".equalsIgnoreCase(order)) {
+            wrapper.orderBy(true, true, Comment::getCreateTime);
+        } else {
+            wrapper.orderBy(true, false, Comment::getCreateTime);
+        }
+
+        Page<Comment> resultPage = commentMapper.selectPage(commentPage, wrapper);
+        List<AdminCommentVO> voList = new ArrayList<>();
+
+        for (Comment comment : resultPage.getRecords()) {
+            Novel novel = novelMapper.selectById(comment.getNovelId());
+            User user = userMapper.selectById(comment.getUserId());
+
+            String novelTitle = novel != null ? novel.getTitle() : "";
+            String username = user != null ? (user.getPenName() != null ? user.getPenName() : user.getUsername()) : "";
+            String avatar = user != null ? user.getAvatar() : "";
+
+            AdminCommentVO vo = AdminCommentVO.builder()
+                    .id(comment.getId())
+                    .novelId(comment.getNovelId())
+                    .novelTitle(novelTitle)
+                    .userId(comment.getUserId())
+                    .username(username)
+                    .avatar(avatar)
+                    .parentId(comment.getParentId())
+                    .content(comment.getContent())
+                    .likeCount(comment.getLikeCount())
+                    .status(comment.getStatus())
+                    .createTime(comment.getCreateTime())
+                    .updateTime(comment.getUpdateTime())
+                    .isReply(comment.getParentId() != null && comment.getParentId() > 0)
+                    .build();
+
+            if (comment.getParentId() != null && comment.getParentId() > 0) {
+                Comment parentComment = commentMapper.selectById(comment.getParentId());
+                if (parentComment != null) {
+                    vo.setParentContent(parentComment.getContent());
+                }
+            }
+
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                boolean matches = false;
+                if (novelTitle.toLowerCase().contains(keyword.toLowerCase())) {
+                    matches = true;
+                } else if (username.toLowerCase().contains(keyword.toLowerCase())) {
+                    matches = true;
+                }
+                if (!matches) {
+                    continue;
+                }
+            }
+
+            voList.add(vo);
+        }
+
+        PageResult<AdminCommentVO> pageResult = new PageResult<>();
+        pageResult.setRecords(voList);
+        pageResult.setTotal(resultPage.getTotal());
+        pageResult.setPage(page);
+        pageResult.setSize(size);
+        return pageResult;
+    }
+
+    @Override
+    @Transactional
+    public void deleteComment(Long id) {
+        if (id == null) {
+            throw new BizException(400, "评论ID不能为空");
+        }
+
+        Comment comment = commentMapper.selectById(id);
+        if (comment == null) {
+            throw new BizException(404, "评论不存在");
+        }
+
+        LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
+        replyWrapper.eq(Comment::getParentId, id);
+        List<Comment> replies = commentMapper.selectList(replyWrapper);
+        for (Comment reply : replies) {
+            commentMapper.deleteById(reply.getId());
+        }
+
+        commentMapper.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public void batchDeleteComments(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BizException(400, "评论ID列表不能为空");
+        }
+
+        for (Long id : ids) {
+            Comment comment = commentMapper.selectById(id);
+            if (comment != null) {
+                LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
+                replyWrapper.eq(Comment::getParentId, id);
+                List<Comment> replies = commentMapper.selectList(replyWrapper);
+                for (Comment reply : replies) {
+                    commentMapper.deleteById(reply.getId());
+                }
+                commentMapper.deleteById(id);
+            }
+        }
     }
 }

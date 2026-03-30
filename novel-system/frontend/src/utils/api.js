@@ -90,7 +90,10 @@ const API = {
     approveWithdrawal: (id) => ({ method: 'PATCH', path: `/admin/withdrawals/${id}` }),
     notifications: { method: 'GET', path: '/admin/notifications' },
     deleteNotifications: (ids) => ({ method: 'DELETE', path: '/admin/notifications', data: { ids } }),
-    markNotificationRead: (id) => ({ method: 'PATCH', path: `/admin/notifications/${id}/read` })
+    markNotificationRead: (id) => ({ method: 'PATCH', path: `/admin/notifications/${id}/read` }),
+    getComments: { method: 'GET', path: '/admin/comments' },
+    deleteComment: (id) => ({ method: 'DELETE', path: `/admin/comments/${id}` }),
+    batchDeleteComments: { method: 'DELETE', path: '/admin/comments' }
   },
   reader: {
     search: { method: 'GET', path: '/search' },

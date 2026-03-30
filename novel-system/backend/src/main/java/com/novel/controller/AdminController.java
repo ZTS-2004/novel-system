@@ -22,6 +22,7 @@ import com.novel.vo.NovelVO;
 import com.novel.vo.PurchaseVO;
 import com.novel.vo.RechargeVO;
 import com.novel.vo.UserVO;
+import com.novel.vo.AdminCommentVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -190,6 +191,36 @@ public class AdminController {
             @RequestParam(defaultValue = "7") Integer days) {
         checkAdmin(role);
         return Result.success(adminService.getPurchaseRanking(days));
+    }
+
+    @GetMapping("/comments")
+    public Result<PageResult<AdminCommentVO>> getCommentList(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "createTime") String sort,
+            @RequestParam(required = false, defaultValue = "desc") String order) {
+        checkAdmin(role);
+        return Result.success(adminService.getCommentList(page, size, keyword, sort, order));
+    }
+
+    @DeleteMapping("/comments/{id}")
+    public Result<Void> deleteComment(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.deleteComment(id);
+        return Result.noContent();
+    }
+
+    @DeleteMapping("/comments")
+    public Result<Void> batchDeleteComments(
+            @RequestAttribute("role") String role,
+            @RequestBody List<Long> ids) {
+        checkAdmin(role);
+        adminService.batchDeleteComments(ids);
+        return Result.noContent();
     }
 
     @GetMapping("/novels")
