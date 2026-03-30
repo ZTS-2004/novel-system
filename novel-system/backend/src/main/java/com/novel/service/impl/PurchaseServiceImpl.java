@@ -1,6 +1,7 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.enums.StatusEnum;
 import com.novel.dto.PurchaseDTO;
@@ -68,8 +69,15 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new BizException(4001, "余额不足");
         }
 
-        user.setBalance(user.getBalance().subtract(novel.getPrice()));
-        userMapper.updateById(user);
+        BigDecimal newBalance = user.getBalance().subtract(novel.getPrice());
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, userId)
+                .eq(User::getBalance, user.getBalance())
+                .set(User::getBalance, newBalance);
+        int updated = userMapper.update(null, updateWrapper);
+        if (updated == 0) {
+            throw new BizException(500, "余额更新失败，请重试");
+        }
 
         Purchase purchase = new Purchase();
         purchase.setUserId(userId);

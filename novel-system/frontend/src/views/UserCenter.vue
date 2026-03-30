@@ -14,7 +14,7 @@
             <el-icon><Edit /></el-icon>
             作者中心
           </el-button>
-          <el-button v-if="userStore.isAdmin" text class="nav-btn" @click="$router.push('/admin/dashboard')">
+          <el-button v-if="userStore.isAdmin" text class="nav-btn" @click="goToAdmin">
             <el-icon><Setting /></el-icon>
             管理后台
           </el-button>
@@ -1013,6 +1013,15 @@ const handleLogout = () => {
   userStore.logout()
   ElMessage.success('已退出')
   router.push('/login')
+}
+
+const goToAdmin = () => {
+  console.log('点击管理后台按钮', { isAdmin: userStore.isAdmin, user: userStore.user })
+  if (!userStore.isAdmin) {
+    ElMessage.warning('您没有管理员权限')
+    return
+  }
+  router.push('/admin/dashboard')
 }
 
 const beforeAvatarUpload = (file) => {

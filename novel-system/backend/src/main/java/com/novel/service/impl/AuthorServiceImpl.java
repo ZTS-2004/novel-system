@@ -95,6 +95,9 @@ public class AuthorServiceImpl implements AuthorService {
             existApply.setAdminId(null);
             existApply.setHandleTime(null);
             authorApplyMapper.updateById(existApply);
+
+            user.setPenName(penName.trim());
+            userMapper.updateById(user);
             
             if (notificationService != null) {
                 LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
@@ -123,6 +126,9 @@ public class AuthorServiceImpl implements AuthorService {
             apply.setStatus(StatusEnum.APPLY_PENDING);
             apply.setReason(reason);
             authorApplyMapper.insert(apply);
+
+            user.setPenName(penName.trim());
+            userMapper.updateById(user);
             
             if (notificationService != null) {
                 LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
