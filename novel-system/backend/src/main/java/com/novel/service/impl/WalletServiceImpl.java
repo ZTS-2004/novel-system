@@ -28,7 +28,7 @@ public class WalletServiceImpl implements WalletService {
     @Autowired
     private RechargeMapper rechargeMapper;
 
-    private static final BigDecimal REWARD_50 = new BigDecimal("0");
+    private static final BigDecimal REWARD_50 = new BigDecimal("3");
     private static final BigDecimal REWARD_100 = new BigDecimal("10");
     private static final BigDecimal REWARD_200 = new BigDecimal("30");
     private static final BigDecimal REWARD_500 = new BigDecimal("100");

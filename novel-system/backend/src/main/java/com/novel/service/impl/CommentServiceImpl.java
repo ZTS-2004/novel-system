@@ -99,15 +99,22 @@ public class CommentServiceImpl implements CommentService {
             throw new BizException(403, "无权删除此评论");
         }
 
-        comment.setStatus(0);
-        commentMapper.updateById(comment);
+        softDeleteWithReplies(commentId);
+    }
 
+    private void softDeleteWithReplies(Long commentId) {
         LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
         replyWrapper.eq(Comment::getParentId, commentId);
         List<Comment> replies = commentMapper.selectList(replyWrapper);
+
         for (Comment reply : replies) {
-            reply.setStatus(0);
-            commentMapper.updateById(reply);
+            softDeleteWithReplies(reply.getId());
+        }
+
+        Comment comment = commentMapper.selectById(commentId);
+        if (comment != null && comment.getStatus() != 0) {
+            comment.setStatus(0);
+            commentMapper.updateById(comment);
         }
     }
 
