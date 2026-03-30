@@ -95,7 +95,8 @@ const API = {
   reader: {
     search: { method: 'GET', path: '/search' },
     categories: { method: 'GET', path: '/categories' },
-    recommendations: { method: 'GET', path: '/users/me/recommendations' }
+    recommendations: { method: 'GET', path: '/users/me/recommendations' },
+    stats: { method: 'GET', path: '/users/me/stats' }
   },
   notification: {
     list: { method: 'GET', path: '/users/me/notifications' },

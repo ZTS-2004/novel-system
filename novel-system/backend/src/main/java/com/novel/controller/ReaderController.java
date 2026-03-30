@@ -121,4 +121,10 @@ public class ReaderController {
         Long userId = (Long) request.getAttribute("userId");
         return Result.success(readerService.getRecommendedNovels(userId, limit));
     }
+
+    @GetMapping("/users/me/stats")
+    public Result<Map<String, Object>> getReadingStats(HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        return Result.success(readerService.getReadingStats(userId));
+    }
 }

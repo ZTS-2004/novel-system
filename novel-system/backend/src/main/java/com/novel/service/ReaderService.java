@@ -6,6 +6,7 @@ import com.novel.vo.ReadingHistoryVO;
 import com.novel.vo.RecentUpdateVO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ReaderService {
     
@@ -36,4 +37,6 @@ public interface ReaderService {
     boolean checkFavoriteStatus(Long userId, Long novelId);
     
     List<NovelVO> getRecommendedNovels(Long userId, Integer limit);
+    
+    Map<String, Object> getReadingStats(Long userId);
 }

@@ -583,7 +583,19 @@ const showRecharge = ref(false)
 const rechargeLoading = ref(false)
 const passwordLoading = ref(false)
 const passwordFormRef = ref(null)
-const readingDays = ref(1)
+const readingDays = ref(0)
+
+const loadReadingStats = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.reader.stats.path
+    })
+    readingDays.value = res.data?.readingDays || 0
+  } catch (error) {
+    console.error('加载阅读统计失败', error)
+  }
+}
 
 const uploadUrl = import.meta.env.VITE_API_BASE_URL + '/upload/avatar'
 const uploadHeaders = { Authorization: `Bearer ${localStorage.getItem('token')}` }
@@ -1161,6 +1173,7 @@ onMounted(async () => {
   loadFavorites()
   loadPurchased()
   loadAuthorApplyStatus()
+  loadReadingStats()
 })
 
 watch(activeTab, (newTab) => {

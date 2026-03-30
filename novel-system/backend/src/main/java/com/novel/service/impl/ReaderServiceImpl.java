@@ -391,6 +391,27 @@ public class ReaderServiceImpl implements ReaderService {
 
         List<Novel> novels = novelMapper.selectList(wrapper);
 
+        // 批量查询所有小说的最新章节，避免N+1查询问题
+        Set<Long> novelIds = novels.stream()
+                .map(Novel::getId)
+                .collect(Collectors.toSet());
+        
+        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+        chapterWrapper.in(Chapter::getNovelId, novelIds);
+        chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+        
+        List<Chapter> allLatestChapters = chapterMapper.selectList(chapterWrapper);
+        
+        // 按小说ID分组，每组取章节号最大的
+        Map<Long, Chapter> latestChapterMap = allLatestChapters.stream()
+                .collect(Collectors.groupingBy(
+                        Chapter::getNovelId,
+                        Collectors.collectingAndThen(
+                                Collectors.maxBy(Comparator.comparingInt(Chapter::getChapterOrder)),
+                                Optional::get
+                        )
+                ));
+
         return novels.stream()
                 .map(novel -> {
                     RecentUpdateVO vo = new RecentUpdateVO();
@@ -400,14 +421,9 @@ public class ReaderServiceImpl implements ReaderService {
                     vo.setAuthorName(novel.getAuthorName());
                     vo.setUpdateTime(novel.getUpdateTime());
 
-                    // 查询最新章节
-                    LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
-                    chapterWrapper.eq(Chapter::getNovelId, novel.getId());
-                    chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
-                    chapterWrapper.orderByDesc(Chapter::getChapterOrder);
-                    chapterWrapper.last("LIMIT 1");
-                    Chapter latestChapter = chapterMapper.selectOne(chapterWrapper);
-
+                    // 从预查询的Map中获取最新章节
+                    Chapter latestChapter = latestChapterMap.get(novel.getId());
+                    
                     if (latestChapter != null) {
                         vo.setLatestChapterId(latestChapter.getId());
                         vo.setLatestChapterTitle(latestChapter.getTitle());
@@ -466,5 +482,48 @@ public class ReaderServiceImpl implements ReaderService {
                 .createTime(novel.getCreateTime())
                 .updateTime(novel.getUpdateTime())
                 .build();
+    }
+
+    @Override
+    public Map<String, Object> getReadingStats(Long userId) {
+        Map<String, Object> stats = new HashMap<>();
+        if (userId == null) {
+            stats.put("readingDays", 0);
+            stats.put("totalReadCount", 0);
+            stats.put("purchasedCount", 0);
+            stats.put("favoriteCount", 0);
+            return stats;
+        }
+        
+        // 阅读天数：通过去重阅读日期计算
+        LambdaQueryWrapper<ReadingHistory> historyWrapper = new LambdaQueryWrapper<>();
+        historyWrapper.eq(ReadingHistory::getUserId, userId);
+        historyWrapper.select(ReadingHistory::getCreateTime);
+        List<ReadingHistory> histories = readingHistoryMapper.selectList(historyWrapper);
+        
+        long readingDays = histories.stream()
+                .map(h -> h.getCreateTime().toLocalDate())
+                .distinct()
+                .count();
+        
+        // 累计阅读次数
+        long totalReadCount = histories.size();
+        
+        // 已购小说数量
+        LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+        purchaseWrapper.eq(Purchase::getUserId, userId);
+        long purchasedCount = purchaseMapper.selectCount(purchaseWrapper);
+        
+        // 收藏数量
+        LambdaQueryWrapper<Favorite> favoriteWrapper = new LambdaQueryWrapper<>();
+        favoriteWrapper.eq(Favorite::getUserId, userId);
+        long favoriteCount = favoriteMapper.selectCount(favoriteWrapper);
+        
+        stats.put("readingDays", readingDays);
+        stats.put("totalReadCount", totalReadCount);
+        stats.put("purchasedCount", purchasedCount);
+        stats.put("favoriteCount", favoriteCount);
+        
+        return stats;
     }
 }
