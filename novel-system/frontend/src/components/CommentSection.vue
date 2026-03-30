@@ -88,6 +88,14 @@
               <el-icon><Delete /></el-icon>
               <span>删除</span>
             </button>
+            <button
+              v-if="userStore.isLoggedIn && !isOwnComment(comment)"
+              class="action-btn report"
+              @click="reportComment(comment)"
+            >
+              <el-icon><Warning /></el-icon>
+              <span>举报</span>
+            </button>
           </div>
 
           <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
@@ -136,16 +144,19 @@
         @current-change="loadComments"
       />
     </div>
+
+    <FeedbackDialog ref="feedbackDialogRef" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ChatDotRound, Delete, Star } from '@element-plus/icons-vue'
+import { ChatDotRound, Delete, Star, Warning } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { formatTime } from '@/utils/request'
 import request from '@/utils/request'
+import FeedbackDialog from '@/components/FeedbackDialog.vue'
 
 const props = defineProps({
   novelId: {
@@ -166,6 +177,19 @@ const total = ref(0)
 const sort = ref('desc')
 const replyTo = ref(null)
 const replyToUsername = ref('')
+const feedbackDialogRef = ref(null)
+
+const reportComment = (comment) => {
+  feedbackDialogRef.value?.open({
+    type: 'COMMENT',
+    targetId: comment.id,
+    targetTitle: '评论：' + (comment.content?.replace(/<[^>]+>/g, '').substring(0, 30) || '') + '...'
+  })
+}
+
+const isOwnComment = (comment) => {
+  return userStore.userInfo?.id === comment.userId
+}
 
 const loadComments = async () => {
   loading.value = true
@@ -511,5 +535,9 @@ onMounted(() => {
   .comment-actions {
     flex-wrap: wrap;
   }
+}
+
+.action-btn.report {
+  color: var(--warning-color, #e6a23c);
 }
 </style>

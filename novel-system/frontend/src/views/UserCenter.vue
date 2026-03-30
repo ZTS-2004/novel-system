@@ -157,6 +157,10 @@
             <el-icon><Setting /></el-icon>
             <span>账户设置</span>
           </div>
+          <div :class="['tab-item', { active: activeTab === 'feedback' }]" @click="activeTab = 'feedback'">
+            <el-icon><Warning /></el-icon>
+            <span>意见反馈</span>
+          </div>
         </div>
 
         <div class="tab-content">
@@ -360,6 +364,41 @@
               </el-form>
             </div>
           </div>
+
+          <div v-show="activeTab === 'feedback'" class="panel">
+            <div class="feedback-panel">
+              <div class="feedback-header">
+                <h3>意见反馈</h3>
+                <el-button type="primary" @click="openFeedbackDialog">
+                  <el-icon><Plus /></el-icon>
+                  提交反馈
+                </el-button>
+              </div>
+              <div v-loading="feedbackLoading" class="feedback-list-container">
+                <div v-if="userFeedbacks.length === 0 && !feedbackLoading" class="empty-state">
+                  <el-empty description="暂无反馈记录">
+                    <el-button type="primary" @click="openFeedbackDialog">提交第一条反馈</el-button>
+                  </el-empty>
+                </div>
+                <div v-else class="feedback-list">
+                  <div v-for="item in userFeedbacks" :key="item.id" class="feedback-item" @click="viewFeedbackDetail(item)">
+                    <div class="feedback-item-header">
+                      <el-tag :type="getFeedbackTypeTagType(item.type)" size="small">{{ item.typeDescription }}</el-tag>
+                      <el-tag :type="getFeedbackStatusTagType(item.status)" size="small">{{ item.statusDescription }}</el-tag>
+                    </div>
+                    <div class="feedback-item-content">{{ item.content }}</div>
+                    <div class="feedback-item-footer">
+                      <span class="feedback-time">{{ formatTime(item.createdTime) }}</span>
+                      <span v-if="item.handleTime" class="feedback-time">处理时间：{{ formatTime(item.handleTime) }}</span>
+                    </div>
+                    <div v-if="item.handleResult" class="feedback-result">
+                      <span class="result-label">处理结果：</span>{{ item.handleResult }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -537,6 +576,56 @@
         </div>
       </div>
     </el-dialog>
+
+    <FeedbackDialog ref="feedbackDialogRef" @success="loadUserFeedbacks" />
+
+    <el-dialog v-model="showFeedbackDetailDialog" title="反馈详情" width="550px">
+      <div v-if="currentFeedbackDetail" class="feedback-detail-content">
+        <div class="detail-row">
+          <span class="label">反馈类型：</span>
+          <el-tag :type="getFeedbackTypeTagType(currentFeedbackDetail.type)" size="small">{{ currentFeedbackDetail.typeDescription }}</el-tag>
+        </div>
+        <div class="detail-row">
+          <span class="label">反馈对象：</span>
+          <span class="value">{{ currentFeedbackDetail.targetTitle }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">状态：</span>
+          <el-tag :type="getFeedbackStatusTagType(currentFeedbackDetail.status)" size="small">{{ currentFeedbackDetail.statusDescription }}</el-tag>
+        </div>
+        <div class="detail-row">
+          <span class="label">提交时间：</span>
+          <span class="value">{{ formatTime(currentFeedbackDetail.createdTime) }}</span>
+        </div>
+        <div class="detail-section">
+          <span class="label">问题描述：</span>
+          <div class="content-box">{{ currentFeedbackDetail.content }}</div>
+        </div>
+        <div v-if="currentFeedbackDetail.images" class="detail-section">
+          <span class="label">截图凭证：</span>
+          <div class="image-list">
+            <el-image
+              v-for="(img, idx) in currentFeedbackDetail.images.split(',')"
+              :key="idx"
+              :src="getFileUrl(img)"
+              :preview-src-list="currentFeedbackDetail.images.split(',').map(i => getFileUrl(i))"
+              fit="cover"
+              class="detail-image"
+            />
+          </div>
+        </div>
+        <div v-if="currentFeedbackDetail.handleResult" class="detail-section result-section">
+          <span class="label">处理结果：</span>
+          <div class="result-box">
+            <div class="result-header">
+              <span>处理人：{{ currentFeedbackDetail.handlerName }}</span>
+              <span>处理时间：{{ formatTime(currentFeedbackDetail.handleTime) }}</span>
+            </div>
+            <div class="result-content">{{ currentFeedbackDetail.handleResult }}</div>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -547,12 +636,13 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
   Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Clock, Tickets,
-  User, Male, Female, Hide, Message
+  User, Male, Female, Hide, Message, Warning
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
-import { API } from '@/utils/request'
+import { API, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
+import FeedbackDialog from '@/components/FeedbackDialog.vue'
 import { emitAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
@@ -629,6 +719,58 @@ const editForm = reactive({
   email: '',
   avatar: '',
   penName: ''
+})
+
+const feedbackLoading = ref(false)
+const userFeedbacks = ref([])
+const feedbackDialogRef = ref(null)
+const currentFeedbackDetail = ref(null)
+const showFeedbackDetailDialog = ref(false)
+
+const getFeedbackTypeTagType = (type) => {
+  const map = { NOVEL: 'danger', CHAPTER: 'warning', COMMENT: 'info', ORDER: 'success' }
+  return map[type] || 'info'
+}
+
+const getFeedbackStatusTagType = (status) => {
+  const map = { 0: 'warning', 1: 'primary', 2: 'success', 3: 'info' }
+  return map[status] || 'info'
+}
+
+const loadUserFeedbacks = async () => {
+  if (activeTab.value !== 'feedback') return
+  feedbackLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.feedback.myList.path,
+      params: { page: 1, size: 50 }
+    })
+    if (res.code === 200) {
+      userFeedbacks.value = res.data.records || []
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '加载反馈列表失败')
+  } finally {
+    feedbackLoading.value = false
+  }
+}
+
+const openFeedbackDialog = () => {
+  if (feedbackDialogRef.value) {
+    feedbackDialogRef.value.open({ type: 'NOVEL', targetId: null, targetTitle: '' })
+  }
+}
+
+const viewFeedbackDetail = (item) => {
+  currentFeedbackDetail.value = item
+  showFeedbackDetailDialog.value = true
+}
+
+watch(activeTab, (newTab) => {
+  if (newTab === 'feedback') {
+    loadUserFeedbacks()
+  }
 })
 
 const validateUsername = (rule, value, callback) => {
@@ -2154,5 +2296,163 @@ watch(activeTab, (newTab) => {
   display: flex;
   justify-content: center;
   gap: 12px;
+}
+
+.feedback-panel {
+  padding: 16px;
+}
+
+.feedback-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.feedback-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.feedback-list-container {
+  min-height: 200px;
+}
+
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-item {
+  background: var(--bg-primary);
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border-color);
+}
+
+.feedback-item:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.feedback-item-header {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.feedback-item-content {
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.feedback-item-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.feedback-result {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.result-label {
+  font-weight: 500;
+  color: var(--success-color);
+}
+
+.feedback-detail-content {
+  padding: 8px 0;
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.detail-row .label {
+  color: var(--text-secondary);
+  min-width: 80px;
+}
+
+.detail-row .value {
+  color: var(--text-primary);
+}
+
+.detail-section {
+  margin-bottom: 14px;
+}
+
+.detail-section .label {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.content-box {
+  background: var(--bg-secondary);
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.image-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.result-section {
+  margin-top: 16px;
+}
+
+.result-box {
+  background: #f0f9eb;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--success-color);
+  margin-bottom: 8px;
+}
+
+.result-content {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  white-space: pre-wrap;
 }
 </style>

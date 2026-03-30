@@ -37,6 +37,9 @@
             <button class="header-btn" @click.stop="showCatalog = true">
               <el-icon><Menu /></el-icon>
             </button>
+            <button class="header-btn" @click.stop="openFeedbackDialog">
+              <el-icon><Warning /></el-icon>
+            </button>
           </div>
         </div>
       </header>
@@ -359,6 +362,8 @@
         </div>
       </div>
     </el-drawer>
+
+    <FeedbackDialog ref="feedbackDialogRef" />
   </div>
 </template>
 
@@ -366,10 +371,11 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft, ArrowRight, Setting, Menu, Close, Minus, Plus, Check, Lock, Star as BookmarkIcon, Edit, Search, Download } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight, Setting, Menu, Close, Minus, Plus, Check, Lock, Star as BookmarkIcon, Edit, Search, Download, Warning } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
+import FeedbackDialog from '@/components/FeedbackDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -384,6 +390,15 @@ const showBookmarks = ref(false)
 const showNotes = ref(false)
 const showSearch = ref(false)
 const showControls = ref(true)
+const feedbackDialogRef = ref(null)
+
+const openFeedbackDialog = () => {
+  feedbackDialogRef.value?.open({
+    type: 'CHAPTER',
+    targetId: chapter.value?.id,
+    targetTitle: chapter.value?.novelTitle + ' - ' + chapter.value?.title
+  })
+}
 
 const fontSize = ref(18)
 const lineHeight = ref(2)

@@ -68,6 +68,10 @@
                       <el-icon><Tickets /></el-icon>
                       投月票 <span v-if="ticketInfo?.totalTickets" class="ticket-count">({{ ticketInfo.totalTickets }})</span>
                     </el-button>
+                    <el-button size="large" class="text-btn" type="warning" @click="openFeedbackDialog">
+                      <el-icon><Warning /></el-icon>
+                      举报
+                    </el-button>
                   </div>
                 </div>
               </div>
@@ -154,6 +158,8 @@
           <el-button type="primary" :loading="voteLoading" @click="confirmVote">确认投票</el-button>
         </template>
       </el-dialog>
+
+      <FeedbackDialog ref="feedbackDialogRef" />
     </main>
   </div>
 </template>
@@ -162,12 +168,13 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, ShoppingCart, Reading, Star, Edit, Tickets } from '@element-plus/icons-vue'
+import { User, ShoppingCart, Reading, Star, Edit, Tickets, Warning } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
-import AppHeader from '@/components/AppHeader.vue'
 import CommentSection from '@/components/CommentSection.vue'
+import FeedbackDialog from '@/components/FeedbackDialog.vue'
+import AppHeader from '@/components/AppHeader.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -180,6 +187,15 @@ const ticketInfo = ref(null)
 const voteLoading = ref(false)
 const voteCount = ref(1)
 const showVoteDialog = ref(false)
+const feedbackDialogRef = ref(null)
+
+const openFeedbackDialog = () => {
+  feedbackDialogRef.value?.open({
+    type: 'NOVEL',
+    targetId: novel.value.id,
+    targetTitle: novel.value.title
+  })
+}
 
 // 按卷分组章节
 const groupedChapters = computed(() => {
