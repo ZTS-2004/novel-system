@@ -2,6 +2,8 @@ package com.novel.exception;
 
 import com.novel.common.Result;
 import com.novel.common.enums.ErrorCode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
@@ -17,8 +19,11 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Result<?>> handleBizException(BizException e) {
+        log.warn("业务异常: code={}, message={}", e.getCode(), e.getMessage());
         if (e.getCode() == 0) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Result.error(ErrorCode.INTERNAL_ERROR, e.getMessage()));
@@ -49,6 +54,7 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(", "));
+        log.warn("参数校验失败: {}", message);
         return Result.error(ErrorCode.VALIDATION_ERROR, message);
     }
 
@@ -58,6 +64,7 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(", "));
+        log.warn("参数绑定失败: {}", message);
         return Result.error(ErrorCode.VALIDATION_ERROR, message);
     }
 
@@ -65,12 +72,14 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<?> handleTypeMismatchException(MethodArgumentTypeMismatchException e) {
         String message = String.format("参数 '%s' 类型错误，期望值类型: %s", e.getName(), e.getRequiredType() != null ? e.getRequiredType().getSimpleName() : "未知");
+        log.warn("参数类型不匹配: {}", message);
         return Result.error(400, message);
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<?> handleException(Exception e) {
+        log.error("系统内部错误", e);
         return Result.error(ErrorCode.INTERNAL_ERROR, "系统内部错误");
     }
 }
