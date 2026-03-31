@@ -1149,7 +1149,7 @@
           <div v-else-if="activeMenu === 'newsManage'" class="news-page" key="newsManage">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
-                  <h2>新闻管理</h2>
+                  <h2>📢 新闻发布</h2>
                   <p>管理平台新闻公告，支持新闻发布、编辑、删除和预览</p>
                 </div>
                 <el-button type="primary" @click="openAddNews">
@@ -1973,8 +1973,8 @@ const menuItems = reactive([
     icon: 'Tools',
     badge: null,
     children: [
-      { key: 'newsManage', label: '新闻管理', icon: 'News', badge: null },
-      { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null },
+      { key: 'newsManage', label: '新闻发布', icon: 'News', badge: null },
+      { key: 'aiConfig', label: '智能配置', icon: 'Setting', badge: null },
       { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
     ]
   }
