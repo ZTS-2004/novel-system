@@ -79,7 +79,8 @@ let autoPlayTimer = null
 const getFileUrl = (url) => {
   if (!url) return ''
   if (url.startsWith('http')) return url
-  return `/api${url}`
+  if (url.startsWith('/uploads')) return url.replace('/uploads', '/upload')
+  return url
 }
 
 const loadNews = async () => {

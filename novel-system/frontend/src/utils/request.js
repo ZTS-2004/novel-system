@@ -413,8 +413,8 @@ export const vLazy = {
 export const getFileUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  const baseURL = request.defaults.baseURL || '/api'
-  return baseURL.replace('/api', '') + path
+  if (path.startsWith('/uploads')) return path.replace('/uploads', '/upload')
+  return path
 }
 
 export default request

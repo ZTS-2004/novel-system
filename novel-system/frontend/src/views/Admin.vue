@@ -1879,7 +1879,7 @@ import {
   Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
-import request from '@/utils/request'
+import request, { getFileUrl } from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import { useMenuStore } from '@/stores/menu'
