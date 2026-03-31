@@ -218,15 +218,20 @@ public class NovelServiceImpl implements NovelService {
             }
         }
 
-        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED && novel.getStatus() != StatusEnum.NOVEL_DOWN) {
-            String statusText;
-            if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
-                statusText = "待审核";
-            } else if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
-                statusText = "已拒绝";
-            } else {
-                statusText = "未知";
-            }
+        if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
+            String reason = "该作品基础信息待审核，无法进行上架操作";
+            return ShelveCheckResultVO.builder()
+                    .canShelve(false)
+                    .reason(reason)
+                    .novelStatus(novel.getStatus())
+                    .approvedChapterCount(approvedChapterCount)
+                    .pendingChapterCount(pendingChapterCount)
+                    .rejectedChapterCount(rejectedChapterCount)
+                    .totalChapterCount(totalChapterCount)
+                    .build();
+        }
+
+        if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
             String reason = "该作品基础信息未通过审核，无法进行上架操作";
             return ShelveCheckResultVO.builder()
                     .canShelve(false)
