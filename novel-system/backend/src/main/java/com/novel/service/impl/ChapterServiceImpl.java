@@ -63,42 +63,111 @@ public class ChapterServiceImpl implements ChapterService {
             throw new BizException(4008, "小说已下架");
         }
 
-        boolean isPurchased = novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0 ||
-                (userId != null && hasPurchased(userId, novel.getId()));
+        int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
+        boolean isFree = chapterOrder <= 2;
 
-        boolean isFree = chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 2;
-
-        boolean canRead = isFree || isPurchased;
-
-        if (!canRead) {
-            throw new BizException(4007, "请先购买小说");
+        if (isFree) {
+            return ChapterContentVO.builder()
+                    .id(chapter.getId())
+                    .novelId(chapter.getNovelId())
+                    .novelTitle(novel.getTitle())
+                    .title(chapter.getTitle())
+                    .content(XssUtil.clean(chapter.getContent()))
+                    .wordCount(chapter.getWordCount())
+                    .chapterOrder(chapter.getChapterOrder())
+                    .isPurchased(true)
+                    .isFree(true)
+                    .canRead(true)
+                    .price(java.math.BigDecimal.ZERO)
+                    .build();
         }
 
-        String safeContent = isFree ? XssUtil.clean(chapter.getContent()) : null;
+        if (userId == null) {
+            return ChapterContentVO.builder()
+                    .id(chapter.getId())
+                    .novelId(chapter.getNovelId())
+                    .novelTitle(novel.getTitle())
+                    .title(chapter.getTitle())
+                    .content(null)
+                    .wordCount(chapter.getWordCount())
+                    .chapterOrder(chapter.getChapterOrder())
+                    .isPurchased(false)
+                    .isFree(false)
+                    .canRead(false)
+                    .locked(true)
+                    .needLogin(true)
+                    .novelPrice(novel.getPrice())
+                    .chapterPrice(calculateChapterPrice(novel.getPrice()))
+                    .build();
+        }
+
+        boolean hasPurchasedNovel = hasPurchasedNovel(userId, novel.getId());
+        boolean hasPurchasedChapter = hasPurchasedChapter(userId, novel.getId(), id);
+
+        if (hasPurchasedNovel || hasPurchasedChapter) {
+            return ChapterContentVO.builder()
+                    .id(chapter.getId())
+                    .novelId(chapter.getNovelId())
+                    .novelTitle(novel.getTitle())
+                    .title(chapter.getTitle())
+                    .content(XssUtil.clean(chapter.getContent()))
+                    .wordCount(chapter.getWordCount())
+                    .chapterOrder(chapter.getChapterOrder())
+                    .isPurchased(true)
+                    .isFree(false)
+                    .canRead(true)
+                    .build();
+        }
 
         return ChapterContentVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
                 .novelTitle(novel.getTitle())
                 .title(chapter.getTitle())
-                .content(safeContent)
+                .content(null)
                 .wordCount(chapter.getWordCount())
                 .chapterOrder(chapter.getChapterOrder())
-                .isPurchased(isPurchased)
-                .isFree(isFree)
-                .canRead(canRead)
+                .isPurchased(false)
+                .isFree(false)
+                .canRead(false)
+                .locked(true)
+                .needLogin(false)
+                .novelPrice(novel.getPrice())
+                .chapterPrice(calculateChapterPrice(novel.getPrice()))
                 .build();
     }
 
-    private boolean hasPurchased(Long userId, Long novelId) {
+    private java.math.BigDecimal calculateChapterPrice(java.math.BigDecimal novelPrice) {
+        java.math.BigDecimal chapterPrice = novelPrice.multiply(new java.math.BigDecimal("0.1"));
+        if (chapterPrice.compareTo(new java.math.BigDecimal("10")) < 0) {
+            chapterPrice = new java.math.BigDecimal("10");
+        }
+        if (chapterPrice.compareTo(new java.math.BigDecimal("50")) > 0) {
+            chapterPrice = new java.math.BigDecimal("50");
+        }
+        return chapterPrice.setScale(0, java.math.RoundingMode.HALF_UP);
+    }
+
+    private boolean hasPurchasedNovel(Long userId, Long novelId) {
         LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Purchase::getUserId, userId);
         wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.isNull(Purchase::getChapterId);
+        return purchaseMapper.selectCount(wrapper) > 0;
+    }
+
+    private boolean hasPurchasedChapter(Long userId, Long novelId, Long chapterId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.eq(Purchase::getChapterId, chapterId);
         return purchaseMapper.selectCount(wrapper) > 0;
     }
 
     private ChapterVO toChapterVO(Chapter chapter) {
         Novel novel = novelMapper.selectById(chapter.getNovelId());
+        int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
+        boolean isFree = chapterOrder <= 2;
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
@@ -106,6 +175,7 @@ public class ChapterServiceImpl implements ChapterService {
                 .title(chapter.getTitle())
                 .chapterOrder(chapter.getChapterOrder())
                 .status(chapter.getStatus())
+                .isFree(isFree)
                 .build();
     }
 }

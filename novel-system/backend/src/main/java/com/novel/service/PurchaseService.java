@@ -10,6 +10,8 @@ import java.util.List;
 public interface PurchaseService {
     void purchase(Long userId, PurchaseDTO dto);
     Boolean hasPurchased(Long userId, Long novelId);
+    Boolean hasPurchasedChapter(Long userId, Long novelId, Long chapterId);
+    Boolean hasPurchasedNovel(Long userId, Long novelId);
     List<NovelVO> getPurchasedNovels(Long userId);
     Page<Purchase> getPurchaseHistory(Long userId, int page, int size);
 }

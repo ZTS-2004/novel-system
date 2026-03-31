@@ -14,6 +14,7 @@ public class Purchase {
     private Long id;
     private Long userId;
     private Long novelId;
+    private Long chapterId;
     private BigDecimal amount;
     private Integer status;
     private String cancelReason;

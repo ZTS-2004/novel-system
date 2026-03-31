@@ -63,11 +63,25 @@
           <div class="paywall-overlay">
             <div class="paywall-content">
               <div class="paywall-icon">🔒</div>
-              <h3 class="paywall-title">付费章节</h3>
-              <p class="paywall-desc">此章节需要购买后方可阅读</p>
-              <p class="paywall-hint">购买后可阅读全书所有章节</p>
+              <h3 class="paywall-title">{{ chapter.needLogin ? '登录后阅读' : '付费章节' }}</h3>
+              <p class="paywall-desc" v-if="chapter.needLogin">登录后可阅读付费章节</p>
+              <p class="paywall-desc" v-else>此章节需要购买后方可阅读</p>
+              <div class="paywall-price-info">
+                <div class="price-row" v-if="chapter.novelPrice">
+                  <span class="price-label">整本购买：</span>
+                  <span class="price-value">{{ chapter.novelPrice }}阅币</span>
+                </div>
+                <div class="price-row" v-if="chapter.chapterPrice">
+                  <span class="price-label">单章购买：</span>
+                  <span class="price-value">{{ chapter.chapterPrice }}阅币</span>
+                </div>
+              </div>
+              <p class="paywall-hint" v-if="!chapter.needLogin">购买后可阅读全书所有章节</p>
               <div class="paywall-actions">
-                <el-button type="primary" size="large" @click="goPurchase">
+                <el-button v-if="chapter.needLogin" type="primary" size="large" @click="goLogin">
+                  立即登录
+                </el-button>
+                <el-button v-else type="primary" size="large" @click="goPurchase">
                   立即购买
                 </el-button>
                 <el-button size="large" @click="goBack">
@@ -679,6 +693,10 @@ const goToChapter = (ch) => {
 
 const goPurchase = () => {
   router.push(`/novel/${route.params.novelId}`)
+}
+
+const goLogin = () => {
+  router.push('/login')
 }
 
 const goBack = () => {
@@ -1796,5 +1814,32 @@ watch(() => route.params.chapterId, async () => {
   display: flex;
   gap: 16px;
   justify-content: center;
+}
+
+.paywall-price-info {
+  margin: 16px 0;
+  padding: 12px 24px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.price-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.price-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ff6b6b;
 }
 </style>

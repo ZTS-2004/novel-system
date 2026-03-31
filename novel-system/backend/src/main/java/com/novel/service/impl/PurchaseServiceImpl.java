@@ -5,10 +5,12 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.enums.StatusEnum;
 import com.novel.dto.PurchaseDTO;
+import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
 import com.novel.entity.Purchase;
 import com.novel.entity.User;
 import com.novel.exception.BizException;
+import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.PurchaseMapper;
 import com.novel.mapper.UserMapper;
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +31,10 @@ import java.util.stream.Collectors;
 
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
+
+    private static final BigDecimal CHAPTER_PRICE_RATE = new BigDecimal("0.1");
+    private static final BigDecimal CHAPTER_PRICE_MIN = new BigDecimal("10");
+    private static final BigDecimal CHAPTER_PRICE_MAX = new BigDecimal("50");
 
     @Autowired
     private UserMapper userMapper;
@@ -37,6 +44,9 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Autowired
     private PurchaseMapper purchaseMapper;
+
+    @Autowired
+    private ChapterMapper chapterMapper;
 
     @Autowired(required = false)
     private NotificationService notificationService;
@@ -61,15 +71,38 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new BizException(4008, "小说已下架");
         }
 
-        if (hasPurchased(userId, dto.getNovelId())) {
-            throw new BizException(4002, "已购买过该小说");
+        Integer purchaseType = dto.getPurchaseType();
+        BigDecimal price;
+        Long chapterId = null;
+
+        if (purchaseType != null && purchaseType == 2 && dto.getChapterId() != null) {
+            chapterId = dto.getChapterId();
+            Chapter chapter = chapterMapper.selectById(chapterId);
+            if (chapter == null) {
+                throw new BizException(4006, "章节不存在");
+            }
+            if (!chapter.getNovelId().equals(dto.getNovelId())) {
+                throw new BizException(4005, "章节不属于该小说");
+            }
+            if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 2) {
+                throw new BizException(4003, "前两章为免费章节，无需购买");
+            }
+            if (hasPurchasedChapter(userId, dto.getNovelId(), chapterId)) {
+                throw new BizException(4002, "已购买过该章节");
+            }
+            price = calculateChapterPrice(novel, chapter);
+        } else {
+            if (hasPurchased(userId, dto.getNovelId())) {
+                throw new BizException(4002, "已购买过该小说");
+            }
+            price = novel.getPrice();
         }
 
-        if (user.getBalance().compareTo(novel.getPrice()) < 0) {
+        if (user.getBalance().compareTo(price) < 0) {
             throw new BizException(4001, "余额不足");
         }
 
-        BigDecimal newBalance = user.getBalance().subtract(novel.getPrice());
+        BigDecimal newBalance = user.getBalance().subtract(price);
         LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(User::getId, userId)
                 .eq(User::getBalance, user.getBalance())
@@ -82,31 +115,44 @@ public class PurchaseServiceImpl implements PurchaseService {
         Purchase purchase = new Purchase();
         purchase.setUserId(userId);
         purchase.setNovelId(dto.getNovelId());
-        purchase.setAmount(novel.getPrice());
+        purchase.setChapterId(chapterId);
+        purchase.setAmount(price);
         purchase.setStatus(StatusEnum.PURCHASE_PAID);
         purchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(purchase);
 
         if (notificationService != null && novel.getAuthorId() != null && incomeService != null) {
-            BigDecimal authorIncome = novel.getPrice().multiply(new BigDecimal("0.7"));
-            
+            BigDecimal authorIncome = price.multiply(new BigDecimal("0.7"));
+
             incomeService.addIncome(
                 novel.getAuthorId(),
                 novel.getId(),
                 purchase.getId(),
                 authorIncome,
-                "PURCHASE"
+                chapterId != null ? "CHAPTER_PURCHASE" : "NOVEL_PURCHASE"
             );
-            
+
+            String content = chapterId != null ? "单章购买" : "整本购买";
             notificationService.sendNotification(
                     novel.getAuthorId(),
                     "INCOME",
                     "收益到账",
-                    "您的小说《" + novel.getTitle() + "》获得新订单，收益+" + authorIncome + "元",
+                    "您的小说《" + novel.getTitle() + "》获得新" + content + "，收益+" + authorIncome + "元",
                     novel.getId(),
                     "NOVEL"
             );
         }
+    }
+
+    private BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
+        BigDecimal basePrice = novel.getPrice().multiply(CHAPTER_PRICE_RATE);
+        if (basePrice.compareTo(CHAPTER_PRICE_MIN) < 0) {
+            basePrice = CHAPTER_PRICE_MIN;
+        }
+        if (basePrice.compareTo(CHAPTER_PRICE_MAX) > 0) {
+            basePrice = CHAPTER_PRICE_MAX;
+        }
+        return basePrice.setScale(0, RoundingMode.HALF_UP);
     }
 
     @Override
@@ -114,7 +160,20 @@ public class PurchaseServiceImpl implements PurchaseService {
         LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Purchase::getUserId, userId);
         wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.isNull(Purchase::getChapterId);
         return purchaseMapper.selectCount(wrapper) > 0;
+    }
+
+    public Boolean hasPurchasedChapter(Long userId, Long novelId, Long chapterId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.eq(Purchase::getChapterId, chapterId);
+        return purchaseMapper.selectCount(wrapper) > 0;
+    }
+
+    public Boolean hasPurchasedNovel(Long userId, Long novelId) {
+        return hasPurchased(userId, novelId);
     }
 
     @Override
@@ -123,17 +182,18 @@ public class PurchaseServiceImpl implements PurchaseService {
         wrapper.eq(Purchase::getUserId, userId);
         wrapper.orderByDesc(Purchase::getCreateTime);
         List<Purchase> purchases = purchaseMapper.selectList(wrapper);
-        
+
         if (purchases.isEmpty()) {
             return new ArrayList<>();
         }
-        
+
         List<Long> novelIds = purchases.stream()
                 .map(Purchase::getNovelId)
+                .distinct()
                 .collect(Collectors.toList());
-        
+
         List<Novel> novels = novelMapper.selectBatchIds(novelIds);
-        
+
         return novels.stream()
                 .filter(novel -> novel != null)
                 .map(this::toNovelVO)
@@ -153,7 +213,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         if (novel == null) {
             return null;
         }
-        
+
         return NovelVO.builder()
                 .id(novel.getId())
                 .title(novel.getTitle())

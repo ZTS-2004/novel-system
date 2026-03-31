@@ -102,9 +102,19 @@
                       v-for="chapter in volumeChapters.chapters"
                       :key="chapter.id"
                       class="chapter-item"
-                      @click="goChapter(chapter.id)"
+                      :class="{ 'locked': !chapter.isFree && !isChapterPurchased(chapter.id) }"
+                      @click="goChapter(chapter)"
                     >
                       <span class="chapter-title">第{{ chapter.chapterOrder }}章 {{ chapter.title }}</span>
+                      <el-icon v-if="!chapter.isFree && !isChapterPurchased(chapter.id)" class="lock-icon"><Lock /></el-icon>
+                      <el-tooltip
+                        v-if="!chapter.isFree && !isChapterPurchased(chapter.id)"
+                        content="该章节需付费解锁后阅读"
+                        placement="top"
+                        :enterable="false"
+                      >
+                        <span class="lock-hint"></span>
+                      </el-tooltip>
                     </div>
                   </div>
                 </div>
@@ -160,6 +170,41 @@
       </el-dialog>
 
       <FeedbackDialog ref="feedbackDialogRef" />
+
+      <el-dialog v-model="showChapterPurchaseDialog" title="解锁章节" width="420px" :close-on-click-modal="false">
+        <div class="chapter-purchase-dialog" v-if="selectedChapter">
+          <div class="purchase-chapter-info">
+            <p class="purchase-chapter-title">《{{ novel?.title }}》</p>
+            <p class="purchase-chapter-name">第{{ selectedChapter.chapterOrder }}章：{{ selectedChapter.title }}</p>
+          </div>
+          <div class="purchase-options">
+            <div class="purchase-option" :class="{ selected: purchaseType === 1 }" @click="purchaseType = 1">
+              <div class="option-header">
+                <span class="option-title">整本购买</span>
+                <span class="option-badge">推荐</span>
+              </div>
+              <p class="option-desc">一次购买，解锁全书所有章节</p>
+              <p class="option-price">{{ novel?.price }}阅币</p>
+            </div>
+            <div class="purchase-option" :class="{ selected: purchaseType === 2 }" @click="purchaseType = 2">
+              <div class="option-header">
+                <span class="option-title">单章购买</span>
+              </div>
+              <p class="option-desc">仅购买当前章节阅读</p>
+              <p class="option-price">{{ chapterPrice }}阅币</p>
+            </div>
+          </div>
+          <div class="purchase-balance">
+            当前余额：<span class="balance-amount">{{ userBalance }}阅币</span>
+          </div>
+        </div>
+        <template #footer>
+          <el-button @click="showChapterPurchaseDialog = false">取消</el-button>
+          <el-button type="primary" :loading="purchaseLoading" @click="confirmChapterPurchase">
+            确认购买
+          </el-button>
+        </template>
+      </el-dialog>
     </main>
   </div>
 </template>
@@ -168,7 +213,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, ShoppingCart, Reading, Star, Edit, Tickets, Warning } from '@element-plus/icons-vue'
+import { User, ShoppingCart, Reading, Star, Edit, Tickets, Warning, Lock } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -195,6 +240,13 @@ const voteLoading = ref(false)
 const voteCount = ref(1)
 const showVoteDialog = ref(false)
 const feedbackDialogRef = ref(null)
+const showChapterPurchaseDialog = ref(false)
+const selectedChapter = ref(null)
+const purchaseType = ref(1)
+const purchaseLoading = ref(false)
+const userBalance = ref(0)
+const chapterPrice = ref(10)
+const purchasedChapterIds = ref(new Set())
 
 const openFeedbackDialog = () => {
   feedbackDialogRef.value?.open({
@@ -364,8 +416,123 @@ const startReading = () => {
   router.push(`/novel/${novelId.value}/chapter/${firstChapter.id}`)
 }
 
-const goChapter = (chapterId) => {
-  router.push(`/novel/${novelId.value}/chapter/${chapterId}`)
+const goChapter = (chapter) => {
+  if (!chapter.isFree && !isChapterPurchased(chapter.id)) {
+    if (!userStore.isLoggedIn) {
+      ElMessage.warning('请先登录')
+      router.push('/login')
+      return
+    }
+    selectedChapter.value = chapter
+    chapterPrice.value = calculateChapterPrice(novel.value?.price)
+    showChapterPurchaseDialog.value = true
+    return
+  }
+  router.push(`/novel/${novelId.value}/chapter/${chapter.id}`)
+}
+
+const isChapterPurchased = (chapterId) => {
+  return purchasedChapterIds.value.has(chapterId)
+}
+
+const calculateChapterPrice = (novelPrice) => {
+  const price = Number(novelPrice) || 0
+  let chapterPrice = price * 0.1
+  if (chapterPrice < 10) chapterPrice = 10
+  if (chapterPrice > 50) chapterPrice = 50
+  return Math.round(chapterPrice)
+}
+
+const loadUserBalance = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.wallet.balance.path
+    })
+    userBalance.value = res.data
+  } catch (error) {
+    console.error('加载用户余额失败', error)
+  }
+}
+
+const loadPurchasedChapters = async () => {
+  if (!userStore.isLoggedIn || !novelId.value) return
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.purchases.list.path
+    })
+    if (res.data && Array.isArray(res.data)) {
+      res.data.forEach(novel => {
+        if (novel.id === novelId.value) {
+          novel.value.isPurchased = true
+        }
+      })
+    }
+  } catch (error) {
+    console.error('加载已购买章节失败', error)
+  }
+}
+
+const confirmChapterPurchase = async () => {
+  if (!selectedChapter.value) return
+  purchaseLoading.value = true
+  try {
+    const price = purchaseType.value === 1 ? novel.value.price : chapterPrice.value
+    if (userBalance.value < price) {
+      sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
+      sessionStorage.setItem('pendingPurchaseChapterId', selectedChapter.value.id)
+      sessionStorage.setItem('redirectAfterRecharge', `/novel/${novelId.value}`)
+      ElMessageBox.confirm(
+        `您的余额不足，当前余额：${userBalance.value}阅币，所需：${price}阅币。是否前往充值？`,
+        '余额不足',
+        {
+          confirmButtonText: '前往充值',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      ).then(() => {
+        router.push('/user')
+      }).catch(() => {})
+      return
+    }
+
+    await ElMessageBox.confirm(
+      `确认购买第${selectedChapter.value.chapterOrder}章吗？价格：${purchaseType.value === 1 ? novel.value.price : chapterPrice.value}阅币`,
+      '购买确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+
+    await request({
+      method: 'POST',
+      url: API.novels.purchase.path,
+      data: {
+        novelId: novelId.value,
+        chapterId: purchaseType.value === 2 ? selectedChapter.value.id : null,
+        purchaseType: purchaseType.value
+      }
+    })
+
+    ElMessage.success('购买成功')
+    showChapterPurchaseDialog.value = false
+
+    if (purchaseType.value === 2) {
+      purchasedChapterIds.value.add(selectedChapter.value.id)
+    } else {
+      novel.value.isPurchased = true
+    }
+    await loadNovelDetail()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '购买失败')
+    }
+  } finally {
+    purchaseLoading.value = false
+  }
 }
 
 const loadTicketInfo = async () => {
@@ -420,6 +587,10 @@ const confirmVote = async () => {
 onMounted(() => {
   loadNovelDetail()
   loadTicketInfo()
+  if (userStore.isLoggedIn) {
+    loadUserBalance()
+    loadPurchasedChapters()
+  }
 })
 </script>
 
@@ -913,5 +1084,131 @@ onMounted(() => {
   color: #999;
   text-align: center;
   margin: 0;
+}
+
+/* 锁定章节样式 */
+.chapter-item {
+  position: relative;
+}
+
+.chapter-item.locked {
+  background: #f5f5f5;
+  cursor: pointer;
+}
+
+.chapter-item.locked .chapter-title {
+  color: #999;
+  padding-right: 24px;
+}
+
+.lock-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #e6a23c;
+  font-size: 14px;
+}
+
+.lock-hint {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 30px;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* 章节购买弹窗样式 */
+.chapter-purchase-dialog {
+  padding: 8px 0;
+}
+
+.purchase-chapter-info {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.purchase-chapter-title {
+  font-size: 16px;
+  color: #333;
+  margin: 0 0 8px 0;
+}
+
+.purchase-chapter-name {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+.purchase-options {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.purchase-option {
+  flex: 1;
+  padding: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.purchase-option:hover {
+  border-color: #ff6b6b;
+}
+
+.purchase-option.selected {
+  border-color: #ff6b6b;
+  background: #fff5f5;
+}
+
+.option-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.option-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.option-badge {
+  font-size: 10px;
+  background: #ff6b6b;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.option-desc {
+  font-size: 12px;
+  color: #999;
+  margin: 0 0 8px 0;
+}
+
+.option-price {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ff6b6b;
+  margin: 0;
+}
+
+.purchase-balance {
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+}
+
+.balance-amount {
+  color: #67c23a;
+  font-weight: 600;
 }
 </style>

@@ -21,4 +21,5 @@ public class ChapterVO {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private String reviewReason;
+    private Boolean isFree;
 }
