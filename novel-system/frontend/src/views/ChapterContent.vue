@@ -755,7 +755,7 @@ const loadUserBalance = async () => {
       method: 'GET',
       url: API.wallet.balance.path
     })
-    userBalance.value = res.data?.balance || 0
+    userBalance.value = res.data || 0
   } catch (error) {
     console.error('获取用户余额失败', error)
     userBalance.value = 0
