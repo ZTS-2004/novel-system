@@ -361,36 +361,18 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public List<String> getQuickReplies(String keyword) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            List<AiQuickReply> allReplies = quickReplyMapper.selectList(
-                    new LambdaQueryWrapper<AiQuickReply>()
-                            .eq(AiQuickReply::getStatus, 1)
-                            .eq(AiQuickReply::getCategory, "COMMON")
-                            .orderByAsc(AiQuickReply::getSortOrder)
-                            .last("LIMIT 5")
-            );
-            return allReplies.stream().map(AiQuickReply::getKeyword).collect(Collectors.toList());
-        }
-
-        String lowerKeyword = keyword.toLowerCase();
-        List<AiQuickReply> matchedReplies = quickReplyMapper.selectList(
+        List<AiQuickReply> allReplies = quickReplyMapper.selectList(
                 new LambdaQueryWrapper<AiQuickReply>()
                         .eq(AiQuickReply::getStatus, 1)
-                        .like(AiQuickReply::getKeyword, lowerKeyword)
-                        .orderByDesc(AiQuickReply::getSortOrder)
-                        .last("LIMIT 5")
+                        .orderByAsc(AiQuickReply::getSortOrder)
         );
 
-        if (matchedReplies.isEmpty()) {
-            matchedReplies = quickReplyMapper.selectList(
-                    new LambdaQueryWrapper<AiQuickReply>()
-                            .eq(AiQuickReply::getStatus, 1)
-                            .orderByDesc(AiQuickReply::getSortOrder)
-                            .last("LIMIT 5")
-            );
-        }
-
-        return matchedReplies.stream().map(AiQuickReply::getKeyword).collect(Collectors.toList());
+        List<String> result = allReplies.stream()
+                .map(AiQuickReply::getKeyword)
+                .filter(k -> k != null)
+                .limit(5)
+                .collect(Collectors.toList());
+        return result;
     }
 
     private AiConversation getOrCreateConversation(String sessionId, Long userId) {
