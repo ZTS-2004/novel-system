@@ -146,6 +146,20 @@ public class AiConfigServiceImpl implements AiConfigService {
     }
 
     private String buildPrompt(String originalText, int maxLength, String style) {
+        if ("智能助手".equals(style) || "智能问答".equals(style) || "对话".equals(style)) {
+            return String.format(
+                    "你是一位专业、友善的智能小助手，服务于小说阅读平台。用户会向你提问各种问题，包括：\n" +
+                    "1. 网站功能使用问题\n" +
+                    "2. 小说内容相关问题\n" +
+                    "3. 账号问题\n" +
+                    "4. 网站数据分析相关问题\n" +
+                    "5. 其他各类问题\n\n" +
+                    "请根据用户的具体问题，给出准确、有帮助的回答。回答要简洁明了，直接回答用户的问题，不要过度扩写或偏离主题。如果问题涉及数据分析，请基于提供的数据进行合理分析。\n\n" +
+                    "用户问题：\n%s\n\n" +
+                    "请直接回答：",
+                    originalText
+            );
+        }
         return String.format(
                 "你是一位专业的网络小说作家，擅长%s风格的小说创作。\n\n" +
                 "请对下面的文本进行扩写，要求：\n" +
