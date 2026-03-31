@@ -493,14 +493,16 @@ const hasNext = computed(() => {
 
 const loadChapterContent = async () => {
   try {
-    if (!route.params.novelId || !route.params.chapterId) {
+    const novelId = Number(route.params.novelId)
+    const chapterId = Number(route.params.chapterId)
+    if (!novelId || !chapterId) {
       ElMessage.error('参数错误')
       return
     }
 
     const res = await request({
       method: 'GET',
-      url: API.chapters.content(route.params.novelId, route.params.chapterId).path
+      url: API.chapters.content(novelId, chapterId).path
     })
     chapter.value = res.data
     loadChapters(res.data.novelId)
