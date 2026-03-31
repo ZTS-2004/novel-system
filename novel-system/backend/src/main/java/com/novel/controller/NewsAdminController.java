@@ -7,6 +7,8 @@ import com.novel.service.NewsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/admin/news")
 public class NewsAdminController {
@@ -19,8 +21,10 @@ public class NewsAdminController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) Integer status) {
-        return Result.success(newsService.getNewsList(page, size, category, status));
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) Integer isCarousel,
+            @RequestParam(required = false) String keyword) {
+        return Result.success(newsService.getNewsList(page, size, category, status, isCarousel, keyword));
     }
 
     @GetMapping("/{id}")
@@ -50,6 +54,30 @@ public class NewsAdminController {
     @PutMapping("/{id}/status")
     public Result<Void> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         newsService.updateStatus(id, status);
+        return Result.success();
+    }
+
+    @PutMapping("/{id}/carousel")
+    public Result<Void> updateCarousel(@PathVariable Long id, @RequestParam Integer isCarousel) {
+        newsService.updateCarousel(id, isCarousel);
+        return Result.success();
+    }
+
+    @PostMapping("/batch-delete")
+    public Result<Void> batchDelete(@RequestBody List<Long> ids) {
+        newsService.batchDelete(ids);
+        return Result.success();
+    }
+
+    @PostMapping("/batch-status")
+    public Result<Void> batchUpdateStatus(@RequestBody List<Long> ids, @RequestParam Integer status) {
+        newsService.batchUpdateStatus(ids, status);
+        return Result.success();
+    }
+
+    @PostMapping("/batch-carousel")
+    public Result<Void> batchUpdateCarousel(@RequestBody List<Long> ids, @RequestParam Integer isCarousel) {
+        newsService.batchUpdateCarousel(ids, isCarousel);
         return Result.success();
     }
 }

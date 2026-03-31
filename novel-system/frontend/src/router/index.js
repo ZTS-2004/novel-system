@@ -49,6 +49,11 @@ const routes = [
     component: () => import('@/views/ChapterContent.vue')
   },
   {
+    path: '/news/:id',
+    name: 'NewsDetail',
+    component: () => import('@/views/NewsDetail.vue')
+  },
+  {
     path: '/author',
     name: 'AuthorCenter',
     component: () => import('@/views/AuthorCenter.vue'),

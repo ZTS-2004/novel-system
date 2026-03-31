@@ -11,15 +11,30 @@ import java.time.LocalDateTime;
 public class News {
     @TableId(type = IdType.AUTO)
     private Long id;
+    
     private String title;
+    
     private String content;
+    
     private String summary;
+    
     private String coverImage;
+    
     private String category;
+    
     private LocalDateTime publishTime;
+    
     private Integer viewCount;
+    
     private Integer status;
+    
     private Integer isCarousel;
+    
+    private Integer carouselOrder;
+    
+    private String redirectUrl;
+    
     private LocalDateTime createTime;
+    
     private LocalDateTime updateTime;
 }

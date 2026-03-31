@@ -246,7 +246,11 @@ const API = {
     create: { method: 'POST', path: '/admin/news' },
     update: (id) => ({ method: 'PUT', path: `/admin/news/${id}` }),
     delete: (id) => ({ method: 'DELETE', path: `/admin/news/${id}` }),
-    updateStatus: (id) => ({ method: 'PUT', path: `/admin/news/${id}/status` })
+    updateStatus: (id) => ({ method: 'PUT', path: `/admin/news/${id}/status` }),
+    updateCarousel: (id) => ({ method: 'PUT', path: `/admin/news/${id}/carousel` }),
+    batchDelete: { method: 'POST', path: '/admin/news/batch-delete' },
+    batchUpdateStatus: { method: 'POST', path: '/admin/news/batch-status' },
+    batchUpdateCarousel: { method: 'POST', path: '/admin/news/batch-carousel' }
   }
 }
 

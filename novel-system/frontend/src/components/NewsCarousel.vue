@@ -8,19 +8,9 @@
           class="carousel-slide"
           @click="handleClick(news)"
         >
-          <div class="slide-content">
-            <div class="slide-cover" v-if="news.coverImage">
-              <img :src="getFileUrl(news.coverImage)" :alt="news.title" />
-            </div>
-            <div class="slide-info">
-              <div class="slide-badge" v-if="news.category">{{ news.category }}</div>
-              <h3 class="slide-title">{{ news.title }}</h3>
-              <p class="slide-desc">{{ news.summary || truncateContent(news.content) }}</p>
-              <div class="slide-meta">
-                <span class="slide-time">{{ formatTime(news.publishTime) }}</span>
-                <span class="slide-arrow">查看详情 →</span>
-              </div>
-            </div>
+          <img :src="getFileUrl(news.coverImage)" :alt="news.title" class="slide-image" />
+          <div class="slide-overlay">
+            <div class="slide-title">{{ news.title }}</div>
           </div>
         </div>
       </div>
@@ -42,29 +32,44 @@
       </button>
     </div>
 
-    <el-dialog v-model="showDetail" :title="currentNews?.title" width="600px" destroy-on-close>
+    <el-dialog v-model="showDetail" :title="currentNews?.title" width="800px" destroy-on-close>
       <div class="detail-content" v-if="currentNews">
         <div class="detail-cover" v-if="currentNews.coverImage">
           <img :src="getFileUrl(currentNews.coverImage)" :alt="currentNews.title" />
         </div>
-        <div class="detail-text">
-          <p>{{ currentNews.content }}</p>
+        <div class="detail-header">
+          <h2 class="detail-title">{{ currentNews.title }}</h2>
+          <div class="detail-meta">
+            <el-tag size="small">{{ currentNews.category || '新闻' }}</el-tag>
+            <span class="detail-time">{{ formatDateTime(currentNews.publishTime) }}</span>
+            <span class="detail-views">浏览 {{ currentNews.viewCount || 0 }} 次</span>
+          </div>
         </div>
-        <div class="detail-meta">
-          <span>发布时间：{{ formatTime(currentNews.publishTime) }}</span>
-          <span>浏览量：{{ currentNews.viewCount || 0 }}</span>
+        <el-divider />
+        <div class="detail-body">
+          <p class="detail-summary" v-if="currentNews.summary">
+            <strong>摘要：</strong>{{ currentNews.summary }}
+          </p>
+          <div class="detail-text" v-if="currentNews.content">
+            <p style="white-space: pre-wrap;">{{ currentNews.content }}</p>
+          </div>
         </div>
       </div>
+      <template #footer>
+        <el-button @click="showDetail = false">关闭</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 
+const router = useRouter()
 const newsItems = ref([])
 const currentIndex = ref(0)
 const showDetail = ref(false)
@@ -77,22 +82,17 @@ const getFileUrl = (url) => {
   return `/api${url}`
 }
 
-const truncateContent = (content) => {
-  if (!content) return ''
-  return content.length > 100 ? content.substring(0, 100) + '...' : content
-}
-
 const loadNews = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.news.list.path
+      url: API.news.carousel.path
     })
     if (res.code === 200) {
       newsItems.value = res.data.records || []
     }
   } catch (error) {
-    console.error('加载新闻失败', error)
+    console.error('加载轮播新闻失败', error)
   }
 }
 
@@ -115,7 +115,7 @@ const nextSlide = () => {
 const startAutoPlay = () => {
   if (newsItems.value.length <= 1) return
   stopAutoPlay()
-  autoPlayTimer = setInterval(nextSlide, 5000)
+  autoPlayTimer = setInterval(nextSlide, 3000)
 }
 
 const stopAutoPlay = () => {
@@ -126,16 +126,22 @@ const stopAutoPlay = () => {
 }
 
 const handleClick = (news) => {
-  currentNews.value = news
-  showDetail.value = true
+  if (news.redirectUrl) {
+    if (news.redirectUrl.startsWith('http')) {
+      window.open(news.redirectUrl, '_blank')
+    } else {
+      router.push(news.redirectUrl)
+    }
+  } else {
+    currentNews.value = news
+    showDetail.value = true
+  }
 }
 
-const formatTime = (time) => {
+const formatDateTime = (time) => {
   if (!time) return ''
   const date = new Date(time)
-  const month = date.getMonth() + 1
-  const day = date.getDate()
-  return `${month}月${day}日`
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
 
 onMounted(() => {

@@ -9,8 +9,10 @@ import com.novel.mapper.NewsMapper;
 import com.novel.service.NewsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class NewsServiceImpl implements NewsService {
@@ -19,16 +21,22 @@ public class NewsServiceImpl implements NewsService {
     private NewsMapper newsMapper;
 
     @Override
-    public PageResult<News> getNewsList(Integer page, Integer size, String category, Integer status) {
+    public PageResult<News> getNewsList(Integer page, Integer size, String category, Integer status, Integer isCarousel, String keyword) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
         LambdaQueryWrapper<News> wrapper = new LambdaQueryWrapper<>();
-        if (category != null && !category.isEmpty()) {
+        if (StringUtils.hasText(category)) {
             wrapper.eq(News::getCategory, category);
         }
         if (status != null) {
             wrapper.eq(News::getStatus, status);
+        }
+        if (isCarousel != null) {
+            wrapper.eq(News::getIsCarousel, isCarousel);
+        }
+        if (StringUtils.hasText(keyword)) {
+            wrapper.like(News::getTitle, keyword);
         }
         wrapper.orderByDesc(News::getPublishTime);
 
@@ -52,6 +60,12 @@ public class NewsServiceImpl implements NewsService {
         if (news.getViewCount() == null) {
             news.setViewCount(0);
         }
+        if (news.getCarouselOrder() == null) {
+            news.setCarouselOrder(99);
+        }
+        if (news.getIsCarousel() == null) {
+            news.setIsCarousel(0);
+        }
         newsMapper.insert(news);
     }
 
@@ -74,6 +88,14 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
+    public void updateCarousel(Long id, Integer isCarousel) {
+        News news = new News();
+        news.setId(id);
+        news.setIsCarousel(isCarousel);
+        newsMapper.updateById(news);
+    }
+
+    @Override
     public PageResult<News> getCarouselNews(Integer page, Integer size) {
         page = page == null ? 1 : page;
         size = size == null ? 10 : size;
@@ -81,7 +103,7 @@ public class NewsServiceImpl implements NewsService {
         LambdaQueryWrapper<News> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(News::getStatus, 1);
         wrapper.eq(News::getIsCarousel, 1);
-        wrapper.orderByDesc(News::getPublishTime);
+        wrapper.orderByAsc(News::getCarouselOrder);
 
         Page<News> pageResult = newsMapper.selectPage(new Page<>(page, size), wrapper);
         return PageResult.of(pageResult.getRecords(), pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -93,6 +115,37 @@ public class NewsServiceImpl implements NewsService {
         if (news != null) {
             news.setViewCount(news.getViewCount() + 1);
             newsMapper.updateById(news);
+        }
+    }
+
+    @Override
+    public void batchDelete(List<Long> ids) {
+        if (ids != null && !ids.isEmpty()) {
+            newsMapper.deleteBatchIds(ids);
+        }
+    }
+
+    @Override
+    public void batchUpdateStatus(List<Long> ids, Integer status) {
+        if (ids != null && !ids.isEmpty()) {
+            for (Long id : ids) {
+                News news = new News();
+                news.setId(id);
+                news.setStatus(status);
+                newsMapper.updateById(news);
+            }
+        }
+    }
+
+    @Override
+    public void batchUpdateCarousel(List<Long> ids, Integer isCarousel) {
+        if (ids != null && !ids.isEmpty()) {
+            for (Long id : ids) {
+                News news = new News();
+                news.setId(id);
+                news.setIsCarousel(isCarousel);
+                newsMapper.updateById(news);
+            }
         }
     }
 }

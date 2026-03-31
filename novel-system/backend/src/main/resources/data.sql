@@ -1758,19 +1758,22 @@ ON DUPLICATE KEY UPDATE status=VALUES(status);
 CREATE TABLE IF NOT EXISTS news (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(200) NOT NULL COMMENT '新闻标题',
-    content TEXT NOT NULL COMMENT '新闻正文',
+    content TEXT COMMENT '新闻正文',
     summary VARCHAR(500) COMMENT '新闻摘要',
     cover_image VARCHAR(500) COMMENT '封面图片',
     category VARCHAR(50) COMMENT '分类标签',
     publish_time DATETIME COMMENT '发布时间',
     view_count INT DEFAULT 0 COMMENT '浏览量',
-    status TINYINT DEFAULT 1 COMMENT '状态 0-下架 1-发布',
+    status TINYINT DEFAULT 1 COMMENT '状态 0-下架 1-已发布 2-草稿',
     is_carousel TINYINT DEFAULT 0 COMMENT '是否轮播展示 0-否 1-是',
+    carousel_order INT DEFAULT 99 COMMENT '轮播排序，数字越小越靠前',
+    redirect_url VARCHAR(500) COMMENT '跳转链接',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_status (status),
     INDEX idx_publish_time (publish_time),
-    INDEX idx_is_carousel (is_carousel)
+    INDEX idx_is_carousel (is_carousel),
+    INDEX idx_carousel_order (carousel_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='新闻表';
 
 INSERT INTO news (id, title, content, summary, cover_image, category, publish_time, view_count, status, is_carousel, create_time, update_time) VALUES
