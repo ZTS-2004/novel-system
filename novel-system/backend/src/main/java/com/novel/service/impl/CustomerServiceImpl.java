@@ -13,6 +13,8 @@ import com.novel.utils.RedisCacheUtil;
 import com.novel.vo.ChatResponse;
 import com.novel.vo.ConversationVO;
 import com.novel.vo.MessageVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class CustomerServiceImpl implements CustomerService {
+
+    private static final Logger log = LoggerFactory.getLogger(CustomerServiceImpl.class);
 
     @Autowired
     private AiConversationMapper conversationMapper;
@@ -82,11 +86,7 @@ public class CustomerServiceImpl implements CustomerService {
             return handleTransfer(sessionId, userId, conversation, userMessage);
         }
 
-        String response = matchGreeting(userMessage);
-        if (response != null) {
-        } else {
-            response = matchKnowledge(userMessage);
-        }
+        String response = getSmartResponse(userMessage);
 
         List<String> quickReplies = getQuickReplies(userMessage);
         boolean canTransfer = true;
@@ -314,6 +314,37 @@ public class CustomerServiceImpl implements CustomerService {
         }
 
         return "OTHER";
+    }
+
+    private String getSmartResponse(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return "抱歉，我没有理解您的问题。请您重新描述一下~";
+        }
+
+        String lowerMsg = message.toLowerCase().trim();
+
+        try {
+            String aiResponse = matchGreeting(message);
+            if (aiResponse != null && !aiResponse.isEmpty()) {
+                return aiResponse;
+            }
+
+            try {
+                String dbResponse = matchKnowledge(message);
+                if (dbResponse != null && !dbResponse.contains("抱歉，我没能完全理解")) {
+                    return dbResponse;
+                }
+            } catch (Exception e) {
+                log.warn("数据库查询异常，使用内置回复: {}", e.getMessage());
+            }
+
+            String fallbackResponse = generateFallbackResponse(message);
+            return fallbackResponse;
+
+        } catch (Exception e) {
+            log.error("智能回复异常: {}", e.getMessage(), e);
+            return "抱歉，服务暂时繁忙，请稍后再试。或者您可以尝试咨询：\n• 如何注册账号\n• 如何充值书币\n• 如何成为作者\n• 月票怎么获得";
+        }
     }
 
     private String matchGreeting(String message) {
