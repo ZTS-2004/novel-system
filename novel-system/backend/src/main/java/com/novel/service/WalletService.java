@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 
 public interface WalletService {
     BigDecimal recharge(Long userId, RechargeDTO dto);
+    BigDecimal confirmRecharge(Long userId, String orderNo);
     BigDecimal getBalance(Long userId);
     Page<Recharge> getRechargeList(Long userId, int page, int size);
 }

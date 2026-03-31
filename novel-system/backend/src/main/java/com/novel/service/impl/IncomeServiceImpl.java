@@ -59,13 +59,13 @@ public class IncomeServiceImpl implements IncomeService {
     @Override
     public BigDecimal getAvailableIncome(Long authorId) {
         BigDecimal totalIncome = getTotalIncome(authorId);
-        LambdaQueryWrapper<Withdrawal> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Withdrawal::getUserId, authorId)
-                .in(Withdrawal::getStatus, 0, 1);
-        BigDecimal withdrawn = withdrawalMapper.selectList(wrapper).stream()
-                .map(Withdrawal::getAmount)
+        LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorIncome::getAuthorId, authorId);
+        wrapper.eq(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
+        BigDecimal deducted = authorIncomeMapper.selectList(wrapper).stream()
+                .map(AuthorIncome::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return totalIncome.subtract(withdrawn).max(BigDecimal.ZERO);
+        return totalIncome.add(deducted).max(BigDecimal.ZERO);
     }
 
     @Override
@@ -153,6 +153,15 @@ public class IncomeServiceImpl implements IncomeService {
         if (approved) {
             withdrawal.setStatus(WithdrawalStatusEnum.APPROVED.getCode());
             withdrawal.setReason(null);
+            AuthorIncome deduction = new AuthorIncome();
+            deduction.setAuthorId(withdrawal.getUserId());
+            deduction.setNovelId(null);
+            deduction.setOrderId(withdrawal.getId());
+            deduction.setAmount(withdrawal.getAmount().negate());
+            deduction.setType("WITHDRAWAL_DEDUCTION");
+            deduction.setStatus(1);
+            deduction.setCreateTime(LocalDateTime.now());
+            authorIncomeMapper.insert(deduction);
         } else {
             withdrawal.setStatus(WithdrawalStatusEnum.REJECTED.getCode());
             withdrawal.setReason(reason);

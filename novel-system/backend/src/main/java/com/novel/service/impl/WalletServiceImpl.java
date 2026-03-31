@@ -35,6 +35,8 @@ public class WalletServiceImpl implements WalletService {
     private static final BigDecimal REWARD_200 = new BigDecimal("30");
     private static final BigDecimal REWARD_500 = new BigDecimal("100");
 
+    private static final int MAX_RETRY_TIMES = 3;
+
     @Override
     @Transactional
     public BigDecimal recharge(Long userId, RechargeDTO dto) {
@@ -55,24 +57,73 @@ public class WalletServiceImpl implements WalletService {
         recharge.setAmount(dto.getAmount());
         recharge.setBonus(bonus);
         recharge.setOrderNo(UUID.randomUUID().toString().replace("-", "").toUpperCase());
-        recharge.setStatus(1);
+        recharge.setStatus(0);
         recharge.setCreateTime(LocalDateTime.now());
         rechargeMapper.insert(recharge);
 
-        BigDecimal currentBalance = user.getBalance();
-        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(User::getId, userId)
-                .eq(User::getBalance, currentBalance)
-                .set(User::getBalance, currentBalance.add(totalAmount));
-        int updated = userMapper.update(null, updateWrapper);
-        if (updated == 0) {
-            throw new BizException(500, "余额更新失败，请稍后重试");
-        }
+        BigDecimal newBalance = doRechargeWithRetry(userId, totalAmount);
+        recharge.setStatus(1);
+        rechargeMapper.updateById(recharge);
 
         logger.info("用户[{}]充值成功：充值金额={}, 赠送金额={}, 到账总额={}, 订单号={}",
                 userId, dto.getAmount(), bonus, totalAmount, recharge.getOrderNo());
 
-        return currentBalance.add(totalAmount);
+        return newBalance;
+    }
+
+    private BigDecimal doRechargeWithRetry(Long userId, BigDecimal amount) {
+        int retryCount = 0;
+        while (retryCount < MAX_RETRY_TIMES) {
+            User user = userMapper.selectById(userId);
+            if (user == null) {
+                throw new BizException(404, "用户不存在");
+            }
+            BigDecimal currentBalance = user.getBalance();
+            BigDecimal newBalance = currentBalance.add(amount);
+            LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+            updateWrapper.eq(User::getId, userId)
+                    .eq(User::getBalance, currentBalance)
+                    .set(User::getBalance, newBalance);
+            int updated = userMapper.update(null, updateWrapper);
+            if (updated > 0) {
+                return newBalance;
+            }
+            retryCount++;
+            if (retryCount < MAX_RETRY_TIMES) {
+                try {
+                    Thread.sleep(50 * retryCount);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new BizException(500, "充值操作被中断");
+                }
+            }
+        }
+        throw new BizException(500, "余额更新失败，请稍后重试");
+    }
+
+    @Override
+    @Transactional
+    public BigDecimal confirmRecharge(Long userId, String orderNo) {
+        Recharge recharge = rechargeMapper.selectOne(
+            new LambdaQueryWrapper<Recharge>()
+                .eq(Recharge::getOrderNo, orderNo)
+                .eq(Recharge::getUserId, userId)
+        );
+        if (recharge == null) {
+            throw new BizException(404, "充值订单不存在");
+        }
+        if (recharge.getStatus() == 1) {
+            User user = userMapper.selectById(userId);
+            return user.getBalance();
+        }
+        if (recharge.getStatus() == 2) {
+            throw new BizException(400, "充值订单已失效");
+        }
+        BigDecimal totalAmount = recharge.getAmount().add(recharge.getBonus());
+        BigDecimal newBalance = doRechargeWithRetry(userId, totalAmount);
+        recharge.setStatus(1);
+        rechargeMapper.updateById(recharge);
+        return newBalance;
     }
 
     private BigDecimal calculateBonus(BigDecimal amount) {
