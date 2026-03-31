@@ -528,9 +528,10 @@ const loadReadingProgress = async () => {
     return
   }
   try {
+    const novelId = Number(route.params.novelId)
     const res = await request({
       method: 'GET',
-      url: API.reader.historyProgress(route.params.novelId).path
+      url: API.reader.historyProgress(novelId).path
     })
     if (res.data && res.data.chapterId === Number(route.params.chapterId)) {
       currentProgress.value = res.data.progress || 0
@@ -823,11 +824,13 @@ const goToSearchResult = (result) => {
 
 const downloadChapter = async () => {
   try {
+    const novelId = Number(route.params.novelId)
+    const chapterId = Number(route.params.chapterId)
     const res = await request({
       method: 'GET',
-      url: API.chapters.content(route.params.novelId, route.params.chapterId).path
+      url: API.chapters.content(novelId, chapterId).path
     })
-    
+
     const chapterData = res.data
     const offlineData = {
       chapterId: chapterData.id,
@@ -836,7 +839,7 @@ const downloadChapter = async () => {
       content: chapterData.content,
       timestamp: Date.now()
     }
-    
+
     localStorage.setItem(`offline_chapter_${chapterData.id}`, JSON.stringify(offlineData))
     ElMessage.success('章节已下载')
   } catch (error) {
@@ -846,16 +849,17 @@ const downloadChapter = async () => {
 
 const downloadAllChapters = async () => {
   try {
+    const novelId = Number(route.params.novelId)
     const res = await request({
       method: 'GET',
-      url: API.chapters.list(route.params.novelId).path
+      url: API.chapters.list(novelId).path
     })
-    
+
     const chaptersList = res.data
     const downloadPromises = chaptersList.map(async (ch) => {
       const chapterRes = await request({
         method: 'GET',
-        url: API.chapters.content(route.params.novelId, ch.id).path
+        url: API.chapters.content(novelId, ch.id).path
       })
       
       const chapterData = chapterRes.data
