@@ -487,6 +487,9 @@ const loadChapterContent = async () => {
     chapter.value = res.data
     loadChapters(res.data.novelId)
     loadReadingProgress()
+    nextTick(() => {
+      bindScrollEvent()
+    })
   } catch (error) {
     if (error.code === 4007 || error.code === 4008) {
       ElMessage.warning({ message: error.message || '请先购买小说', duration: 2000 })
@@ -576,14 +579,21 @@ const handleContentClick = () => {
 }
 
 const handleScroll = () => {
-  if (!contentRef.value) return
+  if (!contentRef.value) {
+    console.log('contentRef为空')
+    return
+  }
   const { scrollTop, scrollHeight, clientHeight } = contentRef.value
   const scrollableHeight = scrollHeight - clientHeight
+  console.log('滚动调试:', { scrollTop, scrollHeight, clientHeight, scrollableHeight })
   if (scrollableHeight <= 0) {
+    console.log('不可滚动高度 <= 0')
     currentProgress.value = scrollTop > 0 ? 100 : 0
+    displayProgress.value = currentProgress.value
     return
   }
   const targetProgress = (scrollTop / scrollableHeight) * 100
+  console.log('目标进度:', targetProgress)
   currentProgress.value = Math.min(100, Math.max(0, Math.round(targetProgress)))
   animateProgress(targetProgress)
 }
@@ -858,12 +868,34 @@ onMounted(async () => {
   
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleResize)
-
-  await nextTick()
-  if (contentRef.value) {
-    contentRef.value.addEventListener('scroll', handleScroll)
-  }
 })
+
+const bindScrollEvent = () => {
+  if (contentRef.value) {
+    contentRef.value.removeEventListener('scroll', handleScroll)
+    contentRef.value.addEventListener('scroll', handleScroll)
+    console.log('滚动事件已绑定到 contentRef')
+  } else {
+    console.log('contentRef 为空，无法绑定滚动事件')
+  }
+  window.addEventListener('scroll', handleWindowScroll, { passive: true })
+  console.log('滚动事件已绑定到 window')
+}
+
+const handleWindowScroll = () => {
+  if (!contentRef.value) return
+  const rect = contentRef.value.getBoundingClientRect()
+  const windowHeight = window.innerHeight
+  const elementTop = rect.top
+  const elementHeight = rect.height
+  const scrollableTop = Math.max(0, -elementTop)
+  const scrollableHeight = Math.max(0, elementHeight - windowHeight + (elementTop > 0 ? elementTop : 0))
+  console.log('window滚动调试:', { rect, windowHeight, scrollableTop, scrollableHeight })
+  if (scrollableHeight <= 0) return
+  const progress = Math.min(100, Math.max(0, (scrollableTop / scrollableHeight) * 100))
+  currentProgress.value = Math.round(progress)
+  animateProgress(progress)
+}
 
 const handleResize = () => {
   if (contentRef.value) {
@@ -883,9 +915,10 @@ onUnmounted(() => {
   if (saveProgressTimeout) clearTimeout(saveProgressTimeout)
   if (progressAnimationFrame) cancelAnimationFrame(progressAnimationFrame)
   saveProgress(currentProgress.value)
-  
+
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', handleResize)
+  window.removeEventListener('scroll', handleWindowScroll)
 
   if (contentRef.value) {
     contentRef.value.removeEventListener('scroll', handleScroll)
@@ -895,10 +928,9 @@ onUnmounted(() => {
 watch(() => route.params.chapterId, async () => {
   if (route.params.chapterId) {
     if (contentRef.value) {
-      contentRef.value.removeEventListener('scroll', handleScroll)
       contentRef.value.scrollTop = 0
-      contentRef.value.addEventListener('scroll', handleScroll)
     }
+    displayProgress.value = 0
     currentProgress.value = 0
     await nextTick()
     loadChapterContent()
@@ -1123,6 +1155,8 @@ watch(() => route.params.chapterId, async () => {
   padding: 24px 16px 100px;
   box-sizing: border-box;
   width: 100%;
+  height: 0;
+  min-height: 300px;
 }
 
 .chapter-article {
