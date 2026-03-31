@@ -59,7 +59,25 @@
           </div>
         </div>
         <div class="chapter-content" v-html="formattedContent"></div>
-        <div class="chapter-end">
+        <div v-if="chapter?.canRead === false" class="chapter-paywall">
+          <div class="paywall-overlay">
+            <div class="paywall-content">
+              <div class="paywall-icon">🔒</div>
+              <h3 class="paywall-title">付费章节</h3>
+              <p class="paywall-desc">此章节需要购买后方可阅读</p>
+              <p class="paywall-hint">购买后可阅读全书所有章节</p>
+              <div class="paywall-actions">
+                <el-button type="primary" size="large" @click="goPurchase">
+                  立即购买
+                </el-button>
+                <el-button size="large" @click="goBack">
+                  返回上一页
+                </el-button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chapter-end" v-else>
           <div class="end-decoration">
             <div class="end-line"></div>
             <div class="end-icon">📖</div>
@@ -648,12 +666,20 @@ const nextChapter = async () => {
 }
 
 const goToChapter = (ch) => {
-  if (!ch.isPurchased && ch.price > 0) {
+  if (!ch.isPurchased && ch.price > 0 && ch.chapterOrder > 2) {
     ElMessage.warning('请先购买小说')
     return
   }
   showCatalog.value = false
   router.push(`/novel/${route.params.novelId}/chapter/${ch.id}`)
+}
+
+const goPurchase = () => {
+  router.push(`/novel/${route.params.novelId}`)
+}
+
+const goBack = () => {
+  router.back()
 }
 
 const loadSettings = () => {
@@ -1718,5 +1744,51 @@ watch(() => route.params.chapterId, async () => {
   .reader-main {
     padding: 40px 80px;
   }
+}
+
+.chapter-paywall {
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.paywall-overlay {
+  background: linear-gradient(to bottom, transparent 0%, var(--bg-primary) 100%);
+  padding: 60px 40px;
+  text-align: center;
+  width: 100%;
+}
+
+.paywall-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.paywall-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+}
+
+.paywall-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin: 0 0 8px 0;
+}
+
+.paywall-hint {
+  font-size: 14px;
+  color: var(--text-tertiary);
+  margin: 0 0 24px 0;
+}
+
+.paywall-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
 }
 </style>

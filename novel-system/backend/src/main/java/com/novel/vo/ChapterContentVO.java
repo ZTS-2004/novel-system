@@ -18,4 +18,6 @@ public class ChapterContentVO {
     private Integer wordCount;
     private Integer chapterOrder;
     private Boolean isPurchased;
+    private Boolean isFree;
+    private Boolean canRead;
 }

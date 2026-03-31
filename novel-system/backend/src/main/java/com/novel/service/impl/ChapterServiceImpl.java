@@ -66,11 +66,15 @@ public class ChapterServiceImpl implements ChapterService {
         boolean isPurchased = novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0 ||
                 (userId != null && hasPurchased(userId, novel.getId()));
 
-        if (!isPurchased) {
+        boolean isFree = chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 2;
+
+        boolean canRead = isFree || isPurchased;
+
+        if (!canRead) {
             throw new BizException(4007, "请先购买小说");
         }
 
-        String safeContent = XssUtil.clean(chapter.getContent());
+        String safeContent = isFree ? XssUtil.clean(chapter.getContent()) : null;
 
         return ChapterContentVO.builder()
                 .id(chapter.getId())
@@ -80,7 +84,9 @@ public class ChapterServiceImpl implements ChapterService {
                 .content(safeContent)
                 .wordCount(chapter.getWordCount())
                 .chapterOrder(chapter.getChapterOrder())
-                .isPurchased(true)
+                .isPurchased(isPurchased)
+                .isFree(isFree)
+                .canRead(canRead)
                 .build();
     }
 
