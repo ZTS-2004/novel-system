@@ -78,7 +78,7 @@ public class CommentServiceImpl implements CommentService {
         commentMapper.insert(comment);
 
         User user = userMapper.selectById(userId);
-        String userName = user != null ? user.getNickname() : "某用户";
+        String userName = user != null ? (user.getPenName() != null ? user.getPenName() : user.getUsername()) : "某用户";
 
         if (parentId != null) {
             Comment parent = commentMapper.selectById(parentId);
@@ -209,8 +209,8 @@ public class CommentServiceImpl implements CommentService {
         if (!comment.getUserId().equals(userId)) {
             User liker = userMapper.selectById(userId);
             User commentOwner = userMapper.selectById(comment.getUserId());
-            String likerName = liker != null ? liker.getNickname() : "某用户";
-            String ownerName = commentOwner != null ? commentOwner.getNickname() : "用户";
+            String likerName = liker != null ? (liker.getPenName() != null ? liker.getPenName() : liker.getUsername()) : "某用户";
+            String ownerName = commentOwner != null ? (commentOwner.getPenName() != null ? commentOwner.getPenName() : commentOwner.getUsername()) : "用户";
 
             Novel novel = novelMapper.selectById(comment.getNovelId());
             String novelTitle = novel != null ? novel.getTitle() : "作品";

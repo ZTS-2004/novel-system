@@ -63,7 +63,7 @@ public class RatingServiceImpl implements RatingService {
 
         if (novel.getAuthorId() != null && !novel.getAuthorId().equals(userId)) {
             User rater = userMapper.selectById(userId);
-            String raterName = rater != null ? rater.getNickname() : "某用户";
+            String raterName = rater != null ? (rater.getPenName() != null ? rater.getPenName() : rater.getUsername()) : "某用户";
 
             notificationService.sendNotification(
                 novel.getAuthorId(),
