@@ -20,6 +20,7 @@ import com.novel.service.NovelService;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.NovelDetailVO;
 import com.novel.vo.NovelVO;
+import com.novel.vo.ShelveCheckResultVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -186,6 +187,85 @@ public class NovelServiceImpl implements NovelService {
                 .chapterOrder(chapter.getChapterOrder())
                 .status(chapter.getStatus())
                 .isFree(isFree)
+                .build();
+    }
+
+    @Override
+    public ShelveCheckResultVO checkShelve(Long novelId) {
+        Novel novel = novelMapper.selectById(novelId);
+        if (novel == null) {
+            throw new BizException(4005, "小说不存在");
+        }
+
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Chapter::getNovelId, novelId);
+        List<Chapter> chapters = chapterMapper.selectList(wrapper);
+
+        int totalChapterCount = chapters.size();
+        int approvedChapterCount = 0;
+        int pendingChapterCount = 0;
+        int rejectedChapterCount = 0;
+
+        for (Chapter chapter : chapters) {
+            if (chapter.getStatus() != null) {
+                if (chapter.getStatus().equals(StatusEnum.CHAPTER_APPROVED)) {
+                    approvedChapterCount++;
+                } else if (chapter.getStatus().equals(StatusEnum.CHAPTER_PENDING)) {
+                    pendingChapterCount++;
+                } else if (chapter.getStatus().equals(StatusEnum.CHAPTER_REJECTED)) {
+                    rejectedChapterCount++;
+                }
+            }
+        }
+
+        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+            String reason = "小说整体审核状态未通过，无法上架。当前状态：" +
+                    (novel.getStatus() == StatusEnum.NOVEL_PENDING ? "待审核" :
+                     novel.getStatus() == StatusEnum.NOVEL_REJECTED ? "已拒绝" :
+                     novel.getStatus() == StatusEnum.NOVEL_DOWN ? "已下架" : "未知");
+            return ShelveCheckResultVO.builder()
+                    .canShelve(false)
+                    .reason(reason)
+                    .novelStatus(novel.getStatus())
+                    .approvedChapterCount(approvedChapterCount)
+                    .pendingChapterCount(pendingChapterCount)
+                    .rejectedChapterCount(rejectedChapterCount)
+                    .totalChapterCount(totalChapterCount)
+                    .build();
+        }
+
+        if (approvedChapterCount == 0) {
+            return ShelveCheckResultVO.builder()
+                    .canShelve(false)
+                    .reason("不存在任何审核通过的章节，无法上架")
+                    .novelStatus(novel.getStatus())
+                    .approvedChapterCount(approvedChapterCount)
+                    .pendingChapterCount(pendingChapterCount)
+                    .rejectedChapterCount(rejectedChapterCount)
+                    .totalChapterCount(totalChapterCount)
+                    .build();
+        }
+
+        if (pendingChapterCount > 0) {
+            return ShelveCheckResultVO.builder()
+                    .canShelve(false)
+                    .reason("存在未审核的章节（待审核：" + pendingChapterCount + "章），无法上架")
+                    .novelStatus(novel.getStatus())
+                    .approvedChapterCount(approvedChapterCount)
+                    .pendingChapterCount(pendingChapterCount)
+                    .rejectedChapterCount(rejectedChapterCount)
+                    .totalChapterCount(totalChapterCount)
+                    .build();
+        }
+
+        return ShelveCheckResultVO.builder()
+                .canShelve(true)
+                .reason("所有条件满足，可以上架")
+                .novelStatus(novel.getStatus())
+                .approvedChapterCount(approvedChapterCount)
+                .pendingChapterCount(pendingChapterCount)
+                .rejectedChapterCount(rejectedChapterCount)
+                .totalChapterCount(totalChapterCount)
                 .build();
     }
 }
