@@ -158,16 +158,17 @@ onUnmounted(() => {
 <style scoped>
 .news-carousel {
   width: 100%;
-  margin-bottom: 24px;
+  height: 100%;
 }
 
 .carousel-container {
   position: relative;
   width: 100%;
-  height: 220px;
+  height: 100%;
+  min-height: 280px;
   overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1a6e4f 0%, #2d8f6f 100%);
 }
 
 .carousel-track {
@@ -180,6 +181,30 @@ onUnmounted(() => {
   min-width: 100%;
   height: 100%;
   cursor: pointer;
+  position: relative;
+}
+
+.slide-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  color: white;
+}
+
+.slide-overlay .slide-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .slide-content {

@@ -2,8 +2,6 @@
   <div class="home-container">
     <AppHeader site-name="墨韵书阁" :show-search="true" />
 
-    <NewsCarousel />
-
     <main class="main-content">
       <section class="hero-section">
         <div class="hero-content">
@@ -12,30 +10,7 @@
             <p class="hero-desc">探索无限故事世界，发现属于你的文字天堂</p>
           </div>
           <div class="hero-visual">
-            <div class="floating-book book-1">
-              <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="5" width="50" height="70" rx="3" fill="currentColor"/>
-                <path d="M30 5V75" stroke="var(--color-paper)" stroke-width="1"/>
-                <rect x="10" y="12" width="16" height="2" rx="1" fill="var(--color-paper)" opacity="0.6"/>
-                <rect x="10" y="18" width="12" height="1.5" rx="0.75" fill="var(--color-paper)" opacity="0.4"/>
-              </svg>
-            </div>
-            <div class="floating-book book-2">
-              <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="5" width="50" height="70" rx="3" fill="currentColor"/>
-                <path d="M30 5V75" stroke="var(--color-paper)" stroke-width="1"/>
-                <rect x="34" y="12" width="16" height="2" rx="1" fill="var(--color-paper)" opacity="0.6"/>
-                <rect x="34" y="18" width="12" height="1.5" rx="0.75" fill="var(--color-paper)" opacity="0.4"/>
-              </svg>
-            </div>
-            <div class="floating-book book-3">
-              <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="5" width="50" height="70" rx="3" fill="currentColor"/>
-                <path d="M30 5V75" stroke="var(--color-paper)" stroke-width="1"/>
-                <rect x="10" y="12" width="16" height="2" rx="1" fill="var(--color-paper)" opacity="0.6"/>
-                <rect x="10" y="18" width="12" height="1.5" rx="0.75" fill="var(--color-paper)" opacity="0.4"/>
-              </svg>
-            </div>
+            <NewsCarousel />
           </div>
         </div>
       </section>
@@ -445,8 +420,10 @@ onMounted(() => {
 
 .hero-visual {
   position: relative;
-  width: 300px;
-  height: 200px;
+  width: 100%;
+  max-width: 700px;
+  height: 280px;
+  flex: 1;
 }
 
 .floating-book {
