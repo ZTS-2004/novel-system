@@ -420,8 +420,11 @@ public class AdminServiceImpl implements AdminService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
-            throw new BizException(4009, "只有审核通过的小说才能上架");
+        if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
+            throw new BizException(4009, "小说尚未审核，无法上架");
+        }
+        if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
+            throw new BizException(4009, "小说审核未通过，无法上架");
         }
         LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
         approvedWrapper.eq(Chapter::getNovelId, id);
