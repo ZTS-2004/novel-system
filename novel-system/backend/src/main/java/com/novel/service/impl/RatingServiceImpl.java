@@ -3,9 +3,12 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.novel.entity.Novel;
 import com.novel.entity.Rating;
+import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.RatingMapper;
+import com.novel.mapper.UserMapper;
+import com.novel.service.NotificationService;
 import com.novel.service.RatingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,12 @@ public class RatingServiceImpl implements RatingService {
 
     @Autowired
     private NovelMapper novelMapper;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     @Transactional
@@ -51,6 +60,20 @@ public class RatingServiceImpl implements RatingService {
             ratingMapper.updateById(rating);
         }
         updateNovelRating(novelId);
+
+        if (novel.getAuthorId() != null && !novel.getAuthorId().equals(userId)) {
+            User rater = userMapper.selectById(userId);
+            String raterName = rater != null ? rater.getNickname() : "某用户";
+
+            notificationService.sendNotification(
+                novel.getAuthorId(),
+                "RATING",
+                "收到新评分",
+                "用户 " + raterName + " 给您的作品《" + novel.getTitle() + "》评了 " + score + " 分",
+                novelId,
+                "NOVEL"
+            );
+        }
     }
 
     @Override

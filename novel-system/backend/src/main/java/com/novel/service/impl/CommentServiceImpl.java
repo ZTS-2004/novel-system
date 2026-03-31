@@ -13,6 +13,7 @@ import com.novel.mapper.CommentMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.CommentService;
+import com.novel.service.NotificationService;
 import com.novel.utils.HtmlUtils;
 import com.novel.vo.CommentVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,9 @@ public class CommentServiceImpl implements CommentService {
 
     @Autowired
     private NovelMapper novelMapper;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Override
     @Transactional
@@ -72,6 +76,34 @@ public class CommentServiceImpl implements CommentService {
         comment.setStatus(1);
         comment.setCreateTime(LocalDateTime.now());
         commentMapper.insert(comment);
+
+        User user = userMapper.selectById(userId);
+        String userName = user != null ? user.getNickname() : "某用户";
+
+        if (parentId != null) {
+            Comment parent = commentMapper.selectById(parentId);
+            if (parent != null && !parent.getUserId().equals(userId)) {
+                notificationService.sendNotification(
+                    parent.getUserId(),
+                    "COMMENT_REPLY",
+                    "收到回复通知",
+                    "用户 " + userName + " 回复了您的评论: " + content.substring(0, Math.min(50, content.length())),
+                    novelId,
+                    "NOVEL"
+                );
+            }
+        } else {
+            if (novel.getAuthorId() != null && !novel.getAuthorId().equals(userId)) {
+                notificationService.sendNotification(
+                    novel.getAuthorId(),
+                    "COMMENT",
+                    "收到新评论",
+                    "用户 " + userName + " 评论了您的作品《" + novel.getTitle() + "》: " + content.substring(0, Math.min(50, content.length())),
+                    novelId,
+                    "NOVEL"
+                );
+            }
+        }
     }
 
     @Override
@@ -173,6 +205,25 @@ public class CommentServiceImpl implements CommentService {
 
         comment.setLikeCount(comment.getLikeCount() == null ? 1 : comment.getLikeCount() + 1);
         commentMapper.updateById(comment);
+
+        if (!comment.getUserId().equals(userId)) {
+            User liker = userMapper.selectById(userId);
+            User commentOwner = userMapper.selectById(comment.getUserId());
+            String likerName = liker != null ? liker.getNickname() : "某用户";
+            String ownerName = commentOwner != null ? commentOwner.getNickname() : "用户";
+
+            Novel novel = novelMapper.selectById(comment.getNovelId());
+            String novelTitle = novel != null ? novel.getTitle() : "作品";
+
+            notificationService.sendNotification(
+                comment.getUserId(),
+                "COMMENT_LIKE",
+                "收到点赞通知",
+                "用户 " + likerName + " 点赞了您在《" + novelTitle + "》下的评论",
+                comment.getNovelId(),
+                "NOVEL"
+            );
+        }
     }
 
     @Override

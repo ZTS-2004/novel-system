@@ -82,8 +82,9 @@ const loadNotifications = async () => {
     unreadCount.value = res.data.unreadCount || 0
     total.value = res.data.total || 0
   } catch (error) {
-    // 未登录或token过期时静默处理
     if (error.code === 401 || error.message?.includes('未登录')) {
+      notifications.value = []
+      unreadCount.value = 0
       return
     }
     console.error('加载通知失败', error)
@@ -93,6 +94,11 @@ const loadNotifications = async () => {
 }
 
 const markAllRead = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
   try {
     await request({
       method: 'PATCH',
