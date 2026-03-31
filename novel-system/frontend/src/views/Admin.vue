@@ -1886,7 +1886,7 @@ import {
   User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor,
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
-  Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked
+  Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request, { getFileUrl } from '@/utils/request'
@@ -1973,7 +1973,7 @@ const menuItems = reactive([
     icon: 'Tools',
     badge: null,
     children: [
-      { key: 'newsManage', label: '新闻发布', icon: 'News', badge: null },
+      { key: 'newsManage', label: '新闻发布', icon: 'Promotion', badge: null },
       { key: 'aiConfig', label: '智能配置', icon: 'Setting', badge: null },
       { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
     ]
