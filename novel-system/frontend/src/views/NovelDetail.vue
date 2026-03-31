@@ -463,11 +463,10 @@ const loadPurchasedChapters = async () => {
       url: API.purchases.list.path
     })
     if (res.data && Array.isArray(res.data)) {
-      res.data.forEach(novel => {
-        if (novel.id === novelId.value) {
-          novel.value.isPurchased = true
-        }
-      })
+      const purchased = res.data.find(n => n.id === novelId.value)
+      if (purchased) {
+        novel.value.isPurchased = true
+      }
     }
   } catch (error) {
     console.error('加载已购买章节失败', error)

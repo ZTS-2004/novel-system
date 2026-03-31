@@ -146,6 +146,7 @@ public class NovelServiceImpl implements NovelService {
         LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Purchase::getUserId, userId);
         wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.isNull(Purchase::getChapterId);
         return purchaseMapper.selectCount(wrapper) > 0;
     }
 
@@ -175,6 +176,8 @@ public class NovelServiceImpl implements NovelService {
 
     private ChapterVO toChapterVO(Chapter chapter) {
         Novel novel = novelMapper.selectById(chapter.getNovelId());
+        int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
+        boolean isFree = chapterOrder <= 2;
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
@@ -182,6 +185,7 @@ public class NovelServiceImpl implements NovelService {
                 .title(chapter.getTitle())
                 .chapterOrder(chapter.getChapterOrder())
                 .status(chapter.getStatus())
+                .isFree(isFree)
                 .build();
     }
 }
