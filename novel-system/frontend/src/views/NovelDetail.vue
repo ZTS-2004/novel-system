@@ -180,6 +180,8 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
+const novelId = computed(() => Number(route.params.id))
+
 const novel = ref(null)
 const loading = ref(true)
 const isFavorite = ref(false)
@@ -224,10 +226,10 @@ const groupedChapters = computed(() => {
 const loadNovelDetail = async () => {
   loading.value = true
   try {
-    console.log('开始加载小说详情，ID:', route.params.id)
+    console.log('开始加载小说详情，ID:', novelId.value)
     const res = await request({
       method: 'GET',
-      url: API.novels.detail(route.params.id).path
+      url: API.novels.detail(novelId.value).path
     })
     console.log('小说详情加载成功:', res.data)
     novel.value = res.data
@@ -237,8 +239,7 @@ const loadNovelDetail = async () => {
   } finally {
     loading.value = false
   }
-  
-  // 异步加载收藏状态，不影响主流程
+
   if (userStore.isLoggedIn) {
     loadFavoriteStatus().catch(err => {
       console.error('加载收藏状态失败:', err)
@@ -251,7 +252,7 @@ const loadFavoriteStatus = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.favorites.check(route.params.id).path
+      url: API.favorites.check(novelId.value).path
     })
     isFavorite.value = res.data
   } catch (error) {
@@ -273,14 +274,14 @@ const handleFavorite = async () => {
     if (isFavorite.value) {
       await request({
         method: 'DELETE',
-        url: API.favorites.remove(route.params.id).path
+        url: API.favorites.remove(novelId.value).path
       })
       isFavorite.value = false
       ElMessage.success('已移出书架')
     } else {
       await request({
         method: 'POST',
-        url: API.favorites.add(route.params.id).path
+        url: API.favorites.add(novelId.value).path
       })
       isFavorite.value = true
       ElMessage.success('已加入书架')
@@ -307,8 +308,8 @@ const handlePurchase = async () => {
     const balance = res.data
 
     if (balance < price) {
-      sessionStorage.setItem('pendingPurchaseNovelId', route.params.id)
-      sessionStorage.setItem('redirectAfterRecharge', `/novel/${route.params.id}`)
+      sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
+      sessionStorage.setItem('redirectAfterRecharge', `/novel/${novelId.value}`)
       ElMessageBox.confirm(
         `您的余额不足，当前余额：${balance}元，小说价格：${price}元。是否前往充值？`,
         '余额不足',
@@ -332,7 +333,7 @@ const handlePurchase = async () => {
     await request({
       method: 'POST',
       url: API.novels.purchase.path,
-      data: { novelId: route.params.id }
+      data: { novelId: novelId.value }
     })
     ElMessage.success('购买成功')
     novel.value.isPurchased = true
@@ -351,19 +352,19 @@ const startReading = () => {
   }
   
   const firstChapter = novel.value.chapters[0]
-  router.push(`/novel/${route.params.id}/chapter/${firstChapter.id}`)
+  router.push(`/novel/${novelId.value}/chapter/${firstChapter.id}`)
 }
 
 const goChapter = (chapterId) => {
-  router.push(`/novel/${route.params.id}/chapter/${chapterId}`)
+  router.push(`/novel/${novelId.value}/chapter/${chapterId}`)
 }
 
 const loadTicketInfo = async () => {
-  if (!route.params.id) return
+  if (!novelId.value) return
   try {
     const res = await request({
-      method: API.monthlyTicket.info(route.params.id).method,
-      url: API.monthlyTicket.info(route.params.id).path
+      method: API.monthlyTicket.info(novelId.value).method,
+      url: API.monthlyTicket.info(novelId.value).path
     })
     ticketInfo.value = res.data
   } catch (error) {
@@ -391,7 +392,7 @@ const confirmVote = async () => {
       method: 'POST',
       url: '/monthly-tickets/vote',
       data: {
-        novelId: route.params.id,
+        novelId: novelId.value,
         ticketCount: voteCount.value
       }
     })
