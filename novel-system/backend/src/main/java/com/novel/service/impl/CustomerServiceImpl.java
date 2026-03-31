@@ -82,7 +82,11 @@ public class CustomerServiceImpl implements CustomerService {
             return handleTransfer(sessionId, userId, conversation, userMessage);
         }
 
-        String response = matchKnowledge(userMessage);
+        String response = matchGreeting(userMessage);
+        if (response != null) {
+        } else {
+            response = matchKnowledge(userMessage);
+        }
 
         List<String> quickReplies = getQuickReplies(userMessage);
         boolean canTransfer = true;
@@ -310,6 +314,34 @@ public class CustomerServiceImpl implements CustomerService {
         }
 
         return "OTHER";
+    }
+
+    private String matchGreeting(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return null;
+        }
+        String lowerMsg = message.toLowerCase().trim();
+
+        if (containsAny(lowerMsg, "你好", "您好", "hi", "hello", "嗨", "在吗", "在嘛", "你好啊", "您好啊")) {
+            return "您好！很高兴为您服务~\n\n" +
+                   "我可以帮您解答以下问题：\n" +
+                   "📚 账号问题（注册、密码、冻结）\n" +
+                   "💰 充值支付（书币充值、退款）\n" +
+                   "📖 小说阅读（搜索、购买、书架）\n" +
+                   "✍️ 作者相关（申请成为作者、发布作品）\n" +
+                   "🎁 活动规则（月票、会员优惠）\n\n" +
+                   "请直接输入您想了解的问题，我会尽力为您解答！";
+        }
+
+        if (containsAny(lowerMsg, "谢谢", "感谢", "多谢", "谢啦", "谢谢啦")) {
+            return "不客气！很高兴能帮到您~\n\n如果您还有其他问题，随时可以问我哦！";
+        }
+
+        if (containsAny(lowerMsg, "再见", "拜拜", "bye", "下次见", "走了")) {
+            return "再见！祝您阅读愉快~ 🌸\n\n如有其他问题，随时欢迎回来咨询！";
+        }
+
+        return null;
     }
 
     @Override
