@@ -1964,12 +1964,20 @@ const menuItems = reactive([
     children: [
       { key: 'userInfo', label: '用户信息', icon: 'UserFilled', badge: null },
       { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
-      { key: 'orders', label: '订单信息', icon: 'ShoppingCart', badge: null },
-      { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
+      { key: 'orders', label: '订单信息', icon: 'ShoppingCart', badge: null }
     ]
   },
-  { key: 'newsManage', label: '新闻管理', icon: 'News', badge: null },
-  { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
+  {
+    key: 'platformManage',
+    label: '平台管理',
+    icon: 'Tools',
+    badge: null,
+    children: [
+      { key: 'newsManage', label: '新闻管理', icon: 'News', badge: null },
+      { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null },
+      { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
+    ]
+  }
 ])
 
 const currentPageTitle = computed(() => {
