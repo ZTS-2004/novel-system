@@ -180,7 +180,12 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
-const novelId = computed(() => Number(route.params.id))
+const novelId = computed(() => {
+  const id = route.params.id
+  if (!id) return null
+  const num = Number(id)
+  return isNaN(num) ? null : num
+})
 
 const novel = ref(null)
 const loading = ref(true)
@@ -224,6 +229,10 @@ const groupedChapters = computed(() => {
 })
 
 const loadNovelDetail = async () => {
+  if (!novelId.value) {
+    console.warn('novelId not ready, skip loading')
+    return
+  }
   loading.value = true
   try {
     console.log('开始加载小说详情，ID:', novelId.value)
