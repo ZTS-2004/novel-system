@@ -551,6 +551,7 @@ public class AuthorServiceImpl implements AuthorService {
         List<Long> novelIds = novels.stream().map(Novel::getId).collect(Collectors.toList());
         BigDecimal totalRevenue = BigDecimal.ZERO;
         int totalPurchaseCount = 0;
+        int totalChapters = 0;
 
         if (!novelIds.isEmpty()) {
             LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
@@ -561,12 +562,17 @@ public class AuthorServiceImpl implements AuthorService {
                     .map(Purchase::getAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             totalPurchaseCount = purchases.size();
+
+            LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+            chapterWrapper.in(Chapter::getNovelId, novelIds);
+            totalChapters = chapterMapper.selectCount(chapterWrapper).intValue();
         }
 
         return StatsVO.builder()
                 .totalReadCount(totalReadCount)
                 .totalPurchaseCount(totalPurchaseCount)
                 .totalRevenue(totalRevenue)
+                .totalChapters(totalChapters)
                 .build();
     }
 

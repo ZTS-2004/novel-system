@@ -14,4 +14,5 @@ public class StatsVO {
     private Integer totalReadCount;
     private Integer totalPurchaseCount;
     private BigDecimal totalRevenue;
+    private Integer totalChapters;
 }

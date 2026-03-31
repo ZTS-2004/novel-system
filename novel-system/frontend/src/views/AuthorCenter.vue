@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
@@ -374,6 +374,7 @@ const loadStats = async () => {
     if (res.data) {
       stats.totalReads = res.data.totalReadCount || 0
       stats.totalIncome = res.data.totalRevenue ? res.data.totalRevenue.toFixed(2) : '0.00'
+      stats.totalChapters = res.data.totalChapters || 0
     }
   } catch (error) {
     console.error('加载统计数据失败', error)
