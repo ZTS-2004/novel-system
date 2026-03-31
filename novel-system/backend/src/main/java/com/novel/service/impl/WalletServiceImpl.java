@@ -1,5 +1,7 @@
 package com.novel.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.dto.RechargeDTO;
 import com.novel.entity.Recharge;
@@ -57,13 +59,20 @@ public class WalletServiceImpl implements WalletService {
         recharge.setCreateTime(LocalDateTime.now());
         rechargeMapper.insert(recharge);
 
-        user.setBalance(user.getBalance().add(totalAmount));
-        userMapper.updateById(user);
+        BigDecimal currentBalance = user.getBalance();
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, userId)
+                .eq(User::getBalance, currentBalance)
+                .set(User::getBalance, currentBalance.add(totalAmount));
+        int updated = userMapper.update(null, updateWrapper);
+        if (updated == 0) {
+            throw new BizException(500, "余额更新失败，请稍后重试");
+        }
 
         logger.info("用户[{}]充值成功：充值金额={}, 赠送金额={}, 到账总额={}, 订单号={}",
                 userId, dto.getAmount(), bonus, totalAmount, recharge.getOrderNo());
 
-        return user.getBalance();
+        return currentBalance.add(totalAmount);
     }
 
     private BigDecimal calculateBonus(BigDecimal amount) {
