@@ -246,18 +246,26 @@ const sendMessage = async () => {
   try {
     const res = await request({
       method: 'POST',
-      url: '/ai/expand',
+      url: '/ai/chat',
       data: {
-        originalText: message,
-        maxLength: 500,
-        style: '智能助手'
+        question: message
       }
     })
 
     if (res.code === 200) {
+      let content = res.data.answer || '抱歉，暂时无法回答这个问题。'
+
+      if (res.data.novels && res.data.novels.length > 0) {
+        content += '\n\n📚 为您推荐：\n'
+        res.data.novels.forEach((novel, index) => {
+          content += `${index + 1}. 《${novel.title}》- ${novel.authorName} (阅读: ${novel.readCount})\n`
+          content += `   ${novel.intro || '暂无简介'}\n\n`
+        })
+      }
+
       messages.value.push({
         role: 'assistant',
-        content: res.data || '抱歉，暂时无法回答这个问题。',
+        content: content,
         createdAt: new Date().toISOString()
       })
     } else {

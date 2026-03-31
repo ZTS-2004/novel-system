@@ -1,8 +1,10 @@
 package com.novel.controller;
 
 import com.novel.entity.AiConfig;
+import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
 import com.novel.common.Result;
+import com.novel.vo.ChatAskVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,9 @@ public class AiController {
 
     @Autowired
     private AiConfigService aiConfigService;
+
+    @Autowired
+    private AiChatService aiChatService;
 
     @GetMapping("/config")
     public Result<List<AiConfig>> listConfigs() {
@@ -60,6 +65,20 @@ public class AiController {
             return Result.success(result);
         } catch (Exception e) {
             return Result.error(e.getMessage());
+        }
+    }
+
+    @PostMapping("/chat")
+    public Result<ChatAskVO> chat(@RequestBody java.util.Map<String, Object> params) {
+        try {
+            String question = (String) params.get("question");
+            if (question == null || question.trim().isEmpty()) {
+                return Result.error("问题不能为空");
+            }
+            ChatAskVO result = aiChatService.ask(question.trim());
+            return Result.success(result);
+        } catch (Exception e) {
+            return Result.error("处理失败: " + e.getMessage());
         }
     }
 }

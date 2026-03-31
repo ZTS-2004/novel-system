@@ -205,6 +205,7 @@ const API = {
     batchDeleteFeedbacks: { method: 'DELETE', path: '/admin/feedbacks' }
   },
   ai: {
+    chat: { method: 'POST', path: '/ai/chat' },
     expand: { method: 'POST', path: '/ai/expand' },
     config: { method: 'GET', path: '/ai/config' },
     configDefault: { method: 'GET', path: '/ai/config/default' },
