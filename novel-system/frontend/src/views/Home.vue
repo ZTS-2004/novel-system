@@ -2,7 +2,7 @@
   <div class="home-container">
     <AppHeader site-name="墨韵书阁" :show-search="true" />
 
-    <NotificationCarousel />
+    <NewsCarousel />
 
     <main class="main-content">
       <section class="hero-section">
@@ -273,6 +273,7 @@ import { API, formatNumber, formatTime } from '@/utils/request'
 import AppHeader from '@/components/AppHeader.vue'
 import NovelCover from '@/components/NovelCover.vue'
 import NotificationCarousel from '@/components/NotificationCarousel.vue'
+import NewsCarousel from '@/components/NewsCarousel.vue'
 
 const router = useRouter()
 

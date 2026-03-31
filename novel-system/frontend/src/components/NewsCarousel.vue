@@ -1,0 +1,364 @@
+<template>
+  <div class="news-carousel" v-if="newsItems.length > 0">
+    <div class="carousel-container" @mouseenter="stopAutoPlay" @mouseleave="startAutoPlay">
+      <div class="carousel-track" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+        <div
+          v-for="(news, index) in newsItems"
+          :key="news.id"
+          class="carousel-slide"
+          @click="handleClick(news)"
+        >
+          <div class="slide-content">
+            <div class="slide-cover" v-if="news.coverImage">
+              <img :src="getFileUrl(news.coverImage)" :alt="news.title" />
+            </div>
+            <div class="slide-info">
+              <div class="slide-badge" v-if="news.category">{{ news.category }}</div>
+              <h3 class="slide-title">{{ news.title }}</h3>
+              <p class="slide-desc">{{ news.summary || truncateContent(news.content) }}</p>
+              <div class="slide-meta">
+                <span class="slide-time">{{ formatTime(news.publishTime) }}</span>
+                <span class="slide-arrow">查看详情 →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-indicators" v-if="newsItems.length > 1">
+        <span
+          v-for="(_, index) in newsItems"
+          :key="index"
+          :class="['indicator', { active: index === currentIndex }]"
+          @click="goToSlide(index)"
+        ></span>
+      </div>
+
+      <button class="carousel-btn prev" @click="prevSlide" v-if="newsItems.length > 1">
+        <el-icon><ArrowLeft /></el-icon>
+      </button>
+      <button class="carousel-btn next" @click="nextSlide" v-if="newsItems.length > 1">
+        <el-icon><ArrowRight /></el-icon>
+      </button>
+    </div>
+
+    <el-dialog v-model="showDetail" :title="currentNews?.title" width="600px" destroy-on-close>
+      <div class="detail-content" v-if="currentNews">
+        <div class="detail-cover" v-if="currentNews.coverImage">
+          <img :src="getFileUrl(currentNews.coverImage)" :alt="currentNews.title" />
+        </div>
+        <div class="detail-text">
+          <p>{{ currentNews.content }}</p>
+        </div>
+        <div class="detail-meta">
+          <span>发布时间：{{ formatTime(currentNews.publishTime) }}</span>
+          <span>浏览量：{{ currentNews.viewCount || 0 }}</span>
+        </div>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
+import request from '@/utils/request'
+import { API } from '@/utils/request'
+
+const newsItems = ref([])
+const currentIndex = ref(0)
+const showDetail = ref(false)
+const currentNews = ref(null)
+let autoPlayTimer = null
+
+const getFileUrl = (url) => {
+  if (!url) return ''
+  if (url.startsWith('http')) return url
+  return `/api${url}`
+}
+
+const truncateContent = (content) => {
+  if (!content) return ''
+  return content.length > 100 ? content.substring(0, 100) + '...' : content
+}
+
+const loadNews = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.news.list.path
+    })
+    if (res.code === 200) {
+      newsItems.value = res.data.records || []
+    }
+  } catch (error) {
+    console.error('加载新闻失败', error)
+  }
+}
+
+const goToSlide = (index) => {
+  currentIndex.value = index
+}
+
+const prevSlide = () => {
+  currentIndex.value = currentIndex.value === 0
+    ? newsItems.value.length - 1
+    : currentIndex.value - 1
+}
+
+const nextSlide = () => {
+  currentIndex.value = currentIndex.value >= newsItems.value.length - 1
+    ? 0
+    : currentIndex.value + 1
+}
+
+const startAutoPlay = () => {
+  if (newsItems.value.length <= 1) return
+  stopAutoPlay()
+  autoPlayTimer = setInterval(nextSlide, 5000)
+}
+
+const stopAutoPlay = () => {
+  if (autoPlayTimer) {
+    clearInterval(autoPlayTimer)
+    autoPlayTimer = null
+  }
+}
+
+const handleClick = (news) => {
+  currentNews.value = news
+  showDetail.value = true
+}
+
+const formatTime = (time) => {
+  if (!time) return ''
+  const date = new Date(time)
+  const month = date.getMonth() + 1
+  const day = date.getDate()
+  return `${month}月${day}日`
+}
+
+onMounted(() => {
+  loadNews().then(() => {
+    startAutoPlay()
+  })
+})
+
+onUnmounted(() => {
+  stopAutoPlay()
+})
+</script>
+
+<style scoped>
+.news-carousel {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.carousel-container {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+  height: 100%;
+}
+
+.carousel-slide {
+  min-width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.slide-content {
+  display: flex;
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.slide-cover {
+  width: 280px;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.slide-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 24px;
+  color: white;
+}
+
+.slide-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  width: fit-content;
+}
+
+.slide-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 0 0 12px 0;
+  line-height: 1.4;
+}
+
+.slide-desc {
+  font-size: 14px;
+  margin: 0 0 16px 0;
+  opacity: 0.9;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.slide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.carousel-indicators {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.indicator.active {
+  background: white;
+  width: 24px;
+  border-radius: 4px;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.carousel-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.carousel-btn.prev {
+  left: 16px;
+}
+
+.carousel-btn.next {
+  right: 16px;
+}
+
+.detail-content {
+  padding: 8px 0;
+}
+
+.detail-cover {
+  width: 100%;
+  max-height: 300px;
+  overflow: hidden;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.detail-cover img {
+  width: 100%;
+  object-fit: cover;
+}
+
+.detail-text {
+  line-height: 1.8;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.detail-meta {
+  display: flex;
+  gap: 20px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .carousel-container {
+    height: 280px;
+  }
+
+  .slide-content {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .slide-cover {
+    width: 100%;
+    height: 120px;
+  }
+
+  .slide-info {
+    padding: 12px 0 0 0;
+  }
+
+  .slide-title {
+    font-size: 18px;
+  }
+
+  .slide-desc {
+    font-size: 13px;
+    -webkit-line-clamp: 2;
+  }
+
+  .carousel-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+</style>

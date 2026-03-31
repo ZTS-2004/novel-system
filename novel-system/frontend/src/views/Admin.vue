@@ -1146,6 +1146,110 @@
                 </el-alert>
               </div>
             </div>
+          <div v-else-if="activeMenu === 'newsManage'" class="news-page" key="newsManage">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>新闻管理</h2>
+                  <p>管理平台新闻公告，支持新闻发布、编辑、删除和预览</p>
+                </div>
+                <el-button type="primary" @click="openAddNews">
+                  <el-icon><Plus /></el-icon>
+                  发布新闻
+                </el-button>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-button v-if="selectedNews.length > 0" type="danger" @click="handleBatchDeleteNews">
+                    <el-icon><Delete /></el-icon>
+                    批量删除 ({{ selectedNews.length }})
+                  </el-button>
+                  <el-select v-model="newsFilter.category" placeholder="新闻分类" clearable @change="loadNews(true)" style="width: 140px; margin-right: 10px;">
+                    <el-option label="平台公告" value="平台公告" />
+                    <el-option label="活动公告" value="活动公告" />
+                    <el-option label="作者福利" value="作者福利" />
+                    <el-option label="其他" value="其他" />
+                  </el-select>
+                  <el-select v-model="newsFilter.status" placeholder="发布状态" clearable @change="loadNews(true)" style="width: 120px; margin-right: 10px;">
+                    <el-option label="已发布" :value="1" />
+                    <el-option label="已下架" :value="0" />
+                  </el-select>
+                  <el-input v-model="newsFilter.keyword" placeholder="搜索新闻标题" clearable @keyup.enter="loadNews(true)" @clear="loadNews(true)" style="width: 200px;">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                </div>
+                <el-button type="primary" @click="loadNews(true)">
+                  <el-icon><Search /></el-icon>
+                  搜索
+                </el-button>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="newsList" style="width: 100%" v-loading="newsLoading" class="modern-table" @selection-change="handleNewsSelectionChange">
+                  <el-table-column type="selection" width="55" />
+                  <el-table-column prop="id" label="ID" width="80" />
+                  <el-table-column label="新闻信息" min-width="300">
+                    <template #default="{ row }">
+                      <div class="news-cell">
+                        <el-image v-if="row.coverImage" :src="getFileUrl(row.coverImage)" class="news-cover" fit="cover" />
+                        <div v-else class="news-cover-placeholder">
+                          <el-icon><Picture /></el-icon>
+                        </div>
+                        <div class="news-info">
+                          <span class="news-title">{{ row.title }}</span>
+                          <span class="news-summary">{{ row.summary || '暂无摘要' }}</span>
+                        </div>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="category" label="分类" width="120">
+                    <template #default="{ row }">
+                      <el-tag size="small">{{ row.category || '未分类' }}</el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="isCarousel" label="轮播" width="80">
+                    <template #default="{ row }">
+                      <el-tag :type="row.isCarousel === 1 ? 'success' : 'info'" size="small">
+                        {{ row.isCarousel === 1 ? '是' : '否' }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="viewCount" label="浏览量" width="100" />
+                  <el-table-column prop="publishTime" label="发布时间" width="160">
+                    <template #default="{ row }">
+                      {{ formatTime(row.publishTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="status" label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
+                        {{ row.status === 1 ? '已发布' : '已下架' }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="220" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="previewNews(row)">预览</el-button>
+                      <el-button type="warning" size="small" @click="editNews(row)">编辑</el-button>
+                      <el-button type="danger" size="small" @click="handleDeleteNews(row)">删除</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="newsTotal > 0"
+                    :current-page="newsFilter.page"
+                    :page-size="10"
+                    :total="newsTotal"
+                    @current-change="handleNewsPageChange"
+                    layout="total, prev, pager, next"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
           <div v-else-if="activeMenu === 'feedbacks'" class="feedbacks-page" key="feedbacks">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
@@ -1515,6 +1619,79 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="showNewsDialog" :title="isEditingNews ? '编辑新闻' : '发布新闻'" width="700px" class="modern-dialog">
+      <el-form ref="newsFormRef" :model="newsForm" label-width="100px" :rules="newsFormRules">
+        <el-form-item label="新闻标题" prop="title">
+          <el-input v-model="newsForm.title" placeholder="请输入新闻标题" maxlength="200" show-word-limit />
+        </el-form-item>
+        <el-form-item label="新闻分类" prop="category">
+          <el-select v-model="newsForm.category" placeholder="请选择分类" style="width: 100%;">
+            <el-option label="平台公告" value="平台公告" />
+            <el-option label="活动公告" value="活动公告" />
+            <el-option label="作者福利" value="作者福利" />
+            <el-option label="其他" value="其他" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="封面图片" prop="coverImage">
+          <div class="cover-upload-wrapper">
+            <img v-if="newsForm.coverImage" :src="getFileUrl(newsForm.coverImage)" class="news-cover-preview" />
+            <div v-else class="cover-placeholder" @click="showNewsCoverUpload = true">
+              <el-icon><Plus /></el-icon>
+              <span>点击上传封面</span>
+            </div>
+            <el-button v-if="newsForm.coverImage" type="danger" size="small" @click="newsForm.coverImage = ''" style="margin-left: 10px;">删除</el-button>
+          </div>
+        </el-form-item>
+        <el-form-item label="摘要" prop="summary">
+          <el-input v-model="newsForm.summary" type="textarea" :rows="2" placeholder="请输入新闻摘要" maxlength="500" show-word-limit />
+        </el-form-item>
+        <el-form-item label="正文内容" prop="content">
+          <el-input v-model="newsForm.content" type="textarea" :rows="10" placeholder="请输入新闻正文内容" />
+        </el-form-item>
+        <el-form-item label="发布时间" prop="publishTime">
+          <el-date-picker v-model="newsForm.publishTime" type="datetime" placeholder="选择发布时间" style="width: 100%;" />
+        </el-form-item>
+        <el-form-item label="轮播展示">
+          <el-switch v-model="newsForm.isCarousel" :active-value="1" :inactive-value="0" />
+          <span style="margin-left: 10px; color: #909399; font-size: 12px;">开启后将在前台首页轮播展示</span>
+        </el-form-item>
+        <el-form-item label="发布状态">
+          <el-switch v-model="newsForm.status" :active-value="1" :inactive-value="0" />
+          <span style="margin-left: 10px; color: #909399; font-size: 12px;">关闭后用户将无法查看</span>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="showNewsDialog = false">取消</el-button>
+        <el-button type="primary" :loading="newsSaveLoading" @click="submitNews">{{ isEditingNews ? '保存修改' : '确认发布' }}</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="showNewsPreview" title="新闻预览" width="600px" class="modern-dialog" destroy-on-close>
+      <div class="news-preview-content" v-if="currentPreviewNews">
+        <div class="preview-header">
+          <el-image v-if="currentPreviewNews.coverImage" :src="getFileUrl(currentPreviewNews.coverImage)" class="preview-cover" fit="cover" />
+          <div class="preview-meta">
+            <h1 class="preview-title">{{ currentPreviewNews.title }}</h1>
+            <div class="preview-info">
+              <el-tag size="small">{{ currentPreviewNews.category || '未分类' }}</el-tag>
+              <span class="preview-time">{{ formatTime(currentPreviewNews.publishTime) }}</span>
+              <span class="preview-views">浏览 {{ currentPreviewNews.viewCount || 0 }} 次</span>
+            </div>
+          </div>
+        </div>
+        <div class="preview-summary" v-if="currentPreviewNews.summary">
+          <strong>摘要：</strong>{{ currentPreviewNews.summary }}
+        </div>
+        <el-divider />
+        <div class="preview-body">
+          <p style="white-space: pre-wrap;">{{ currentPreviewNews.content }}</p>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="showNewsPreview = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
     <el-dialog v-model="showChapterDetailDialog" title="章节详情" width="700px" class="modern-dialog">
       <div class="apply-detail-content" v-if="currentChapterDetail">
         <el-alert
@@ -1749,6 +1926,7 @@ const menuItems = reactive([
       { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
     ]
   },
+  { key: 'newsManage', label: '新闻管理', icon: 'News', badge: null },
   { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
 ])
 
@@ -1881,6 +2059,182 @@ const showHandleFeedbackDialog = ref(false)
 const handleFeedbackForm = ref({ status: null, handleResult: '' })
 const handleFeedbackFormRef = ref(null)
 const handleFeedbackLoading = ref(false)
+
+const newsList = ref([])
+const newsTotal = ref(0)
+const newsLoading = ref(false)
+const selectedNews = ref([])
+const newsFilter = ref({ page: 1, category: null, status: null, keyword: '' })
+const showNewsDialog = ref(false)
+const isEditingNews = ref(false)
+const newsFormRef = ref(null)
+const newsForm = ref({
+  id: null,
+  title: '',
+  content: '',
+  summary: '',
+  coverImage: '',
+  category: '',
+  publishTime: null,
+  viewCount: 0,
+  status: 1,
+  isCarousel: 0
+})
+const newsFormRules = {
+  title: [{ required: true, message: '请输入新闻标题', trigger: 'blur' }],
+  content: [{ required: true, message: '请输入新闻正文', trigger: 'blur' }],
+  category: [{ required: true, message: '请选择新闻分类', trigger: 'change' }]
+}
+const newsSaveLoading = ref(false)
+const showNewsPreview = ref(false)
+const currentPreviewNews = ref(null)
+
+const loadNews = async (reset = false) => {
+  if (reset) newsFilter.value.page = 1
+  newsLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.adminNews.list.path,
+      params: {
+        page: newsFilter.value.page,
+        size: 10,
+        category: newsFilter.value.category || null,
+        status: newsFilter.value.status,
+        keyword: newsFilter.value.keyword || null
+      }
+    })
+    if (res.code === 200) {
+      newsList.value = res.data.records || []
+      newsTotal.value = res.data.total || 0
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '加载新闻列表失败')
+  } finally {
+    newsLoading.value = false
+  }
+}
+
+const handleNewsSelectionChange = (selection) => {
+  selectedNews.value = selection
+}
+
+const handleNewsPageChange = (page) => {
+  newsFilter.value.page = page
+  loadNews()
+}
+
+const openAddNews = () => {
+  isEditingNews.value = false
+  newsForm.value = {
+    id: null,
+    title: '',
+    content: '',
+    summary: '',
+    coverImage: '',
+    category: '',
+    publishTime: null,
+    viewCount: 0,
+    status: 1,
+    isCarousel: 0
+  }
+  showNewsDialog.value = true
+}
+
+const editNews = (row) => {
+  isEditingNews.value = true
+  newsForm.value = {
+    id: row.id,
+    title: row.title,
+    content: row.content,
+    summary: row.summary,
+    coverImage: row.coverImage,
+    category: row.category,
+    publishTime: row.publishTime,
+    viewCount: row.viewCount,
+    status: row.status,
+    isCarousel: row.isCarousel
+  }
+  showNewsDialog.value = true
+}
+
+const previewNews = (row) => {
+  currentPreviewNews.value = row
+  showNewsPreview.value = true
+}
+
+const submitNews = async () => {
+  try {
+    await newsFormRef.value.validate()
+  } catch (e) {
+    return
+  }
+  newsSaveLoading.value = true
+  try {
+    const url = isEditingNews.value ? API.adminNews.update(newsForm.value.id).path : API.adminNews.create.path
+    const method = isEditingNews.value ? 'PUT' : 'POST'
+    const res = await request({
+      method,
+      url,
+      data: newsForm.value
+    })
+    if (res.code === 200) {
+      ElMessage.success(isEditingNews.value ? '新闻更新成功' : '新闻发布成功')
+      showNewsDialog.value = false
+      loadNews()
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  } finally {
+    newsSaveLoading.value = false
+  }
+}
+
+const handleDeleteNews = async (row) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条新闻吗？', '删除确认', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    const res = await request({
+      method: 'DELETE',
+      url: API.adminNews.delete(row.id).path
+    })
+    if (res.code === 200) {
+      ElMessage.success('删除成功')
+      loadNews()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '删除失败')
+    }
+  }
+}
+
+const handleBatchDeleteNews = async () => {
+  if (selectedNews.value.length === 0) return
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${selectedNews.value.length} 条新闻吗？`, '批量删除确认', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    const res = await request({
+      method: 'DELETE',
+      url: API.adminNews.delete(null).path,
+      data: selectedNews.value.map(item => item.id)
+    })
+    if (res.code === 200) {
+      ElMessage.success('批量删除成功')
+      loadNews()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '批量删除失败')
+    }
+  }
+}
 
 const getFeedbackTypeTagType = (type) => {
   const map = { NOVEL: 'danger', CHAPTER: 'warning', COMMENT: 'info', ORDER: 'success' }
@@ -3128,6 +3482,7 @@ watch(activeMenu, (val) => {
   else if (val === 'aiConfig') loadAiConfigs()
   else if (val === 'commentManage') loadComments()
   else if (val === 'feedbacks') loadFeedbacks()
+  else if (val === 'newsManage') loadNews()
 })
 
 let timeInterval = null
@@ -5746,6 +6101,112 @@ onUnmounted(() => {
 .empty-state {
   padding: 40px 0;
   text-align: center;
+}
+
+.news-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.news-cover {
+  width: 60px;
+  height: 80px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.news-cover-placeholder {
+  width: 60px;
+  height: 80px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.news-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.news-title {
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.news-summary {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.news-preview-content {
+  padding: 8px 0;
+}
+
+.preview-header {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.preview-cover {
+  width: 120px;
+  height: 160px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.preview-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.preview-summary {
+  padding: 12px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.preview-body {
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+.news-cover-preview {
+  width: 100px;
+  height: 133px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 </style>
 

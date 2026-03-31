@@ -15,7 +15,7 @@
     <artifactId>novel-system</artifactId>
     <version>1.0.0</version>
     <name>novel-system</name>
-    <description>小说阅读管理系统 P0 MVP</description>
+    <description>小说阅读管理系统</description>
 
     <properties>
         <java.version>21</java.version>
