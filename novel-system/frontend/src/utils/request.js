@@ -237,6 +237,7 @@ const API = {
     detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` })
   },
   news: {
+    carousel: { method: 'GET', path: '/news/carousel' },
     list: { method: 'GET', path: '/news/carousel' },
     detail: (id) => ({ method: 'GET', path: `/news/${id}` })
   },

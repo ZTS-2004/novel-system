@@ -86,7 +86,7 @@ const loadNews = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.news.carousel.path
+      url: API.news.list.path
     })
     if (res.code === 200) {
       newsItems.value = res.data.records || []
