@@ -84,7 +84,7 @@
               </div>
               <div class="stat-info">
                 <span class="stat-label">用户总数</span>
-                <span class="stat-value">{{ statsData.userCount || 0 }}</span>
+                <span class="stat-value">{{ statsData.totalUsers || 0 }}</span>
               </div>
             </div>
 
@@ -94,7 +94,7 @@
               </div>
               <div class="stat-info">
                 <span class="stat-label">小说总数</span>
-                <span class="stat-value">{{ statsData.novelCount || 0 }}</span>
+                <span class="stat-value">{{ statsData.totalNovels || 0 }}</span>
               </div>
             </div>
 
@@ -103,8 +103,8 @@
                 <el-icon><Reading /></el-icon>
               </div>
               <div class="stat-info">
-                <span class="stat-label">阅读总数</span>
-                <span class="stat-value">{{ statsData.readingCount || 0 }}</span>
+                <span class="stat-label">在线小说</span>
+                <span class="stat-value">{{ statsData.onlineNovels || 0 }}</span>
               </div>
             </div>
 
@@ -113,8 +113,8 @@
                 <el-icon><Coin /></el-icon>
               </div>
               <div class="stat-info">
-                <span class="stat-label">订单总数</span>
-                <span class="stat-value">{{ statsData.orderCount || 0 }}</span>
+                <span class="stat-label">消费总额</span>
+                <span class="stat-value">{{ statsData.totalPurchase || 0 }}</span>
               </div>
             </div>
           </div>
@@ -125,15 +125,11 @@
               <div class="chart-info">
                 <div class="chart-item">
                   <span class="chart-label">今日新增用户</span>
-                  <span class="chart-value">{{ statsData.todayUserCount || 0 }}</span>
+                  <span class="chart-value">{{ statsData.todayNewUsers || 0 }}</span>
                 </div>
                 <div class="chart-item">
-                  <span class="chart-label">今日阅读次数</span>
-                  <span class="chart-value">{{ statsData.todayReadingCount || 0 }}</span>
-                </div>
-                <div class="chart-item">
-                  <span class="chart-label">今日订单金额</span>
-                  <span class="chart-value">{{ statsData.todayOrderAmount || 0 }} 书币</span>
+                  <span class="chart-label">今日充值</span>
+                  <span class="chart-value">{{ statsData.todayRecharge || 0 }} 书币</span>
                 </div>
               </div>
             </div>
@@ -143,7 +139,7 @@
               <div class="pending-items">
                 <div class="pending-item">
                   <span>待审核小说</span>
-                  <el-tag type="warning" size="small">{{ statsData.pendingNovelCount || 0 }}</el-tag>
+                  <el-tag type="warning" size="small">{{ statsData.pendingNovels || 0 }}</el-tag>
                 </div>
                 <div class="pending-item">
                   <span>待审核章节</span>
@@ -151,7 +147,7 @@
                 </div>
                 <div class="pending-item">
                   <span>待处理反馈</span>
-                  <el-tag type="danger" size="small">{{ statsData.pendingFeedbackCount || 0 }}</el-tag>
+                  <el-tag type="danger" size="small">{{ statsData.pendingFeedbacksCount || 0 }}</el-tag>
                 </div>
               </div>
             </div>
@@ -322,7 +318,7 @@ const askAboutStats = () => {
   }
 
   const data = statsData.value
-  const question = `请分析以下网站数据：用户${data.userCount || 0}人，小说${data.novelCount || 0}本，今日阅读${data.todayReadingCount || 0}次，待审核小说${data.pendingNovelCount || 0}本，待审核章节${data.pendingChapterCount || 0}章。给出一段简短的数据分析。`
+  const question = `请分析以下网站数据：用户${data.totalUsers || 0}人，小说${data.totalNovels || 0}本（在线${data.onlineNovels || 0}本），今日新增用户${data.todayNewUsers || 0}人，待审核小说${data.pendingNovels || 0}本，待审核章节${data.pendingChaptersCount || 0}章，待处理反馈${data.pendingFeedbacksCount || 0}条。给出一段简短的数据分析。`
 
   inputMessage.value = question
   activeTab.value = 'chat'
