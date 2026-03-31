@@ -31,7 +31,7 @@
         <div class="cropper-sidebar">
           <div class="preview-title">预览效果</div>
           <div class="preview-box">
-            <canvas ref="previewCanvasRef" width="100" height="75"></canvas>
+            <canvas ref="previewCanvasRef" :width="100" :height="Math.round(100 / props.aspectRatio)"></canvas>
           </div>
           <div class="cropper-actions">
             <el-button-group>
@@ -81,7 +81,7 @@ const props = defineProps({
   },
   aspectRatio: {
     type: Number,
-    default: 3 / 2
+    default: 2 / 3
   }
 })
 
@@ -89,6 +89,7 @@ const emit = defineEmits(['update:modelValue', 'success'])
 
 const displayRatio = computed(() => {
   const ratio = props.aspectRatio
+  if (Math.abs(ratio - 2 / 3) < 0.01) return '2:3'
   if (Math.abs(ratio - 3 / 2) < 0.01) return '3:2'
   if (Math.abs(ratio - 4 / 3) < 0.01) return '4:3'
   return `${ratio.toFixed(2)}:1`
