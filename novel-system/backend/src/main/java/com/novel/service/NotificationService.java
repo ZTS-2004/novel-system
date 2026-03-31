@@ -16,4 +16,12 @@ public interface NotificationService {
     Page<Notification> getAllNotifications(int page, int size, String keyword, String type, Integer isRead);
     void deleteNotifications(List<Long> ids);
     void markAsReadForAdmin(Long id);
+
+    Notification createNotification(Notification notification);
+    Notification updateNotification(Long id, Notification notification);
+    void publishNotification(Long id);
+    void deleteNotificationForAdmin(Long id);
+    Notification getNotificationById(Long id);
+    Page<Notification> getPublishedNotifications(int page, int size);
+    List<Notification> getActiveNotifications();
 }

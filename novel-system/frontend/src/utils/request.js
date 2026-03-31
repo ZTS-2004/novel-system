@@ -132,7 +132,10 @@ const API = {
     unreadCount: { method: 'GET', path: '/users/me/notifications/unread-count' },
     markRead: (id) => ({ method: 'PATCH', path: `/users/me/notifications/${id}/read` }),
     markAllRead: { method: 'PATCH', path: '/users/me/notifications/read-all' },
-    delete: (id) => ({ method: 'DELETE', path: `/users/me/notifications/${id}` })
+    delete: (id) => ({ method: 'DELETE', path: `/users/me/notifications/${id}` }),
+    active: { method: 'GET', path: '/notifications/active' },
+    published: { method: 'GET', path: '/notifications/published' },
+    detail: (id) => ({ method: 'GET', path: `/notifications/${id}` })
   },
   similar: (id) => ({ method: 'GET', path: `/novels/${id}/similar` }),
   upload: {

@@ -210,4 +210,88 @@ public class NotificationServiceImpl implements NotificationService {
             notificationMapper.update(null, wrapper);
         }
     }
+
+    @Override
+    public Notification createNotification(Notification notification) {
+        if (notification.getTitle() == null || notification.getTitle().trim().isEmpty()) {
+            throw new BizException(400, "通知标题不能为空");
+        }
+        if (notification.getContent() == null || notification.getContent().trim().isEmpty()) {
+            throw new BizException(400, "通知内容不能为空");
+        }
+        notification.setStatus(0);
+        notification.setCreateTime(LocalDateTime.now());
+        notification.setIsRead(0);
+        notificationMapper.insert(notification);
+        return notification;
+    }
+
+    @Override
+    public Notification updateNotification(Long id, Notification notification) {
+        Notification existing = notificationMapper.selectById(id);
+        if (existing == null) {
+            throw new BizException(404, "通知不存在");
+        }
+        if (notification.getTitle() != null) {
+            existing.setTitle(notification.getTitle());
+        }
+        if (notification.getContent() != null) {
+            existing.setContent(notification.getContent());
+        }
+        if (notification.getCoverImage() != null) {
+            existing.setCoverImage(notification.getCoverImage());
+        }
+        if (notification.getPriority() != null) {
+            existing.setPriority(notification.getPriority());
+        }
+        if (notification.getTargetType() != null) {
+            existing.setTargetType(notification.getTargetType());
+        }
+        if (notification.getTargetValue() != null) {
+            existing.setTargetValue(notification.getTargetValue());
+        }
+        notificationMapper.updateById(existing);
+        return existing;
+    }
+
+    @Override
+    public void publishNotification(Long id) {
+        Notification notification = notificationMapper.selectById(id);
+        if (notification == null) {
+            throw new BizException(404, "通知不存在");
+        }
+        notification.setStatus(1);
+        notification.setPublishTime(LocalDateTime.now());
+        notificationMapper.updateById(notification);
+    }
+
+    @Override
+    public void deleteNotificationForAdmin(Long id) {
+        notificationMapper.deleteById(id);
+    }
+
+    @Override
+    public Notification getNotificationById(Long id) {
+        return notificationMapper.selectById(id);
+    }
+
+    @Override
+    public Page<Notification> getPublishedNotifications(int page, int size) {
+        Page<Notification> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Notification::getStatus, 1)
+                .orderByDesc(Notification::getPublishTime)
+                .orderByDesc(Notification::getPriority);
+        return notificationMapper.selectPage(pageParam, wrapper);
+    }
+
+    @Override
+    public List<Notification> getActiveNotifications() {
+        LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Notification::getStatus, 1)
+                .orderByDesc(Notification::getPublishTime)
+                .orderByDesc(Notification::getPriority)
+                .last("LIMIT 10");
+        return notificationMapper.selectList(wrapper);
+    }
 }

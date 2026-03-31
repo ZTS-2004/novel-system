@@ -9,15 +9,41 @@ import java.time.LocalDateTime;
 public class Notification {
     @TableId(type = IdType.AUTO)
     private Long id;
+
+    @TableField(exist = false)
+    private Long adminId;
+
     private Long userId;
+
     private String type;
+
     private String title;
+
     private String content;
-    private Long relatedId;
-    private String relatedType;
-    private Integer isRead;
-    private Integer retryCount;
-    private String lastError;
+
+    private String coverImage;
+
+    private Integer priority;
+
+    private Integer status;
+
+    private LocalDateTime publishTime;
+
     private LocalDateTime createTime;
+
     private LocalDateTime readTime;
+
+    private Long relatedId;
+
+    private String relatedType;
+
+    private Integer isRead;
+
+    private Integer retryCount;
+
+    private String lastError;
+
+    private String targetType;
+
+    private String targetValue;
 }
