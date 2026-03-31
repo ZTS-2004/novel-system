@@ -47,6 +47,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/search",
                         "/categories",
                         "/ai/**",
+                        "/customer/quick-replies",
                         "/error",
                         "/upload/**"
                 );

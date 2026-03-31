@@ -1,10 +1,12 @@
 <template>
   <div id="app">
     <router-view />
+    <CustomerService />
   </div>
 </template>
 
 <script setup>
+import CustomerService from '@/components/CustomerService.vue'
 </script>
 
 <style>

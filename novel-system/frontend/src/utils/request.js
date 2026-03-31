@@ -210,6 +210,16 @@ const API = {
     configDelete: (id) => ({ method: 'DELETE', path: `/ai/config/${id}` }),
     configSetDefault: (id) => ({ method: 'POST', path: `/ai/config/default/${id}` })
   },
+  customer: {
+    chat: { method: 'POST', path: '/customer/chat' },
+    startSession: { method: 'POST', path: '/customer/session/start' },
+    conversations: { method: 'GET', path: '/customer/conversations' },
+    messages: (sessionId) => ({ method: 'GET', path: `/customer/messages?sessionId=${sessionId}` }),
+    close: (sessionId) => ({ method: 'POST', path: `/customer/close?sessionId=${sessionId}` }),
+    transfer: (sessionId) => ({ method: 'POST', path: `/customer/transfer?sessionId=${sessionId}` }),
+    rate: (sessionId, rating) => ({ method: 'POST', path: `/customer/rate?sessionId=${sessionId}&rating=${rating}` }),
+    quickReplies: { method: 'GET', path: '/customer/quick-replies' }
+  },
   monthlyTicket: {
     info: (novelId) => ({ method: 'GET', path: `/monthly-tickets/novels/${novelId}` }),
     vote: { method: 'POST', path: '/monthly-tickets/vote' },
