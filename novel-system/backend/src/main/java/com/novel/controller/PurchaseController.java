@@ -40,4 +40,11 @@ public class PurchaseController {
         Page<Purchase> pageResult = purchaseService.getPurchaseHistory(userId, page, size);
         return Result.success(pageResult);
     }
+
+    @GetMapping("/chapters/{novelId}")
+    public Result<List<Long>> getPurchasedChapterIds(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId) {
+        return Result.success(purchaseService.getPurchasedChapterIds(userId, novelId));
+    }
 }

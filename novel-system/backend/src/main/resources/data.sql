@@ -1740,13 +1740,16 @@ INSERT INTO chapter (id, novel_id, title, content, chapter_order, word_count, st
 然而，他不知道的是，一场针对他的阴谋，正在暗中酝酿...', 1, 2600, 1, NOW(), NOW())
 ON DUPLICATE KEY UPDATE title=VALUES(title);
 
-INSERT INTO purchase (id, user_id, novel_id, amount, status, create_time, update_time) VALUES
-(1, 2, 2, 50.00, 1, NOW(), NOW()),
-(2, 2, 3, 30.00, 1, NOW(), NOW()),
-(3, 2, 12, 30.00, 1, NOW(), NOW()),
-(4, 3, 2, 50.00, 1, NOW(), NOW()),
-(5, 3, 12, 30.00, 1, NOW(), NOW()),
-(6, 4, 3, 30.00, 1, NOW(), NOW()),
-(7, 5, 2, 50.00, 1, NOW(), NOW()),
-(8, 6, 12, 30.00, 1, NOW(), NOW())
+INSERT INTO purchase (id, user_id, novel_id, chapter_id, amount, status, create_time, update_time) VALUES
+(1, 2, 2, NULL, 50.00, 1, NOW(), NOW()),
+(2, 2, 3, NULL, 30.00, 1, NOW(), NOW()),
+(3, 2, 12, NULL, 30.00, 1, NOW(), NOW()),
+(4, 3, 2, NULL, 50.00, 1, NOW(), NOW()),
+(5, 3, 12, NULL, 30.00, 1, NOW(), NOW()),
+(6, 4, 3, NULL, 30.00, 1, NOW(), NOW()),
+(7, 5, 2, NULL, 50.00, 1, NOW(), NOW()),
+(8, 6, 12, NULL, 30.00, 1, NOW(), NOW()),
+(9, 2, 1, 3, 10.00, 1, NOW(), NOW()),
+(10, 2, 1, 4, 10.00, 1, NOW(), NOW()),
+(11, 3, 1, 3, 10.00, 1, NOW(), NOW())
 ON DUPLICATE KEY UPDATE status=VALUES(status);

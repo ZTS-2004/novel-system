@@ -14,4 +14,5 @@ public interface PurchaseService {
     Boolean hasPurchasedNovel(Long userId, Long novelId);
     List<NovelVO> getPurchasedNovels(Long userId);
     Page<Purchase> getPurchaseHistory(Long userId, int page, int size);
+    List<Long> getPurchasedChapterIds(Long userId, Long novelId);
 }

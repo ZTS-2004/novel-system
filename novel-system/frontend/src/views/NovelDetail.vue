@@ -432,6 +432,7 @@ const goChapter = (chapter) => {
 }
 
 const isChapterPurchased = (chapterId) => {
+  if (novel.value?.isPurchased) return true
   return purchasedChapterIds.value.has(chapterId)
 }
 
@@ -467,6 +468,13 @@ const loadPurchasedChapters = async () => {
       if (purchased) {
         novel.value.isPurchased = true
       }
+    }
+    const chapterIdsRes = await request({
+      method: 'GET',
+      url: API.purchases.chapterIds(novelId.value).path
+    })
+    if (chapterIdsRes.data && Array.isArray(chapterIdsRes.data)) {
+      purchasedChapterIds.value = new Set(chapterIdsRes.data)
     }
   } catch (error) {
     console.error('加载已购买章节失败', error)
@@ -508,7 +516,7 @@ const confirmChapterPurchase = async () => {
 
     await request({
       method: 'POST',
-      url: API.novels.purchase.path,
+      url: API.purchases.create.path,
       data: {
         novelId: novelId.value,
         chapterId: purchaseType.value === 2 ? selectedChapter.value.id : null,

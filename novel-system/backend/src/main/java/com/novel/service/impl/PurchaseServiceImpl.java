@@ -209,6 +209,19 @@ public class PurchaseServiceImpl implements PurchaseService {
         return purchaseMapper.selectPage(pageParam, wrapper);
     }
 
+    @Override
+    public List<Long> getPurchasedChapterIds(Long userId, Long novelId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.isNotNull(Purchase::getChapterId);
+        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
+        return purchases.stream()
+                .map(Purchase::getChapterId)
+                .filter(chapterId -> chapterId != null)
+                .collect(Collectors.toList());
+    }
+
     private NovelVO toNovelVO(Novel novel) {
         if (novel == null) {
             return null;
