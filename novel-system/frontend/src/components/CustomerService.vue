@@ -23,7 +23,7 @@
           <el-icon><ChatDotRound /></el-icon>
           <span>AI对话</span>
         </div>
-        <div :class="['tab-item', { active: activeTab === 'stats' }]" @click="switchToStats">
+        <div v-if="isAdmin" :class="['tab-item', { active: activeTab === 'stats' }]" @click="switchToStats">
           <el-icon><DataAnalysis /></el-icon>
           <span>数据分析</span>
         </div>
@@ -193,6 +193,7 @@ import { request, API } from '@/utils/request'
 import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
+const isAdmin = computed(() => userStore.user?.role === 'ADMIN')
 
 const visible = ref(false)
 const isExpanded = ref(true)
@@ -288,6 +289,7 @@ const sendSuggestion = (suggestion) => {
 }
 
 const switchToStats = async () => {
+  if (!isAdmin.value) return
   activeTab.value = 'stats'
   await loadStats()
 }
