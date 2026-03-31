@@ -132,20 +132,10 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
-        if (dto.getResult() == Constants.REVIEW_PASS) {
-            LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
-            chapterWrapper.eq(Chapter::getNovelId, id);
-            chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
-            long chapterCount = chapterMapper.selectCount(chapterWrapper);
-            if (chapterCount == 0) {
-                throw new BizException(4009, "该小说没有章节，不允许上架");
-            }
-        }
-
         Integer newStatus = dto.getResult() == Constants.REVIEW_PASS
                 ? StatusEnum.NOVEL_APPROVED
                 : StatusEnum.NOVEL_REJECTED;
-        
+
         LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(Novel::getId, id)
                 .set(Novel::getStatus, newStatus)
@@ -164,7 +154,7 @@ public class AdminServiceImpl implements AdminService {
         if (notificationService != null) {
             String title = dto.getResult() == Constants.REVIEW_PASS ? "小说审核通过" : "小说审核被拒绝";
             String content = dto.getResult() == Constants.REVIEW_PASS
-                    ? "您的小说《" + novel.getTitle() + "》已审核通过，现已发布上线！"
+                    ? "您的小说《" + novel.getTitle() + "》已审核通过！您可以在作者后台执行上架操作将其发布到前台。"
                     : "您的小说《" + novel.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
             notificationService.sendNotification(
                     novel.getAuthorId(),
@@ -385,6 +375,16 @@ public class AdminServiceImpl implements AdminService {
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+            throw new BizException(4009, "只有审核通过的小说才能上架");
+        }
+        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+        chapterWrapper.eq(Chapter::getNovelId, id);
+        chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+        long chapterCount = chapterMapper.selectCount(chapterWrapper);
+        if (chapterCount == 0) {
+            throw new BizException(4009, "该小说没有已审核通过的章节，不允许上架");
         }
         novel.setStatus(StatusEnum.NOVEL_APPROVED);
         novel.setUpdateTime(LocalDateTime.now());

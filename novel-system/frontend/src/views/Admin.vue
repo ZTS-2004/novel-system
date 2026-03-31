@@ -571,9 +571,11 @@
                       </el-tag>
                     </template>
                   </el-table-column>
-                  <el-table-column label="操作" width="180" fixed="right">
+                  <el-table-column label="操作" width="280" fixed="right">
                     <template #default="{ row }">
                       <el-button type="primary" size="small" @click="viewNovel(row)">查看详情</el-button>
+                      <el-button v-if="row.status === 1" type="warning" size="small" @click="handleOfflineNovel(row)">下架</el-button>
+                      <el-button v-else-if="row.status === 3" type="success" size="small" @click="handleOnlineNovel(row)">上架</el-button>
                       <el-button type="danger" size="small" @click="handleDeleteNovel(row)">删除</el-button>
                     </template>
                   </el-table-column>
@@ -3060,6 +3062,34 @@ const viewNovel = (novel) => {
 
 const handleNovelSelectionChange = (selection) => {
   selectedNovels.value = selection
+}
+
+const handleOnlineNovel = async (novel) => {
+  try {
+    await ElMessageBox.confirm(`确定要将《${novel.title}》上架到前台吗？`, '确认上架', { type: 'warning' })
+    await request({
+      method: 'PATCH',
+      url: API.admin.onlineNovel(novel.id).path
+    })
+    ElMessage.success('上架成功')
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleOfflineNovel = async (novel) => {
+  try {
+    await ElMessageBox.confirm(`确定要将《${novel.title}》下架吗？下架后前台将不再展示。`, '确认下架', { type: 'warning' })
+    await request({
+      method: 'PATCH',
+      url: API.admin.offlineNovel(novel.id).path
+    })
+    ElMessage.success('下架成功')
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
 }
 
 const handleDeleteNovel = async (novel) => {
