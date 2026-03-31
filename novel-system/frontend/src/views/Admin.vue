@@ -1646,7 +1646,7 @@
 
     <el-dialog v-model="showNewsCoverUploadDialog" title="上传新闻封面" width="400px" append-to-body>
       <div class="cover-upload-dialog-content">
-        <CoverUpload v-model="tempNewsCoverUrl" placeholder="上传新闻封面" />
+        <CoverUpload v-model="tempNewsCoverUrl" placeholder="上传新闻封面" :aspect-ratio="4/3" />
       </div>
       <template #footer>
         <el-button @click="showNewsCoverUploadDialog = false">取消</el-button>

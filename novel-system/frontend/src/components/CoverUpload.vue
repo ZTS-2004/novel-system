@@ -20,7 +20,7 @@
     />
     <div class="cover-tips">
       <p>支持 JPG、PNG 格式</p>
-      <p>建议尺寸比例 4:3</p>
+      <p>建议尺寸比例 {{ displayRatio }}</p>
       <p>可裁剪调整图片</p>
     </div>
     <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="800px" append-to-body destroy-on-close @closed="onDialogClosed">
@@ -58,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick, onUnmounted } from 'vue'
+import { ref, watch, nextTick, onUnmounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, Refresh, RefreshLeft, RefreshRight } from '@element-plus/icons-vue'
 import request from '@/utils/request'
@@ -78,10 +78,21 @@ const props = defineProps({
   required: {
     type: Boolean,
     default: false
+  },
+  aspectRatio: {
+    type: Number,
+    default: 3 / 2
   }
 })
 
 const emit = defineEmits(['update:modelValue', 'success'])
+
+const displayRatio = computed(() => {
+  const ratio = props.aspectRatio
+  if (Math.abs(ratio - 3 / 2) < 0.01) return '3:2'
+  if (Math.abs(ratio - 4 / 3) < 0.01) return '4:3'
+  return `${ratio.toFixed(2)}:1`
+})
 
 const fileInputRef = ref(null)
 const cropperImgRef = ref(null)
@@ -143,7 +154,7 @@ const initCropper = () => {
     }
 
     cropperInstance = new Cropper(imageElement, {
-      aspectRatio: 4 / 3,
+      aspectRatio: props.aspectRatio,
       viewMode: 1,
       dragMode: 'move',
       autoCropArea: 0.95,
