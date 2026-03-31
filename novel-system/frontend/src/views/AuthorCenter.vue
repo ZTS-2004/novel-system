@@ -7,6 +7,12 @@
         </div>
         <span class="page-tag">作者中心</span>
         <div class="header-actions">
+          <el-badge :value="unreadNotificationCount" :hidden="unreadNotificationCount === 0" :max="99">
+            <el-button text class="nav-btn" @click="goToNotifications">
+              <el-icon><Bell /></el-icon>
+              通知
+            </el-button>
+          </el-badge>
           <el-button text class="nav-btn" @click="$router.push('/home')">
             <el-icon><HomeFilled /></el-icon>
             首页
@@ -333,6 +339,23 @@ const novelFormRef = ref(null)
 const chapterFormRef = ref(null)
 
 const stats = reactive({ totalNovels: 0, totalChapters: 0, totalReads: 0, totalIncome: 0 })
+const unreadNotificationCount = ref(0)
+
+const loadUnreadCount = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.notification.unreadCount.path
+    })
+    unreadNotificationCount.value = res.data || 0
+  } catch (error) {
+    console.error('加载未读通知数失败', error)
+  }
+}
+
+const goToNotifications = () => {
+  router.push('/notifications')
+}
 const categories = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑']
 const novelForm = reactive({ title: '', cover: '', category: '', price: 0, intro: '' })
 const chapterForm = reactive({ title: '', content: '' })
@@ -670,6 +693,7 @@ onMounted(() => {
     return
   }
   loadNovels()
+  loadUnreadCount()
 })
 </script>
 
