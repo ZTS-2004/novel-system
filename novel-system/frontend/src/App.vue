@@ -1,12 +1,17 @@
 <template>
   <div id="app">
     <router-view />
-    <CustomerService />
+    <CustomerService v-if="isLoggedIn" />
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import CustomerService from '@/components/CustomerService.vue'
+
+const isLoggedIn = computed(() => {
+  return !!localStorage.getItem('token')
+})
 </script>
 
 <style>
