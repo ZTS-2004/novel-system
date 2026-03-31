@@ -87,15 +87,6 @@
             历史记录
           </el-button>
           <el-button
-            type="warning"
-            plain
-            size="small"
-            @click="transferToHuman"
-            :disabled="!canTransfer"
-          >
-            转人工
-          </el-button>
-          <el-button
             type="primary"
             size="small"
             @click="sendMessage"
@@ -198,10 +189,6 @@ const statusText = computed(() => {
 
 const canSend = computed(() => {
   return isLoggedIn.value && inputMessage.value.trim() && !isTyping.value
-})
-
-const canTransfer = computed(() => {
-  return isLoggedIn.value && conversationStatus.value !== 2 && currentSessionId.value
 })
 
 const isDarkMode = computed(() => {
@@ -323,29 +310,6 @@ const sendMessage = async () => {
 const sendQuickReply = (reply) => {
   inputMessage.value = reply
   sendMessage()
-}
-
-const transferToHuman = async () => {
-  if (!canTransfer.value) return
-
-  try {
-    const res = await request({
-      method: API.customer.transfer(currentSessionId.value).method,
-      url: API.customer.transfer(currentSessionId.value).path
-    })
-
-    if (res.code === 200) {
-      messages.value.push({
-        senderType: 'SYSTEM',
-        content: '正在为您转接人工客服，请稍候...',
-        createdTime: new Date().toISOString()
-      })
-      conversationStatus.value = 2
-      scrollToBottom()
-    }
-  } catch (error) {
-    console.error('转接人工失败:', error)
-  }
 }
 
 const closeChat = async () => {
