@@ -137,4 +137,20 @@ public class AuthorController {
     public Result<StatsVO> getStats(@RequestAttribute("userId") Long userId) {
         return Result.success(authorService.getStats(userId));
     }
+
+    @PutMapping("/novels/{novelId}/shelve")
+    public Result<Void> shelveNovel(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId) {
+        authorService.shelveNovel(userId, novelId);
+        return Result.success(null);
+    }
+
+    @PutMapping("/novels/{novelId}/unshelve")
+    public Result<Void> unshelveNovel(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId) {
+        authorService.unshelveNovel(userId, novelId);
+        return Result.success(null);
+    }
 }

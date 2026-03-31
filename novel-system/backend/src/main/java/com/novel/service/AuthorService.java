@@ -41,4 +41,8 @@ public interface AuthorService {
     void updateChapterOrder(Long userId, Long novelId, List<Long> chapterIds);
     
     StatsVO getStats(Long userId);
+    
+    void shelveNovel(Long userId, Long novelId);
+    
+    void unshelveNovel(Long userId, Long novelId);
 }

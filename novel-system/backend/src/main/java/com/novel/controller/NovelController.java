@@ -5,6 +5,7 @@ import com.novel.common.Result;
 import com.novel.service.NovelService;
 import com.novel.vo.NovelDetailVO;
 import com.novel.vo.NovelVO;
+import com.novel.vo.ShelveCheckResultVO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -32,5 +33,10 @@ public class NovelController {
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         return Result.success(novelService.getNovelDetail(id, userId));
+    }
+
+    @GetMapping("/{id}/check-shelve")
+    public Result<ShelveCheckResultVO> checkShelve(@PathVariable Long id) {
+        return Result.success(novelService.checkShelve(id));
     }
 }

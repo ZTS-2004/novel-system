@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
@@ -108,12 +108,24 @@
                 <span class="novel-category">{{ novel.category }}</span>
               </div>
               <p class="novel-intro">{{ novel.intro || '暂无简介' }}</p>
+              <div v-if="novel.status === 2 && novel.reviewReason" class="novel-reject-reason">
+                <el-icon><Warning /></el-icon>
+                驳回理由：{{ novel.reviewReason }}
+              </div>
               <div class="novel-stats">
                 <span><el-icon><View /></el-icon> {{ formatNumber(novel.readCount) }}</span>
                 <span>{{ novel.price > 0 ? novel.price + '书币' : '免费' }}</span>
               </div>
             </div>
             <div class="novel-actions">
+              <el-button v-if="novel.status === 1" type="success" size="small" @click="handleShelve(novel)">
+                <el-icon><Top /></el-icon>
+                上架
+              </el-button>
+              <el-button v-else-if="novel.status === 3" type="warning" size="small" @click="handleUnshelve(novel)">
+                <el-icon><Bottom /></el-icon>
+                下架
+              </el-button>
               <el-button type="primary" size="small" @click="openChapterManager(novel)">
                 <el-icon><Setting /></el-icon>
                 章节管理
@@ -182,8 +194,9 @@
             <span class="chapter-order">第{{ chapter.chapterOrder }}章</span>
             <span class="chapter-title">{{ chapter.title }}</span>
             <el-tag v-if="chapter.status === 0" type="warning" size="small">待审核</el-tag>
-            <el-tag v-else-if="chapter.status === 2" type="success" size="small">已发布</el-tag>
-            <el-tag v-else-if="chapter.status === 3" type="danger" size="small">已拒绝</el-tag>
+            <el-tag v-else-if="chapter.status === 1" type="success" size="small">已通过</el-tag>
+            <el-tag v-else-if="chapter.status === 2" type="danger" size="small">已拒绝</el-tag>
+            <span v-if="chapter.status === 2 && chapter.reviewReason" class="chapter-reject-reason">驳回: {{ chapter.reviewReason }}</span>
             <span class="chapter-words">{{ chapter.content?.length || 0 }}字</span>
             <div class="chapter-actions">
               <el-button text type="primary" size="small" @click="editChapter(chapter)">编辑</el-button>
@@ -446,6 +459,42 @@ const deleteNovel = async (novel) => {
   }
 }
 
+const handleShelve = async (novel) => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.novels.checkShelve(novel.id).path
+    })
+    if (res.data.canShelve) {
+      await ElMessageBox.confirm('确定上架该小说吗？', '确认操作', { type: 'warning' })
+      await request({
+        method: 'PUT',
+        url: API.author.shelveNovel(novel.id).path
+      })
+      ElMessage.success('上架成功')
+      loadNovels()
+    } else {
+      await ElMessageBox.alert(res.data.reason, '无法上架', { type: 'warning' })
+    }
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '上架失败')
+  }
+}
+
+const handleUnshelve = async (novel) => {
+  try {
+    await ElMessageBox.confirm('确定下架该小说吗？', '确认操作', { type: 'warning' })
+    await request({
+      method: 'PUT',
+      url: API.author.unshelveNovel(novel.id).path
+    })
+    ElMessage.success('下架成功')
+    loadNovels()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '下架失败')
+  }
+}
+
 const openChapterManager = async (novel) => {
   currentNovel.value = novel
   try {
@@ -599,7 +648,7 @@ const goToAdmin = () => {
 }
 
 const getStatusText = (status) => {
-  const texts = { 0: '草稿', 1: '待审核', 2: '已发布', 3: '已拒绝' }
+  const texts = { 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已下架' }
   return texts[status] || '未知'
 }
 

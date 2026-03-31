@@ -133,7 +133,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         Integer newStatus = dto.getResult() == Constants.REVIEW_PASS
-                ? StatusEnum.NOVEL_APPROVED
+                ? StatusEnum.NOVEL_DOWN
                 : StatusEnum.NOVEL_REJECTED;
 
         LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
@@ -154,7 +154,7 @@ public class AdminServiceImpl implements AdminService {
         if (notificationService != null) {
             String title = dto.getResult() == Constants.REVIEW_PASS ? "小说审核通过" : "小说审核被拒绝";
             String content = dto.getResult() == Constants.REVIEW_PASS
-                    ? "您的小说《" + novel.getTitle() + "》已审核通过！您可以在作者后台执行上架操作将其发布到前台。"
+                    ? "您的小说《" + novel.getTitle() + "》已审核通过！由于平台规则，作品初始状态为下架，您可以在作者后台执行上架操作。"
                     : "您的小说《" + novel.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
             notificationService.sendNotification(
                     novel.getAuthorId(),
@@ -253,19 +253,31 @@ public class AdminServiceImpl implements AdminService {
                             .set(Novel::getUpdateTime, LocalDateTime.now());
                     novelMapper.update(null, novelUpdateWrapper);
                 }
-                LambdaQueryWrapper<Chapter> pendingWrapper = new LambdaQueryWrapper<>();
-                pendingWrapper.eq(Chapter::getNovelId, chapter.getNovelId());
-                pendingWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
-                long pendingCount = chapterMapper.selectCount(pendingWrapper);
-                LambdaQueryWrapper<Chapter> chapterWrapper2 = new LambdaQueryWrapper<>();
-                chapterWrapper2.eq(Chapter::getNovelId, chapter.getNovelId());
-                long totalCount = chapterMapper.selectCount(chapterWrapper2);
-                if (pendingCount > 0 || totalCount == 0) {
+            }
+        } else {
+            Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
+            if (chapterNovel != null && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
+                LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
+                approvedWrapper.eq(Chapter::getNovelId, chapter.getNovelId());
+                approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+                approvedWrapper.ne(Chapter::getId, id);
+                long otherApprovedCount = chapterMapper.selectCount(approvedWrapper);
+                if (otherApprovedCount == 0) {
                     LambdaUpdateWrapper<Novel> novelUpdateWrapper = new LambdaUpdateWrapper<>();
                     novelUpdateWrapper.eq(Novel::getId, chapter.getNovelId())
                             .set(Novel::getStatus, StatusEnum.NOVEL_DOWN)
                             .set(Novel::getUpdateTime, LocalDateTime.now());
                     novelMapper.update(null, novelUpdateWrapper);
+                    if (notificationService != null) {
+                        notificationService.sendNotification(
+                                chapterNovel.getAuthorId(),
+                                "SYSTEM",
+                                "作品自动下架通知",
+                                "您的作品《" + chapterNovel.getTitle() + "》因无有效已审核通过的章节，已被系统自动下架，补充章节并通过审核后可重新申请上架",
+                                chapterNovel.getId(),
+                                "NOVEL"
+                        );
+                    }
                 }
             }
         }
@@ -276,18 +288,7 @@ public class AdminServiceImpl implements AdminService {
                 String title = dto.getResult() == Constants.REVIEW_PASS ? "章节审核通过" : "章节审核被拒绝";
                 String content;
                 if (dto.getResult() == Constants.REVIEW_PASS) {
-                    LambdaQueryWrapper<Chapter> pendingCheck = new LambdaQueryWrapper<>();
-                    pendingCheck.eq(Chapter::getNovelId, chapter.getNovelId());
-                    pendingCheck.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
-                    long pendingCount = chapterMapper.selectCount(pendingCheck);
-                    LambdaQueryWrapper<Chapter> totalCheck = new LambdaQueryWrapper<>();
-                    totalCheck.eq(Chapter::getNovelId, chapter.getNovelId());
-                    long totalCount = chapterMapper.selectCount(totalCheck);
-                    if (pendingCount > 0 || totalCount == 0) {
-                        content = "您的章节《" + chapter.getTitle() + "》已审核通过！由于小说存在待审核章节或无章节，小说已自动下架。请等待所有章节审核通过后再执行上架操作。";
-                    } else {
-                        content = "您的章节《" + chapter.getTitle() + "》已审核通过！所有章节已审核完成，您可以执行上架操作将小说发布到前台。";
-                    }
+                    content = "您的章节《" + chapter.getTitle() + "》已审核通过！所有章节已审核完成，您可以执行上架操作将小说发布到前台。";
                 } else {
                     content = "您的章节《" + chapter.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
                 }
@@ -426,19 +427,18 @@ public class AdminServiceImpl implements AdminService {
         if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
             throw new BizException(4009, "小说审核未通过，无法上架");
         }
+        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+        chapterWrapper.eq(Chapter::getNovelId, id);
+        long totalCount = chapterMapper.selectCount(chapterWrapper);
+        if (totalCount == 0) {
+            throw new BizException(4009, "该小说暂无章节内容，无法上架，请先创建并提交章节审核");
+        }
         LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
         approvedWrapper.eq(Chapter::getNovelId, id);
         approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
         long approvedCount = chapterMapper.selectCount(approvedWrapper);
         if (approvedCount == 0) {
-            throw new BizException(4009, "该小说没有已审核通过的章节，不允许上架");
-        }
-        LambdaQueryWrapper<Chapter> pendingWrapper = new LambdaQueryWrapper<>();
-        pendingWrapper.eq(Chapter::getNovelId, id);
-        pendingWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
-        long pendingCount = chapterMapper.selectCount(pendingWrapper);
-        if (pendingCount > 0) {
-            throw new BizException(4009, "该小说存在待审核章节，请先审核完所有章节后再上架");
+            throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
         }
         novel.setStatus(StatusEnum.NOVEL_APPROVED);
         novel.setUpdateTime(LocalDateTime.now());

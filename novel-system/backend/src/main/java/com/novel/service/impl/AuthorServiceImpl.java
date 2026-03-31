@@ -576,6 +576,55 @@ public class AuthorServiceImpl implements AuthorService {
                 .build();
     }
 
+    @Override
+    @Transactional
+    public void shelveNovel(Long userId, Long novelId) {
+        Novel novel = novelMapper.selectById(novelId);
+        if (novel == null) {
+            throw new BizException(4005, "小说不存在");
+        }
+        if (!novel.getAuthorId().equals(userId)) {
+            throw new BizException(4009, "无权操作他人的小说");
+        }
+        if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
+            throw new BizException(4009, "该作品基础信息未通过审核，无法进行上架操作");
+        }
+        if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
+            throw new BizException(4009, "该作品基础信息未通过审核，无法进行上架操作");
+        }
+        LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+        chapterWrapper.eq(Chapter::getNovelId, novelId);
+        long totalCount = chapterMapper.selectCount(chapterWrapper);
+        if (totalCount == 0) {
+            throw new BizException(4009, "该小说暂无章节内容，无法上架，请先创建并提交章节审核");
+        }
+        LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
+        approvedWrapper.eq(Chapter::getNovelId, novelId);
+        approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+        long approvedCount = chapterMapper.selectCount(approvedWrapper);
+        if (approvedCount == 0) {
+            throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
+        }
+        novel.setStatus(StatusEnum.NOVEL_APPROVED);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
+    }
+
+    @Override
+    @Transactional
+    public void unshelveNovel(Long userId, Long novelId) {
+        Novel novel = novelMapper.selectById(novelId);
+        if (novel == null) {
+            throw new BizException(4005, "小说不存在");
+        }
+        if (!novel.getAuthorId().equals(userId)) {
+            throw new BizException(4009, "无权操作他人的小说");
+        }
+        novel.setStatus(StatusEnum.NOVEL_DOWN);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
+    }
+
     private NovelVO toNovelVO(Novel novel) {
         if (novel == null) {
             return null;

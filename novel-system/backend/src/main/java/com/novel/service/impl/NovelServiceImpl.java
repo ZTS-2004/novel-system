@@ -218,11 +218,16 @@ public class NovelServiceImpl implements NovelService {
             }
         }
 
-        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
-            String reason = "小说整体审核状态未通过，无法上架。当前状态：" +
-                    (novel.getStatus() == StatusEnum.NOVEL_PENDING ? "待审核" :
-                     novel.getStatus() == StatusEnum.NOVEL_REJECTED ? "已拒绝" :
-                     novel.getStatus() == StatusEnum.NOVEL_DOWN ? "已下架" : "未知");
+        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED && novel.getStatus() != StatusEnum.NOVEL_DOWN) {
+            String statusText;
+            if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
+                statusText = "待审核";
+            } else if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
+                statusText = "已拒绝";
+            } else {
+                statusText = "未知";
+            }
+            String reason = "该作品基础信息未通过审核，无法进行上架操作";
             return ShelveCheckResultVO.builder()
                     .canShelve(false)
                     .reason(reason)
@@ -234,10 +239,10 @@ public class NovelServiceImpl implements NovelService {
                     .build();
         }
 
-        if (approvedChapterCount == 0) {
+        if (totalChapterCount == 0) {
             return ShelveCheckResultVO.builder()
                     .canShelve(false)
-                    .reason("不存在任何审核通过的章节，无法上架")
+                    .reason("该小说暂无章节内容，无法上架，请先创建并提交章节审核")
                     .novelStatus(novel.getStatus())
                     .approvedChapterCount(approvedChapterCount)
                     .pendingChapterCount(pendingChapterCount)
@@ -246,10 +251,10 @@ public class NovelServiceImpl implements NovelService {
                     .build();
         }
 
-        if (pendingChapterCount > 0) {
+        if (approvedChapterCount == 0) {
             return ShelveCheckResultVO.builder()
                     .canShelve(false)
-                    .reason("存在未审核的章节（待审核：" + pendingChapterCount + "章），无法上架")
+                    .reason("该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容")
                     .novelStatus(novel.getStatus())
                     .approvedChapterCount(approvedChapterCount)
                     .pendingChapterCount(pendingChapterCount)
