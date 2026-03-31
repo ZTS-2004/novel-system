@@ -238,12 +238,30 @@ public class AdminServiceImpl implements AdminService {
         review.setReason(dto.getReason());
         reviewMapper.insert(review);
 
+        if (dto.getResult() == Constants.REVIEW_PASS) {
+            Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
+            if (chapterNovel != null) {
+                LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+                chapterWrapper.eq(Chapter::getNovelId, chapter.getNovelId());
+                chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+                chapterWrapper.ne(Chapter::getId, id);
+                long otherApprovedCount = chapterMapper.selectCount(chapterWrapper);
+                if (otherApprovedCount == 0 && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
+                    LambdaUpdateWrapper<Novel> novelUpdateWrapper = new LambdaUpdateWrapper<>();
+                    novelUpdateWrapper.eq(Novel::getId, chapter.getNovelId())
+                            .set(Novel::getStatus, StatusEnum.NOVEL_DOWN)
+                            .set(Novel::getUpdateTime, LocalDateTime.now());
+                    novelMapper.update(null, novelUpdateWrapper);
+                }
+            }
+        }
+
         if (notificationService != null) {
             Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
             if (chapterNovel != null) {
                 String title = dto.getResult() == Constants.REVIEW_PASS ? "章节审核通过" : "章节审核被拒绝";
                 String content = dto.getResult() == Constants.REVIEW_PASS
-                        ? "您的章节《" + chapter.getTitle() + "》已审核通过！"
+                        ? "您的章节《" + chapter.getTitle() + "》已审核通过！由于是首个审核通过的章节，小说已自动下架，请在添加完所有章节后手动上架。"
                         : "您的章节《" + chapter.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
                 notificationService.sendNotification(
                         chapterNovel.getAuthorId(),
@@ -256,12 +274,10 @@ public class AdminServiceImpl implements AdminService {
             }
         }
 
-        // 章节审核通过时，通知订阅用户
         if (dto.getResult() == Constants.REVIEW_PASS && subscriptionService != null) {
             try {
                 subscriptionService.notifySubscribers(chapter.getNovelId(), chapter.getId(), chapter.getTitle());
             } catch (Exception e) {
-                // 通知失败不影响审核流程
             }
         }
     }
