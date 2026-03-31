@@ -249,7 +249,7 @@ const sendMessage = async () => {
   try {
     const res = await request({
       method: 'POST',
-      url: '/api/ai/expand',
+      url: '/ai/expand',
       data: {
         originalText: message,
         maxLength: 500,
@@ -297,7 +297,7 @@ const loadStats = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: '/api/admin/stats'
+      url: '/admin/stats'
     })
     if (res.code === 200) {
       statsData.value = res.data
