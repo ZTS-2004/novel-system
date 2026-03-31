@@ -20,7 +20,7 @@
     />
     <div class="cover-tips">
       <p>支持 JPG、PNG 格式</p>
-      <p>建议尺寸比例 3:4</p>
+      <p>建议尺寸比例 4:3</p>
       <p>可裁剪调整图片</p>
     </div>
     <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="800px" append-to-body destroy-on-close @closed="onDialogClosed">
@@ -31,7 +31,7 @@
         <div class="cropper-sidebar">
           <div class="preview-title">预览效果</div>
           <div class="preview-box">
-            <canvas ref="previewCanvasRef" width="75" height="100"></canvas>
+            <canvas ref="previewCanvasRef" width="100" height="75"></canvas>
           </div>
           <div class="cropper-actions">
             <el-button-group>
@@ -143,7 +143,7 @@ const initCropper = () => {
     }
 
     cropperInstance = new Cropper(imageElement, {
-      aspectRatio: 3 / 4,
+      aspectRatio: 4 / 3,
       viewMode: 1,
       dragMode: 'move',
       autoCropArea: 0.95,
