@@ -67,6 +67,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/user/notifications',
+    name: 'NotificationList',
+    component: () => import('@/views/NotificationList.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/admin/login',
     name: 'AdminLogin',
     component: () => import('@/views/AdminLogin.vue')
