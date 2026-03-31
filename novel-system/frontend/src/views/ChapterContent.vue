@@ -10,6 +10,9 @@
     
     <transition name="header-fade">
       <header v-show="showControls" class="reader-header glass-effect-strong">
+        <div class="reading-progress-bar">
+          <div class="reading-progress-fill" :style="{ width: displayProgress + '%' }"></div>
+        </div>
         <div class="header-inner">
           <div class="header-left">
             <button class="back-btn" @click.stop="router.push('/home')">
@@ -45,8 +48,8 @@
       </header>
     </transition>
 
-    <main class="reader-main" :style="contentStyle" ref="contentRef" @scroll="handleScroll">
-      <article class="chapter-article glass-effect">
+    <main class="reader-main" ref="contentRef">
+      <article class="chapter-article glass-effect" :style="contentStyle">
         <div class="chapter-header">
           <h1 class="chapter-heading">{{ chapter?.title }}</h1>
           <div class="chapter-divider">
@@ -368,7 +371,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, ArrowRight, Setting, Menu, Close, Minus, Plus, Check, Lock, Star as BookmarkIcon, Edit, Search, Download, Warning } from '@element-plus/icons-vue'
@@ -406,6 +409,9 @@ const readerTheme = ref('light')
 const pageWidth = ref('medium')
 const zoom = ref(1.0)
 const currentProgress = ref(0)
+const displayProgress = ref(0)
+let saveProgressTimeout = null
+let progressAnimationFrame = null
 
 const bookmarks = ref([])
 const notes = ref([])
@@ -426,13 +432,11 @@ const pageWidths = [
 ]
 
 const contentStyle = computed(() => {
-  const widthMap = { narrow: '600px', medium: '800px', wide: '1000px' }
+  const widthMap = { narrow: '600px', medium: '720px', wide: '900px' }
   return {
     fontSize: fontSize.value + 'px',
     lineHeight: lineHeight.value,
-    maxWidth: widthMap[pageWidth.value],
-    transform: `scale(${zoom.value})`,
-    transformOrigin: 'top center'
+    maxWidth: widthMap[pageWidth.value]
   }
 })
 
@@ -579,8 +583,32 @@ const handleScroll = () => {
     currentProgress.value = scrollTop > 0 ? 100 : 0
     return
   }
-  const progress = (scrollTop / scrollableHeight) * 100
-  currentProgress.value = Math.min(100, Math.max(0, Math.round(progress)))
+  const targetProgress = (scrollTop / scrollableHeight) * 100
+  currentProgress.value = Math.min(100, Math.max(0, Math.round(targetProgress)))
+  animateProgress(targetProgress)
+}
+
+const animateProgress = (target) => {
+  if (progressAnimationFrame) cancelAnimationFrame(progressAnimationFrame)
+  const animate = () => {
+    const diff = target - displayProgress.value
+    if (Math.abs(diff) < 0.1) {
+      displayProgress.value = target
+      return
+    }
+    displayProgress.value += diff * 0.15
+    progressAnimationFrame = requestAnimationFrame(animate)
+  }
+  animate()
+  saveProgressWithDelay()
+}
+
+const saveProgressWithDelay = () => {
+  if (!userStore.isLoggedIn || !chapter.value) return
+  if (saveProgressTimeout) clearTimeout(saveProgressTimeout)
+  saveProgressTimeout = setTimeout(() => {
+    saveProgress(currentProgress.value)
+  }, 2000)
 }
 
 const prevChapter = async () => {
@@ -818,8 +846,9 @@ watch([fontSize, lineHeight, readerTheme, pageWidth, zoom], () => {
 let saveInterval = null
 let hideControlsTimeout = null
 
-onMounted(() => {
+onMounted(async () => {
   loadSettings()
+  await nextTick()
   loadChapterContent()
   saveInterval = setInterval(() => {
     if (currentProgress.value > 0) {
@@ -827,24 +856,52 @@ onMounted(() => {
     }
   }, 10000)
   
-  // 监听键盘事件
   window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('resize', handleResize)
+
+  await nextTick()
+  if (contentRef.value) {
+    contentRef.value.addEventListener('scroll', handleScroll)
+  }
 })
+
+const handleResize = () => {
+  if (contentRef.value) {
+    const { scrollHeight, clientHeight } = contentRef.value
+    const scrollableHeight = scrollHeight - clientHeight
+    if (scrollableHeight > 0) {
+      const currentScrollTop = contentRef.value.scrollTop
+      const targetProgress = (currentScrollTop / scrollableHeight) * 100
+      displayProgress.value = Math.min(100, Math.max(0, targetProgress))
+    }
+  }
+}
 
 onUnmounted(() => {
   if (saveInterval) clearInterval(saveInterval)
   if (hideControlsTimeout) clearTimeout(hideControlsTimeout)
+  if (saveProgressTimeout) clearTimeout(saveProgressTimeout)
+  if (progressAnimationFrame) cancelAnimationFrame(progressAnimationFrame)
   saveProgress(currentProgress.value)
   
-  // 移除键盘事件监听
   window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('resize', handleResize)
+
+  if (contentRef.value) {
+    contentRef.value.removeEventListener('scroll', handleScroll)
+  }
 })
 
-watch(() => route.params.chapterId, () => {
+watch(() => route.params.chapterId, async () => {
   if (route.params.chapterId) {
-    loadChapterContent()
-    if (contentRef.value) contentRef.value.scrollTop = 0
+    if (contentRef.value) {
+      contentRef.value.removeEventListener('scroll', handleScroll)
+      contentRef.value.scrollTop = 0
+      contentRef.value.addEventListener('scroll', handleScroll)
+    }
     currentProgress.value = 0
+    await nextTick()
+    loadChapterContent()
   }
 })
 </script>
@@ -854,8 +911,9 @@ watch(() => route.params.chapterId, () => {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  position: relative;
   transition: background 0.5s ease, color 0.3s ease;
+  padding-top: 56px;
+  padding-bottom: 80px;
 }
 
 .reader-container.light {
@@ -951,6 +1009,38 @@ watch(() => route.params.chapterId, () => {
   padding: 0 20px;
 }
 
+.reading-progress-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 101;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-color), #8b5cf6);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.1s ease-out;
+  position: relative;
+}
+
+.reading-progress-fill::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--primary-color);
+  opacity: 0.8;
+}
+
 .reader-header .header-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -1028,30 +1118,21 @@ watch(() => route.params.chapterId, () => {
 }
 
 .reader-main {
-  position: fixed;
-  top: 56px;
-  bottom: 80px;
-  left: 0;
-  right: 0;
+  flex: 1;
   overflow-y: auto;
-  padding: 20px 40px;
+  padding: 24px 16px 100px;
   box-sizing: border-box;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
   width: 100%;
 }
 
 .chapter-article {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(20px);
-  border-radius: 16px;
-  padding: 40px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-  max-width: 800px;
+  border-radius: 12px;
+  padding: 32px 40px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   width: 100%;
-  margin-left: auto;
-  margin-right: auto;
+  margin: 0 auto;
 }
 
 .chapter-header {
@@ -1474,6 +1555,15 @@ watch(() => route.params.chapterId, () => {
 }
 
 @media (max-width: 768px) {
+  .reading-progress-bar {
+    height: 2px;
+  }
+
+  .reading-progress-fill::after {
+    width: 6px;
+    height: 6px;
+  }
+
   .reader-main {
     top: 52px;
     bottom: 70px;

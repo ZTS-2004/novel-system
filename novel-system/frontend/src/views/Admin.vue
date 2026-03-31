@@ -1734,7 +1734,7 @@ const menuItems = reactive([
     children: [
       { key: 'novelReview', label: '小说审核', icon: 'DocumentChecked', badge: null },
       { key: 'chapterReview', label: '章节审核', icon: 'Document', badge: null },
-      { key: 'commentManage', label: '评论管理', icon: 'ChatDotRound', badge: null }
+      { key: 'commentManage', label: '评论审核', icon: 'ChatDotRound', badge: null }
     ]
   },
   {
@@ -1745,8 +1745,8 @@ const menuItems = reactive([
     children: [
       { key: 'userInfo', label: '用户信息', icon: 'UserFilled', badge: null },
       { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
-      { key: 'orders', label: '订单管理', icon: 'ShoppingCart', badge: null },
-      { key: 'feedbacks', label: '反馈管理', icon: 'Warning', badge: null }
+      { key: 'orders', label: '订单信息', icon: 'ShoppingCart', badge: null },
+      { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
     ]
   },
   { key: 'aiConfig', label: 'AI配置', icon: 'Setting', badge: null }
@@ -1943,7 +1943,7 @@ const submitHandleFeedback = async () => {
   try {
     await request({
       method: 'POST',
-      url: API.adminFeedback.handle(currentFeedback.value.id).path,
+      url: API.admin.handleFeedback(currentFeedback.value.id).path,
       data: {
         status: handleFeedbackForm.value.status,
         handleResult: handleFeedbackForm.value.handleResult
@@ -1964,7 +1964,7 @@ const handleDeleteFeedback = async (row) => {
     await ElMessageBox.confirm('确定要删除这条反馈吗？', '提示', { type: 'warning' })
     await request({
       method: 'DELETE',
-      url: API.adminFeedback.delete(row.id).path
+      url: API.admin.deleteFeedback(row.id).path
     })
     ElMessage.success('删除成功')
     loadFeedbacks()
@@ -1981,7 +1981,7 @@ const handleBatchDeleteFeedbacks = async () => {
     await ElMessageBox.confirm(`确定要删除选中的 ${selectedFeedbacks.value.length} 条反馈吗？`, '提示', { type: 'warning' })
     await request({
       method: 'DELETE',
-      url: API.adminFeedback.batchDelete.path,
+      url: API.admin.batchDeleteFeedbacks.path,
       data: selectedFeedbacks.value.map(f => f.id)
     })
     ElMessage.success('批量删除成功')
