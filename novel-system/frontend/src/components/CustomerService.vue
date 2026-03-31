@@ -1,155 +1,187 @@
 <template>
-  <div :class="['customer-service', { 'is-dark': isDark }]" v-if="visible">
+  <div :class="['ai-assistant', { 'is-dark': isDark, 'is-expanded': isExpanded }]" v-if="visible">
     <div class="chat-header" @click="toggleExpand">
       <div class="header-info">
         <div class="chat-avatar">
-          <el-icon><ChatDotRound /></el-icon>
+          <el-icon><MagicStick /></el-icon>
         </div>
         <div class="header-text">
-          <span class="chat-title">智能客服</span>
+          <span class="chat-title">智能小助手</span>
           <span class="chat-status" v-if="isExpanded">{{ statusText }}</span>
         </div>
       </div>
       <div class="header-actions">
-        <el-button
-          :icon="isDark ? 'Sunny' : 'Moon'"
-          circle
-          size="small"
-          @click.stop="toggleTheme"
-        />
-        <el-button
-          :icon="Expand ? 'Top' : 'Bottom'"
-          circle
-          size="small"
-          @click.stop="toggleExpand"
-        />
-        <el-button
-          icon="Close"
-          circle
-          size="small"
-          @click.stop="closeChat"
-        />
+        <el-button :icon="isDark ? 'Sunny' : 'Moon'" circle size="small" @click.stop="toggleTheme" />
+        <el-button :icon="isExpanded ? 'Top' : 'Bottom'" circle size="small" @click.stop="toggleExpand" />
+        <el-button icon="Close" circle size="small" @click.stop="closeChat" />
       </div>
     </div>
 
     <div class="chat-body" v-show="isExpanded">
-      <div class="messages-container" ref="messagesContainer">
-        <div
-          v-for="(msg, index) in messages"
-          :key="index"
-          :class="['message-item', `message-${msg.senderType.toLowerCase()}`]"
-        >
-          <div class="message-avatar" v-if="msg.senderType !== 'USER'">
-            <el-icon v-if="msg.senderType === 'AI'"><Service /></el-icon>
-            <el-icon v-else-if="msg.senderType === 'AGENT'"><User /></el-icon>
-            <el-icon v-else><InfoFilled /></el-icon>
+      <div class="tab-bar">
+        <div :class="['tab-item', { active: activeTab === 'chat' }]" @click="activeTab = 'chat'">
+          <el-icon><ChatDotRound /></el-icon>
+          <span>AI对话</span>
+        </div>
+        <div :class="['tab-item', { active: activeTab === 'stats' }]" @click="switchToStats">
+          <el-icon><DataAnalysis /></el-icon>
+          <span>数据分析</span>
+        </div>
+      </div>
+
+      <div class="messages-container" v-if="activeTab === 'chat'" ref="messagesContainer">
+        <div v-for="(msg, index) in messages" :key="index" :class="['message-item', `message-${msg.role}`]">
+          <div class="message-avatar" v-if="msg.role !== 'user'">
+            <el-icon><Service /></el-icon>
           </div>
           <div class="message-content">
             <div class="message-bubble" v-html="formatMessage(msg.content)"></div>
-            <div class="message-time">{{ formatTime(msg.createdTime) }}</div>
+            <div class="message-time">{{ formatTime(msg.createdAt) }}</div>
           </div>
         </div>
 
         <div class="typing-indicator" v-if="isTyping">
           <span></span><span></span><span></span>
         </div>
+
+        <div class="empty-chat" v-if="messages.length === 0 && !isTyping">
+          <div class="empty-icon">
+            <el-icon><MagicStick /></el-icon>
+          </div>
+          <p>您好！我是智能小助手</p>
+          <p class="empty-hint">我可以帮您：</p>
+          <ul class="empty-list">
+            <li>回答网站使用问题</li>
+            <li>分析网站运营数据</li>
+            <li>提供小说推荐建议</li>
+            <li>解答各类疑问</li>
+          </ul>
+          <div class="suggestion-chips">
+            <el-tag v-for="suggestion in suggestions" :key="suggestion" class="suggestion-chip" @click="sendSuggestion(suggestion)">
+              {{ suggestion }}
+            </el-tag>
+          </div>
+        </div>
       </div>
 
-      <div class="quick-replies" v-if="quickReplies.length > 0">
-        <el-tag
-          v-for="reply in quickReplies"
-          :key="reply"
-          class="quick-reply-tag"
-          @click="sendQuickReply(reply)"
-        >
-          {{ reply }}
-        </el-tag>
+      <div class="stats-container" v-if="activeTab === 'stats'">
+        <div class="stats-loading" v-if="statsLoading">
+          <el-icon class="is-loading"><Loading /></el-icon>
+          <span>加载数据中...</span>
+        </div>
+        <div class="stats-content" v-else-if="statsData">
+          <div class="stats-header">
+            <h3>📊 网站数据总览</h3>
+            <el-button size="small" @click="loadStats" :loading="statsLoading">
+              <el-icon><Refresh /></el-icon>
+            </el-button>
+          </div>
+
+          <div class="stats-cards">
+            <div class="stat-card">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <el-icon><User /></el-icon>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">用户总数</span>
+                <span class="stat-value">{{ statsData.userCount || 0 }}</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <el-icon><Notebook /></el-icon>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">小说总数</span>
+                <span class="stat-value">{{ statsData.novelCount || 0 }}</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <el-icon><Reading /></el-icon>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">阅读总数</span>
+                <span class="stat-value">{{ statsData.readingCount || 0 }}</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <el-icon><Coin /></el-icon>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">订单总数</span>
+                <span class="stat-value">{{ statsData.orderCount || 0 }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-charts">
+            <div class="chart-section">
+              <h4>📈 今日数据</h4>
+              <div class="chart-info">
+                <div class="chart-item">
+                  <span class="chart-label">今日新增用户</span>
+                  <span class="chart-value">{{ statsData.todayUserCount || 0 }}</span>
+                </div>
+                <div class="chart-item">
+                  <span class="chart-label">今日阅读次数</span>
+                  <span class="chart-value">{{ statsData.todayReadingCount || 0 }}</span>
+                </div>
+                <div class="chart-item">
+                  <span class="chart-label">今日订单金额</span>
+                  <span class="chart-value">{{ statsData.todayOrderAmount || 0 }} 书币</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-section">
+              <h4>📋 待处理事项</h4>
+              <div class="pending-items">
+                <div class="pending-item">
+                  <span>待审核小说</span>
+                  <el-tag type="warning" size="small">{{ statsData.pendingNovelCount || 0 }}</el-tag>
+                </div>
+                <div class="pending-item">
+                  <span>待审核章节</span>
+                  <el-tag type="warning" size="small">{{ statsData.pendingChapterCount || 0 }}</el-tag>
+                </div>
+                <div class="pending-item">
+                  <span>待处理反馈</span>
+                  <el-tag type="danger" size="small">{{ statsData.pendingFeedbackCount || 0 }}</el-tag>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-actions">
+            <el-button type="primary" @click="askAboutStats">
+              <el-icon><ChatDotRound /></el-icon>
+              询问AI分析
+            </el-button>
+          </div>
+        </div>
+        <div class="stats-empty" v-else>
+          <el-icon><Warning /></el-icon>
+          <p>暂无数据权限</p>
+        </div>
       </div>
 
-      <div class="chat-input">
-        <el-input
-          v-model="inputMessage"
-          type="textarea"
-          :rows="2"
-          :placeholder="'输入您的问题...' + (isLoggedIn ? '' : '（请先登录）')"
-          :disabled="!isLoggedIn || isTyping || conversationStatus === 2"
-          @keydown.enter.ctrl="sendMessage"
-          resize="none"
-        />
+      <div class="chat-input" v-if="activeTab === 'chat'">
+        <el-input v-model="inputMessage" type="textarea" :rows="2" placeholder="输入您的问题...（支持 Ctrl+Enter 发送）" :disabled="isTyping" @keydown.enter.ctrl="sendMessage" resize="none" />
         <div class="input-actions">
-          <el-button
-            type="info"
-            plain
-            size="small"
-            @click="showHistoryDialog"
-            :disabled="!isLoggedIn"
-          >
-            历史记录
-          </el-button>
-          <el-button
-            type="primary"
-            size="small"
-            @click="sendMessage"
-            :disabled="!canSend"
-            :loading="isTyping"
-          >
-            发送
-          </el-button>
+          <el-button type="primary" size="small" @click="sendMessage" :disabled="!canSend" :loading="isTyping">发送</el-button>
         </div>
       </div>
     </div>
-
-    <el-dialog
-      v-model="historyDialogVisible"
-      title="会话历史"
-      width="500px"
-    >
-      <div class="history-list" v-if="conversations.length > 0">
-        <div
-          v-for="conv in conversations"
-          :key="conv.id"
-          :class="['history-item', { active: conv.sessionId === currentSessionId }]"
-          @click="loadConversation(conv)"
-        >
-          <div class="history-info">
-            <span class="history-time">{{ formatDate(conv.startTime) }}</span>
-            <el-tag size="small" :type="getStatusType(conv.status)">
-              {{ getStatusText(conv.status) }}
-            </el-tag>
-          </div>
-          <div class="history-meta">
-            <span>{{ conv.messageCount }} 条消息</span>
-            <el-rate
-              v-if="conv.rating"
-              v-model="conv.rating"
-              disabled
-              size="small"
-            />
-          </div>
-        </div>
-      </div>
-      <el-empty v-else description="暂无会话记录" />
-    </el-dialog>
-
-    <el-dialog
-      v-model="rateDialogVisible"
-      title="服务评价"
-      width="400px"
-    >
-      <div class="rate-content">
-        <p>感谢您的使用，请对本次服务进行评价：</p>
-        <el-rate v-model="rating" allow-half show-text :texts="['很差', '较差', '一般', '满意', '非常满意']" />
-      </div>
-      <template #footer>
-        <el-button @click="rateDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitRating">提交评价</el-button>
-      </template>
-    </el-dialog>
   </div>
 
   <div class="chat-toggle" v-if="!visible" @click="visible = true">
     <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99">
-      <el-icon><ChatDotRound /></el-icon>
+      <el-icon><MagicStick /></el-icon>
     </el-badge>
   </div>
 </template>
@@ -158,6 +190,7 @@
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { request, API } from '@/utils/request'
+import { ElMessage } from 'element-plus'
 
 const userStore = useUserStore()
 
@@ -166,29 +199,28 @@ const isExpanded = ref(true)
 const isDark = ref(false)
 const inputMessage = ref('')
 const messages = ref([])
-const quickReplies = ref([])
 const isTyping = ref(false)
-const currentSessionId = ref(null)
-const conversationStatus = ref(0)
 const unreadCount = ref(0)
-
-const historyDialogVisible = ref(false)
-const rateDialogVisible = ref(false)
-const rating = ref(5)
-const conversations = ref([])
-
+const activeTab = ref('chat')
 const messagesContainer = ref(null)
 
-const isLoggedIn = computed(() => userStore.isLoggedIn)
+const statsLoading = ref(false)
+const statsData = ref(null)
+
+const suggestions = [
+  '今日网站数据如何？',
+  '有哪些待审核内容？',
+  '推荐几本好看的小说',
+  '网站最近运营情况'
+]
 
 const statusText = computed(() => {
-  if (conversationStatus.value === 2) return '已转人工客服'
-  if (isTyping.value) return '正在输入...'
+  if (isTyping.value) return '正在思考...'
   return '在线'
 })
 
 const canSend = computed(() => {
-  return isLoggedIn.value && inputMessage.value.trim() && !isTyping.value
+  return inputMessage.value.trim() && !isTyping.value
 })
 
 const isDarkMode = computed(() => {
@@ -197,63 +229,7 @@ const isDarkMode = computed(() => {
 
 onMounted(() => {
   isDark.value = isDarkMode.value
-  if (isLoggedIn.value) {
-    initSession()
-  }
 })
-
-watch(isLoggedIn, (newVal) => {
-  if (newVal && !currentSessionId.value) {
-    initSession()
-  }
-})
-
-const initSession = async () => {
-  try {
-    const res = await request({
-      method: API.customer.startSession.method,
-      url: API.customer.startSession.path
-    })
-    if (res.code === 200 && res.data) {
-      currentSessionId.value = res.data
-      await loadMessages()
-      await loadQuickReplies()
-    }
-  } catch (error) {
-    console.error('初始化会话失败:', error)
-  }
-}
-
-const loadMessages = async () => {
-  if (!currentSessionId.value) return
-  try {
-    const res = await request({
-      method: API.customer.messages(currentSessionId.value).method,
-      url: API.customer.messages(currentSessionId.value).path
-    })
-    if (res.code === 200 && res.data) {
-      messages.value = res.data
-      scrollToBottom()
-    }
-  } catch (error) {
-    console.error('加载消息失败:', error)
-  }
-}
-
-const loadQuickReplies = async (keyword = '') => {
-  try {
-    const res = await request({
-      method: API.customer.quickReplies.method,
-      url: API.customer.quickReplies.path,
-      params: keyword ? { keyword } : {}
-    })
-    if (res.code === 200 && res.data) {
-      quickReplies.value = res.data
-    }
-  } catch (error) {
-    console.error('加载快捷回复失败:', error)
-  }
-}
 
 const sendMessage = async () => {
   if (!canSend.value) return
@@ -262,9 +238,9 @@ const sendMessage = async () => {
   inputMessage.value = ''
 
   messages.value.push({
-    senderType: 'USER',
+    role: 'user',
     content: message,
-    createdTime: new Date().toISOString()
+    createdAt: new Date().toISOString()
   })
   scrollToBottom()
 
@@ -272,34 +248,33 @@ const sendMessage = async () => {
 
   try {
     const res = await request({
-      method: API.customer.chat.method,
-      url: API.customer.chat.path,
+      method: 'POST',
+      url: '/api/ai/expand',
       data: {
-        sessionId: currentSessionId.value,
-        message: message
+        originalText: message,
+        maxLength: 500,
+        style: '智能助手'
       }
     })
 
-    if (res.code === 200 && res.data) {
+    if (res.code === 200) {
       messages.value.push({
-        senderType: 'AI',
-        content: res.data.message,
-        createdTime: new Date().toISOString()
+        role: 'assistant',
+        content: res.data || '抱歉，暂时无法回答这个问题。',
+        createdAt: new Date().toISOString()
       })
-
-      if (res.data.quickReplies && res.data.quickReplies.length > 0) {
-        quickReplies.value = res.data.quickReplies.map(r => r.keyword || r)
-      }
-
-      if (res.data.messageType === 'TRANSFER') {
-        conversationStatus.value = 2
-      }
+    } else {
+      messages.value.push({
+        role: 'assistant',
+        content: res.message || '服务异常，请稍后再试。',
+        createdAt: new Date().toISOString()
+      })
     }
   } catch (error) {
     messages.value.push({
-      senderType: 'SYSTEM',
-      content: '抱歉，服务出现异常，请稍后再试。',
-      createdTime: new Date().toISOString()
+      role: 'assistant',
+      content: '网络错误，请检查连接后重试。',
+      createdAt: new Date().toISOString()
     })
   } finally {
     isTyping.value = false
@@ -307,62 +282,53 @@ const sendMessage = async () => {
   }
 }
 
-const sendQuickReply = (reply) => {
-  inputMessage.value = reply
+const sendSuggestion = (suggestion) => {
+  inputMessage.value = suggestion
   sendMessage()
 }
 
-const closeChat = async () => {
-  if (currentSessionId.value) {
-    try {
-      await request({
-        method: API.customer.close(currentSessionId.value).method,
-        url: API.customer.close(currentSessionId.value).path
-      })
-    } catch (error) {
-      console.error('关闭会话失败:', error)
-    }
-  }
-
-  if (messages.value.length > 0) {
-    rateDialogVisible.value = true
-  }
-
-  visible.value = false
+const switchToStats = async () => {
+  activeTab.value = 'stats'
+  await loadStats()
 }
 
-const showHistoryDialog = async () => {
+const loadStats = async () => {
+  statsLoading.value = true
   try {
     const res = await request({
-      method: API.customer.conversations.method,
-      url: API.customer.conversations.path
+      method: 'GET',
+      url: '/api/admin/stats'
     })
-    if (res.code === 200 && res.data) {
-      conversations.value = res.data
-      historyDialogVisible.value = true
+    if (res.code === 200) {
+      statsData.value = res.data
+    } else {
+      statsData.value = null
+      ElMessage.warning('暂无数据权限')
     }
   } catch (error) {
-    console.error('加载会话历史失败:', error)
+    statsData.value = null
+    console.error('加载统计数据失败:', error)
+  } finally {
+    statsLoading.value = false
   }
 }
 
-const loadConversation = async (conv) => {
-  currentSessionId.value = conv.sessionId
-  conversationStatus.value = conv.status
-  await loadMessages()
-  historyDialogVisible.value = false
+const askAboutStats = () => {
+  if (!statsData.value) {
+    ElMessage.warning('请先加载数据')
+    return
+  }
+
+  const data = statsData.value
+  const question = `请分析以下网站数据：用户${data.userCount || 0}人，小说${data.novelCount || 0}本，今日阅读${data.todayReadingCount || 0}次，待审核小说${data.pendingNovelCount || 0}本，待审核章节${data.pendingChapterCount || 0}章。给出一段简短的数据分析。`
+
+  inputMessage.value = question
+  activeTab.value = 'chat'
+  sendMessage()
 }
 
-const submitRating = async () => {
-  try {
-    await request({
-      method: API.customer.rate(currentSessionId.value, rating.value).method,
-      url: API.customer.rate(currentSessionId.value, rating.value).path
-    })
-    rateDialogVisible.value = false
-  } catch (error) {
-    console.error('提交评价失败:', error)
-  }
+const closeChat = () => {
+  visible.value = false
 }
 
 const toggleExpand = () => {
@@ -380,6 +346,7 @@ const formatMessage = (content) => {
   return content
     .replace(/\n/g, '<br>')
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
 }
 
 const formatTime = (time) => {
@@ -390,12 +357,6 @@ const formatTime = (time) => {
   return `${hours}:${minutes}`
 }
 
-const formatDate = (time) => {
-  if (!time) return ''
-  const date = new Date(time)
-  return `${date.getMonth() + 1}/${date.getDate()} ${formatTime(time)}`
-}
-
 const scrollToBottom = () => {
   nextTick(() => {
     if (messagesContainer.value) {
@@ -403,20 +364,10 @@ const scrollToBottom = () => {
     }
   })
 }
-
-const getStatusType = (status) => {
-  const types = { 0: 'success', 1: 'info', 2: 'warning' }
-  return types[status] || 'info'
-}
-
-const getStatusText = (status) => {
-  const texts = { 0: '进行中', 1: '已关闭', 2: '已转人工' }
-  return texts[status] || '未知'
-}
 </script>
 
 <style scoped>
-.customer-service {
+.ai-assistant {
   position: fixed;
   bottom: 20px;
   right: 20px;
@@ -429,9 +380,10 @@ const getStatusText = (status) => {
   transition: all 0.3s ease;
 }
 
-.customer-service.is-dark {
+.ai-assistant.is-dark {
   --color-bg-primary: #1A1A1A;
   --color-bg-secondary: #2A2A2A;
+  --color-bg-tertiary: #333333;
   --color-text-primary: #FAF6F0;
   --color-text-secondary: #B0B0B0;
   --color-border: #3A3A3A;
@@ -497,7 +449,36 @@ const getStatusText = (status) => {
 .chat-body {
   display: flex;
   flex-direction: column;
-  height: 450px;
+  height: 480px;
+}
+
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--color-border-light, #E8E4DC);
+  background: var(--color-bg-secondary, #fff);
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text-secondary, #666);
+  transition: all 0.2s;
+}
+
+.tab-item:hover {
+  background: var(--color-bg-tertiary, #f5f5f5);
+}
+
+.tab-item.active {
+  color: var(--color-ink, #1B4332);
+  border-bottom: 2px solid var(--color-ink, #1B4332);
+  font-weight: 500;
 }
 
 .messages-container {
@@ -520,9 +501,7 @@ const getStatusText = (status) => {
   flex-direction: row-reverse;
 }
 
-.message-ai,
-.message-agent,
-.message-system {
+.message-assistant {
   margin-right: auto;
 }
 
@@ -535,21 +514,12 @@ const getStatusText = (status) => {
   justify-content: center;
   font-size: 16px;
   flex-shrink: 0;
-}
-
-.message-ai .message-avatar {
   background: var(--color-bamboo-light, #A8B892);
   color: #FAF6F0;
 }
 
-.message-agent .message-avatar {
-  background: var(--color-vermilion, #C84B31);
-  color: #FAF6F0;
-}
-
-.message-system .message-avatar {
-  background: var(--color-info, #4A7C96);
-  color: #FAF6F0;
+.message-user .message-avatar {
+  background: var(--color-ink, #1B4332);
 }
 
 .message-content {
@@ -576,23 +546,10 @@ const getStatusText = (status) => {
   border-bottom-right-radius: 4px;
 }
 
-.message-ai .message-bubble,
-.message-agent .message-bubble {
+.message-assistant .message-bubble {
   background: var(--color-bg-tertiary, #F5F0E6);
   color: var(--color-text-primary, #1A1A1A);
   border-bottom-left-radius: 4px;
-}
-
-.message-system .message-bubble {
-  background: var(--color-info, #4A7C96);
-  color: #FAF6F0;
-  font-size: 13px;
-  text-align: center;
-}
-
-.is-dark .message-ai .message-bubble,
-.is-dark .message-agent .message-bubble {
-  background: var(--color-bg-secondary, #2A2A2A);
 }
 
 .message-time {
@@ -617,41 +574,143 @@ const getStatusText = (status) => {
   animation: typing 1.4s infinite;
 }
 
-.typing-indicator span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typing-indicator span:nth-child(3) {
-  animation-delay: 0.4s;
-}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
 
 @keyframes typing {
-  0%, 60%, 100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  30% {
-    transform: translateY(-8px);
-    opacity: 1;
-  }
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-8px); opacity: 1; }
 }
 
-.quick-replies {
+.empty-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: var(--color-text-secondary, #666);
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: var(--color-ink, #1B4332);
+  margin-bottom: 16px;
+}
+
+.empty-chat p { margin: 8px 0; font-size: 14px; }
+.empty-hint { font-size: 12px; color: var(--color-text-muted, #999); }
+
+.empty-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  font-size: 12px;
+  text-align: left;
+}
+
+.empty-list li { padding: 4px 0; color: var(--color-text-secondary, #666); }
+
+.suggestion-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 16px;
-  border-top: 1px solid var(--color-border-light, #E8E4DC);
+  justify-content: center;
+  margin-top: 16px;
 }
 
-.quick-reply-tag {
-  cursor: pointer;
-  font-size: 12px;
+.suggestion-chip { cursor: pointer; font-size: 12px; }
+.suggestion-chip:hover { opacity: 0.8; }
+
+.stats-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
 }
 
-.quick-reply-tag:hover {
-  opacity: 0.8;
+.stats-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  color: var(--color-text-secondary, #666);
 }
+
+.stats-content { display: flex; flex-direction: column; gap: 16px; }
+
+.stats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stats-header h3 { font-size: 15px; color: var(--color-text-primary, #1A1A1A); }
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--color-bg-secondary, #fff);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+}
+
+.stat-info { display: flex; flex-direction: column; }
+.stat-label { font-size: 11px; color: var(--color-text-muted, #999); }
+.stat-value { font-size: 18px; font-weight: 600; color: var(--color-text-primary, #1A1A1A); }
+
+.stats-charts { display: flex; flex-direction: column; gap: 12px; }
+
+.chart-section {
+  background: var(--color-bg-secondary, #fff);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.chart-section h4 { font-size: 13px; margin-bottom: 12px; color: var(--color-text-primary, #1A1A1A); }
+
+.chart-info { display: flex; flex-direction: column; gap: 8px; }
+.chart-item { display: flex; justify-content: space-between; font-size: 12px; }
+.chart-label { color: var(--color-text-secondary, #666); }
+.chart-value { font-weight: 500; color: var(--color-ink, #1B4332); }
+
+.pending-items { display: flex; flex-direction: column; gap: 8px; }
+.pending-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--color-text-secondary, #666); }
+
+.stats-actions { display: flex; justify-content: center; padding-top: 8px; }
+
+.stats-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-muted, #999);
+  gap: 12px;
+}
+
+.stats-empty .el-icon { font-size: 48px; }
 
 .chat-input {
   padding: 12px 16px;
@@ -659,16 +718,9 @@ const getStatusText = (status) => {
   background: var(--color-bg-primary, #FAF6F0);
 }
 
-.chat-input .el-textarea__inner {
-  border-radius: var(--radius, 6px);
-}
+.chat-input .el-textarea__inner { border-radius: var(--radius, 6px); }
 
-.input-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
+.input-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
 .chat-toggle {
   position: fixed;
@@ -689,66 +741,5 @@ const getStatusText = (status) => {
   transition: transform 0.3s ease;
 }
 
-.chat-toggle:hover {
-  transform: scale(1.1);
-}
-
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.history-item {
-  padding: 12px;
-  border: 1px solid var(--color-border, #D4CFC7);
-  border-radius: var(--radius, 6px);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.history-item:hover {
-  background: var(--color-bg-hover, rgba(27, 67, 50, 0.04));
-}
-
-.history-item.active {
-  border-color: var(--color-ink, #1B4332);
-  background: rgba(27, 67, 50, 0.04);
-}
-
-.history-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.history-time {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-primary, #1A1A1A);
-}
-
-.history-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: var(--color-text-secondary, #4A4A4A);
-}
-
-.rate-content {
-  text-align: center;
-}
-
-.rate-content p {
-  margin-bottom: 20px;
-  color: var(--color-text-secondary, #4A4A4A);
-}
-
-.rate-content .el-rate {
-  font-size: 28px;
-}
+.chat-toggle:hover { transform: scale(1.1); }
 </style>
