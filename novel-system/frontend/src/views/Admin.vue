@@ -1642,6 +1642,16 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="showNewsCoverUploadDialog" title="上传新闻封面" width="400px" append-to-body>
+      <div class="cover-upload-dialog-content">
+        <CoverUpload v-model="tempNewsCoverUrl" placeholder="上传新闻封面" />
+      </div>
+      <template #footer>
+        <el-button @click="showNewsCoverUploadDialog = false">取消</el-button>
+        <el-button type="primary" @click="confirmNewsCoverUpload">确认</el-button>
+      </template>
+    </el-dialog>
+
     <el-dialog v-model="showNewsDialog" :title="isEditingNews ? '编辑新闻' : '发布新闻'" width="700px" class="modern-dialog">
       <el-form ref="newsFormRef" :model="newsForm" label-width="100px" :rules="newsFormRules">
         <el-form-item label="新闻标题" prop="title">
@@ -1658,7 +1668,7 @@
         <el-form-item label="封面图片" prop="coverImage">
           <div class="cover-upload-wrapper">
             <img v-if="newsForm.coverImage" :src="getFileUrl(newsForm.coverImage)" class="news-cover-preview" />
-            <div v-else class="cover-placeholder" @click="showNewsCoverUpload = true">
+            <div v-else class="cover-placeholder" @click="openNewsCoverUpload">
               <el-icon><Plus /></el-icon>
               <span>点击上传封面</span>
             </div>
@@ -2069,6 +2079,9 @@ const showCoverUploadDialog = ref(false)
 const tempCoverUrl = ref('')
 const coverUploadLoading = ref(false)
 
+const showNewsCoverUploadDialog = ref(false)
+const tempNewsCoverUrl = ref('')
+
 const showRoleDialog = ref(false)
 const roleLoading = ref(false)
 const editRoleForm = ref({ userId: null, username: '', currentRole: 'USER', role: 'USER' })
@@ -2177,6 +2190,16 @@ const openAddNews = () => {
     redirectUrl: ''
   }
   showNewsDialog.value = true
+}
+
+const openNewsCoverUpload = () => {
+  tempNewsCoverUrl.value = newsForm.value.coverImage || ''
+  showNewsCoverUploadDialog.value = true
+}
+
+const confirmNewsCoverUpload = () => {
+  newsForm.value.coverImage = tempNewsCoverUrl.value
+  showNewsCoverUploadDialog.value = false
 }
 
 const editNews = (row) => {
