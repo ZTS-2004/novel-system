@@ -399,13 +399,48 @@
     </el-drawer>
 
     <FeedbackDialog ref="feedbackDialogRef" />
+
+    <el-dialog v-model="showPurchaseDialog" title="解锁章节" width="420px" :close-on-click-modal="false">
+      <div class="chapter-purchase-dialog" v-if="chapter">
+        <div class="purchase-chapter-info">
+          <p class="purchase-chapter-title">《{{ chapter.novelTitle }}》</p>
+          <p class="purchase-chapter-name">第{{ chapter.chapterOrder }}章：{{ chapter.title }}</p>
+        </div>
+        <div class="purchase-options">
+          <div class="purchase-option" :class="{ selected: purchaseType === 1 }" @click="purchaseType = 1">
+            <div class="option-header">
+              <span class="option-title">整本购买</span>
+              <span class="option-badge">推荐</span>
+            </div>
+            <p class="option-desc">一次购买，解锁全书所有章节</p>
+            <p class="option-price">{{ chapter.novelPrice }}阅币</p>
+          </div>
+          <div class="purchase-option" :class="{ selected: purchaseType === 2 }" @click="purchaseType = 2">
+            <div class="option-header">
+              <span class="option-title">单章购买</span>
+            </div>
+            <p class="option-desc">仅购买当前章节阅读</p>
+            <p class="option-price">{{ chapter.chapterPrice }}阅币</p>
+          </div>
+        </div>
+        <div class="purchase-balance">
+          当前余额：<span class="balance-amount">{{ userBalance }}阅币</span>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="showPurchaseDialog = false">取消</el-button>
+        <el-button type="primary" :loading="purchaseLoading" @click="confirmPurchase">
+          确认购买
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, ArrowRight, Setting, Menu, Close, Minus, Plus, Check, Lock, Star as BookmarkIcon, Edit, Search, Download, Warning } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
@@ -424,6 +459,10 @@ const showCatalog = ref(false)
 const showBookmarks = ref(false)
 const showNotes = ref(false)
 const showSearch = ref(false)
+const showPurchaseDialog = ref(false)
+const purchaseType = ref(1)
+const purchaseLoading = ref(false)
+const userBalance = ref(0)
 const showControls = ref(true)
 const feedbackDialogRef = ref(null)
 
@@ -691,8 +730,15 @@ const goToChapter = (ch) => {
   router.push(`/novel/${route.params.novelId}/chapter/${ch.id}`)
 }
 
-const goPurchase = () => {
-  router.push(`/novel/${route.params.novelId}`)
+const goPurchase = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  purchaseType.value = 1
+  await loadUserBalance()
+  showPurchaseDialog.value = true
 }
 
 const goLogin = () => {
@@ -701,6 +747,79 @@ const goLogin = () => {
 
 const goBack = () => {
   router.back()
+}
+
+const loadUserBalance = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.wallet.balance.path
+    })
+    userBalance.value = res.data?.balance || 0
+  } catch (error) {
+    console.error('获取用户余额失败', error)
+    userBalance.value = 0
+  }
+}
+
+const confirmPurchase = async () => {
+  if (!chapter.value) return
+  purchaseLoading.value = true
+  try {
+    await loadUserBalance()
+    const isFullNovel = purchaseType.value === 1
+    const price = isFullNovel ? chapter.value.novelPrice : chapter.value.chapterPrice
+
+    if (userBalance.value < price) {
+      sessionStorage.setItem('pendingPurchaseNovelId', chapter.value.novelId)
+      sessionStorage.setItem('pendingPurchaseChapterId', isFullNovel ? null : chapter.value.id)
+      sessionStorage.setItem('pendingPurchaseType', isFullNovel ? 'novel' : 'chapter')
+      sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
+      ElMessageBox.confirm(
+        `您的余额不足，当前余额：${userBalance.value}阅币，所需：${price}阅币。是否前往充值？`,
+        '余额不足',
+        {
+          confirmButtonText: '前往充值',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      ).then(() => {
+        router.push('/user')
+      }).catch(() => {})
+      return
+    }
+
+    await ElMessageBox.confirm(
+      `确认${isFullNovel ? '购买整本《' + chapter.value.novelTitle + '》' : '购买第' + chapter.value.chapterOrder + '章《' + chapter.value.title + '》'}吗？价格：${price}阅币`,
+      '购买确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+
+    await request({
+      method: 'POST',
+      url: API.purchases.create.path,
+      data: {
+        novelId: chapter.value.novelId,
+        chapterId: isFullNovel ? null : chapter.value.id,
+        purchaseType: purchaseType.value
+      }
+    })
+
+    ElMessage.success('购买成功')
+    showPurchaseDialog.value = false
+    await loadChapterContent()
+    await loadUserBalance()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '购买失败')
+    }
+  } finally {
+    purchaseLoading.value = false
+  }
 }
 
 const loadSettings = () => {
@@ -1616,6 +1735,99 @@ watch(() => route.params.chapterId, async () => {
   backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.chapter-purchase-dialog {
+  padding: 8px 0;
+}
+
+.purchase-chapter-info {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.purchase-chapter-title {
+  font-size: 16px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.purchase-chapter-name {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.purchase-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.purchase-option {
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg-primary);
+}
+
+.purchase-option:hover {
+  border-color: var(--primary-color);
+  background: var(--primary-50);
+}
+
+.purchase-option.selected {
+  border-color: var(--primary-color);
+  background: var(--primary-50);
+}
+
+.option-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.option-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.option-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: var(--primary-color);
+  color: #fff;
+  border-radius: 10px;
+}
+
+.option-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.option-price {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.purchase-balance {
+  text-align: center;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.balance-amount {
+  font-weight: 600;
+  color: var(--primary-color);
 }
 
 .header-fade-enter-active,

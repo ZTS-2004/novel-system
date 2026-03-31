@@ -359,51 +359,118 @@ const handlePurchase = async () => {
     return
   }
 
-  const price = novel.value.price
-
   try {
     const res = await request({
       method: 'GET',
       url: API.wallet.balance.path
     })
-    const balance = res.data
+    userBalance.value = res.data || 0
+  } catch (error) {
+    userBalance.value = 0
+  }
 
-    if (balance < price) {
-      sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
-      sessionStorage.setItem('redirectAfterRecharge', `/novel/${novelId.value}`)
-      ElMessageBox.confirm(
-        `您的余额不足，当前余额：${balance}元，小说价格：${price}元。是否前往充值？`,
-        '余额不足',
-        {
-          confirmButtonText: '前往充值',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }
-      ).then(() => {
-        router.push('/user')
-      }).catch(() => {})
-      return
+  if (userBalance.value <= 0) {
+    sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
+    sessionStorage.setItem('pendingPurchaseType', 'novel')
+    sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
+    ElMessageBox.confirm(
+      `您的余额为0，是否前往充值？`,
+      '余额不足',
+      {
+        confirmButtonText: '前往充值',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    ).then(() => {
+      router.push('/user')
+    }).catch(() => {})
+    return
+  }
+
+  purchaseType.value = 1
+  purchaseLoading.value = false
+  ElMessageBox.confirm(
+    `您的余额：${userBalance.value}阅币。请选择购买方式：` +
+    `\n\n【整本购买】${novel.value.price}阅币，解锁全书所有章节` +
+    `\n\n【单章购买】选择特定章节阅读`,
+    '购买《' + novel.value.title + '》',
+    {
+      confirmButtonText: '购买整本',
+      cancelButtonText: '单章购买',
+      type: 'info'
     }
+  ).then(async () => {
+    await confirmFullNovelPurchase()
+  }).catch(() => {
+    showChapterSelectionDialog()
+  })
+}
 
-    await ElMessageBox.confirm(`确认购买《${novel.value.title}》吗？价格：${price}元`, '购买确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+const confirmFullNovelPurchase = async () => {
+  const price = novel.value.price
+  if (userBalance.value < price) {
+    sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
+    sessionStorage.setItem('pendingPurchaseType', 'novel')
+    sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
+    ElMessageBox.confirm(
+      `您的余额不足，当前余额：${userBalance.value}阅币，所需：${price}阅币。是否前往充值？`,
+      '余额不足',
+      {
+        confirmButtonText: '前往充值',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    ).then(() => {
+      router.push('/user')
+    }).catch(() => {})
+    return
+  }
 
+  try {
+    await ElMessageBox.confirm(
+      `确认购买《${novel.value.title}》吗？价格：${price}阅币`,
+      '购买确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+
+    purchaseLoading.value = true
     await request({
       method: 'POST',
-      url: API.novels.purchase.path,
-      data: { novelId: novelId.value }
+      url: API.purchases.create.path,
+      data: {
+        novelId: novelId.value,
+        chapterId: null,
+        purchaseType: 1
+      }
     })
     ElMessage.success('购买成功')
     novel.value.isPurchased = true
-    loadNovelDetail()
+    await loadNovelDetail()
+    await loadUserBalance()
   } catch (error) {
     if (error !== 'cancel') {
       ElMessage.error(error.message || '购买失败')
     }
+  } finally {
+    purchaseLoading.value = false
   }
+}
+
+const showChapterSelectionDialog = () => {
+  const chapters = novel.value?.chapters?.filter(c => !c.isFree && !isChapterPurchased(c.id)) || []
+  if (chapters.length === 0) {
+    ElMessage.warning('您已购买所有付费章节，或暂无付费章节')
+    return
+  }
+
+  selectedChapter.value = chapters[0]
+  chapterPrice.value = calculateChapterPrice(novel.value.price)
+  purchaseType.value = 2
+  showChapterPurchaseDialog.value = true
 }
 
 const startReading = () => {
@@ -458,17 +525,8 @@ const loadUserBalance = async () => {
 
 const loadPurchasedChapters = async () => {
   if (!userStore.isLoggedIn || !novelId.value) return
+  if (!novel.value) return
   try {
-    const res = await request({
-      method: 'GET',
-      url: API.purchases.list.path
-    })
-    if (res.data && Array.isArray(res.data)) {
-      const purchased = res.data.find(n => n.id === novelId.value)
-      if (purchased) {
-        novel.value.isPurchased = true
-      }
-    }
     const chapterIdsRes = await request({
       method: 'GET',
       url: API.purchases.chapterIds(novelId.value).path
@@ -485,11 +543,17 @@ const confirmChapterPurchase = async () => {
   if (!selectedChapter.value) return
   purchaseLoading.value = true
   try {
-    const price = purchaseType.value === 1 ? novel.value.price : chapterPrice.value
+    await loadUserBalance()
+    const isFullNovel = purchaseType.value === 1
+    const price = isFullNovel ? novel.value.price : chapterPrice.value
+
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
-      sessionStorage.setItem('pendingPurchaseChapterId', selectedChapter.value.id)
-      sessionStorage.setItem('redirectAfterRecharge', `/novel/${novelId.value}`)
+      if (!isFullNovel) {
+        sessionStorage.setItem('pendingPurchaseChapterId', selectedChapter.value.id)
+      }
+      sessionStorage.setItem('pendingPurchaseType', isFullNovel ? 'novel' : 'chapter')
+      sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
       ElMessageBox.confirm(
         `您的余额不足，当前余额：${userBalance.value}阅币，所需：${price}阅币。是否前往充值？`,
         '余额不足',
@@ -505,7 +569,7 @@ const confirmChapterPurchase = async () => {
     }
 
     await ElMessageBox.confirm(
-      `确认购买第${selectedChapter.value.chapterOrder}章吗？价格：${purchaseType.value === 1 ? novel.value.price : chapterPrice.value}阅币`,
+      `确认${isFullNovel ? '购买整本《' + novel.value.title + '》' : '购买第' + selectedChapter.value.chapterOrder + '章《' + selectedChapter.value.title + '》'}吗？价格：${price}阅币`,
       '购买确认',
       {
         confirmButtonText: '确定',
@@ -519,7 +583,7 @@ const confirmChapterPurchase = async () => {
       url: API.purchases.create.path,
       data: {
         novelId: novelId.value,
-        chapterId: purchaseType.value === 2 ? selectedChapter.value.id : null,
+        chapterId: isFullNovel ? null : selectedChapter.value.id,
         purchaseType: purchaseType.value
       }
     })
@@ -527,12 +591,13 @@ const confirmChapterPurchase = async () => {
     ElMessage.success('购买成功')
     showChapterPurchaseDialog.value = false
 
-    if (purchaseType.value === 2) {
-      purchasedChapterIds.value.add(selectedChapter.value.id)
-    } else {
+    if (isFullNovel) {
       novel.value.isPurchased = true
+    } else {
+      purchasedChapterIds.value.add(selectedChapter.value.id)
     }
     await loadNovelDetail()
+    await loadUserBalance()
   } catch (error) {
     if (error !== 'cancel') {
       ElMessage.error(error.message || '购买失败')

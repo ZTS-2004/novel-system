@@ -132,8 +132,18 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
-        Integer newStatus = dto.getResult() == Constants.REVIEW_PASS 
-                ? StatusEnum.NOVEL_APPROVED 
+        if (dto.getResult() == Constants.REVIEW_PASS) {
+            LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+            chapterWrapper.eq(Chapter::getNovelId, id);
+            chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+            long chapterCount = chapterMapper.selectCount(chapterWrapper);
+            if (chapterCount == 0) {
+                throw new BizException(4009, "该小说没有章节，不允许上架");
+            }
+        }
+
+        Integer newStatus = dto.getResult() == Constants.REVIEW_PASS
+                ? StatusEnum.NOVEL_APPROVED
                 : StatusEnum.NOVEL_REJECTED;
         
         LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
