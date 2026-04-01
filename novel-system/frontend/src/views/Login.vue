@@ -1,22 +1,51 @@
 <template>
   <div class="auth-container">
     <div class="auth-decoration">
-      <div class="deco-circle deco-1"></div>
-      <div class="deco-circle deco-2"></div>
-      <div class="deco-line deco-3"></div>
+      <div class="deco-circle deco-1" />
+      <div class="deco-circle deco-2" />
+      <div class="deco-line deco-3" />
     </div>
 
     <div class="auth-panel">
       <div class="panel-brand">
-        <div class="brand-logo" @click="$router.push('/home')">
-          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="4" y="6" width="24" height="30" rx="2" fill="currentColor"/>
-            <rect x="12" y="6" width="24" height="30" rx="2" fill="currentColor"/>
-            <path d="M20 6V36" stroke="var(--color-paper)" stroke-width="1.5"/>
+        <div
+          class="brand-logo"
+          @click="$router.push('/home')"
+        >
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              x="4"
+              y="6"
+              width="24"
+              height="30"
+              rx="2"
+              fill="currentColor"
+            />
+            <rect
+              x="12"
+              y="6"
+              width="24"
+              height="30"
+              rx="2"
+              fill="currentColor"
+            />
+            <path
+              d="M20 6V36"
+              stroke="var(--color-paper)"
+              stroke-width="1.5"
+            />
           </svg>
         </div>
-        <h1 class="brand-name">墨韵书阁</h1>
-        <p class="brand-slogan">传承千载，文脉流芳</p>
+        <h1 class="brand-name">
+          墨韵书阁
+        </h1>
+        <p class="brand-slogan">
+          传承千载，文脉流芳
+        </p>
       </div>
 
       <div class="panel-card">
@@ -40,9 +69,24 @@
             <label class="form-label">用户名</label>
             <div class="input-wrapper">
               <span class="input-icon">
-                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="10" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/>
-                  <path d="M4 18C4 14.5 6.5 12 10 12C13.5 12 16 14.5 16 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="10"
+                    cy="6"
+                    r="3"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M4 18C4 14.5 6.5 12 10 12C13.5 12 16 14.5 16 18"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
                 </svg>
               </span>
               <input
@@ -51,7 +95,7 @@
                 class="form-input"
                 placeholder="请输入用户名"
                 @keyup.enter="handleSubmit"
-              />
+              >
             </div>
           </div>
 
@@ -59,10 +103,32 @@
             <label class="form-label">密码</label>
             <div class="input-wrapper">
               <span class="input-icon">
-                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="4" y="8" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/>
-                  <path d="M7 8V6C7 4.5 8 3 10 3C12 3 13 4.5 13 6V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  <circle cx="10" cy="13" r="1.5" fill="currentColor"/>
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    x="4"
+                    y="8"
+                    width="12"
+                    height="10"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M7 8V6C7 4.5 8 3 10 3C12 3 13 4.5 13 6V8"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
+                  <circle
+                    cx="10"
+                    cy="13"
+                    r="1.5"
+                    fill="currentColor"
+                  />
                 </svg>
               </span>
               <input
@@ -71,14 +137,42 @@
                 class="form-input"
                 placeholder="请输入密码"
                 @keyup.enter="handleSubmit"
-              />
-              <button class="input-toggle" @click="showPassword = !showPassword">
-                <svg v-if="showPassword" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M2 10C2 10 5 5 10 5C15 5 18 10 18 10C18 10 15 15 10 15C5 15 2 10 2 10Z" stroke="currentColor" stroke-width="1.5"/>
-                  <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/>
+              >
+              <button
+                class="input-toggle"
+                @click="showPassword = !showPassword"
+              >
+                <svg
+                  v-if="showPassword"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M2 10C2 10 5 5 10 5C15 5 18 10 18 10C18 10 15 15 10 15C5 15 2 10 2 10Z"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="3"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  />
                 </svg>
-                <svg v-else viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M3 3L17 17M8.5 8.5C7.5 9.5 7 10.5 7 11C7 13 8.5 14.5 10 14.5C11.5 14.5 13 13 13 11C13 10.5 12.5 9.5 11.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <svg
+                  v-else
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3 3L17 17M8.5 8.5C7.5 9.5 7 10.5 7 11C7 13 8.5 14.5 10 14.5C11.5 14.5 13 13 13 11C13 10.5 12.5 9.5 11.5 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  />
                 </svg>
               </button>
             </div>
@@ -90,10 +184,32 @@
                 <label class="form-label">确认密码</label>
                 <div class="input-wrapper">
                   <span class="input-icon">
-                    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="4" y="8" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/>
-                      <path d="M7 8V6C7 4.5 8 3 10 3C12 3 13 4.5 13 6V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                      <circle cx="10" cy="13" r="1.5" fill="currentColor"/>
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        x="4"
+                        y="8"
+                        width="12"
+                        height="10"
+                        rx="2"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                      />
+                      <path
+                        d="M7 8V6C7 4.5 8 3 10 3C12 3 13 4.5 13 6V8"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                      <circle
+                        cx="10"
+                        cy="13"
+                        r="1.5"
+                        fill="currentColor"
+                      />
                     </svg>
                   </span>
                   <input
@@ -102,7 +218,7 @@
                     class="form-input"
                     placeholder="请再次输入密码"
                     @keyup.enter="handleSubmit"
-                  />
+                  >
                 </div>
               </div>
 
@@ -113,9 +229,26 @@
                 </label>
                 <div class="input-wrapper">
                   <span class="input-icon">
-                    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="3" y="5" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
-                      <path d="M3 7L10 11L17 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        x="3"
+                        y="5"
+                        width="14"
+                        height="11"
+                        rx="2"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                      />
+                      <path
+                        d="M3 7L10 11L17 7"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
                     </svg>
                   </span>
                   <input
@@ -124,7 +257,7 @@
                     class="form-input"
                     placeholder="请输入邮箱地址"
                     @keyup.enter="handleSubmit"
-                  />
+                  >
                 </div>
               </div>
             </div>
@@ -136,7 +269,10 @@
             :disabled="loading"
             @click="handleSubmit"
           >
-            <span v-if="loading" class="btn-loader"></span>
+            <span
+              v-if="loading"
+              class="btn-loader"
+            />
             <span v-else>{{ isLogin ? '登录' : '注册' }}</span>
           </button>
         </div>
@@ -144,11 +280,21 @@
         <div class="card-footer">
           <template v-if="isLogin">
             <span class="footer-text">还没有账号？</span>
-            <button class="footer-link" @click="switchTab(false)">立即注册</button>
+            <button
+              class="footer-link"
+              @click="switchTab(false)"
+            >
+              立即注册
+            </button>
           </template>
           <template v-else>
             <span class="footer-text">已有账号？</span>
-            <button class="footer-link" @click="switchTab(true)">立即登录</button>
+            <button
+              class="footer-link"
+              @click="switchTab(true)"
+            >
+              立即登录
+            </button>
           </template>
         </div>
       </div>
@@ -156,27 +302,73 @@
       <div class="panel-features">
         <div class="feature-item">
           <span class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 2L2 7L12 12L22 7L12 2Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M2 17L12 22L22 17"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M2 12L12 17L22 12"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </span>
           <span class="feature-text">海量正版小说</span>
         </div>
         <div class="feature-item">
           <span class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M13 2L3 14H12L11 22L21 10H12L13 2Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </span>
           <span class="feature-text">热门榜单推荐</span>
         </div>
         <div class="feature-item">
           <span class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M12 6V12L16 14"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
             </svg>
           </span>
           <span class="feature-text">优质阅读体验</span>

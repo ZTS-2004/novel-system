@@ -1,31 +1,62 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
         </div>
         <span class="page-tag">作者中心</span>
         <div class="header-actions">
-          <el-badge :value="unreadNotificationCount" :hidden="unreadNotificationCount === 0" :max="99">
-            <el-button text class="nav-btn" @click="goToNotifications">
+          <el-badge
+            :value="unreadNotificationCount"
+            :hidden="unreadNotificationCount === 0"
+            :max="99"
+          >
+            <el-button
+              text
+              class="nav-btn"
+              @click="goToNotifications"
+            >
               <el-icon><Bell /></el-icon>
               通知
             </el-button>
           </el-badge>
-          <el-button text class="nav-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><HomeFilled /></el-icon>
             首页
           </el-button>
-          <el-button text class="nav-btn" @click="$router.push('/user')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/user')"
+          >
             <el-icon><User /></el-icon>
             个人中心
           </el-button>
-          <el-button v-if="userStore.isAdmin" text class="nav-btn" @click="goToAdmin">
+          <el-button
+            v-if="userStore.isAdmin"
+            text
+            class="nav-btn"
+            @click="goToAdmin"
+          >
             <el-icon><Setting /></el-icon>
             管理后台
           </el-button>
-          <el-button text class="nav-btn logout-btn" @click="handleLogout">
+          <el-button
+            text
+            class="nav-btn logout-btn"
+            @click="handleLogout"
+          >
             <el-icon><SwitchButton /></el-icon>
             退出
           </el-button>
@@ -36,10 +67,18 @@
     <main class="main-content">
       <section class="welcome-section">
         <div class="welcome-content">
-          <h1 class="welcome-title">欢迎，{{ userStore.user?.penName || userStore.user?.username }}</h1>
-          <p class="welcome-desc">用文字构建你的世界，让故事触动人心</p>
+          <h1 class="welcome-title">
+            欢迎，{{ userStore.user?.penName || userStore.user?.username }}
+          </h1>
+          <p class="welcome-desc">
+            用文字构建你的世界，让故事触动人心
+          </p>
         </div>
-        <el-button type="primary" class="create-btn" @click="openNovelDialog()">
+        <el-button
+          type="primary"
+          class="create-btn"
+          @click="openNovelDialog()"
+        >
           <el-icon><Plus /></el-icon>
           发布新作品
         </el-button>
@@ -86,35 +125,71 @@
 
       <section class="content-section">
         <div class="section-header">
-          <h2 class="section-title">我的作品</h2>
+          <h2 class="section-title">
+            我的作品
+          </h2>
           <span class="novel-count">共 {{ novels.length }} 部</span>
         </div>
 
-        <div v-if="loading" class="loading-state">
-          <el-icon class="loading-icon"><Loading /></el-icon>
+        <div
+          v-if="loading"
+          class="loading-state"
+        >
+          <el-icon class="loading-icon">
+            <Loading />
+          </el-icon>
           <span>加载中...</span>
         </div>
 
-        <el-empty v-else-if="novels.length === 0" description="还没有发布任何作品">
-          <el-button type="primary" @click="openNovelDialog()">发布第一部作品</el-button>
+        <el-empty
+          v-else-if="novels.length === 0"
+          description="还没有发布任何作品"
+        >
+          <el-button
+            type="primary"
+            @click="openNovelDialog()"
+          >
+            发布第一部作品
+          </el-button>
         </el-empty>
 
-        <div v-else class="novel-list">
-          <div v-for="novel in novels" :key="novel.id" class="novel-item">
+        <div
+          v-else
+          class="novel-list"
+        >
+          <div
+            v-for="novel in novels"
+            :key="novel.id"
+            class="novel-item"
+          >
             <div class="novel-cover">
-              <img v-if="novel.cover" :src="getFullUrl(novel.cover)" class="cover-img" />
-              <span v-else class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+              <img
+                v-if="novel.cover"
+                :src="getFullUrl(novel.cover)"
+                class="cover-img"
+              >
+              <span
+                v-else
+                class="cover-text"
+              >{{ novel.title?.charAt(0) || '书' }}</span>
               <span :class="['status-badge', `status-${novel.status}`]">
                 {{ getStatusText(novel.status) }}
               </span>
             </div>
             <div class="novel-info">
               <div class="novel-header">
-                <h3 class="novel-title">{{ novel.title }}</h3>
+                <h3 class="novel-title">
+                  {{ novel.title }}
+                </h3>
                 <span class="novel-category">{{ novel.category }}</span>
               </div>
-              <p class="novel-intro">{{ novel.intro || '暂无简介' }}</p>
-              <div v-if="novel.status === 2 && novel.reviewReason" class="novel-reject-reason">
+              <p class="novel-intro">
+                {{ novel.intro || '暂无简介' }}
+              </p>
+              <div
+                v-if="novel.status === 2 && novel.reviewReason"
+                class="novel-reject-reason"
+              >
                 <el-icon><Warning /></el-icon>
                 驳回理由：{{ novel.reviewReason }}
               </div>
@@ -124,23 +199,45 @@
               </div>
             </div>
             <div class="novel-actions">
-              <el-button v-if="novel.status === 1" type="success" size="small" @click="handleShelve(novel)">
+              <el-button
+                v-if="novel.status === 1"
+                type="success"
+                size="small"
+                @click="handleShelve(novel)"
+              >
                 <el-icon><Top /></el-icon>
                 上架
               </el-button>
-              <el-button v-else-if="novel.status === 3" type="warning" size="small" @click="handleUnshelve(novel)">
+              <el-button
+                v-else-if="novel.status === 3"
+                type="warning"
+                size="small"
+                @click="handleUnshelve(novel)"
+              >
                 <el-icon><Bottom /></el-icon>
                 下架
               </el-button>
-              <el-button type="primary" size="small" @click="openChapterManager(novel)">
+              <el-button
+                type="primary"
+                size="small"
+                @click="openChapterManager(novel)"
+              >
                 <el-icon><Setting /></el-icon>
                 章节管理
               </el-button>
-              <el-button size="small" @click="editNovel(novel)">
+              <el-button
+                size="small"
+                @click="editNovel(novel)"
+              >
                 <el-icon><Edit /></el-icon>
                 编辑
               </el-button>
-              <el-button type="danger" size="small" text @click="deleteNovel(novel)">
+              <el-button
+                type="danger"
+                size="small"
+                text
+                @click="deleteNovel(novel)"
+              >
                 <el-icon><Delete /></el-icon>
               </el-button>
             </div>
@@ -149,100 +246,265 @@
       </section>
     </main>
 
-    <el-dialog v-model="showNovelDialog" :title="editingNovel ? '编辑小说' : '发布新小说'" width="560px">
-      <el-form ref="novelFormRef" :model="novelForm" :rules="novelRules" label-position="top">
-        <el-form-item label="封面图片" prop="cover">
-          <CoverUpload v-model="novelForm.cover" placeholder="上传封面" :required="!editingNovel" />
+    <el-dialog
+      v-model="showNovelDialog"
+      :title="editingNovel ? '编辑小说' : '发布新小说'"
+      width="560px"
+    >
+      <el-form
+        ref="novelFormRef"
+        :model="novelForm"
+        :rules="novelRules"
+        label-position="top"
+      >
+        <el-form-item
+          label="封面图片"
+          prop="cover"
+        >
+          <CoverUpload
+            v-model="novelForm.cover"
+            placeholder="上传封面"
+            :required="!editingNovel"
+          />
         </el-form-item>
-        <el-form-item label="小说标题" prop="title">
-          <el-input v-model="novelForm.title" placeholder="请输入小说标题" maxlength="50" show-word-limit />
+        <el-form-item
+          label="小说标题"
+          prop="title"
+        >
+          <el-input
+            v-model="novelForm.title"
+            placeholder="请输入小说标题"
+            maxlength="50"
+            show-word-limit
+          />
         </el-form-item>
-        <el-form-item label="分类" prop="category">
-          <el-select v-model="novelForm.category" placeholder="请选择分类" style="width: 100%">
-            <el-option v-for="cat in categories" :key="cat" :label="cat" :value="cat" />
+        <el-form-item
+          label="分类"
+          prop="category"
+        >
+          <el-select
+            v-model="novelForm.category"
+            placeholder="请选择分类"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="cat in categories"
+              :key="cat"
+              :label="cat"
+              :value="cat"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="价格（书币）" prop="price">
-          <el-input-number v-model="novelForm.price" :min="0" :max="999" />
+        <el-form-item
+          label="价格（书币）"
+          prop="price"
+        >
+          <el-input-number
+            v-model="novelForm.price"
+            :min="0"
+            :max="999"
+          />
           <span class="price-hint">0 表示免费</span>
         </el-form-item>
-        <el-form-item label="简介" prop="intro">
-          <el-input v-model="novelForm.intro" type="textarea" :rows="4" placeholder="请输入小说简介" maxlength="500" show-word-limit />
+        <el-form-item
+          label="简介"
+          prop="intro"
+        >
+          <el-input
+            v-model="novelForm.intro"
+            type="textarea"
+            :rows="4"
+            placeholder="请输入小说简介"
+            maxlength="500"
+            show-word-limit
+          />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showNovelDialog = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmitNovel">
+        <el-button @click="showNovelDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="submitLoading"
+          @click="handleSubmitNovel"
+        >
           {{ editingNovel ? '保存修改' : '发布作品' }}
         </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showChapterDialog" title="章节管理" width="640px">
+    <el-dialog
+      v-model="showChapterDialog"
+      title="章节管理"
+      width="640px"
+    >
       <div class="chapter-manager">
         <div class="chapter-header">
           <div class="header-info">
             <h3>{{ currentNovel?.title }}</h3>
             <span class="chapter-count">共 {{ chapters.length }} 章</span>
           </div>
-          <el-button type="primary" @click="openAddChapter">
+          <el-button
+            type="primary"
+            @click="openAddChapter"
+          >
             <el-icon><Plus /></el-icon>
             添加章节
           </el-button>
         </div>
         
-        <el-empty v-if="chapters.length === 0" description="还没有添加章节">
-          <el-button type="primary" @click="openAddChapter">添加第一章</el-button>
+        <el-empty
+          v-if="chapters.length === 0"
+          description="还没有添加章节"
+        >
+          <el-button
+            type="primary"
+            @click="openAddChapter"
+          >
+            添加第一章
+          </el-button>
         </el-empty>
         
-        <div v-else class="chapter-list">
-          <div v-for="chapter in chapters" :key="chapter.id" class="chapter-item">
+        <div
+          v-else
+          class="chapter-list"
+        >
+          <div
+            v-for="chapter in chapters"
+            :key="chapter.id"
+            class="chapter-item"
+          >
             <span class="chapter-order">第{{ chapter.chapterOrder }}章</span>
             <span class="chapter-title">{{ chapter.title }}</span>
-            <el-tag v-if="chapter.status === 0" type="warning" size="small">待审核</el-tag>
-            <el-tag v-else-if="chapter.status === 1" type="success" size="small">已通过</el-tag>
-            <el-tag v-else-if="chapter.status === 2" type="danger" size="small">已拒绝</el-tag>
-            <span v-if="chapter.status === 2 && chapter.reviewReason" class="chapter-reject-reason">驳回: {{ chapter.reviewReason }}</span>
+            <el-tag
+              v-if="chapter.status === 0"
+              type="warning"
+              size="small"
+            >
+              待审核
+            </el-tag>
+            <el-tag
+              v-else-if="chapter.status === 1"
+              type="success"
+              size="small"
+            >
+              已通过
+            </el-tag>
+            <el-tag
+              v-else-if="chapter.status === 2"
+              type="danger"
+              size="small"
+            >
+              已拒绝
+            </el-tag>
+            <span
+              v-if="chapter.status === 2 && chapter.reviewReason"
+              class="chapter-reject-reason"
+            >驳回: {{ chapter.reviewReason }}</span>
             <span class="chapter-words">{{ chapter.content?.length || 0 }}字</span>
             <div class="chapter-actions">
-              <el-button text type="primary" size="small" @click="editChapter(chapter)">编辑</el-button>
-              <el-button text type="danger" size="small" @click="deleteChapter(chapter)">删除</el-button>
+              <el-button
+                text
+                type="primary"
+                size="small"
+                @click="editChapter(chapter)"
+              >
+                编辑
+              </el-button>
+              <el-button
+                text
+                type="danger"
+                size="small"
+                @click="deleteChapter(chapter)"
+              >
+                删除
+              </el-button>
             </div>
           </div>
         </div>
       </div>
     </el-dialog>
 
-    <el-dialog v-model="showAddChapterDialog" :title="editingChapter ? '编辑章节' : '添加章节'" width="560px">
-      <el-form ref="chapterFormRef" :model="chapterForm" :rules="chapterRules" label-position="top">
-        <el-form-item label="章节标题" prop="title">
-          <el-input v-model="chapterForm.title" placeholder="请输入章节标题" maxlength="100" show-word-limit />
+    <el-dialog
+      v-model="showAddChapterDialog"
+      :title="editingChapter ? '编辑章节' : '添加章节'"
+      width="560px"
+    >
+      <el-form
+        ref="chapterFormRef"
+        :model="chapterForm"
+        :rules="chapterRules"
+        label-position="top"
+      >
+        <el-form-item
+          label="章节标题"
+          prop="title"
+        >
+          <el-input
+            v-model="chapterForm.title"
+            placeholder="请输入章节标题"
+            maxlength="100"
+            show-word-limit
+          />
         </el-form-item>
-        <el-form-item label="章节内容" prop="content">
-          <el-input v-model="chapterForm.content" type="textarea" :rows="14" placeholder="请输入章节内容" />
+        <el-form-item
+          label="章节内容"
+          prop="content"
+        >
+          <el-input
+            v-model="chapterForm.content"
+            type="textarea"
+            :rows="14"
+            placeholder="请输入章节内容"
+          />
           <div class="ai-writing-btn">
-            <el-button type="primary" size="small" @click="openAiWriting">
+            <el-button
+              type="primary"
+              size="small"
+              @click="openAiWriting"
+            >
               <el-icon><Star /></el-icon>
               AI写作
             </el-button>
-            <el-button v-if="showRevertButton" type="warning" size="small" @click="revertChapterContent">
+            <el-button
+              v-if="showRevertButton"
+              type="warning"
+              size="small"
+              @click="revertChapterContent"
+            >
               <el-icon><RefreshLeft /></el-icon>
               撤回到扩写前
             </el-button>
           </div>
         </el-form-item>
-        <div class="word-count">已输入 {{ chapterForm.content?.length || 0 }} 字</div>
+        <div class="word-count">
+          已输入 {{ chapterForm.content?.length || 0 }} 字
+        </div>
       </el-form>
       <template #footer>
-        <el-button @click="showAddChapterDialog = false">取消</el-button>
-        <el-button type="primary" :loading="chapterLoading" @click="handleSubmitChapter">
+        <el-button @click="showAddChapterDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="chapterLoading"
+          @click="handleSubmitChapter"
+        >
           {{ editingChapter ? '保存修改' : '添加章节' }}
         </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="aiWritingDialogVisible" title="AI写作助手" width="600px">
-      <el-form :model="aiWritingForm" label-position="top">
+    <el-dialog
+      v-model="aiWritingDialogVisible"
+      title="AI写作助手"
+      width="600px"
+    >
+      <el-form
+        :model="aiWritingForm"
+        label-position="top"
+      >
         <el-form-item label="原文本">
           <el-input 
             v-model="aiWritingForm.originalText" 
@@ -262,35 +524,75 @@
           />
         </el-form-item>
         <el-form-item label="扩写风格">
-          <el-select v-model="aiWritingForm.style" style="width: 100%">
-            <el-option label="玄幻小说" value="玄幻" />
-            <el-option label="都市小说" value="都市" />
-            <el-option label="穿越小说" value="穿越" />
-            <el-option label="科幻小说" value="科幻" />
-            <el-option label="仙侠小说" value="仙侠" />
-            <el-option label="言情小说" value="言情" />
-            <el-option label="悬疑小说" value="悬疑" />
-            <el-option label="历史小说" value="历史" />
+          <el-select
+            v-model="aiWritingForm.style"
+            style="width: 100%"
+          >
+            <el-option
+              label="玄幻小说"
+              value="玄幻"
+            />
+            <el-option
+              label="都市小说"
+              value="都市"
+            />
+            <el-option
+              label="穿越小说"
+              value="穿越"
+            />
+            <el-option
+              label="科幻小说"
+              value="科幻"
+            />
+            <el-option
+              label="仙侠小说"
+              value="仙侠"
+            />
+            <el-option
+              label="言情小说"
+              value="言情"
+            />
+            <el-option
+              label="悬疑小说"
+              value="悬疑"
+            />
+            <el-option
+              label="历史小说"
+              value="历史"
+            />
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="aiWritingDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="aiWritingLoading" @click="handleAiExpand">
+        <el-button @click="aiWritingDialogVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="aiWritingLoading"
+          @click="handleAiExpand"
+        >
           <el-icon><Star /></el-icon>
           智能扩写
         </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showAiResultDialog" title="扩写结果预览" width="600px">
+    <el-dialog
+      v-model="showAiResultDialog"
+      title="扩写结果预览"
+      width="600px"
+    >
       <el-alert 
         v-if="aiWritingResult" 
         type="success" 
         title="扩写成功" 
         description="请预览扩写结果，确认后可应用到章节内容中"
       />
-      <el-form label-position="top" style="margin-top: 16px">
+      <el-form
+        label-position="top"
+        style="margin-top: 16px"
+      >
         <el-form-item label="扩写内容">
           <el-input 
             v-model="aiWritingResult" 
@@ -301,8 +603,13 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="closeAiResultDialog">关闭</el-button>
-        <el-button type="primary" @click="applyAiResult">
+        <el-button @click="closeAiResultDialog">
+          关闭
+        </el-button>
+        <el-button
+          type="primary"
+          @click="applyAiResult"
+        >
           应用到章节
         </el-button>
       </template>

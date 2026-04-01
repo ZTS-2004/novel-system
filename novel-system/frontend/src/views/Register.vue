@@ -2,11 +2,21 @@
   <div class="auth-container">
     <div class="auth-left">
       <div class="brand-area">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
         </div>
-        <h1 class="slogan">海量小说 · 免费阅读</h1>
-        <p class="desc">千万读者首选的阅读平台</p>
+        <h1 class="slogan">
+          海量小说 · 免费阅读
+        </h1>
+        <p class="desc">
+          千万读者首选的阅读平台
+        </p>
         <div class="features">
           <div class="feature-item">
             <span class="feature-icon">📖</span>
@@ -27,11 +37,20 @@
     <div class="auth-right">
       <div class="auth-card">
         <div class="card-header">
-          <h2 class="card-title">注册账号</h2>
-          <p class="card-desc">加入小说网站，开启阅读之旅</p>
+          <h2 class="card-title">
+            注册账号
+          </h2>
+          <p class="card-desc">
+            加入小说网站，开启阅读之旅
+          </p>
         </div>
 
-        <el-form ref="formRef" :model="form" :rules="rules" class="auth-form">
+        <el-form
+          ref="formRef"
+          :model="form"
+          :rules="rules"
+          class="auth-form"
+        >
           <el-form-item prop="username">
             <el-input
               v-model="form.username"
@@ -100,7 +119,11 @@
 
         <div class="card-footer">
           <span class="footer-text">已有账号？</span>
-          <el-button type="primary" text @click="$router.push('/login')">
+          <el-button
+            type="primary"
+            text
+            @click="$router.push('/login')"
+          >
             立即登录
           </el-button>
         </div>

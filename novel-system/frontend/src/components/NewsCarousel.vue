@@ -1,62 +1,117 @@
 <template>
-  <div class="news-carousel" v-if="newsItems.length > 0">
-    <div class="carousel-container" @mouseenter="stopAutoPlay" @mouseleave="startAutoPlay">
-      <div class="carousel-track" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+  <div
+    v-if="newsItems.length > 0"
+    class="news-carousel"
+  >
+    <div
+      class="carousel-container"
+      @mouseenter="stopAutoPlay"
+      @mouseleave="startAutoPlay"
+    >
+      <div
+        class="carousel-track"
+        :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
+      >
         <div
-          v-for="(news, index) in newsItems"
+          v-for="news in newsItems"
           :key="news.id"
           class="carousel-slide"
           @click="handleClick(news)"
         >
-          <img :src="getFileUrl(news.coverImage)" :alt="news.title" class="slide-image" />
+          <img
+            :src="getFileUrl(news.coverImage)"
+            :alt="news.title"
+            class="slide-image"
+          >
           <div class="slide-overlay">
-            <div class="slide-title">{{ news.title }}</div>
+            <div class="slide-title">
+              {{ news.title }}
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="carousel-indicators" v-if="newsItems.length > 1">
+      <div
+        v-if="newsItems.length > 1"
+        class="carousel-indicators"
+      >
         <span
           v-for="(_, index) in newsItems"
           :key="index"
           :class="['indicator', { active: index === currentIndex }]"
           @click="goToSlide(index)"
-        ></span>
+        />
       </div>
 
-      <button class="carousel-btn prev" @click="prevSlide" v-if="newsItems.length > 1">
+      <button
+        v-if="newsItems.length > 1"
+        class="carousel-btn prev"
+        @click="prevSlide"
+      >
         <el-icon><ArrowLeft /></el-icon>
       </button>
-      <button class="carousel-btn next" @click="nextSlide" v-if="newsItems.length > 1">
+      <button
+        v-if="newsItems.length > 1"
+        class="carousel-btn next"
+        @click="nextSlide"
+      >
         <el-icon><ArrowRight /></el-icon>
       </button>
     </div>
 
-    <el-dialog v-model="showDetail" :title="currentNews?.title" width="800px" destroy-on-close>
-      <div class="detail-content" v-if="currentNews">
-        <div class="detail-cover" v-if="currentNews.coverImage">
-          <img :src="getFileUrl(currentNews.coverImage)" :alt="currentNews.title" />
+    <el-dialog
+      v-model="showDetail"
+      :title="currentNews?.title"
+      width="800px"
+      destroy-on-close
+    >
+      <div
+        v-if="currentNews"
+        class="detail-content"
+      >
+        <div
+          v-if="currentNews.coverImage"
+          class="detail-cover"
+        >
+          <img
+            :src="getFileUrl(currentNews.coverImage)"
+            :alt="currentNews.title"
+          >
         </div>
         <div class="detail-header">
-          <h2 class="detail-title">{{ currentNews.title }}</h2>
+          <h2 class="detail-title">
+            {{ currentNews.title }}
+          </h2>
           <div class="detail-meta">
-            <el-tag size="small">{{ currentNews.category || '新闻' }}</el-tag>
+            <el-tag size="small">
+              {{ currentNews.category || '新闻' }}
+            </el-tag>
             <span class="detail-time">{{ formatDateTime(currentNews.publishTime) }}</span>
             <span class="detail-views">浏览 {{ currentNews.viewCount || 0 }} 次</span>
           </div>
         </div>
         <el-divider />
         <div class="detail-body">
-          <p class="detail-summary" v-if="currentNews.summary">
+          <p
+            v-if="currentNews.summary"
+            class="detail-summary"
+          >
             <strong>摘要：</strong>{{ currentNews.summary }}
           </p>
-          <div class="detail-text" v-if="currentNews.content">
-            <p style="white-space: pre-wrap;">{{ currentNews.content }}</p>
+          <div
+            v-if="currentNews.content"
+            class="detail-text"
+          >
+            <p style="white-space: pre-wrap;">
+              {{ currentNews.content }}
+            </p>
           </div>
         </div>
       </div>
       <template #footer>
-        <el-button @click="showDetail = false">关闭</el-button>
+        <el-button @click="showDetail = false">
+          关闭
+        </el-button>
       </template>
     </el-dialog>
   </div>

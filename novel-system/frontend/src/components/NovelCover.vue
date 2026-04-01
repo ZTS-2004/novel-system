@@ -1,5 +1,8 @@
 <template>
-  <div class="novel-cover" :class="{ 'has-image': imageUrl, 'is-horizontal': horizontal }">
+  <div
+    class="novel-cover"
+    :class="{ 'has-image': imageUrl, 'is-horizontal': horizontal }"
+  >
     <div class="cover-wrapper">
       <img
         v-if="imageUrl && !imageError"
@@ -8,21 +11,35 @@
         class="cover-image"
         loading="lazy"
         @error="handleImageError"
-      />
+      >
       <img
         v-else
         :src="DEFAULT_COVER"
         :alt="title"
         class="cover-image"
-      />
-      <div v-if="showBadge && (price === 0 || price > 0)" class="cover-badge" :class="{ paid: price > 0 }">
+      >
+      <div
+        v-if="showBadge && (price === 0 || price > 0)"
+        class="cover-badge"
+        :class="{ paid: price > 0 }"
+      >
         <span class="badge-text">{{ price === 0 ? '免' : `${price}币` }}</span>
       </div>
 
       <div class="cover-overlay">
-        <button class="overlay-btn" @click.stop="handleClick">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 3L19 12L5 21V3Z" fill="currentColor"/>
+        <button
+          class="overlay-btn"
+          @click.stop="handleClick"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 3L19 12L5 21V3Z"
+              fill="currentColor"
+            />
           </svg>
         </button>
       </div>

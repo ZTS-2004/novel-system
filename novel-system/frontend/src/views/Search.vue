@@ -2,8 +2,14 @@
   <div class="search-container">
     <header class="header">
       <div class="header-inner">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
         </div>
         
         <div class="search-box">
@@ -17,17 +23,29 @@
               <el-icon><Search /></el-icon>
             </template>
           </el-input>
-          <el-button type="primary" class="search-btn" @click="handleSearch">
+          <el-button
+            type="primary"
+            class="search-btn"
+            @click="handleSearch"
+          >
             搜索
           </el-button>
         </div>
         
         <div class="header-actions">
-          <el-button text class="nav-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><HomeFilled /></el-icon>
             首页
           </el-button>
-          <el-button text class="nav-btn" @click="$router.back()">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.back()"
+          >
             <el-icon><Back /></el-icon>
             返回
           </el-button>
@@ -38,7 +56,9 @@
     <main class="main-content">
       <section class="search-header">
         <div class="search-info">
-          <h2 class="search-title">搜索结果</h2>
+          <h2 class="search-title">
+            搜索结果
+          </h2>
           <p class="search-keyword">
             关键词：<span class="keyword-text">"{{ keyword }}"</span>
             <span class="result-count">共 {{ total }} 部作品</span>
@@ -46,19 +66,38 @@
         </div>
       </section>
 
-      <div v-if="loading" class="loading-wrapper">
-        <el-icon class="loading-icon"><Loading /></el-icon>
+      <div
+        v-if="loading"
+        class="loading-wrapper"
+      >
+        <el-icon class="loading-icon">
+          <Loading />
+        </el-icon>
         <span>搜索中...</span>
       </div>
 
-      <el-empty v-else-if="novels.length === 0" description="未找到相关小说" class="empty-state">
+      <el-empty
+        v-else-if="novels.length === 0"
+        description="未找到相关小说"
+        class="empty-state"
+      >
         <template #image>
-          <div class="empty-icon">🔍</div>
+          <div class="empty-icon">
+            🔍
+          </div>
         </template>
-        <el-button type="primary" @click="$router.push('/home')">返回首页</el-button>
+        <el-button
+          type="primary"
+          @click="$router.push('/home')"
+        >
+          返回首页
+        </el-button>
       </el-empty>
 
-      <section v-else class="novel-list-section">
+      <section
+        v-else
+        class="novel-list-section"
+      >
         <div class="novel-list">
           <div
             v-for="(novel, index) in novels"
@@ -70,12 +109,16 @@
             <div class="novel-info">
               <div class="novel-header">
                 <span class="novel-category-tag">{{ novel.category }}</span>
-                <h3 class="novel-title">{{ novel.title }}</h3>
+                <h3 class="novel-title">
+                  {{ novel.title }}
+                </h3>
                 <span :class="['novel-price-tag', { free: novel.price === 0 }]">
                   {{ novel.price > 0 ? novel.price + '书币' : '免费' }}
                 </span>
               </div>
-              <p class="novel-intro">{{ novel.intro || '暂无简介' }}</p>
+              <p class="novel-intro">
+                {{ novel.intro || '暂无简介' }}
+              </p>
               <div class="novel-meta">
                 <span class="meta-item">
                   <el-icon><User /></el-icon>
@@ -90,7 +133,10 @@
           </div>
         </div>
 
-        <div v-if="total > size" class="pagination-wrapper">
+        <div
+          v-if="total > size"
+          class="pagination-wrapper"
+        >
           <el-pagination
             v-model:current-page="page"
             :page-size="size"

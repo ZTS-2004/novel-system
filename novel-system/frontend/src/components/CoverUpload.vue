@@ -1,13 +1,32 @@
 <template>
   <div class="cover-upload">
-    <div class="cover-preview" :class="{ 'has-image': previewUrl }" @click="triggerUpload">
-      <img v-if="previewUrl" :src="getFullUrl(previewUrl)" alt="封面预览" class="preview-image" />
-      <div v-else class="preview-placeholder">
-        <el-icon class="upload-icon"><Plus /></el-icon>
+    <div
+      class="cover-preview"
+      :class="{ 'has-image': previewUrl }"
+      @click="triggerUpload"
+    >
+      <img
+        v-if="previewUrl"
+        :src="getFullUrl(previewUrl)"
+        alt="封面预览"
+        class="preview-image"
+      >
+      <div
+        v-else
+        class="preview-placeholder"
+      >
+        <el-icon class="upload-icon">
+          <Plus />
+        </el-icon>
         <span class="upload-text">{{ placeholder }}</span>
       </div>
-      <div v-if="previewUrl" class="preview-overlay">
-        <el-icon class="replace-icon"><Refresh /></el-icon>
+      <div
+        v-if="previewUrl"
+        class="preview-overlay"
+      >
+        <el-icon class="replace-icon">
+          <Refresh />
+        </el-icon>
         <span>点击更换</span>
       </div>
     </div>
@@ -17,28 +36,52 @@
       accept="image/jpeg,image/png"
       class="file-input"
       @change="handleFileChange"
-    />
+    >
     <div class="cover-tips">
       <p>支持 JPG、PNG 格式</p>
       <p>建议尺寸比例 {{ displayRatio }}</p>
       <p>可裁剪调整图片</p>
     </div>
-    <el-dialog v-model="cropperVisible" title="裁剪封面图片" width="800px" append-to-body destroy-on-close @closed="onDialogClosed">
+    <el-dialog
+      v-model="cropperVisible"
+      title="裁剪封面图片"
+      width="800px"
+      append-to-body
+      destroy-on-close
+      @closed="onDialogClosed"
+    >
       <div class="cropper-container-wrapper">
         <div class="cropper-area">
-          <img ref="cropperImgRef" :src="cropperSrc" alt="裁剪图片" crossorigin="anonymous" />
+          <img
+            ref="cropperImgRef"
+            :src="cropperSrc"
+            alt="裁剪图片"
+            crossorigin="anonymous"
+          >
         </div>
         <div class="cropper-sidebar">
-          <div class="preview-title">预览效果</div>
+          <div class="preview-title">
+            预览效果
+          </div>
           <div class="preview-box">
-            <canvas ref="previewCanvasRef" :width="100" :height="Math.round(100 / props.aspectRatio)"></canvas>
+            <canvas
+              ref="previewCanvasRef"
+              :width="100"
+              :height="Math.round(100 / props.aspectRatio)"
+            />
           </div>
           <div class="cropper-actions">
             <el-button-group>
-              <el-button @click="rotate(-90)" title="向左旋转90度">
+              <el-button
+                title="向左旋转90度"
+                @click="rotate(-90)"
+              >
                 <el-icon><RefreshLeft /></el-icon>
               </el-button>
-              <el-button @click="rotate(90)" title="向右旋转90度">
+              <el-button
+                title="向右旋转90度"
+                @click="rotate(90)"
+              >
                 <el-icon><RefreshRight /></el-icon>
               </el-button>
             </el-button-group>
@@ -50,8 +93,16 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="cropperVisible = false">取消</el-button>
-        <el-button type="primary" :loading="uploading" @click="handleConfirm">确认裁剪并上传</el-button>
+        <el-button @click="cropperVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="uploading"
+          @click="handleConfirm"
+        >
+          确认裁剪并上传
+        </el-button>
       </template>
     </el-dialog>
   </div>

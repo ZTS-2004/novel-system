@@ -1,21 +1,46 @@
 <template>
-  <div class="notification-carousel" v-if="notifications.length > 0">
-    <div class="carousel-container" @mouseenter="stopAutoPlay" @mouseleave="startAutoPlay">
-      <div class="carousel-track" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+  <div
+    v-if="notifications.length > 0"
+    class="notification-carousel"
+  >
+    <div
+      class="carousel-container"
+      @mouseenter="stopAutoPlay"
+      @mouseleave="startAutoPlay"
+    >
+      <div
+        class="carousel-track"
+        :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
+      >
         <div
-          v-for="(notification, index) in notifications"
+          v-for="notification in notifications"
           :key="notification.id"
           class="carousel-slide"
           @click="handleClick(notification)"
         >
           <div class="slide-content">
-            <div class="slide-cover" v-if="notification.coverImage">
-              <img :src="notification.coverImage" :alt="notification.title" />
+            <div
+              v-if="notification.coverImage"
+              class="slide-cover"
+            >
+              <img
+                :src="notification.coverImage"
+                :alt="notification.title"
+              >
             </div>
             <div class="slide-info">
-              <div class="slide-badge" v-if="notification.priority >= 5">置顶</div>
-              <h3 class="slide-title">{{ notification.title }}</h3>
-              <p class="slide-desc">{{ notification.content }}</p>
+              <div
+                v-if="notification.priority >= 5"
+                class="slide-badge"
+              >
+                置顶
+              </div>
+              <h3 class="slide-title">
+                {{ notification.title }}
+              </h3>
+              <p class="slide-desc">
+                {{ notification.content }}
+              </p>
               <div class="slide-meta">
                 <span class="slide-time">{{ formatTime(notification.publishTime) }}</span>
                 <span class="slide-arrow">查看详情 →</span>
@@ -25,27 +50,52 @@
         </div>
       </div>
 
-      <div class="carousel-indicators" v-if="notifications.length > 1">
+      <div
+        v-if="notifications.length > 1"
+        class="carousel-indicators"
+      >
         <span
           v-for="(_, index) in notifications"
           :key="index"
           :class="['indicator', { active: index === currentIndex }]"
           @click="goToSlide(index)"
-        ></span>
+        />
       </div>
 
-      <button class="carousel-btn prev" @click="prevSlide" v-if="notifications.length > 1">
+      <button
+        v-if="notifications.length > 1"
+        class="carousel-btn prev"
+        @click="prevSlide"
+      >
         <el-icon><ArrowLeft /></el-icon>
       </button>
-      <button class="carousel-btn next" @click="nextSlide" v-if="notifications.length > 1">
+      <button
+        v-if="notifications.length > 1"
+        class="carousel-btn next"
+        @click="nextSlide"
+      >
         <el-icon><ArrowRight /></el-icon>
       </button>
     </div>
 
-    <el-dialog v-model="showDetail" :title="currentNotification?.title" width="600px" destroy-on-close>
-      <div class="detail-content" v-if="currentNotification">
-        <div class="detail-cover" v-if="currentNotification.coverImage">
-          <img :src="currentNotification.coverImage" :alt="currentNotification.title" />
+    <el-dialog
+      v-model="showDetail"
+      :title="currentNotification?.title"
+      width="600px"
+      destroy-on-close
+    >
+      <div
+        v-if="currentNotification"
+        class="detail-content"
+      >
+        <div
+          v-if="currentNotification.coverImage"
+          class="detail-cover"
+        >
+          <img
+            :src="currentNotification.coverImage"
+            :alt="currentNotification.title"
+          >
         </div>
         <div class="detail-text">
           <p>{{ currentNotification.content }}</p>

@@ -1,13 +1,26 @@
 <template>
   <div class="news-detail-page">
-    <AppHeader site-name="墨韵书阁" :show-search="true" />
+    <AppHeader
+      site-name="墨韵书阁"
+      :show-search="true"
+    />
 
-    <div class="news-container" v-loading="loading">
-      <div class="news-content" v-if="news">
+    <div
+      v-loading="loading"
+      class="news-container"
+    >
+      <div
+        v-if="news"
+        class="news-content"
+      >
         <div class="news-header">
-          <h1 class="news-title">{{ news.title }}</h1>
+          <h1 class="news-title">
+            {{ news.title }}
+          </h1>
           <div class="news-meta">
-            <el-tag size="small">{{ news.category || '新闻' }}</el-tag>
+            <el-tag size="small">
+              {{ news.category || '新闻' }}
+            </el-tag>
             <span class="meta-item">
               <el-icon><Clock /></el-icon>
               {{ formatDateTime(news.publishTime) }}
@@ -22,28 +35,47 @@
         <el-divider />
 
         <div class="news-body">
-          <div class="news-summary" v-if="news.summary">
+          <div
+            v-if="news.summary"
+            class="news-summary"
+          >
             <div class="summary-box">
               <strong>摘要：</strong>{{ news.summary }}
             </div>
           </div>
 
-          <div class="news-text" v-if="news.content">
-            <p style="white-space: pre-wrap; line-height: 1.8;">{{ news.content }}</p>
+          <div
+            v-if="news.content"
+            class="news-text"
+          >
+            <p style="white-space: pre-wrap; line-height: 1.8;">
+              {{ news.content }}
+            </p>
           </div>
         </div>
 
         <div class="news-footer">
-          <el-button type="primary" @click="$router.push('/home')">
+          <el-button
+            type="primary"
+            @click="$router.push('/home')"
+          >
             <el-icon><Back /></el-icon>
             返回首页
           </el-button>
         </div>
       </div>
 
-      <div class="empty-state" v-else-if="!loading">
+      <div
+        v-else-if="!loading"
+        class="empty-state"
+      >
         <el-empty description="新闻不存在或已下架">
-          <el-button type="primary" @click="$router.push('/home')">返回首页</el-button>
+          <el-button
+            type="primary"
+            @click="$router.push('/home')"
+          >
+            返回首页
+          </el-button>
         </el-empty>
       </div>
     </div>

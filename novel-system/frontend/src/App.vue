@@ -10,7 +10,7 @@ import { computed } from 'vue'
 import CustomerService from '@/components/CustomerService.vue'
 
 const isLoggedIn = computed(() => {
-  return !!localStorage.getItem('token')
+  return Boolean(localStorage.getItem('token'))
 })
 </script>
 

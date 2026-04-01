@@ -4,18 +4,49 @@
       <template #header>
         <h2>管理员登录</h2>
       </template>
-      <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" placeholder="请输入管理员账号" />
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        label-width="80px"
+      >
+        <el-form-item
+          label="用户名"
+          prop="username"
+        >
+          <el-input
+            v-model="form.username"
+            placeholder="请输入管理员账号"
+          />
         </el-form-item>
-        <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" placeholder="请输入密码" @keyup.enter="handleLogin" />
+        <el-form-item
+          label="密码"
+          prop="password"
+        >
+          <el-input
+            v-model="form.password"
+            type="password"
+            placeholder="请输入密码"
+            @keyup.enter="handleLogin"
+          />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" style="width: 100%" @click="handleLogin" :loading="loading">登录</el-button>
+          <el-button
+            type="primary"
+            style="width: 100%"
+            :loading="loading"
+            @click="handleLogin"
+          >
+            登录
+          </el-button>
         </el-form-item>
         <el-form-item>
-          <el-button text @click="$router.push('/login')">返回用户登录</el-button>
+          <el-button
+            text
+            @click="$router.push('/login')"
+          >
+            返回用户登录
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>

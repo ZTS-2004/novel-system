@@ -1,21 +1,34 @@
 <template>
-  <div class="reader-container" :class="readerTheme" @click="handleContentClick">
+  <div
+    class="reader-container"
+    :class="readerTheme"
+    @click="handleContentClick"
+  >
     <div class="bg-decoration">
-      <div class="bg-gradient"></div>
-      <div class="bg-circle bg-circle-1"></div>
-      <div class="bg-circle bg-circle-2"></div>
-      <div class="bg-pattern"></div>
-      <div class="bg-noise"></div>
+      <div class="bg-gradient" />
+      <div class="bg-circle bg-circle-1" />
+      <div class="bg-circle bg-circle-2" />
+      <div class="bg-pattern" />
+      <div class="bg-noise" />
     </div>
     
     <transition name="header-fade">
-      <header v-show="showControls" class="reader-header glass-effect-strong">
+      <header
+        v-show="showControls"
+        class="reader-header glass-effect-strong"
+      >
         <div class="reading-progress-bar">
-          <div class="reading-progress-fill" :style="{ width: displayProgress + '%' }"></div>
+          <div
+            class="reading-progress-fill"
+            :style="{ width: displayProgress + '%' }"
+          />
         </div>
         <div class="header-inner">
           <div class="header-left">
-            <button class="back-btn" @click.stop="router.push('/home')">
+            <button
+              class="back-btn"
+              @click.stop="router.push('/home')"
+            >
               <el-icon><ArrowLeft /></el-icon>
               <span>返回</span>
             </button>
@@ -25,22 +38,40 @@
             </div>
           </div>
           <div class="header-right">
-            <button class="header-btn" @click.stop="showBookmarks = true">
+            <button
+              class="header-btn"
+              @click.stop="showBookmarks = true"
+            >
               <el-icon><BookmarkIcon /></el-icon>
             </button>
-            <button class="header-btn" @click.stop="showNotes = true">
+            <button
+              class="header-btn"
+              @click.stop="showNotes = true"
+            >
               <el-icon><Edit /></el-icon>
             </button>
-            <button class="header-btn" @click.stop="showSearch = true">
+            <button
+              class="header-btn"
+              @click.stop="showSearch = true"
+            >
               <el-icon><Search /></el-icon>
             </button>
-            <button class="header-btn" @click.stop="showSettings = true">
+            <button
+              class="header-btn"
+              @click.stop="showSettings = true"
+            >
               <el-icon><Setting /></el-icon>
             </button>
-            <button class="header-btn" @click.stop="showCatalog = true">
+            <button
+              class="header-btn"
+              @click.stop="showCatalog = true"
+            >
               <el-icon><Menu /></el-icon>
             </button>
-            <button class="header-btn" @click.stop="openFeedbackDialog">
+            <button
+              class="header-btn"
+              @click.stop="openFeedbackDialog"
+            >
               <el-icon><Warning /></el-icon>
             </button>
           </div>
@@ -48,54 +79,111 @@
       </header>
     </transition>
 
-    <main class="reader-main" ref="contentRef">
-      <article class="chapter-article glass-effect" :style="contentStyle">
+    <main
+      ref="contentRef"
+      class="reader-main"
+    >
+      <article
+        class="chapter-article glass-effect"
+        :style="contentStyle"
+      >
         <div class="chapter-header">
-          <h1 class="chapter-heading">{{ chapter?.title }}</h1>
+          <h1 class="chapter-heading">
+            {{ chapter?.title }}
+          </h1>
           <div class="chapter-divider">
-            <span class="divider-dot"></span>
-            <span class="divider-line"></span>
-            <span class="divider-dot"></span>
+            <span class="divider-dot" />
+            <span class="divider-line" />
+            <span class="divider-dot" />
           </div>
         </div>
-        <div class="chapter-content" v-html="formattedContent"></div>
-        <div v-if="chapter?.canRead === false" class="chapter-paywall">
+        <div
+          class="chapter-content"
+          v-html="formattedContent"
+        />
+        <div
+          v-if="chapter?.canRead === false"
+          class="chapter-paywall"
+        >
           <div class="paywall-overlay">
             <div class="paywall-content">
-              <div class="paywall-icon">🔒</div>
-              <h3 class="paywall-title">{{ chapter.needLogin ? '登录后阅读' : '付费章节' }}</h3>
-              <p class="paywall-desc" v-if="chapter.needLogin">登录后可阅读付费章节</p>
-              <p class="paywall-desc" v-else>此章节需要购买后方可阅读</p>
+              <div class="paywall-icon">
+                🔒
+              </div>
+              <h3 class="paywall-title">
+                {{ chapter.needLogin ? '登录后阅读' : '付费章节' }}
+              </h3>
+              <p
+                v-if="chapter.needLogin"
+                class="paywall-desc"
+              >
+                登录后可阅读付费章节
+              </p>
+              <p
+                v-else
+                class="paywall-desc"
+              >
+                此章节需要购买后方可阅读
+              </p>
               <div class="paywall-price-info">
-                <div class="price-row" v-if="chapter.novelPrice">
+                <div
+                  v-if="chapter.novelPrice"
+                  class="price-row"
+                >
                   <span class="price-label">整本购买：</span>
                   <span class="price-value">{{ chapter.novelPrice }}阅币</span>
                 </div>
-                <div class="price-row" v-if="chapter.chapterPrice">
+                <div
+                  v-if="chapter.chapterPrice"
+                  class="price-row"
+                >
                   <span class="price-label">单章购买：</span>
                   <span class="price-value">{{ chapter.chapterPrice }}阅币</span>
                 </div>
               </div>
-              <p class="paywall-hint" v-if="!chapter.needLogin">购买后可阅读全书所有章节</p>
+              <p
+                v-if="!chapter.needLogin"
+                class="paywall-hint"
+              >
+                购买后可阅读全书所有章节
+              </p>
               <div class="paywall-actions">
-                <el-button v-if="chapter.needLogin" type="primary" size="large" @click="goLogin">
+                <el-button
+                  v-if="chapter.needLogin"
+                  type="primary"
+                  size="large"
+                  @click="goLogin"
+                >
                   立即登录
                 </el-button>
-                <el-button v-else type="primary" size="large" @click="goPurchase">
+                <el-button
+                  v-else
+                  type="primary"
+                  size="large"
+                  @click="goPurchase"
+                >
                   立即购买
                 </el-button>
-                <el-button size="large" @click="goBack">
+                <el-button
+                  size="large"
+                  @click="goBack"
+                >
                   返回上一页
                 </el-button>
               </div>
             </div>
           </div>
         </div>
-        <div class="chapter-end" v-else>
+        <div
+          v-else
+          class="chapter-end"
+        >
           <div class="end-decoration">
-            <div class="end-line"></div>
-            <div class="end-icon">📖</div>
-            <div class="end-line"></div>
+            <div class="end-line" />
+            <div class="end-icon">
+              📖
+            </div>
+            <div class="end-line" />
           </div>
           <span class="end-text">本章完</span>
         </div>
@@ -103,7 +191,10 @@
     </main>
 
     <transition name="nav-fade">
-      <nav v-show="showControls" class="reader-nav glass-effect-strong">
+      <nav
+        v-show="showControls"
+        class="reader-nav glass-effect-strong"
+      >
         <div class="nav-inner">
           <div class="nav-progress">
             <div class="progress-info">
@@ -111,20 +202,37 @@
               <span class="progress-text">{{ currentProgress }}%</span>
             </div>
             <div class="progress-bar">
-              <div class="progress-fill" :style="{ width: currentProgress + '%' }"></div>
-              <div class="progress-glow" :style="{ width: currentProgress + '%' }"></div>
+              <div
+                class="progress-fill"
+                :style="{ width: currentProgress + '%' }"
+              />
+              <div
+                class="progress-glow"
+                :style="{ width: currentProgress + '%' }"
+              />
             </div>
           </div>
           <div class="nav-buttons">
-            <button class="nav-btn" :disabled="!hasPrev" @click.stop="prevChapter">
+            <button
+              class="nav-btn"
+              :disabled="!hasPrev"
+              @click.stop="prevChapter"
+            >
               <el-icon><ArrowLeft /></el-icon>
               <span>上一章</span>
             </button>
-            <button class="nav-btn catalog-btn" @click.stop="showCatalog = true">
+            <button
+              class="nav-btn catalog-btn"
+              @click.stop="showCatalog = true"
+            >
               <el-icon><Menu /></el-icon>
               <span>目录</span>
             </button>
-            <button class="nav-btn" :disabled="!hasNext" @click.stop="nextChapter">
+            <button
+              class="nav-btn"
+              :disabled="!hasNext"
+              @click.stop="nextChapter"
+            >
               <span>下一章</span>
               <el-icon><ArrowRight /></el-icon>
             </button>
@@ -143,13 +251,18 @@
       <div class="settings-panel">
         <div class="settings-header">
           <h3>阅读设置</h3>
-          <button class="close-btn" @click="showSettings = false">
+          <button
+            class="close-btn"
+            @click="showSettings = false"
+          >
             <el-icon><Close /></el-icon>
           </button>
         </div>
 
         <div class="settings-section">
-          <div class="section-title">主题模式</div>
+          <div class="section-title">
+            主题模式
+          </div>
           <div class="theme-options">
             <button
               v-for="theme in themes"
@@ -165,15 +278,29 @@
         </div>
 
         <div class="settings-section">
-          <div class="section-title">字体大小</div>
+          <div class="section-title">
+            字体大小
+          </div>
           <div class="slider-control">
-            <button class="slider-btn" @click="fontSize = Math.max(12, fontSize - 2)">
+            <button
+              class="slider-btn"
+              @click="fontSize = Math.max(12, fontSize - 2)"
+            >
               <el-icon><Minus /></el-icon>
             </button>
             <div class="slider-track">
-              <el-slider v-model="fontSize" :min="12" :max="32" :step="2" :show-tooltip="false" />
+              <el-slider
+                v-model="fontSize"
+                :min="12"
+                :max="32"
+                :step="2"
+                :show-tooltip="false"
+              />
             </div>
-            <button class="slider-btn" @click="fontSize = Math.min(32, fontSize + 2)">
+            <button
+              class="slider-btn"
+              @click="fontSize = Math.min(32, fontSize + 2)"
+            >
               <el-icon><Plus /></el-icon>
             </button>
             <span class="slider-value">{{ fontSize }}px</span>
@@ -181,15 +308,29 @@
         </div>
 
         <div class="settings-section">
-          <div class="section-title">行间距</div>
+          <div class="section-title">
+            行间距
+          </div>
           <div class="slider-control">
-            <button class="slider-btn" @click="lineHeight = Math.max(1.5, lineHeight - 0.25)">
+            <button
+              class="slider-btn"
+              @click="lineHeight = Math.max(1.5, lineHeight - 0.25)"
+            >
               <el-icon><Minus /></el-icon>
             </button>
             <div class="slider-track">
-              <el-slider v-model="lineHeight" :min="1.5" :max="3" :step="0.25" :show-tooltip="false" />
+              <el-slider
+                v-model="lineHeight"
+                :min="1.5"
+                :max="3"
+                :step="0.25"
+                :show-tooltip="false"
+              />
             </div>
-            <button class="slider-btn" @click="lineHeight = Math.min(3, lineHeight + 0.25)">
+            <button
+              class="slider-btn"
+              @click="lineHeight = Math.min(3, lineHeight + 0.25)"
+            >
               <el-icon><Plus /></el-icon>
             </button>
             <span class="slider-value">{{ lineHeight }}</span>
@@ -197,7 +338,9 @@
         </div>
 
         <div class="settings-section">
-          <div class="section-title">页面宽度</div>
+          <div class="section-title">
+            页面宽度
+          </div>
           <div class="width-options">
             <button
               v-for="width in pageWidths"
@@ -211,15 +354,29 @@
         </div>
 
         <div class="settings-section">
-          <div class="section-title">页面缩放</div>
+          <div class="section-title">
+            页面缩放
+          </div>
           <div class="slider-control">
-            <button class="slider-btn" @click="zoom = Math.max(0.8, zoom - 0.1)">
+            <button
+              class="slider-btn"
+              @click="zoom = Math.max(0.8, zoom - 0.1)"
+            >
               <el-icon><Minus /></el-icon>
             </button>
             <div class="slider-track">
-              <el-slider v-model="zoom" :min="0.8" :max="1.5" :step="0.1" :show-tooltip="false" />
+              <el-slider
+                v-model="zoom"
+                :min="0.8"
+                :max="1.5"
+                :step="0.1"
+                :show-tooltip="false"
+              />
             </div>
-            <button class="slider-btn" @click="zoom = Math.min(1.5, zoom + 0.1)">
+            <button
+              class="slider-btn"
+              @click="zoom = Math.min(1.5, zoom + 0.1)"
+            >
               <el-icon><Plus /></el-icon>
             </button>
             <span class="slider-value">{{ (zoom * 100).toFixed(0) }}%</span>
@@ -227,13 +384,22 @@
         </div>
 
         <div class="settings-section">
-          <div class="section-title">离线阅读</div>
+          <div class="section-title">
+            离线阅读
+          </div>
           <div class="offline-options">
-            <button class="offline-btn" @click="downloadChapter">
+            <button
+              class="offline-btn"
+              @click="downloadChapter"
+            >
               <el-icon><Download /></el-icon>
               <span>下载当前章节</span>
             </button>
-            <button class="offline-btn" @click="downloadAllChapters" :disabled="chapters.length === 0">
+            <button
+              class="offline-btn"
+              :disabled="chapters.length === 0"
+              @click="downloadAllChapters"
+            >
               <el-icon><Download /></el-icon>
               <span>下载全部章节</span>
             </button>
@@ -253,7 +419,10 @@
         <div class="catalog-header">
           <h3>章节目录</h3>
           <span class="chapter-count">共 {{ chapters.length }} 章</span>
-          <button class="close-btn" @click="showCatalog = false">
+          <button
+            class="close-btn"
+            @click="showCatalog = false"
+          >
             <el-icon><Close /></el-icon>
           </button>
         </div>
@@ -264,13 +433,31 @@
             :class="['catalog-item', { active: ch.id === chapter?.id, locked: !ch.isPurchased && ch.price > 0 }]"
             @click="goToChapter(ch)"
           >
-            <div class="item-index">{{ index + 1 }}</div>
+            <div class="item-index">
+              {{ index + 1 }}
+            </div>
             <div class="item-content">
               <span class="item-title">{{ ch.title }}</span>
-              <el-tag v-if="ch.status === 0" size="small" type="warning">待审核</el-tag>
-              <el-icon v-if="!ch.isPurchased && ch.price > 0" class="lock-icon"><Lock /></el-icon>
+              <el-tag
+                v-if="ch.status === 0"
+                size="small"
+                type="warning"
+              >
+                待审核
+              </el-tag>
+              <el-icon
+                v-if="!ch.isPurchased && ch.price > 0"
+                class="lock-icon"
+              >
+                <Lock />
+              </el-icon>
             </div>
-            <el-icon v-if="ch.id === chapter?.id" class="current-icon"><Check /></el-icon>
+            <el-icon
+              v-if="ch.id === chapter?.id"
+              class="current-icon"
+            >
+              <Check />
+            </el-icon>
           </div>
         </div>
       </div>
@@ -287,7 +474,10 @@
         <div class="bookmarks-header">
           <h3>我的书签</h3>
           <span class="bookmarks-count">{{ bookmarks.length }} 个书签</span>
-          <button class="close-btn" @click="showBookmarks = false">
+          <button
+            class="close-btn"
+            @click="showBookmarks = false"
+          >
             <el-icon><Close /></el-icon>
           </button>
         </div>
@@ -302,13 +492,19 @@
               <span class="bookmark-title">{{ bookmark.chapterTitle }}</span>
               <span class="bookmark-progress">{{ bookmark.progress }}%</span>
             </div>
-            <button class="delete-btn" @click.stop="deleteBookmark(index)">
+            <button
+              class="delete-btn"
+              @click.stop="deleteBookmark(index)"
+            >
               <el-icon><Close /></el-icon>
             </button>
           </div>
         </div>
         <div class="add-bookmark-btn-wrapper">
-          <button class="add-bookmark-btn" @click="addBookmark">
+          <button
+            class="add-bookmark-btn"
+            @click="addBookmark"
+          >
             <el-icon><Plus /></el-icon>
             <span>添加当前位置到书签</span>
           </button>
@@ -327,7 +523,10 @@
         <div class="notes-header">
           <h3>我的笔记</h3>
           <span class="notes-count">{{ notes.length }} 条笔记</span>
-          <button class="close-btn" @click="showNotes = false">
+          <button
+            class="close-btn"
+            @click="showNotes = false"
+          >
             <el-icon><Close /></el-icon>
           </button>
         </div>
@@ -342,13 +541,19 @@
               <span class="note-title">{{ note.title }}</span>
               <span class="note-content">{{ note.content }}</span>
             </div>
-            <button class="delete-btn" @click.stop="deleteNote(index)">
+            <button
+              class="delete-btn"
+              @click.stop="deleteNote(index)"
+            >
               <el-icon><Close /></el-icon>
             </button>
           </div>
         </div>
         <div class="add-note-btn-wrapper">
-          <button class="add-note-btn" @click="addNote">
+          <button
+            class="add-note-btn"
+            @click="addNote"
+          >
             <el-icon><Plus /></el-icon>
             <span>添加新笔记</span>
           </button>
@@ -366,7 +571,10 @@
       <div class="search-panel">
         <div class="search-header">
           <h3>章节内搜索</h3>
-          <button class="close-btn" @click="showSearch = false">
+          <button
+            class="close-btn"
+            @click="showSearch = false"
+          >
             <el-icon><Close /></el-icon>
           </button>
         </div>
@@ -380,7 +588,10 @@
               <el-icon><Search /></el-icon>
             </template>
           </el-input>
-          <button class="search-btn" @click="handleSearch">
+          <button
+            class="search-btn"
+            @click="handleSearch"
+          >
             <el-icon><Search /></el-icon>
           </button>
         </div>
@@ -391,7 +602,10 @@
             class="search-result-item"
             @click="goToSearchResult(result)"
           >
-            <span class="result-text" v-html="result.text"></span>
+            <span
+              class="result-text"
+              v-html="result.text"
+            />
             <span class="result-position">{{ result.position }}%</span>
           </div>
         </div>
@@ -400,27 +614,55 @@
 
     <FeedbackDialog ref="feedbackDialogRef" />
 
-    <el-dialog v-model="showPurchaseDialog" title="解锁章节" width="420px" :close-on-click-modal="false">
-      <div class="chapter-purchase-dialog" v-if="chapter">
+    <el-dialog
+      v-model="showPurchaseDialog"
+      title="解锁章节"
+      width="420px"
+      :close-on-click-modal="false"
+    >
+      <div
+        v-if="chapter"
+        class="chapter-purchase-dialog"
+      >
         <div class="purchase-chapter-info">
-          <p class="purchase-chapter-title">《{{ chapter.novelTitle }}》</p>
-          <p class="purchase-chapter-name">第{{ chapter.chapterOrder }}章：{{ chapter.title }}</p>
+          <p class="purchase-chapter-title">
+            《{{ chapter.novelTitle }}》
+          </p>
+          <p class="purchase-chapter-name">
+            第{{ chapter.chapterOrder }}章：{{ chapter.title }}
+          </p>
         </div>
         <div class="purchase-options">
-          <div class="purchase-option" :class="{ selected: purchaseType === 1 }" @click="purchaseType = 1">
+          <div
+            class="purchase-option"
+            :class="{ selected: purchaseType === 1 }"
+            @click="purchaseType = 1"
+          >
             <div class="option-header">
               <span class="option-title">整本购买</span>
               <span class="option-badge">推荐</span>
             </div>
-            <p class="option-desc">一次购买，解锁全书所有章节</p>
-            <p class="option-price">{{ chapter.novelPrice }}阅币</p>
+            <p class="option-desc">
+              一次购买，解锁全书所有章节
+            </p>
+            <p class="option-price">
+              {{ chapter.novelPrice }}阅币
+            </p>
           </div>
-          <div class="purchase-option" :class="{ selected: purchaseType === 2 }" @click="purchaseType = 2">
+          <div
+            class="purchase-option"
+            :class="{ selected: purchaseType === 2 }"
+            @click="purchaseType = 2"
+          >
             <div class="option-header">
               <span class="option-title">单章购买</span>
             </div>
-            <p class="option-desc">仅购买当前章节阅读</p>
-            <p class="option-price">{{ chapter.chapterPrice }}阅币</p>
+            <p class="option-desc">
+              仅购买当前章节阅读
+            </p>
+            <p class="option-price">
+              {{ chapter.chapterPrice }}阅币
+            </p>
           </div>
         </div>
         <div class="purchase-balance">
@@ -428,8 +670,14 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="showPurchaseDialog = false">取消</el-button>
-        <el-button type="primary" :loading="purchaseLoading" @click="confirmPurchase">
+        <el-button @click="showPurchaseDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="purchaseLoading"
+          @click="confirmPurchase"
+        >
           确认购买
         </el-button>
       </template>

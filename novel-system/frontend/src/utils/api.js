@@ -1,3 +1,5 @@
+import { ElMessage } from 'element-plus'
+
 const API = {
   auth: {
     login: { method: 'POST', path: '/users/login' },

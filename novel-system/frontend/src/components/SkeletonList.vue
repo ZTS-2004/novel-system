@@ -1,15 +1,37 @@
 <template>
-  <div class="skeleton-list" :class="[`skeleton-${type}`]">
+  <div
+    class="skeleton-list"
+    :class="[`skeleton-${type}`]"
+  >
     <template v-if="type === 'grid'">
-      <div v-for="i in count" :key="i" class="skeleton-grid-item">
+      <div
+        v-for="i in count"
+        :key="i"
+        class="skeleton-grid-item"
+      >
         <div class="skeleton-cover el-skeleton-item">
-          <el-skeleton-item variant="image" style="width: 100%; height: 100%;" />
+          <el-skeleton-item
+            variant="image"
+            style="width: 100%; height: 100%;"
+          />
         </div>
         <div class="skeleton-info">
-          <el-skeleton-item variant="text" style="width: 80%; height: 20px;" />
-          <el-skeleton-item variant="text" style="width: 50%; height: 14px; margin-top: 8px;" />
-          <el-skeleton-item variant="text" style="width: 100%; height: 14px; margin-top: 8px;" />
-          <el-skeleton-item variant="text" style="width: 60%; height: 14px; margin-top: 8px;" />
+          <el-skeleton-item
+            variant="text"
+            style="width: 80%; height: 20px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 50%; height: 14px; margin-top: 8px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 100%; height: 14px; margin-top: 8px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 60%; height: 14px; margin-top: 8px;"
+          />
         </div>
       </div>
     </template>
@@ -18,38 +40,90 @@
       <div class="skeleton-detail">
         <div class="skeleton-hero">
           <div class="skeleton-cover-large el-skeleton-item">
-            <el-skeleton-item variant="image" style="width: 100%; height: 100%;" />
+            <el-skeleton-item
+              variant="image"
+              style="width: 100%; height: 100%;"
+            />
           </div>
           <div class="skeleton-details">
-            <el-skeleton-item variant="h1" style="width: 200px; height: 32px;" />
-            <el-skeleton-item variant="text" style="width: 120px; height: 20px; margin-top: 16px;" />
+            <el-skeleton-item
+              variant="h1"
+              style="width: 200px; height: 32px;"
+            />
+            <el-skeleton-item
+              variant="text"
+              style="width: 120px; height: 20px; margin-top: 16px;"
+            />
             <div class="skeleton-stats">
-              <el-skeleton-item variant="text" style="width: 60px; height: 16px;" />
-              <el-skeleton-item variant="text" style="width: 60px; height: 16px;" />
-              <el-skeleton-item variant="text" style="width: 60px; height: 16px;" />
+              <el-skeleton-item
+                variant="text"
+                style="width: 60px; height: 16px;"
+              />
+              <el-skeleton-item
+                variant="text"
+                style="width: 60px; height: 16px;"
+              />
+              <el-skeleton-item
+                variant="text"
+                style="width: 60px; height: 16px;"
+              />
             </div>
             <div class="skeleton-actions">
-              <el-skeleton-item variant="button" style="width: 120px; height: 40px;" />
-              <el-skeleton-item variant="button" style="width: 100px; height: 40px; margin-left: 12px;" />
+              <el-skeleton-item
+                variant="button"
+                style="width: 120px; height: 40px;"
+              />
+              <el-skeleton-item
+                variant="button"
+                style="width: 100px; height: 40px; margin-left: 12px;"
+              />
             </div>
           </div>
         </div>
         <div class="skeleton-intro">
-          <el-skeleton-item variant="h3" style="width: 80px; height: 24px;" />
-          <el-skeleton-item variant="text" style="width: 100%; height: 16px; margin-top: 12px;" />
-          <el-skeleton-item variant="text" style="width: 90%; height: 16px; margin-top: 8px;" />
-          <el-skeleton-item variant="text" style="width: 95%; height: 16px; margin-top: 8px;" />
+          <el-skeleton-item
+            variant="h3"
+            style="width: 80px; height: 24px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 100%; height: 16px; margin-top: 12px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 90%; height: 16px; margin-top: 8px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 95%; height: 16px; margin-top: 8px;"
+          />
         </div>
       </div>
     </template>
 
     <template v-else>
-      <div v-for="i in count" :key="i" class="skeleton-list-item">
-        <el-skeleton-item variant="image" style="width: 60px; height: 80px;" />
+      <div
+        v-for="i in count"
+        :key="i"
+        class="skeleton-list-item"
+      >
+        <el-skeleton-item
+          variant="image"
+          style="width: 60px; height: 80px;"
+        />
         <div class="skeleton-item-info">
-          <el-skeleton-item variant="text" style="width: 60%; height: 18px;" />
-          <el-skeleton-item variant="text" style="width: 40%; height: 14px; margin-top: 8px;" />
-          <el-skeleton-item variant="text" style="width: 80%; height: 14px; margin-top: 8px;" />
+          <el-skeleton-item
+            variant="text"
+            style="width: 60%; height: 18px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 40%; height: 14px; margin-top: 8px;"
+          />
+          <el-skeleton-item
+            variant="text"
+            style="width: 80%; height: 14px; margin-top: 8px;"
+          />
         </div>
       </div>
     </template>

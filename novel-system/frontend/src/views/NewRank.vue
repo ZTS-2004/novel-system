@@ -2,17 +2,31 @@
   <div class="rank-container">
     <header class="header">
       <div class="header-inner">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
           <span class="page-tag new">新书榜</span>
         </div>
         
         <div class="header-actions">
-          <el-button text class="nav-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><HomeFilled /></el-icon>
             首页
           </el-button>
-          <el-button text class="nav-btn" @click="$router.push('/hot')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/hot')"
+          >
             <el-icon><TrendCharts /></el-icon>
             热门榜
           </el-button>
@@ -22,26 +36,45 @@
 
     <main class="main-content">
       <section class="hero-section">
-        <div class="hero-icon">📚</div>
-        <h1 class="hero-title">新书排行榜</h1>
-        <p class="hero-subtitle">最新上架的精彩作品，发现更多好书</p>
+        <div class="hero-icon">
+          📚
+        </div>
+        <h1 class="hero-title">
+          新书排行榜
+        </h1>
+        <p class="hero-subtitle">
+          最新上架的精彩作品，发现更多好书
+        </p>
       </section>
 
-      <div v-if="loading" class="loading-wrapper">
-        <el-icon class="loading-icon"><Loading /></el-icon>
+      <div
+        v-if="loading"
+        class="loading-wrapper"
+      >
+        <el-icon class="loading-icon">
+          <Loading />
+        </el-icon>
         <span>加载中...</span>
       </div>
 
-      <el-empty v-else-if="novels.length === 0" description="暂无数据" class="empty-state">
+      <el-empty
+        v-else-if="novels.length === 0"
+        description="暂无数据"
+        class="empty-state"
+      >
         <template #image>
-          <div class="empty-icon">📖</div>
+          <div class="empty-icon">
+            📖
+          </div>
         </template>
       </el-empty>
 
       <template v-else>
         <section class="top-three-section">
           <div class="section-header">
-            <h2 class="section-title">TOP 3 新书</h2>
+            <h2 class="section-title">
+              TOP 3 新书
+            </h2>
           </div>
           <div class="top-three">
             <div
@@ -55,14 +88,23 @@
                 <span class="rank-number">第{{ index + 1 }}名</span>
               </div>
               <div class="top-info">
-                <h3 class="top-title">{{ novel.title }}</h3>
+                <h3 class="top-title">
+                  {{ novel.title }}
+                </h3>
                 <p class="top-author">
                   <el-icon><User /></el-icon>
                   {{ novel.authorName || '未知作者' }}
                 </p>
-                <p class="top-intro">{{ novel.intro || '暂无简介' }}</p>
+                <p class="top-intro">
+                  {{ novel.intro || '暂无简介' }}
+                </p>
                 <div class="top-meta">
-                  <el-tag size="small" class="category-tag">{{ novel.category }}</el-tag>
+                  <el-tag
+                    size="small"
+                    class="category-tag"
+                  >
+                    {{ novel.category }}
+                  </el-tag>
                   <span class="create-time">
                     <el-icon><Clock /></el-icon>
                     {{ formatDate(novel.createTime) }}
@@ -78,7 +120,9 @@
 
         <section class="rank-list-section">
           <div class="section-header">
-            <h2 class="section-title">完整榜单</h2>
+            <h2 class="section-title">
+              完整榜单
+            </h2>
             <span class="total-count">共 {{ novels.length }} 部作品</span>
           </div>
           <div class="rank-list">
@@ -88,14 +132,27 @@
               class="rank-item hover-lift"
               @click="goDetail(novel.id)"
             >
-              <div class="item-rank">{{ index + 4 }}</div>
+              <div class="item-rank">
+                {{ index + 4 }}
+              </div>
               <div class="item-info">
                 <div class="item-header">
-                  <h4 class="item-title">{{ novel.title }}</h4>
-                  <el-tag size="small" class="category-tag">{{ novel.category }}</el-tag>
+                  <h4 class="item-title">
+                    {{ novel.title }}
+                  </h4>
+                  <el-tag
+                    size="small"
+                    class="category-tag"
+                  >
+                    {{ novel.category }}
+                  </el-tag>
                 </div>
-                <p class="item-author">{{ novel.authorName || '未知作者' }}</p>
-                <p class="item-intro">{{ novel.intro || '暂无简介' }}</p>
+                <p class="item-author">
+                  {{ novel.authorName || '未知作者' }}
+                </p>
+                <p class="item-intro">
+                  {{ novel.intro || '暂无简介' }}
+                </p>
               </div>
               <div class="item-stats">
                 <span class="stat-item">
@@ -106,7 +163,9 @@
                   {{ novel.price > 0 ? novel.price + '书币' : '免费' }}
                 </span>
               </div>
-              <el-icon class="item-arrow"><ArrowRight /></el-icon>
+              <el-icon class="item-arrow">
+                <ArrowRight />
+              </el-icon>
             </div>
           </div>
         </section>

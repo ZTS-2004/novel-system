@@ -1,14 +1,36 @@
 <template>
-  <el-dialog v-model="visible" title="提交反馈" width="500px" :close-on-click-modal="false">
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+  <el-dialog
+    v-model="visible"
+    title="提交反馈"
+    width="500px"
+    :close-on-click-modal="false"
+  >
+    <el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-width="100px"
+    >
       <el-form-item label="反馈类型">
-        <el-tag :type="getTypeTagType(form.type)">{{ getTypeLabel(form.type) }}</el-tag>
+        <el-tag :type="getTypeTagType(form.type)">
+          {{ getTypeLabel(form.type) }}
+        </el-tag>
       </el-form-item>
       <el-form-item label="问题对象">
         <span class="target-title">{{ form.targetTitle }}</span>
       </el-form-item>
-      <el-form-item label="问题描述" prop="content">
-        <el-input v-model="form.content" type="textarea" :rows="4" placeholder="请详细描述您发现的问题..." maxlength="500" show-word-limit />
+      <el-form-item
+        label="问题描述"
+        prop="content"
+      >
+        <el-input
+          v-model="form.content"
+          type="textarea"
+          :rows="4"
+          placeholder="请详细描述您发现的问题..."
+          maxlength="500"
+          show-word-limit
+        />
       </el-form-item>
       <el-form-item label="问题截图">
         <div class="upload-area">
@@ -24,20 +46,36 @@
           >
             <el-icon><Plus /></el-icon>
           </el-upload>
-          <div class="upload-tip">最多上传3张图片，支持JPG、PNG格式</div>
+          <div class="upload-tip">
+            最多上传3张图片，支持JPG、PNG格式
+          </div>
         </div>
       </el-form-item>
       <el-form-item label="优先级">
         <el-radio-group v-model="form.priority">
-          <el-radio :value="1">紧急</el-radio>
-          <el-radio :value="2">普通</el-radio>
-          <el-radio :value="3">低</el-radio>
+          <el-radio :value="1">
+            紧急
+          </el-radio>
+          <el-radio :value="2">
+            普通
+          </el-radio>
+          <el-radio :value="3">
+            低
+          </el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleSubmit">提交反馈</el-button>
+      <el-button @click="visible = false">
+        取消
+      </el-button>
+      <el-button
+        type="primary"
+        :loading="submitting"
+        @click="handleSubmit"
+      >
+        提交反馈
+      </el-button>
     </template>
   </el-dialog>
 </template>

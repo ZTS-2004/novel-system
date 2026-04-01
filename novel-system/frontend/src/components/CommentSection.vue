@@ -1,21 +1,38 @@
 <template>
   <div class="comment-section">
     <div class="comment-header">
-      <h3 class="section-title">评论 <span class="comment-count">({{ total }})</span></h3>
+      <h3 class="section-title">
+        评论 <span class="comment-count">({{ total }})</span>
+      </h3>
       <div class="sort-options">
-        <el-radio-group v-model="sort" size="small" @change="handleSortChange">
-          <el-radio-button value="desc">最新</el-radio-button>
-          <el-radio-button value="asc">最早</el-radio-button>
+        <el-radio-group
+          v-model="sort"
+          size="small"
+          @change="handleSortChange"
+        >
+          <el-radio-button value="desc">
+            最新
+          </el-radio-button>
+          <el-radio-button value="asc">
+            最早
+          </el-radio-button>
         </el-radio-group>
       </div>
     </div>
 
     <div class="comment-input-wrapper">
       <div class="user-avatar">
-        <div class="avatar-placeholder" v-if="!userStore.userInfo?.avatar">
+        <div
+          v-if="!userStore.userInfo?.avatar"
+          class="avatar-placeholder"
+        >
           <span>{{ userStore.userInfo?.username?.charAt(0) || '游' }}</span>
         </div>
-        <el-avatar v-else :src="userStore.userInfo.avatar" :size="40" />
+        <el-avatar
+          v-else
+          :src="userStore.userInfo.avatar"
+          :size="40"
+        />
       </div>
       <div class="input-area">
         <el-input
@@ -28,7 +45,13 @@
           :disabled="!userStore.isLoggedIn"
         />
         <div class="input-actions">
-          <el-button v-if="replyTo" type="text" @click="cancelReply">取消回复</el-button>
+          <el-button
+            v-if="replyTo"
+            type="text"
+            @click="cancelReply"
+          >
+            取消回复
+          </el-button>
           <el-button
             type="primary"
             :loading="submitting"
@@ -41,28 +64,47 @@
       </div>
     </div>
 
-    <div class="comment-loading" v-if="loading">
-      <el-skeleton :rows="3" animated />
+    <div
+      v-if="loading"
+      class="comment-loading"
+    >
+      <el-skeleton
+        :rows="3"
+        animated
+      />
     </div>
 
-    <div class="comment-list" v-else-if="comments.length > 0">
+    <div
+      v-else-if="comments.length > 0"
+      class="comment-list"
+    >
       <div
         v-for="comment in comments"
         :key="comment.id"
         class="comment-item"
       >
         <div class="comment-avatar">
-          <div class="avatar-placeholder" v-if="!comment.avatar">
+          <div
+            v-if="!comment.avatar"
+            class="avatar-placeholder"
+          >
             <span>{{ comment.username?.charAt(0) || '游' }}</span>
           </div>
-          <el-avatar v-else :src="comment.avatar" :size="40" />
+          <el-avatar
+            v-else
+            :src="comment.avatar"
+            :size="40"
+          />
         </div>
         <div class="comment-body">
           <div class="comment-meta">
             <span class="username">{{ comment.penName || comment.username }}</span>
             <span class="time">{{ formatTime(comment.createTime) }}</span>
           </div>
-          <div class="comment-content" v-html="comment.content"></div>
+          <div
+            class="comment-content"
+            v-html="comment.content"
+          />
           <div class="comment-actions">
             <button
               class="action-btn"
@@ -74,8 +116,8 @@
             </button>
             <button
               class="action-btn"
-              @click="startReply(comment)"
               :disabled="!userStore.isLoggedIn"
+              @click="startReply(comment)"
             >
               <el-icon><ChatDotRound /></el-icon>
               <span>回复</span>
@@ -98,24 +140,37 @@
             </button>
           </div>
 
-          <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
+          <div
+            v-if="comment.replies && comment.replies.length > 0"
+            class="replies-section"
+          >
             <div
               v-for="reply in comment.replies"
               :key="reply.id"
               class="reply-item"
             >
               <div class="reply-avatar">
-                <div class="avatar-placeholder small" v-if="!reply.avatar">
+                <div
+                  v-if="!reply.avatar"
+                  class="avatar-placeholder small"
+                >
                   <span>{{ reply.username?.charAt(0) || '游' }}</span>
                 </div>
-                <el-avatar v-else :src="reply.avatar" :size="32" />
+                <el-avatar
+                  v-else
+                  :src="reply.avatar"
+                  :size="32"
+                />
               </div>
               <div class="reply-body">
                 <div class="comment-meta">
                   <span class="username">{{ reply.penName || reply.username }}</span>
                   <span class="time">{{ formatTime(reply.createTime) }}</span>
                 </div>
-                <div class="comment-content" v-html="reply.content"></div>
+                <div
+                  class="comment-content"
+                  v-html="reply.content"
+                />
                 <div class="comment-actions">
                   <button
                     v-if="canDelete(reply)"
@@ -133,9 +188,15 @@
       </div>
     </div>
 
-    <el-empty v-else description="暂无评论，来发表第一看法吧~" />
+    <el-empty
+      v-else
+      description="暂无评论，来发表第一看法吧~"
+    />
 
-    <div class="pagination-wrapper" v-if="total > pageSize">
+    <div
+      v-if="total > pageSize"
+      class="pagination-wrapper"
+    >
       <el-pagination
         v-model:current-page="currentPage"
         :page-size="pageSize"

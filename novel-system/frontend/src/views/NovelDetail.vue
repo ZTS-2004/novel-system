@@ -1,10 +1,20 @@
 <template>
   <div class="novel-detail-container">
-    <AppHeader site-name="小说网站" :show-search="false" :show-nav-buttons="true" />
+    <AppHeader
+      site-name="小说网站"
+      :show-search="false"
+      :show-nav-buttons="true"
+    />
 
     <main class="main-content">
-      <div v-if="loading" class="loading-wrapper">
-        <el-skeleton :rows="10" animated />
+      <div
+        v-if="loading"
+        class="loading-wrapper"
+      >
+        <el-skeleton
+          :rows="10"
+          animated
+        />
       </div>
 
       <template v-else-if="novel">
@@ -15,14 +25,36 @@
             <section class="novel-hero">
               <div class="hero-content">
                 <div class="novel-cover">
-                  <img v-if="novel.cover" :src="getFileUrl(novel.cover)" alt="" class="cover-img">
-                  <img v-else src="/default-cover.jpg" alt="" class="cover-img">
-                  <div class="novel-badge" v-if="novel.price === 0">免费</div>
-                  <div class="novel-badge paid" v-else>{{ novel.price }}阅币</div>
+                  <img
+                    v-if="novel.cover"
+                    :src="getFileUrl(novel.cover)"
+                    alt=""
+                    class="cover-img"
+                  >
+                  <img
+                    v-else
+                    src="/default-cover.jpg"
+                    alt=""
+                    class="cover-img"
+                  >
+                  <div
+                    v-if="novel.price === 0"
+                    class="novel-badge"
+                  >
+                    免费
+                  </div>
+                  <div
+                    v-else
+                    class="novel-badge paid"
+                  >
+                    {{ novel.price }}阅币
+                  </div>
                 </div>
 
                 <div class="novel-details">
-                  <h1 class="novel-title">{{ novel.title }}</h1>
+                  <h1 class="novel-title">
+                    {{ novel.title }}
+                  </h1>
 
                   <div class="novel-tags">
                     <span class="tag status-tag">{{ novel.status === 1 ? '连载中' : '已完结' }}</span>
@@ -49,26 +81,52 @@
 
                   <div class="action-buttons">
                     <template v-if="!novel.isPurchased && novel.price > 0">
-                      <el-button type="primary" size="large" class="primary-btn" @click="handlePurchase">
+                      <el-button
+                        type="primary"
+                        size="large"
+                        class="primary-btn"
+                        @click="handlePurchase"
+                      >
                         <el-icon><ShoppingCart /></el-icon>
                         立即购买
                       </el-button>
                     </template>
                     <template v-else>
-                      <el-button type="primary" size="large" class="primary-btn" @click="startReading">
+                      <el-button
+                        type="primary"
+                        size="large"
+                        class="primary-btn"
+                        @click="startReading"
+                      >
                         <el-icon><Reading /></el-icon>
                         开始阅读
                       </el-button>
                     </template>
-                    <el-button size="large" class="secondary-btn" @click="handleFavorite">
+                    <el-button
+                      size="large"
+                      class="secondary-btn"
+                      @click="handleFavorite"
+                    >
                       <el-icon><Star /></el-icon>
                       {{ isFavorite ? '已加书架' : '加入书架' }}
                     </el-button>
-                    <el-button size="large" class="text-btn" @click="handleVote">
+                    <el-button
+                      size="large"
+                      class="text-btn"
+                      @click="handleVote"
+                    >
                       <el-icon><Tickets /></el-icon>
-                      投月票 <span v-if="ticketInfo?.totalTickets" class="ticket-count">({{ ticketInfo.totalTickets }})</span>
+                      投月票 <span
+                        v-if="ticketInfo?.totalTickets"
+                        class="ticket-count"
+                      >({{ ticketInfo.totalTickets }})</span>
                     </el-button>
-                    <el-button size="large" class="text-btn" type="warning" @click="openFeedbackDialog">
+                    <el-button
+                      size="large"
+                      class="text-btn"
+                      type="warning"
+                      @click="openFeedbackDialog"
+                    >
                       <el-icon><Warning /></el-icon>
                       举报
                     </el-button>
@@ -79,22 +137,38 @@
 
             <!-- 作品简介 -->
             <section class="intro-section">
-              <h2 class="section-title">作品简介</h2>
+              <h2 class="section-title">
+                作品简介
+              </h2>
               <div class="intro-content">
-                <p class="novel-intro">{{ novel.intro || '暂无简介' }}</p>
+                <p class="novel-intro">
+                  {{ novel.intro || '暂无简介' }}
+                </p>
               </div>
             </section>
 
             <!-- 章节目录 -->
             <section class="chapter-section">
               <div class="section-header">
-                <h2 class="section-title">目录 · {{ novel.chapters?.length || 0 }}章</h2>
+                <h2 class="section-title">
+                  目录 · {{ novel.chapters?.length || 0 }}章
+                </h2>
               </div>
 
-              <div v-if="novel.chapters && novel.chapters.length > 0" class="chapter-list">
+              <div
+                v-if="novel.chapters && novel.chapters.length > 0"
+                class="chapter-list"
+              >
                 <!-- 分卷展示 -->
-                <div v-for="(volumeChapters, volumeIndex) in groupedChapters" :key="volumeIndex" class="volume-group">
-                  <div class="volume-title" v-if="volumeChapters.volumeName">
+                <div
+                  v-for="(volumeChapters, volumeIndex) in groupedChapters"
+                  :key="volumeIndex"
+                  class="volume-group"
+                >
+                  <div
+                    v-if="volumeChapters.volumeName"
+                    class="volume-title"
+                  >
                     {{ volumeChapters.volumeName }} · 共{{ volumeChapters.chapters.length }}章
                   </div>
                   <div class="chapter-grid">
@@ -106,20 +180,28 @@
                       @click="goChapter(chapter)"
                     >
                       <span class="chapter-title">第{{ chapter.chapterOrder }}章 {{ chapter.title }}</span>
-                      <el-icon v-if="!chapter.isFree && !isChapterPurchased(chapter.id)" class="lock-icon"><Lock /></el-icon>
+                      <el-icon
+                        v-if="!chapter.isFree && !isChapterPurchased(chapter.id)"
+                        class="lock-icon"
+                      >
+                        <Lock />
+                      </el-icon>
                       <el-tooltip
                         v-if="!chapter.isFree && !isChapterPurchased(chapter.id)"
                         content="该章节需付费解锁后阅读"
                         placement="top"
                         :enterable="false"
                       >
-                        <span class="lock-hint"></span>
+                        <span class="lock-hint" />
                       </el-tooltip>
                     </div>
                   </div>
                 </div>
               </div>
-              <el-empty v-else description="暂无章节" />
+              <el-empty
+                v-else
+                description="暂无章节"
+              />
             </section>
 
             <!-- 评论区域 -->
@@ -132,8 +214,15 @@
           <aside class="sidebar-section">
             <div class="author-card">
               <div class="author-avatar">
-                <el-avatar v-if="novel.authorAvatar" :size="80" :src="getFileUrl(novel.authorAvatar)" />
-                <div v-else class="avatar-placeholder">
+                <el-avatar
+                  v-if="novel.authorAvatar"
+                  :size="80"
+                  :src="getFileUrl(novel.authorAvatar)"
+                />
+                <div
+                  v-else
+                  class="avatar-placeholder"
+                >
                   <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
                 </div>
               </div>
@@ -142,56 +231,114 @@
                   <el-icon><Edit /></el-icon>
                   <span>作者</span>
                 </div>
-                <div class="author-name">{{ novel.authorName }}</div>
-                <div class="author-desc">用心写出不一样的故事</div>
+                <div class="author-name">
+                  {{ novel.authorName }}
+                </div>
+                <div class="author-desc">
+                  用心写出不一样的故事
+                </div>
               </div>
             </div>
           </aside>
         </div>
       </template>
 
-      <el-dialog v-model="showVoteDialog" title="投月票" width="400px" :close-on-click-modal="false">
+      <el-dialog
+        v-model="showVoteDialog"
+        title="投月票"
+        width="400px"
+        :close-on-click-modal="false"
+      >
         <div class="vote-dialog-content">
           <div class="vote-info">
-            <p class="vote-novel-title">《{{ novel?.title }}》</p>
-            <p class="vote-current-tickets">当前月票：<span class="highlight">{{ ticketInfo?.totalTickets || 0 }}</span> 票</p>
-            <p class="vote-remaining">本月剩余月票：<span class="highlight">{{ ticketInfo?.userRemainingTickets || 0 }}</span> 票</p>
+            <p class="vote-novel-title">
+              《{{ novel?.title }}》
+            </p>
+            <p class="vote-current-tickets">
+              当前月票：<span class="highlight">{{ ticketInfo?.totalTickets || 0 }}</span> 票
+            </p>
+            <p class="vote-remaining">
+              本月剩余月票：<span class="highlight">{{ ticketInfo?.userRemainingTickets || 0 }}</span> 票
+            </p>
           </div>
           <div class="vote-count-selector">
             <span>投票数量：</span>
-            <el-input-number v-model="voteCount" :min="1" :max="ticketInfo?.userRemainingTickets || 1" size="large" />
+            <el-input-number
+              v-model="voteCount"
+              :min="1"
+              :max="ticketInfo?.userRemainingTickets || 1"
+              size="large"
+            />
           </div>
-          <p class="vote-tip">每月每用户最多可投 5 票给同一小说</p>
+          <p class="vote-tip">
+            每月每用户最多可投 5 票给同一小说
+          </p>
         </div>
         <template #footer>
-          <el-button @click="showVoteDialog = false">取消</el-button>
-          <el-button type="primary" :loading="voteLoading" @click="confirmVote">确认投票</el-button>
+          <el-button @click="showVoteDialog = false">
+            取消
+          </el-button>
+          <el-button
+            type="primary"
+            :loading="voteLoading"
+            @click="confirmVote"
+          >
+            确认投票
+          </el-button>
         </template>
       </el-dialog>
 
       <FeedbackDialog ref="feedbackDialogRef" />
 
-      <el-dialog v-model="showChapterPurchaseDialog" title="解锁章节" width="420px" :close-on-click-modal="false">
-        <div class="chapter-purchase-dialog" v-if="selectedChapter">
+      <el-dialog
+        v-model="showChapterPurchaseDialog"
+        title="解锁章节"
+        width="420px"
+        :close-on-click-modal="false"
+      >
+        <div
+          v-if="selectedChapter"
+          class="chapter-purchase-dialog"
+        >
           <div class="purchase-chapter-info">
-            <p class="purchase-chapter-title">《{{ novel?.title }}》</p>
-            <p class="purchase-chapter-name">第{{ selectedChapter.chapterOrder }}章：{{ selectedChapter.title }}</p>
+            <p class="purchase-chapter-title">
+              《{{ novel?.title }}》
+            </p>
+            <p class="purchase-chapter-name">
+              第{{ selectedChapter.chapterOrder }}章：{{ selectedChapter.title }}
+            </p>
           </div>
           <div class="purchase-options">
-            <div class="purchase-option" :class="{ selected: purchaseType === 1 }" @click="purchaseType = 1">
+            <div
+              class="purchase-option"
+              :class="{ selected: purchaseType === 1 }"
+              @click="purchaseType = 1"
+            >
               <div class="option-header">
                 <span class="option-title">整本购买</span>
                 <span class="option-badge">推荐</span>
               </div>
-              <p class="option-desc">一次购买，解锁全书所有章节</p>
-              <p class="option-price">{{ novel?.price }}阅币</p>
+              <p class="option-desc">
+                一次购买，解锁全书所有章节
+              </p>
+              <p class="option-price">
+                {{ novel?.price }}阅币
+              </p>
             </div>
-            <div class="purchase-option" :class="{ selected: purchaseType === 2 }" @click="purchaseType = 2">
+            <div
+              class="purchase-option"
+              :class="{ selected: purchaseType === 2 }"
+              @click="purchaseType = 2"
+            >
               <div class="option-header">
                 <span class="option-title">单章购买</span>
               </div>
-              <p class="option-desc">仅购买当前章节阅读</p>
-              <p class="option-price">{{ chapterPrice }}阅币</p>
+              <p class="option-desc">
+                仅购买当前章节阅读
+              </p>
+              <p class="option-price">
+                {{ chapterPrice }}阅币
+              </p>
             </div>
           </div>
           <div class="purchase-balance">
@@ -199,8 +346,14 @@
           </div>
         </div>
         <template #footer>
-          <el-button @click="showChapterPurchaseDialog = false">取消</el-button>
-          <el-button type="primary" :loading="purchaseLoading" @click="confirmChapterPurchase">
+          <el-button @click="showChapterPurchaseDialog = false">
+            取消
+          </el-button>
+          <el-button
+            type="primary"
+            :loading="purchaseLoading"
+            @click="confirmChapterPurchase"
+          >
             确认购买
           </el-button>
         </template>

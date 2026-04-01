@@ -1,13 +1,20 @@
 <template>
   <div class="home-container">
-    <AppHeader site-name="墨韵书阁" :show-search="true" />
+    <AppHeader
+      site-name="墨韵书阁"
+      :show-search="true"
+    />
 
     <main class="main-content">
       <section class="hero-section">
         <div class="hero-content">
           <div class="hero-text">
-            <h1 class="hero-title">墨韵流转<br/>书香致远</h1>
-            <p class="hero-desc">探索无限故事世界，发现属于你的文字天堂</p>
+            <h1 class="hero-title">
+              墨韵流转<br>书香致远
+            </h1>
+            <p class="hero-desc">
+              探索无限故事世界，发现属于你的文字天堂
+            </p>
           </div>
           <div class="hero-visual">
             <NewsCarousel />
@@ -22,10 +29,31 @@
             @click="selectCategory('')"
           >
             <span class="tab-icon">
-              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10 2L2 7L10 12L18 7L10 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M2 12L10 17L18 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M2 9.5L10 14.5L18 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M10 2L2 7L10 12L18 7L10 2Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M2 12L10 17L18 12"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M2 9.5L10 14.5L18 9.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </span>
             <span class="tab-text">推荐</span>
@@ -39,16 +67,47 @@
             <span class="tab-text">{{ cat }}</span>
           </button>
           <div class="category-actions">
-            <button class="rank-btn" @click="$router.push('/hot')">
-              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10 2V18M10 2L6 6M10 2L14 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <button
+              class="rank-btn"
+              @click="$router.push('/hot')"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M10 2V18M10 2L6 6M10 2L14 6"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
               热门榜
             </button>
-            <button class="rank-btn" @click="$router.push('/new')">
-              <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M10 6V10L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <button
+              class="rank-btn"
+              @click="$router.push('/new')"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="10"
+                  cy="10"
+                  r="7"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M10 6V10L13 13"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
               </svg>
               新书榜
             </button>
@@ -57,25 +116,38 @@
       </nav>
 
       <div class="content-wrapper">
-        <div v-if="!selectedCategory" class="featured-section">
+        <div
+          v-if="!selectedCategory"
+          class="featured-section"
+        >
           <div class="section-header">
             <h2 class="section-title">
-              <span class="title-deco"></span>
+              <span class="title-deco" />
               热门推荐
             </h2>
           </div>
 
-          <div v-if="hotLoading" class="loading-grid">
-            <div v-for="i in 6" :key="i" class="skeleton-card">
-              <div class="skeleton-cover"></div>
+          <div
+            v-if="hotLoading"
+            class="loading-grid"
+          >
+            <div
+              v-for="i in 6"
+              :key="i"
+              class="skeleton-card"
+            >
+              <div class="skeleton-cover" />
               <div class="skeleton-info">
-                <div class="skeleton-title"></div>
-                <div class="skeleton-meta"></div>
+                <div class="skeleton-title" />
+                <div class="skeleton-meta" />
               </div>
             </div>
           </div>
 
-          <div v-else class="featured-grid">
+          <div
+            v-else
+            class="featured-grid"
+          >
             <div
               v-for="(novel, index) in hotNovels"
               :key="novel.id"
@@ -83,7 +155,12 @@
               :class="['card-' + (index + 1)]"
               @click="goNovelDetail(novel.id)"
             >
-              <div class="card-rank" :class="'rank-' + (index + 1)">{{ index + 1 }}</div>
+              <div
+                class="card-rank"
+                :class="'rank-' + (index + 1)"
+              >
+                {{ index + 1 }}
+              </div>
               <div class="card-cover">
                 <NovelCover
                   :src="novel.cover"
@@ -95,8 +172,12 @@
                 />
               </div>
               <div class="card-info">
-                <h3 class="card-title">{{ novel.title }}</h3>
-                <p class="card-author">{{ novel.authorName || '未知作者' }}</p>
+                <h3 class="card-title">
+                  {{ novel.title }}
+                </h3>
+                <p class="card-author">
+                  {{ novel.authorName || '未知作者' }}
+                </p>
                 <div class="card-meta">
                   <span class="meta-tag">{{ novel.category }}</span>
                   <span class="meta-count">{{ formatNumber(novel.readCount) }}阅读</span>
@@ -106,19 +187,32 @@
           </div>
         </div>
 
-        <div v-if="!selectedCategory" class="recent-section">
+        <div
+          v-if="!selectedCategory"
+          class="recent-section"
+        >
           <div class="section-header">
             <h2 class="section-title">
-              <span class="title-deco"></span>
+              <span class="title-deco" />
               最新章节
             </h2>
           </div>
 
-          <div v-if="recentLoading" class="loading-list">
-            <div v-for="i in 8" :key="i" class="skeleton-row"></div>
+          <div
+            v-if="recentLoading"
+            class="loading-list"
+          >
+            <div
+              v-for="i in 8"
+              :key="i"
+              class="skeleton-row"
+            />
           </div>
 
-          <div v-else class="recent-list">
+          <div
+            v-else
+            class="recent-list"
+          >
             <div
               v-for="(item, index) in recentUpdates"
               :key="item.novelId"
@@ -126,14 +220,19 @@
               :style="{ animationDelay: index * 0.05 + 's' }"
               @click="goNovelDetail(item.novelId)"
             >
-              <div class="recent-indicator"></div>
+              <div class="recent-indicator" />
               <div class="recent-content">
                 <div class="recent-left">
                   <span class="recent-category">{{ item.category }}</span>
-                  <h4 class="recent-title">{{ item.novelTitle }}</h4>
+                  <h4 class="recent-title">
+                    {{ item.novelTitle }}
+                  </h4>
                 </div>
                 <div class="recent-center">
-                  <span class="chapter-title" @click.stop="goChapter(item)">{{ item.title || item.latestChapterTitle }}</span>
+                  <span
+                    class="chapter-title"
+                    @click.stop="goChapter(item)"
+                  >{{ item.title || item.latestChapterTitle }}</span>
                 </div>
                 <div class="recent-right">
                   <span class="recent-author">{{ item.authorName }}</span>
@@ -147,35 +246,82 @@
         <div class="category-section">
           <div class="section-header">
             <h2 class="section-title">
-              <span class="title-deco"></span>
+              <span class="title-deco" />
               {{ selectedCategory || '全部' }}作品
             </h2>
             <span class="section-count">共 {{ total }} 部</span>
           </div>
 
-          <div v-if="loading" class="loading-grid">
-            <div v-for="i in 8" :key="i" class="skeleton-card">
-              <div class="skeleton-cover"></div>
+          <div
+            v-if="loading"
+            class="loading-grid"
+          >
+            <div
+              v-for="i in 8"
+              :key="i"
+              class="skeleton-card"
+            >
+              <div class="skeleton-cover" />
               <div class="skeleton-info">
-                <div class="skeleton-title"></div>
-                <div class="skeleton-meta"></div>
+                <div class="skeleton-title" />
+                <div class="skeleton-meta" />
               </div>
             </div>
           </div>
 
-          <div v-else-if="novels.length === 0" class="empty-state">
+          <div
+            v-else-if="novels.length === 0"
+            class="empty-state"
+          >
             <div class="empty-icon">
-              <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="15" y="10" width="50" height="60" rx="4" stroke="currentColor" stroke-width="2"/>
-                <path d="M40 10V70" stroke="currentColor" stroke-width="2"/>
-                <rect x="22" y="20" width="12" height="2" rx="1" fill="currentColor" opacity="0.4"/>
-                <rect x="22" y="26" width="8" height="1.5" rx="0.75" fill="currentColor" opacity="0.3"/>
+              <svg
+                viewBox="0 0 80 80"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="15"
+                  y="10"
+                  width="50"
+                  height="60"
+                  rx="4"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <path
+                  d="M40 10V70"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <rect
+                  x="22"
+                  y="20"
+                  width="12"
+                  height="2"
+                  rx="1"
+                  fill="currentColor"
+                  opacity="0.4"
+                />
+                <rect
+                  x="22"
+                  y="26"
+                  width="8"
+                  height="1.5"
+                  rx="0.75"
+                  fill="currentColor"
+                  opacity="0.3"
+                />
               </svg>
             </div>
-            <p class="empty-text">暂无作品</p>
+            <p class="empty-text">
+              暂无作品
+            </p>
           </div>
 
-          <div v-else class="novel-grid">
+          <div
+            v-else
+            class="novel-grid"
+          >
             <div
               v-for="(novel, index) in novels"
               :key="novel.id"
@@ -194,17 +340,36 @@
                 />
               </div>
               <div class="novel-info">
-                <h3 class="novel-title">{{ novel.title }}</h3>
+                <h3 class="novel-title">
+                  {{ novel.title }}
+                </h3>
                 <p class="novel-author">
                   <span class="author-icon">
-                    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="8" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/>
-                      <path d="M3 14C3 11.5 5.2 10 8 10C10.8 10 13 11.5 13 14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="8"
+                        cy="5"
+                        r="2.5"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                      />
+                      <path
+                        d="M3 14C3 11.5 5.2 10 8 10C10.8 10 13 11.5 13 14"
+                        stroke="currentColor"
+                        stroke-width="1.2"
+                        stroke-linecap="round"
+                      />
                     </svg>
                   </span>
                   {{ novel.authorName || '未知' }}
                 </p>
-                <p class="novel-intro">{{ novel.intro || '暂无简介' }}</p>
+                <p class="novel-intro">
+                  {{ novel.intro || '暂无简介' }}
+                </p>
                 <div class="novel-footer">
                   <span class="footer-tag">{{ novel.category }}</span>
                   <span class="footer-count">{{ formatNumber(novel.readCount) }}阅读</span>
@@ -213,7 +378,10 @@
             </div>
           </div>
 
-          <div v-if="total > size" class="pagination-wrapper">
+          <div
+            v-if="total > size"
+            class="pagination-wrapper"
+          >
             <button
               class="load-more-btn"
               :disabled="loadingMore"
@@ -233,7 +401,9 @@
           <span class="brand-name">墨韵书阁</span>
           <span class="brand-tagline">传承千载，文脉流芳</span>
         </div>
-        <p class="footer-copy">© 2026 墨韵书阁 · 让阅读成为一种生活方式</p>
+        <p class="footer-copy">
+          © 2026 墨韵书阁 · 让阅读成为一种生活方式
+        </p>
       </div>
     </footer>
   </div>

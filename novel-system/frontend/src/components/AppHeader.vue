@@ -1,14 +1,35 @@
 <template>
   <header class="app-header">
     <div class="header-inner">
-      <AppLogo title="墨韵" subtitle="书阁" />
+      <AppLogo
+        title="墨韵"
+        subtitle="书阁"
+      />
 
-      <div v-if="showSearch" class="search-wrapper">
+      <div
+        v-if="showSearch"
+        class="search-wrapper"
+      >
         <div class="search-box">
           <div class="search-icon">
-            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="8.5"
+                cy="8.5"
+                r="5.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M13 13L17 17"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
             </svg>
           </div>
           <input
@@ -17,10 +38,23 @@
             class="search-input"
             placeholder="寻书问道..."
             @keyup.enter="handleSearch"
-          />
-          <button v-if="searchKeyword" class="search-clear" @click="searchKeyword = ''">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          >
+          <button
+            v-if="searchKeyword"
+            class="search-clear"
+            @click="searchKeyword = ''"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M4 4L12 12M12 4L4 12"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
             </svg>
           </button>
         </div>
@@ -28,15 +62,40 @@
 
       <nav class="header-nav">
         <template v-if="showNavButtons">
-          <button class="nav-btn" @click="$router.push('/home')">
-            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M10 2L2 8V18H7V13H13V18H18V8L10 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <button
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 2L2 8V18H7V13H13V18H18V8L10 2Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
             </svg>
             <span>首页</span>
           </button>
-          <button class="nav-btn" @click="$router.back()">
-            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <button
+            class="nav-btn"
+            @click="$router.back()"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 4L6 10L12 16"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
             <span>返回</span>
           </button>
@@ -45,26 +104,57 @@
 
       <div class="header-actions">
         <template v-if="userStore.isLoggedIn">
-          <div class="notification-btn" v-if="showNotification">
+          <div
+            v-if="showNotification"
+            class="notification-btn"
+          >
             <NotificationBell />
           </div>
 
-          <el-dropdown trigger="click" @command="handleCommand" placement="bottom-end">
+          <el-dropdown
+            trigger="click"
+            placement="bottom-end"
+            @command="handleCommand"
+          >
             <div class="user-card">
-              <div class="user-avatar" :class="{ loading: avatarLoading }">
-                <img v-if="userStore.user?.avatar && !avatarError" :src="userStore.user.avatar" alt="avatar" @error="avatarError = true" />
+              <div
+                class="user-avatar"
+                :class="{ loading: avatarLoading }"
+              >
+                <img
+                  v-if="userStore.user?.avatar && !avatarError"
+                  :src="userStore.user.avatar"
+                  alt="avatar"
+                  @error="avatarError = true"
+                >
                 <span v-else-if="avatarError">{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
                 <span v-else>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
-                <div v-if="avatarLoading" class="avatar-loading-mask">
-                  <el-icon class="loading-spinner"><Loading /></el-icon>
+                <div
+                  v-if="avatarLoading"
+                  class="avatar-loading-mask"
+                >
+                  <el-icon class="loading-spinner">
+                    <Loading />
+                  </el-icon>
                 </div>
               </div>
               <div class="user-info">
                 <span class="user-name">{{ userStore.user?.username }}</span>
                 <span class="user-role">{{ roleLabel }}</span>
               </div>
-              <svg class="dropdown-arrow" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <svg
+                class="dropdown-arrow"
+                viewBox="0 0 12 12"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M3 4.5L6 7.5L9 4.5"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </div>
             <template #dropdown>
@@ -73,31 +163,100 @@
               </div>
               <el-dropdown-menu class="user-dropdown">
                 <el-dropdown-item command="userCenter">
-                  <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="10" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M4 18C4 14.5 6.5 12 10 12C13.5 12 16 14.5 16 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <circle
+                      cx="10"
+                      cy="6"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M4 18C4 14.5 6.5 12 10 12C13.5 12 16 14.5 16 18"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
                   </svg>
                   <span>个人中心</span>
                 </el-dropdown-item>
-                <el-dropdown-item v-if="userStore.isAuthor" command="authorCenter">
-                  <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M14 3L17 6L8 15H5V12L14 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <el-dropdown-item
+                  v-if="userStore.isAuthor"
+                  command="authorCenter"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M14 3L17 6L8 15H5V12L14 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                   <span>作者中心</span>
                 </el-dropdown-item>
-                <el-dropdown-item v-if="userStore.isAdmin" command="admin">
-                  <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M10 2V5M10 15V18M18 10H15M5 10H2M15.5 4.5L13 7M7 13L4.5 15.5M15.5 15.5L13 13M7 7L4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <el-dropdown-item
+                  v-if="userStore.isAdmin"
+                  command="admin"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <circle
+                      cx="10"
+                      cy="10"
+                      r="2"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M10 2V5M10 15V18M18 10H15M5 10H2M15.5 4.5L13 7M7 13L4.5 15.5M15.5 15.5L13 13M7 7L4.5 4.5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
                   </svg>
                   <span>管理后台</span>
                 </el-dropdown-item>
-                <div class="dropdown-divider"></div>
-                <el-dropdown-item command="logout" class="logout-item">
-                  <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M7 10H4M13 7L16 10L13 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M14 10H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M8 4H4V16H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <div class="dropdown-divider" />
+                <el-dropdown-item
+                  command="logout"
+                  class="logout-item"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M7 10H4M13 7L16 10L13 13"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M14 10H4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M8 4H4V16H8"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                   <span>退出登录</span>
                 </el-dropdown-item>
@@ -106,10 +265,16 @@
           </el-dropdown>
         </template>
         <template v-else>
-          <button class="auth-btn login" @click="$router.push('/login')">
+          <button
+            class="auth-btn login"
+            @click="$router.push('/login')"
+          >
             <span>登录</span>
           </button>
-          <button class="auth-btn register" @click="$router.push('/register')">
+          <button
+            class="auth-btn register"
+            @click="$router.push('/register')"
+          >
             <span>注册</span>
           </button>
         </template>

@@ -2,23 +2,47 @@
   <div class="user-center-container">
     <header class="header">
       <div class="header-inner">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
         </div>
         <div class="header-actions">
-          <el-button text class="nav-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><HomeFilled /></el-icon>
             首页
           </el-button>
-          <el-button v-if="userStore.isAuthor || userStore.isAdmin" text class="nav-btn" @click="$router.push('/author')">
+          <el-button
+            v-if="userStore.isAuthor || userStore.isAdmin"
+            text
+            class="nav-btn"
+            @click="$router.push('/author')"
+          >
             <el-icon><Edit /></el-icon>
             作者中心
           </el-button>
-          <el-button v-if="userStore.isAdmin" text class="nav-btn" @click="goToAdmin">
+          <el-button
+            v-if="userStore.isAdmin"
+            text
+            class="nav-btn"
+            @click="goToAdmin"
+          >
             <el-icon><Setting /></el-icon>
             管理后台
           </el-button>
-          <el-button text class="nav-btn logout-btn" @click="handleLogout">
+          <el-button
+            text
+            class="nav-btn logout-btn"
+            @click="handleLogout"
+          >
             <el-icon><SwitchButton /></el-icon>
             退出
           </el-button>
@@ -39,7 +63,11 @@
                 :on-success="handleAvatarSuccess"
                 :before-upload="beforeAvatarUpload"
               >
-                <el-avatar :size="64" class="avatar" :src="userStore.user?.avatar">
+                <el-avatar
+                  :size="64"
+                  class="avatar"
+                  :src="userStore.user?.avatar"
+                >
                   <template v-if="!userStore.user?.avatar">
                     {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
                   </template>
@@ -51,11 +79,31 @@
               </el-upload>
             </div>
             <div class="profile-info">
-              <h1 class="username">{{ userStore.user?.username }}</h1>
+              <h1 class="username">
+                {{ userStore.user?.username }}
+              </h1>
               <div class="user-role">
-                <el-tag v-if="userStore.isAdmin" type="danger" size="small">管理员</el-tag>
-                <el-tag v-else-if="userStore.isAuthor" type="warning" size="small">作者</el-tag>
-                <el-tag v-else type="primary" size="small">读者</el-tag>
+                <el-tag
+                  v-if="userStore.isAdmin"
+                  type="danger"
+                  size="small"
+                >
+                  管理员
+                </el-tag>
+                <el-tag
+                  v-else-if="userStore.isAuthor"
+                  type="warning"
+                  size="small"
+                >
+                  作者
+                </el-tag>
+                <el-tag
+                  v-else
+                  type="primary"
+                  size="small"
+                >
+                  读者
+                </el-tag>
                 <el-button 
                   v-if="!userStore.isAdmin && !userStore.isAuthor && !authorApplyStatus" 
                   type="primary" 
@@ -93,7 +141,11 @@
                 <span class="balance-unit">书币</span>
               </div>
             </div>
-            <el-button type="primary" class="recharge-btn" @click="showRecharge = true">
+            <el-button
+              type="primary"
+              class="recharge-btn"
+              @click="showRecharge = true"
+            >
               <el-icon><Plus /></el-icon>
               充值
             </el-button>
@@ -102,7 +154,10 @@
       </section>
 
       <section class="stats-section">
-        <div class="stat-card" @click="activeTab = 'favorites'">
+        <div
+          class="stat-card"
+          @click="activeTab = 'favorites'"
+        >
           <div class="stat-icon">
             <el-icon><Star /></el-icon>
           </div>
@@ -111,7 +166,10 @@
             <span class="stat-label">我的书架</span>
           </div>
         </div>
-        <div class="stat-card" @click="activeTab = 'purchased'">
+        <div
+          class="stat-card"
+          @click="activeTab = 'purchased'"
+        >
           <div class="stat-icon">
             <el-icon><ShoppingBag /></el-icon>
           </div>
@@ -133,132 +191,282 @@
 
       <section class="content-section">
         <div class="tabs-header">
-          <div :class="['tab-item', { active: activeTab === 'favorites' }]" @click="activeTab = 'favorites'">
+          <div
+            :class="['tab-item', { active: activeTab === 'favorites' }]"
+            @click="activeTab = 'favorites'"
+          >
             <el-icon><Star /></el-icon>
             <span>我的书架</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'purchased' }]" @click="activeTab = 'purchased'">
+          <div
+            :class="['tab-item', { active: activeTab === 'purchased' }]"
+            @click="activeTab = 'purchased'"
+          >
             <el-icon><ShoppingBag /></el-icon>
             <span>已购小说</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'history' }]" @click="activeTab = 'history'">
+          <div
+            :class="['tab-item', { active: activeTab === 'history' }]"
+            @click="activeTab = 'history'"
+          >
             <el-icon><Clock /></el-icon>
             <span>阅读历史</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'recommendations' }]" @click="activeTab = 'recommendations'">
+          <div
+            :class="['tab-item', { active: activeTab === 'recommendations' }]"
+            @click="activeTab = 'recommendations'"
+          >
             <el-icon><Star /></el-icon>
             <span>猜你喜欢</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'orders' }]" @click="activeTab = 'orders'">
+          <div
+            :class="['tab-item', { active: activeTab === 'orders' }]"
+            @click="activeTab = 'orders'"
+          >
             <el-icon><Tickets /></el-icon>
             <span>订单记录</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'settings' }]" @click="activeTab = 'settings'">
+          <div
+            :class="['tab-item', { active: activeTab === 'settings' }]"
+            @click="activeTab = 'settings'"
+          >
             <el-icon><Setting /></el-icon>
             <span>账户设置</span>
           </div>
-          <div :class="['tab-item', { active: activeTab === 'feedback' }]" @click="activeTab = 'feedback'">
+          <div
+            :class="['tab-item', { active: activeTab === 'feedback' }]"
+            @click="activeTab = 'feedback'"
+          >
             <el-icon><Warning /></el-icon>
             <span>意见反馈</span>
           </div>
         </div>
 
         <div class="tab-content">
-          <div v-show="activeTab === 'favorites'" class="panel">
-            <div v-if="favoritesLoading" class="loading-state">
-              <el-icon class="loading-icon"><Loading /></el-icon>
+          <div
+            v-show="activeTab === 'favorites'"
+            class="panel"
+          >
+            <div
+              v-if="favoritesLoading"
+              class="loading-state"
+            >
+              <el-icon class="loading-icon">
+                <Loading />
+              </el-icon>
               <span>加载中...</span>
             </div>
-            <el-empty v-else-if="favorites.length === 0" description="书架空空如也">
-              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            <el-empty
+              v-else-if="favorites.length === 0"
+              description="书架空空如也"
+            >
+              <el-button
+                type="primary"
+                @click="$router.push('/home')"
+              >
+                去发现好书
+              </el-button>
             </el-empty>
-            <div v-else class="novel-list">
-              <div v-for="novel in favorites" :key="novel.id" class="novel-item" @click="goNovelDetail(novel.id)">
+            <div
+              v-else
+              class="novel-list"
+            >
+              <div
+                v-for="novel in favorites"
+                :key="novel.id"
+                class="novel-item"
+                @click="goNovelDetail(novel.id)"
+              >
                 <div class="novel-cover">
                   <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
                 </div>
                 <div class="novel-info">
-                  <h3 class="novel-title">{{ novel.title }}</h3>
-                  <p class="novel-author">{{ novel.authorName }}</p>
+                  <h3 class="novel-title">
+                    {{ novel.title }}
+                  </h3>
+                  <p class="novel-author">
+                    {{ novel.authorName }}
+                  </p>
                 </div>
-                <el-button type="danger" size="small" text @click.stop="removeFavorite(novel.id)">
+                <el-button
+                  type="danger"
+                  size="small"
+                  text
+                  @click.stop="removeFavorite(novel.id)"
+                >
                   <el-icon><Delete /></el-icon>
                 </el-button>
               </div>
             </div>
           </div>
 
-          <div v-show="activeTab === 'purchased'" class="panel">
-            <div v-if="purchasedLoading" class="loading-state">
-              <el-icon class="loading-icon"><Loading /></el-icon>
+          <div
+            v-show="activeTab === 'purchased'"
+            class="panel"
+          >
+            <div
+              v-if="purchasedLoading"
+              class="loading-state"
+            >
+              <el-icon class="loading-icon">
+                <Loading />
+              </el-icon>
               <span>加载中...</span>
             </div>
-            <el-empty v-else-if="purchased.length === 0" description="还没有购买任何小说">
-              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            <el-empty
+              v-else-if="purchased.length === 0"
+              description="还没有购买任何小说"
+            >
+              <el-button
+                type="primary"
+                @click="$router.push('/home')"
+              >
+                去发现好书
+              </el-button>
             </el-empty>
-            <div v-else class="novel-list">
-              <div v-for="novel in purchased" :key="novel.id" class="novel-item" @click="goNovelDetail(novel.id)">
+            <div
+              v-else
+              class="novel-list"
+            >
+              <div
+                v-for="novel in purchased"
+                :key="novel.id"
+                class="novel-item"
+                @click="goNovelDetail(novel.id)"
+              >
                 <div class="novel-cover">
                   <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
                   <span class="purchased-badge">已购</span>
                 </div>
                 <div class="novel-info">
-                  <h3 class="novel-title">{{ novel.title }}</h3>
-                  <p class="novel-author">{{ novel.authorName }}</p>
+                  <h3 class="novel-title">
+                    {{ novel.title }}
+                  </h3>
+                  <p class="novel-author">
+                    {{ novel.authorName }}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div v-show="activeTab === 'history'" class="panel">
-            <div v-if="historyLoading" class="loading-state">
-              <el-icon class="loading-icon"><Loading /></el-icon>
+          <div
+            v-show="activeTab === 'history'"
+            class="panel"
+          >
+            <div
+              v-if="historyLoading"
+              class="loading-state"
+            >
+              <el-icon class="loading-icon">
+                <Loading />
+              </el-icon>
               <span>加载中...</span>
             </div>
-            <el-empty v-else-if="readingHistory.length === 0" description="还没有阅读历史">
-              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            <el-empty
+              v-else-if="readingHistory.length === 0"
+              description="还没有阅读历史"
+            >
+              <el-button
+                type="primary"
+                @click="$router.push('/home')"
+              >
+                去发现好书
+              </el-button>
             </el-empty>
-            <div v-else class="novel-list">
-              <div v-for="item in readingHistory" :key="item.id" class="novel-item" @click="goReadHistory(item)">
+            <div
+              v-else
+              class="novel-list"
+            >
+              <div
+                v-for="item in readingHistory"
+                :key="item.id"
+                class="novel-item"
+                @click="goReadHistory(item)"
+              >
                 <div class="novel-cover">
                   <span class="cover-text">{{ item.novelTitle?.charAt(0) || '书' }}</span>
                   <div class="reading-progress-bar">
-                    <div class="reading-progress-fill" :style="{ width: item.progress + '%' }"></div>
+                    <div
+                      class="reading-progress-fill"
+                      :style="{ width: item.progress + '%' }"
+                    />
                   </div>
                 </div>
                 <div class="novel-info">
-                  <h3 class="novel-title">{{ item.novelTitle }}</h3>
-                  <p class="novel-author">{{ item.authorName }}</p>
-                  <p class="novel-meta">读到：第{{ item.chapterOrder }}章 {{ item.chapterTitle }}</p>
-                  <p class="novel-meta">进度：{{ item.progress }}%</p>
+                  <h3 class="novel-title">
+                    {{ item.novelTitle }}
+                  </h3>
+                  <p class="novel-author">
+                    {{ item.authorName }}
+                  </p>
+                  <p class="novel-meta">
+                    读到：第{{ item.chapterOrder }}章 {{ item.chapterTitle }}
+                  </p>
+                  <p class="novel-meta">
+                    进度：{{ item.progress }}%
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div v-show="activeTab === 'recommendations'" class="panel">
-            <div v-if="recommendationsLoading" class="loading-state">
-              <el-icon class="loading-icon"><Loading /></el-icon>
+          <div
+            v-show="activeTab === 'recommendations'"
+            class="panel"
+          >
+            <div
+              v-if="recommendationsLoading"
+              class="loading-state"
+            >
+              <el-icon class="loading-icon">
+                <Loading />
+              </el-icon>
               <span>加载中...</span>
             </div>
-            <el-empty v-else-if="recommendations.length === 0" description="暂无推荐，看看热门小说吧">
-              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            <el-empty
+              v-else-if="recommendations.length === 0"
+              description="暂无推荐，看看热门小说吧"
+            >
+              <el-button
+                type="primary"
+                @click="$router.push('/home')"
+              >
+                去发现好书
+              </el-button>
             </el-empty>
-            <div v-else class="novel-list">
-              <div v-for="novel in recommendations" :key="novel.id" class="novel-item" @click="goNovelDetail(novel.id)">
+            <div
+              v-else
+              class="novel-list"
+            >
+              <div
+                v-for="novel in recommendations"
+                :key="novel.id"
+                class="novel-item"
+                @click="goNovelDetail(novel.id)"
+              >
                 <div class="novel-cover">
                   <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
                 </div>
                 <div class="novel-info">
-                  <h3 class="novel-title">{{ novel.title }}</h3>
-                  <p class="novel-author">{{ novel.authorName }}</p>
-                  <p class="novel-meta">{{ novel.category }} | {{ novel.readCount }}阅读</p>
+                  <h3 class="novel-title">
+                    {{ novel.title }}
+                  </h3>
+                  <p class="novel-author">
+                    {{ novel.authorName }}
+                  </p>
+                  <p class="novel-meta">
+                    {{ novel.category }} | {{ novel.readCount }}阅读
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div v-show="activeTab === 'orders'" class="panel">
+          <div
+            v-show="activeTab === 'orders'"
+            class="panel"
+          >
             <div class="orders-header">
               <div class="status-filters">
                 <button
@@ -271,15 +479,36 @@
                 </button>
               </div>
             </div>
-            <div v-if="ordersLoading" class="loading-state">
-              <el-icon class="loading-icon"><Loading /></el-icon>
+            <div
+              v-if="ordersLoading"
+              class="loading-state"
+            >
+              <el-icon class="loading-icon">
+                <Loading />
+              </el-icon>
               <span>加载中...</span>
             </div>
-            <el-empty v-else-if="orders.length === 0" description="暂无订单记录">
-              <el-button type="primary" @click="$router.push('/home')">去发现好书</el-button>
+            <el-empty
+              v-else-if="orders.length === 0"
+              description="暂无订单记录"
+            >
+              <el-button
+                type="primary"
+                @click="$router.push('/home')"
+              >
+                去发现好书
+              </el-button>
             </el-empty>
-            <div v-else class="order-list">
-              <div v-for="order in orders" :key="order.id + '-' + order.orderType" class="order-item" @click="viewOrderDetail(order)">
+            <div
+              v-else
+              class="order-list"
+            >
+              <div
+                v-for="order in orders"
+                :key="order.id + '-' + order.orderType"
+                class="order-item"
+                @click="viewOrderDetail(order)"
+              >
                 <div class="order-header">
                   <span class="order-no">{{ order.orderNo }}</span>
                   <span :class="['order-status', 'status-' + order.status]">{{ order.statusText }}</span>
@@ -287,18 +516,27 @@
                 <div class="order-body">
                   <div class="order-info">
                     <span class="order-type">{{ order.orderType === 1 ? '充值订单' : '购买订单' }}</span>
-                    <span v-if="order.novelTitle" class="order-novel">{{ order.novelTitle }}</span>
+                    <span
+                      v-if="order.novelTitle"
+                      class="order-novel"
+                    >{{ order.novelTitle }}</span>
                     <span class="order-time">{{ formatTime(order.createTime) }}</span>
                   </div>
                   <div class="order-amount">
                     <span class="amount-value">{{ order.amount }}</span>
                     <span class="amount-unit">书币</span>
-                    <span v-if="order.bonus" class="amount-bonus">+{{ order.bonus }}赠送</span>
+                    <span
+                      v-if="order.bonus"
+                      class="amount-bonus"
+                    >+{{ order.bonus }}赠送</span>
                   </div>
                 </div>
               </div>
             </div>
-            <div v-if="ordersTotal > pageSize" class="pagination">
+            <div
+              v-if="ordersTotal > pageSize"
+              class="pagination"
+            >
               <el-pagination
                 v-model:current-page="orderPage"
                 :page-size="pageSize"
@@ -309,12 +547,22 @@
             </div>
           </div>
 
-          <div v-show="activeTab === 'settings'" class="panel">
+          <div
+            v-show="activeTab === 'settings'"
+            class="panel"
+          >
             <div class="settings-card">
               <div class="settings-section">
                 <div class="section-header">
-                  <h3 class="section-title">个人信息</h3>
-                  <el-button type="primary" plain size="small" @click="openEditProfile">
+                  <h3 class="section-title">
+                    个人信息
+                  </h3>
+                  <el-button
+                    type="primary"
+                    plain
+                    size="small"
+                    @click="openEditProfile"
+                  >
                     <el-icon><Edit /></el-icon>
                     编辑个人信息
                   </el-button>
@@ -322,7 +570,10 @@
                 <div class="profile-info-grid">
                   <div class="info-item">
                     <span class="info-label">头像</span>
-                    <el-avatar :size="48" :src="userStore.user?.avatar">
+                    <el-avatar
+                      :size="48"
+                      :src="userStore.user?.avatar"
+                    >
                       <template v-if="!userStore.user?.avatar">
                         {{ userStore.user?.username?.charAt(0)?.toUpperCase() || '用户' }}
                       </template>
@@ -345,53 +596,131 @@
                 </div>
               </div>
 
-              <div class="settings-divider"></div>
+              <div class="settings-divider" />
 
-              <h3 class="settings-title">修改密码</h3>
-              <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordRules" label-position="top">
-                <el-form-item label="原密码" prop="oldPassword">
-                  <el-input v-model="passwordForm.oldPassword" type="password" show-password placeholder="请输入原密码" />
+              <h3 class="settings-title">
+                修改密码
+              </h3>
+              <el-form
+                ref="passwordFormRef"
+                :model="passwordForm"
+                :rules="passwordRules"
+                label-position="top"
+              >
+                <el-form-item
+                  label="原密码"
+                  prop="oldPassword"
+                >
+                  <el-input
+                    v-model="passwordForm.oldPassword"
+                    type="password"
+                    show-password
+                    placeholder="请输入原密码"
+                  />
                 </el-form-item>
-                <el-form-item label="新密码" prop="newPassword">
-                  <el-input v-model="passwordForm.newPassword" type="password" show-password placeholder="请输入新密码" />
+                <el-form-item
+                  label="新密码"
+                  prop="newPassword"
+                >
+                  <el-input
+                    v-model="passwordForm.newPassword"
+                    type="password"
+                    show-password
+                    placeholder="请输入新密码"
+                  />
                 </el-form-item>
-                <el-form-item label="确认密码" prop="confirmPassword">
-                  <el-input v-model="passwordForm.confirmPassword" type="password" show-password placeholder="请确认新密码" />
+                <el-form-item
+                  label="确认密码"
+                  prop="confirmPassword"
+                >
+                  <el-input
+                    v-model="passwordForm.confirmPassword"
+                    type="password"
+                    show-password
+                    placeholder="请确认新密码"
+                  />
                 </el-form-item>
-                <el-button type="primary" :loading="passwordLoading" @click="handleChangePassword">
+                <el-button
+                  type="primary"
+                  :loading="passwordLoading"
+                  @click="handleChangePassword"
+                >
                   确认修改
                 </el-button>
               </el-form>
             </div>
           </div>
 
-          <div v-show="activeTab === 'feedback'" class="panel">
+          <div
+            v-show="activeTab === 'feedback'"
+            class="panel"
+          >
             <div class="feedback-panel">
               <div class="feedback-header">
                 <h3>意见反馈</h3>
-                <el-button type="primary" @click="openFeedbackDialog">
+                <el-button
+                  type="primary"
+                  @click="openFeedbackDialog"
+                >
                   <el-icon><Plus /></el-icon>
                   提交反馈
                 </el-button>
               </div>
-              <div v-loading="feedbackLoading" class="feedback-list-container">
-                <div v-if="userFeedbacks.length === 0 && !feedbackLoading" class="empty-state">
+              <div
+                v-loading="feedbackLoading"
+                class="feedback-list-container"
+              >
+                <div
+                  v-if="userFeedbacks.length === 0 && !feedbackLoading"
+                  class="empty-state"
+                >
                   <el-empty description="暂无反馈记录">
-                    <el-button type="primary" @click="openFeedbackDialog">提交第一条反馈</el-button>
+                    <el-button
+                      type="primary"
+                      @click="openFeedbackDialog"
+                    >
+                      提交第一条反馈
+                    </el-button>
                   </el-empty>
                 </div>
-                <div v-else class="feedback-list">
-                  <div v-for="item in userFeedbacks" :key="item.id" class="feedback-item" @click="viewFeedbackDetail(item)">
+                <div
+                  v-else
+                  class="feedback-list"
+                >
+                  <div
+                    v-for="item in userFeedbacks"
+                    :key="item.id"
+                    class="feedback-item"
+                    @click="viewFeedbackDetail(item)"
+                  >
                     <div class="feedback-item-header">
-                      <el-tag :type="getFeedbackTypeTagType(item.type)" size="small">{{ item.typeDescription }}</el-tag>
-                      <el-tag :type="getFeedbackStatusTagType(item.status)" size="small">{{ item.statusDescription }}</el-tag>
+                      <el-tag
+                        :type="getFeedbackTypeTagType(item.type)"
+                        size="small"
+                      >
+                        {{ item.typeDescription }}
+                      </el-tag>
+                      <el-tag
+                        :type="getFeedbackStatusTagType(item.status)"
+                        size="small"
+                      >
+                        {{ item.statusDescription }}
+                      </el-tag>
                     </div>
-                    <div class="feedback-item-content">{{ item.content }}</div>
+                    <div class="feedback-item-content">
+                      {{ item.content }}
+                    </div>
                     <div class="feedback-item-footer">
                       <span class="feedback-time">{{ formatTime(item.createdTime) }}</span>
-                      <span v-if="item.handleTime" class="feedback-time">处理时间：{{ formatTime(item.handleTime) }}</span>
+                      <span
+                        v-if="item.handleTime"
+                        class="feedback-time"
+                      >处理时间：{{ formatTime(item.handleTime) }}</span>
                     </div>
-                    <div v-if="item.handleResult" class="feedback-result">
+                    <div
+                      v-if="item.handleResult"
+                      class="feedback-result"
+                    >
                       <span class="result-label">处理结果：</span>{{ item.handleResult }}
                     </div>
                   </div>
@@ -403,11 +732,23 @@
       </section>
     </main>
 
-    <el-dialog v-model="showEditProfile" title="编辑个人信息" width="500px" class="edit-profile-dialog" :close-on-click-modal="false">
+    <el-dialog
+      v-model="showEditProfile"
+      title="编辑个人信息"
+      width="500px"
+      class="edit-profile-dialog"
+      :close-on-click-modal="false"
+    >
       <div class="edit-profile-form">
         <div class="avatar-edit-section">
-          <div class="avatar-preview" @click="triggerAvatarUpload">
-            <el-avatar :size="100" :src="editForm.avatar">
+          <div
+            class="avatar-preview"
+            @click="triggerAvatarUpload"
+          >
+            <el-avatar
+              :size="100"
+              :src="editForm.avatar"
+            >
               <template v-if="!editForm.avatar">
                 {{ editForm.username?.charAt(0)?.toUpperCase() || '用户' }}
               </template>
@@ -417,30 +758,62 @@
               <span>更换头像</span>
             </div>
           </div>
-          <input ref="avatarInputRef" type="file" accept="image/jpeg,image/png,image/jpg" style="display: none" @change="handleAvatarChange">
+          <input
+            ref="avatarInputRef"
+            type="file"
+            accept="image/jpeg,image/png,image/jpg"
+            style="display: none"
+            @change="handleAvatarChange"
+          >
           <div class="avatar-tips">
             <p>支持 JPG、PNG 格式</p>
             <p>文件大小不超过 5MB</p>
           </div>
-          <el-dialog v-model="showAvatarCropper" title="裁剪头像" width="400px" append-to-body>
+          <el-dialog
+            v-model="showAvatarCropper"
+            title="裁剪头像"
+            width="400px"
+            append-to-body
+          >
             <div class="cropper-wrapper">
               <div class="cropper-container">
-                <img v-if="cropperImage" :src="cropperImage" class="cropper-image" ref="cropperImgRef">
-                <div class="cropper-circle-mask"></div>
+                <img
+                  v-if="cropperImage"
+                  ref="cropperImgRef"
+                  :src="cropperImage"
+                  class="cropper-image"
+                >
+                <div class="cropper-circle-mask" />
               </div>
               <div class="cropper-guide">
                 <p>拖动图片调整位置，圆形区域为最终头像</p>
               </div>
             </div>
             <template #footer>
-              <el-button @click="showAvatarCropper = false">取消</el-button>
-              <el-button type="primary" :loading="avatarUploading" @click="confirmCrop">确认裁剪并上传</el-button>
+              <el-button @click="showAvatarCropper = false">
+                取消
+              </el-button>
+              <el-button
+                type="primary"
+                :loading="avatarUploading"
+                @click="confirmCrop"
+              >
+                确认裁剪并上传
+              </el-button>
             </template>
           </el-dialog>
         </div>
 
-        <el-form ref="editFormRef" :model="editForm" :rules="editRules" label-position="top">
-          <el-form-item label="昵称" prop="username">
+        <el-form
+          ref="editFormRef"
+          :model="editForm"
+          :rules="editRules"
+          label-position="top"
+        >
+          <el-form-item
+            label="昵称"
+            prop="username"
+          >
             <el-input
               v-model="editForm.username"
               placeholder="请输入昵称，2-20个字符"
@@ -454,8 +827,14 @@
             </el-input>
           </el-form-item>
 
-          <el-form-item label="性别" prop="gender">
-            <el-radio-group v-model="editForm.gender" class="gender-radio-group">
+          <el-form-item
+            label="性别"
+            prop="gender"
+          >
+            <el-radio-group
+              v-model="editForm.gender"
+              class="gender-radio-group"
+            >
               <el-radio value="1">
                 <span class="gender-option">
                   <el-icon><Male /></el-icon> 男
@@ -474,7 +853,10 @@
             </el-radio-group>
           </el-form-item>
 
-          <el-form-item label="邮箱" prop="email">
+          <el-form-item
+            label="邮箱"
+            prop="email"
+          >
             <el-input
               v-model="editForm.email"
               placeholder="请输入常用邮箱"
@@ -486,7 +868,10 @@
             </el-input>
           </el-form-item>
 
-          <el-form-item v-if="userStore.isAuthor || userStore.isAdmin" label="笔名">
+          <el-form-item
+            v-if="userStore.isAuthor || userStore.isAdmin"
+            label="笔名"
+          >
             <el-input
               v-model="editForm.penName"
               placeholder="请输入作者笔名（2-20个字符）"
@@ -498,17 +883,32 @@
                 <el-icon><Edit /></el-icon>
               </template>
             </el-input>
-            <div class="form-tip">笔名用于在作品中显示，修改后需同步更新</div>
+            <div class="form-tip">
+              笔名用于在作品中显示，修改后需同步更新
+            </div>
           </el-form-item>
         </el-form>
       </div>
       <template #footer>
-        <el-button @click="cancelEdit">取消</el-button>
-        <el-button type="primary" :loading="saveLoading" @click="handleSaveProfile">保存</el-button>
+        <el-button @click="cancelEdit">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="saveLoading"
+          @click="handleSaveProfile"
+        >
+          保存
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showRecharge" title="充值书币" width="400px" class="recharge-dialog">
+    <el-dialog
+      v-model="showRecharge"
+      title="充值书币"
+      width="400px"
+      class="recharge-dialog"
+    >
       <div class="recharge-options">
         <div
           v-for="option in rechargeOptions"
@@ -516,26 +916,60 @@
           :class="['recharge-option', { selected: rechargeForm.amount === option.amount }]"
           @click="rechargeForm.amount = option.amount"
         >
-          <div class="option-amount">{{ option.amount }}</div>
-          <div class="option-unit">书币</div>
-          <div v-if="option.bonus" class="option-bonus">+{{ option.bonus }} 赠送</div>
+          <div class="option-amount">
+            {{ option.amount }}
+          </div>
+          <div class="option-unit">
+            书币
+          </div>
+          <div
+            v-if="option.bonus"
+            class="option-bonus"
+          >
+            +{{ option.bonus }} 赠送
+          </div>
         </div>
       </div>
       <div class="custom-amount">
         <span>自定义金额：</span>
-        <el-input v-model="rechargeForm.amount" type="number" placeholder="输入金额" style="width: 140px">
-          <template #append>书币</template>
+        <el-input
+          v-model="rechargeForm.amount"
+          type="number"
+          placeholder="输入金额"
+          style="width: 140px"
+        >
+          <template #append>
+            书币
+          </template>
         </el-input>
       </div>
       <template #footer>
-        <el-button @click="showRecharge = false">取消</el-button>
-        <el-button type="primary" :loading="rechargeLoading" @click="handleRecharge">确认充值</el-button>
+        <el-button @click="showRecharge = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="rechargeLoading"
+          @click="handleRecharge"
+        >
+          确认充值
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showAuthorApply" title="申请成为作者" width="450px">
-      <el-form :model="authorApplyForm" label-position="top">
-        <el-form-item label="笔名" required>
+    <el-dialog
+      v-model="showAuthorApply"
+      title="申请成为作者"
+      width="450px"
+    >
+      <el-form
+        :model="authorApplyForm"
+        label-position="top"
+      >
+        <el-form-item
+          label="笔名"
+          required
+        >
           <el-input
             v-model="authorApplyForm.penName"
             placeholder="请输入您的作者笔名（2-20个字符）"
@@ -555,35 +989,74 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showAuthorApply = false">取消</el-button>
-        <el-button type="primary" :loading="authorApplyLoading" @click="handleAuthorApply">提交申请</el-button>
+        <el-button @click="showAuthorApply = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="authorApplyLoading"
+          @click="handleAuthorApply"
+        >
+          提交申请
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showApplyResult" title="申请结果" width="450px">
-      <div class="apply-result-content" v-if="authorApplyStatus">
+    <el-dialog
+      v-model="showApplyResult"
+      title="申请结果"
+      width="450px"
+    >
+      <div
+        v-if="authorApplyStatus"
+        class="apply-result-content"
+      >
         <div class="result-icon rejected">
           <el-icon><Close /></el-icon>
         </div>
-        <h3 class="result-title">申请被拒绝</h3>
+        <h3 class="result-title">
+          申请被拒绝
+        </h3>
         <div class="result-info">
           <p><strong>申请时间：</strong>{{ formatTime(authorApplyStatus.createTime) }}</p>
           <p><strong>拒绝理由：</strong></p>
-          <div class="reject-reason">{{ authorApplyStatus.rejectReason || '未说明原因' }}</div>
+          <div class="reject-reason">
+            {{ authorApplyStatus.rejectReason || '未说明原因' }}
+          </div>
         </div>
         <div class="result-actions">
-          <el-button type="primary" @click="reApply">重新申请</el-button>
+          <el-button
+            type="primary"
+            @click="reApply"
+          >
+            重新申请
+          </el-button>
         </div>
       </div>
     </el-dialog>
 
-    <FeedbackDialog ref="feedbackDialogRef" @success="loadUserFeedbacks" />
+    <FeedbackDialog
+      ref="feedbackDialogRef"
+      @success="loadUserFeedbacks"
+    />
 
-    <el-dialog v-model="showFeedbackDetailDialog" title="反馈详情" width="550px">
-      <div v-if="currentFeedbackDetail" class="feedback-detail-content">
+    <el-dialog
+      v-model="showFeedbackDetailDialog"
+      title="反馈详情"
+      width="550px"
+    >
+      <div
+        v-if="currentFeedbackDetail"
+        class="feedback-detail-content"
+      >
         <div class="detail-row">
           <span class="label">反馈类型：</span>
-          <el-tag :type="getFeedbackTypeTagType(currentFeedbackDetail.type)" size="small">{{ currentFeedbackDetail.typeDescription }}</el-tag>
+          <el-tag
+            :type="getFeedbackTypeTagType(currentFeedbackDetail.type)"
+            size="small"
+          >
+            {{ currentFeedbackDetail.typeDescription }}
+          </el-tag>
         </div>
         <div class="detail-row">
           <span class="label">反馈对象：</span>
@@ -591,7 +1064,12 @@
         </div>
         <div class="detail-row">
           <span class="label">状态：</span>
-          <el-tag :type="getFeedbackStatusTagType(currentFeedbackDetail.status)" size="small">{{ currentFeedbackDetail.statusDescription }}</el-tag>
+          <el-tag
+            :type="getFeedbackStatusTagType(currentFeedbackDetail.status)"
+            size="small"
+          >
+            {{ currentFeedbackDetail.statusDescription }}
+          </el-tag>
         </div>
         <div class="detail-row">
           <span class="label">提交时间：</span>
@@ -599,9 +1077,14 @@
         </div>
         <div class="detail-section">
           <span class="label">问题描述：</span>
-          <div class="content-box">{{ currentFeedbackDetail.content }}</div>
+          <div class="content-box">
+            {{ currentFeedbackDetail.content }}
+          </div>
         </div>
-        <div v-if="currentFeedbackDetail.images" class="detail-section">
+        <div
+          v-if="currentFeedbackDetail.images"
+          class="detail-section"
+        >
           <span class="label">截图凭证：</span>
           <div class="image-list">
             <el-image
@@ -614,14 +1097,19 @@
             />
           </div>
         </div>
-        <div v-if="currentFeedbackDetail.handleResult" class="detail-section result-section">
+        <div
+          v-if="currentFeedbackDetail.handleResult"
+          class="detail-section result-section"
+        >
           <span class="label">处理结果：</span>
           <div class="result-box">
             <div class="result-header">
               <span>处理人：{{ currentFeedbackDetail.handlerName }}</span>
               <span>处理时间：{{ formatTime(currentFeedbackDetail.handleTime) }}</span>
             </div>
-            <div class="result-content">{{ currentFeedbackDetail.handleResult }}</div>
+            <div class="result-content">
+              {{ currentFeedbackDetail.handleResult }}
+            </div>
           </div>
         </div>
       </div>

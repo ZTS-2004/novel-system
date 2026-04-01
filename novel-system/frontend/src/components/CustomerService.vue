@@ -1,55 +1,113 @@
 <template>
-  <div :class="['ai-assistant', { 'is-dark': isDark, 'is-expanded': isExpanded }]" v-if="visible">
-    <div class="chat-header" @click="toggleExpand">
+  <div
+    v-if="visible"
+    :class="['ai-assistant', { 'is-dark': isDark, 'is-expanded': isExpanded }]"
+  >
+    <div
+      class="chat-header"
+      @click="toggleExpand"
+    >
       <div class="header-info">
         <div class="chat-avatar">
           <el-icon><MagicStick /></el-icon>
         </div>
         <div class="header-text">
           <span class="chat-title">智能小助手</span>
-          <span class="chat-status" v-if="isExpanded">{{ statusText }}</span>
+          <span
+            v-if="isExpanded"
+            class="chat-status"
+          >{{ statusText }}</span>
         </div>
       </div>
       <div class="header-actions">
-        <el-button :icon="isDark ? 'Sunny' : 'Moon'" circle size="small" @click.stop="toggleTheme" />
-        <el-button :icon="isExpanded ? 'Top' : 'Bottom'" circle size="small" @click.stop="toggleExpand" />
-        <el-button icon="Close" circle size="small" @click.stop="closeChat" />
+        <el-button
+          :icon="isDark ? 'Sunny' : 'Moon'"
+          circle
+          size="small"
+          @click.stop="toggleTheme"
+        />
+        <el-button
+          :icon="isExpanded ? 'Top' : 'Bottom'"
+          circle
+          size="small"
+          @click.stop="toggleExpand"
+        />
+        <el-button
+          icon="Close"
+          circle
+          size="small"
+          @click.stop="closeChat"
+        />
       </div>
     </div>
 
-    <div class="chat-body" v-show="isExpanded">
+    <div
+      v-show="isExpanded"
+      class="chat-body"
+    >
       <div class="tab-bar">
-        <div :class="['tab-item', { active: activeTab === 'chat' }]" @click="activeTab = 'chat'">
+        <div
+          :class="['tab-item', { active: activeTab === 'chat' }]"
+          @click="activeTab = 'chat'"
+        >
           <el-icon><ChatDotRound /></el-icon>
           <span>AI对话</span>
         </div>
-        <div v-if="isAdmin" :class="['tab-item', { active: activeTab === 'stats' }]" @click="switchToStats">
+        <div
+          v-if="isAdmin"
+          :class="['tab-item', { active: activeTab === 'stats' }]"
+          @click="switchToStats"
+        >
           <el-icon><DataAnalysis /></el-icon>
           <span>数据分析</span>
         </div>
       </div>
 
-      <div class="messages-container" v-if="activeTab === 'chat'" ref="messagesContainer">
-        <div v-for="(msg, index) in messages" :key="index" :class="['message-item', `message-${msg.role}`]">
-          <div class="message-avatar" v-if="msg.role !== 'user'">
+      <div
+        v-if="activeTab === 'chat'"
+        ref="messagesContainer"
+        class="messages-container"
+      >
+        <div
+          v-for="(msg, index) in messages"
+          :key="index"
+          :class="['message-item', `message-${msg.role}`]"
+        >
+          <div
+            v-if="msg.role !== 'user'"
+            class="message-avatar"
+          >
             <el-icon><Service /></el-icon>
           </div>
           <div class="message-content">
-            <div class="message-bubble" v-html="formatMessage(msg.content)"></div>
-            <div class="message-time">{{ formatTime(msg.createdAt) }}</div>
+            <div
+              class="message-bubble"
+              v-html="formatMessage(msg.content)"
+            />
+            <div class="message-time">
+              {{ formatTime(msg.createdAt) }}
+            </div>
           </div>
         </div>
 
-        <div class="typing-indicator" v-if="isTyping">
-          <span></span><span></span><span></span>
+        <div
+          v-if="isTyping"
+          class="typing-indicator"
+        >
+          <span /><span /><span />
         </div>
 
-        <div class="empty-chat" v-if="messages.length === 0 && !isTyping">
+        <div
+          v-if="messages.length === 0 && !isTyping"
+          class="empty-chat"
+        >
           <div class="empty-icon">
             <el-icon><MagicStick /></el-icon>
           </div>
           <p>您好！我是智能小助手</p>
-          <p class="empty-hint">我可以帮您：</p>
+          <p class="empty-hint">
+            我可以帮您：
+          </p>
           <ul class="empty-list">
             <li>回答网站使用问题</li>
             <li>分析网站运营数据</li>
@@ -57,29 +115,52 @@
             <li>解答各类疑问</li>
           </ul>
           <div class="suggestion-chips">
-            <el-tag v-for="suggestion in suggestions" :key="suggestion" class="suggestion-chip" @click="sendSuggestion(suggestion)">
+            <el-tag
+              v-for="suggestion in suggestions"
+              :key="suggestion"
+              class="suggestion-chip"
+              @click="sendSuggestion(suggestion)"
+            >
               {{ suggestion }}
             </el-tag>
           </div>
         </div>
       </div>
 
-      <div class="stats-container" v-if="activeTab === 'stats'">
-        <div class="stats-loading" v-if="statsLoading">
-          <el-icon class="is-loading"><Loading /></el-icon>
+      <div
+        v-if="activeTab === 'stats'"
+        class="stats-container"
+      >
+        <div
+          v-if="statsLoading"
+          class="stats-loading"
+        >
+          <el-icon class="is-loading">
+            <Loading />
+          </el-icon>
           <span>加载数据中...</span>
         </div>
-        <div class="stats-content" v-else-if="statsData">
+        <div
+          v-else-if="statsData"
+          class="stats-content"
+        >
           <div class="stats-header">
             <h3>📊 网站数据总览</h3>
-            <el-button size="small" @click="loadStats" :loading="statsLoading">
+            <el-button
+              size="small"
+              :loading="statsLoading"
+              @click="loadStats"
+            >
               <el-icon><Refresh /></el-icon>
             </el-button>
           </div>
 
           <div class="stats-cards">
             <div class="stat-card">
-              <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <div
+                class="stat-icon"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+              >
                 <el-icon><User /></el-icon>
               </div>
               <div class="stat-info">
@@ -89,7 +170,10 @@
             </div>
 
             <div class="stat-card">
-              <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+              <div
+                class="stat-icon"
+                style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"
+              >
                 <el-icon><Notebook /></el-icon>
               </div>
               <div class="stat-info">
@@ -99,7 +183,10 @@
             </div>
 
             <div class="stat-card">
-              <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+              <div
+                class="stat-icon"
+                style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);"
+              >
                 <el-icon><Reading /></el-icon>
               </div>
               <div class="stat-info">
@@ -109,7 +196,10 @@
             </div>
 
             <div class="stat-card">
-              <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+              <div
+                class="stat-icon"
+                style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);"
+              >
                 <el-icon><Coin /></el-icon>
               </div>
               <div class="stat-info">
@@ -139,44 +229,92 @@
               <div class="pending-items">
                 <div class="pending-item">
                   <span>待审核小说</span>
-                  <el-tag type="warning" size="small">{{ statsData.pendingNovels || 0 }}</el-tag>
+                  <el-tag
+                    type="warning"
+                    size="small"
+                  >
+                    {{ statsData.pendingNovels || 0 }}
+                  </el-tag>
                 </div>
                 <div class="pending-item">
                   <span>待审核章节</span>
-                  <el-tag type="warning" size="small">{{ statsData.pendingChapterCount || 0 }}</el-tag>
+                  <el-tag
+                    type="warning"
+                    size="small"
+                  >
+                    {{ statsData.pendingChapterCount || 0 }}
+                  </el-tag>
                 </div>
                 <div class="pending-item">
                   <span>待处理反馈</span>
-                  <el-tag type="danger" size="small">{{ statsData.pendingFeedbacksCount || 0 }}</el-tag>
+                  <el-tag
+                    type="danger"
+                    size="small"
+                  >
+                    {{ statsData.pendingFeedbacksCount || 0 }}
+                  </el-tag>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="stats-actions">
-            <el-button type="primary" @click="askAboutStats">
+            <el-button
+              type="primary"
+              @click="askAboutStats"
+            >
               <el-icon><ChatDotRound /></el-icon>
               询问AI分析
             </el-button>
           </div>
         </div>
-        <div class="stats-empty" v-else>
+        <div
+          v-else
+          class="stats-empty"
+        >
           <el-icon><Warning /></el-icon>
           <p>暂无数据权限</p>
         </div>
       </div>
 
-      <div class="chat-input" v-if="activeTab === 'chat'">
-        <el-input v-model="inputMessage" type="textarea" :rows="2" placeholder="输入您的问题...（支持 Ctrl+Enter 发送）" :disabled="isTyping" @keydown.enter.ctrl="sendMessage" resize="none" />
+      <div
+        v-if="activeTab === 'chat'"
+        class="chat-input"
+      >
+        <el-input
+          v-model="inputMessage"
+          type="textarea"
+          :rows="2"
+          placeholder="输入您的问题...（支持 Ctrl+Enter 发送）"
+          :disabled="isTyping"
+          resize="none"
+          @keydown.enter.ctrl="sendMessage"
+        />
         <div class="input-actions">
-          <el-button type="primary" size="small" @click="sendMessage" :disabled="!canSend" :loading="isTyping">发送</el-button>
+          <el-button
+            type="primary"
+            size="small"
+            :disabled="!canSend"
+            :loading="isTyping"
+            @click="sendMessage"
+          >
+            发送
+          </el-button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="chat-toggle" v-if="!visible" @click="visible = true">
-    <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99">
+  <div
+    v-if="!visible"
+    class="chat-toggle"
+    @click="visible = true"
+  >
+    <el-badge
+      :value="unreadCount"
+      :hidden="unreadCount === 0"
+      :max="99"
+    >
       <el-icon><MagicStick /></el-icon>
     </el-badge>
   </div>

@@ -1,18 +1,34 @@
 <template>
   <div class="rating-wrapper">
-    <div class="rating-display" v-if="!interactive">
-      <el-rate v-model="ratingValue" disabled show-score :score-template="ratingValue.toFixed(1)" />
+    <div
+      v-if="!interactive"
+      class="rating-display"
+    >
+      <el-rate
+        v-model="ratingValue"
+        disabled
+        show-score
+        :score-template="ratingValue.toFixed(1)"
+      />
       <span class="rating-count">({{ count }}人评价)</span>
     </div>
-    <div class="rating-interactive" v-else>
-      <div class="rating-label">{{ userScore > 0 ? '我的评分' : '点击评分' }}</div>
+    <div
+      v-else
+      class="rating-interactive"
+    >
+      <div class="rating-label">
+        {{ userScore > 0 ? '我的评分' : '点击评分' }}
+      </div>
       <el-rate
         v-model="userScore"
         :colors="['#99A9BF', '#F7BA2A', '#FF9900']"
-        @change="handleRate"
         allow-half
+        @change="handleRate"
       />
-      <span class="rating-text" v-if="userScore > 0">{{ getScoreText(userScore) }}</span>
+      <span
+        v-if="userScore > 0"
+        class="rating-text"
+      >{{ getScoreText(userScore) }}</span>
     </div>
   </div>
 </template>

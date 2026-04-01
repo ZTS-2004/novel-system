@@ -1,12 +1,17 @@
 <template>
   <el-popover
+    v-model:visible="showPopover"
     placement="bottom"
     :width="360"
     trigger="click"
-    v-model:visible="showPopover"
   >
     <template #reference>
-      <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="notification-badge">
+      <el-badge
+        :value="unreadCount"
+        :hidden="unreadCount === 0"
+        :max="99"
+        class="notification-badge"
+      >
         <el-button circle>
           <el-icon><Bell /></el-icon>
         </el-button>
@@ -16,13 +21,25 @@
     <div class="notification-panel">
       <div class="notification-header">
         <span>消息通知</span>
-        <el-button type="primary" link size="small" @click="markAllRead" v-if="unreadCount > 0">
+        <el-button
+          v-if="unreadCount > 0"
+          type="primary"
+          link
+          size="small"
+          @click="markAllRead"
+        >
           全部已读
         </el-button>
       </div>
 
-      <div class="notification-list" v-loading="loading">
-        <div v-if="notifications.length === 0" class="empty-tip">
+      <div
+        v-loading="loading"
+        class="notification-list"
+      >
+        <div
+          v-if="notifications.length === 0"
+          class="empty-tip"
+        >
           暂无消息
         </div>
         <div
@@ -37,15 +54,28 @@
             </el-icon>
           </div>
           <div class="item-content">
-            <div class="item-title">{{ item.title }}</div>
-            <div class="item-desc">{{ item.content }}</div>
-            <div class="item-time">{{ formatTime(item.createTime) }}</div>
+            <div class="item-title">
+              {{ item.title }}
+            </div>
+            <div class="item-desc">
+              {{ item.content }}
+            </div>
+            <div class="item-time">
+              {{ formatTime(item.createTime) }}
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="notification-footer" v-if="total > 5">
-        <el-button type="primary" link @click="goToNotificationPage">
+      <div
+        v-if="total > 5"
+        class="notification-footer"
+      >
+        <el-button
+          type="primary"
+          link
+          @click="goToNotificationPage"
+        >
           查看全部 ({{ total }})
         </el-button>
       </div>
@@ -57,6 +87,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bell, Message, Document, Wallet, Promotion } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'

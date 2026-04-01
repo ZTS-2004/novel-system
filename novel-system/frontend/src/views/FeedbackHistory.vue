@@ -1,30 +1,63 @@
 <template>
   <div class="feedback-history-container">
-    <AppHeader site-name="小说网站" :show-search="false" :show-nav-buttons="true" />
+    <AppHeader
+      site-name="小说网站"
+      :show-search="false"
+      :show-nav-buttons="true"
+    />
 
     <main class="main-content">
       <div class="page-header">
-        <h1 class="page-title">我的反馈</h1>
-        <el-button type="primary" @click="$router.push('/home')">
+        <h1 class="page-title">
+          我的反馈
+        </h1>
+        <el-button
+          type="primary"
+          @click="$router.push('/home')"
+        >
           <el-icon><Plus /></el-icon>
           提交新反馈
         </el-button>
       </div>
 
       <div class="feedback-tabs">
-        <el-radio-group v-model="filterStatus" @change="handleFilterChange">
-          <el-radio-button :value="null">全部</el-radio-button>
-          <el-radio-button :value="0">待处理</el-radio-button>
-          <el-radio-button :value="1">处理中</el-radio-button>
-          <el-radio-button :value="2">已处理</el-radio-button>
-          <el-radio-button :value="3">已驳回</el-radio-button>
+        <el-radio-group
+          v-model="filterStatus"
+          @change="handleFilterChange"
+        >
+          <el-radio-button :value="null">
+            全部
+          </el-radio-button>
+          <el-radio-button :value="0">
+            待处理
+          </el-radio-button>
+          <el-radio-button :value="1">
+            处理中
+          </el-radio-button>
+          <el-radio-button :value="2">
+            已处理
+          </el-radio-button>
+          <el-radio-button :value="3">
+            已驳回
+          </el-radio-button>
         </el-radio-group>
       </div>
 
-      <div v-loading="loading" class="feedback-list">
-        <div v-if="feedbacks.length === 0 && !loading" class="empty-state">
+      <div
+        v-loading="loading"
+        class="feedback-list"
+      >
+        <div
+          v-if="feedbacks.length === 0 && !loading"
+          class="empty-state"
+        >
           <el-empty description="暂无反馈记录">
-            <el-button type="primary" @click="$router.push('/home')">去阅读小说</el-button>
+            <el-button
+              type="primary"
+              @click="$router.push('/home')"
+            >
+              去阅读小说
+            </el-button>
           </el-empty>
         </div>
 
@@ -36,13 +69,26 @@
         >
           <div class="feedback-header">
             <div class="feedback-type">
-              <el-tag :type="getTypeTagType(feedback.type)" size="small">
+              <el-tag
+                :type="getTypeTagType(feedback.type)"
+                size="small"
+              >
                 {{ feedback.typeDescription }}
               </el-tag>
-              <el-tag v-if="feedback.priority === 1" type="danger" size="small" effect="dark">紧急</el-tag>
+              <el-tag
+                v-if="feedback.priority === 1"
+                type="danger"
+                size="small"
+                effect="dark"
+              >
+                紧急
+              </el-tag>
             </div>
             <div class="feedback-status">
-              <el-tag :type="getStatusTagType(feedback.status)" size="small">
+              <el-tag
+                :type="getStatusTagType(feedback.status)"
+                size="small"
+              >
                 {{ feedback.statusDescription }}
               </el-tag>
             </div>
@@ -54,10 +100,15 @@
           </div>
 
           <div class="feedback-content">
-            <p class="content-text">{{ feedback.content }}</p>
+            <p class="content-text">
+              {{ feedback.content }}
+            </p>
           </div>
 
-          <div v-if="feedback.images" class="feedback-images">
+          <div
+            v-if="feedback.images"
+            class="feedback-images"
+          >
             <el-image
               v-for="(img, idx) in feedback.images.split(',')"
               :key="idx"
@@ -70,20 +121,31 @@
 
           <div class="feedback-footer">
             <span class="feedback-time">提交时间：{{ formatTime(feedback.createdTime) }}</span>
-            <span v-if="feedback.handleTime" class="feedback-time">处理时间：{{ formatTime(feedback.handleTime) }}</span>
+            <span
+              v-if="feedback.handleTime"
+              class="feedback-time"
+            >处理时间：{{ formatTime(feedback.handleTime) }}</span>
           </div>
 
-          <div v-if="feedback.handleResult" class="feedback-result">
+          <div
+            v-if="feedback.handleResult"
+            class="feedback-result"
+          >
             <div class="result-header">
               <el-icon><SuccessFilled /></el-icon>
               <span>处理结果</span>
             </div>
-            <p class="result-content">{{ feedback.handleResult }}</p>
+            <p class="result-content">
+              {{ feedback.handleResult }}
+            </p>
           </div>
         </div>
       </div>
 
-      <div v-if="total > pageSize" class="pagination-wrapper">
+      <div
+        v-if="total > pageSize"
+        class="pagination-wrapper"
+      >
         <el-pagination
           v-model:current-page="currentPage"
           :page-size="pageSize"
@@ -94,11 +156,21 @@
       </div>
     </main>
 
-    <el-dialog v-model="showDetail" title="反馈详情" width="600px">
-      <div v-if="currentFeedback" class="detail-content">
+    <el-dialog
+      v-model="showDetail"
+      title="反馈详情"
+      width="600px"
+    >
+      <div
+        v-if="currentFeedback"
+        class="detail-content"
+      >
         <div class="detail-row">
           <span class="detail-label">反馈类型：</span>
-          <el-tag :type="getTypeTagType(currentFeedback.type)" size="small">
+          <el-tag
+            :type="getTypeTagType(currentFeedback.type)"
+            size="small"
+          >
             {{ currentFeedback.typeDescription }}
           </el-tag>
         </div>
@@ -108,13 +180,19 @@
         </div>
         <div class="detail-row">
           <span class="detail-label">优先级：</span>
-          <el-tag :type="currentFeedback.priority === 1 ? 'danger' : 'info'" size="small">
+          <el-tag
+            :type="currentFeedback.priority === 1 ? 'danger' : 'info'"
+            size="small"
+          >
             {{ currentFeedback.priorityDescription }}
           </el-tag>
         </div>
         <div class="detail-row">
           <span class="detail-label">状态：</span>
-          <el-tag :type="getStatusTagType(currentFeedback.status)" size="small">
+          <el-tag
+            :type="getStatusTagType(currentFeedback.status)"
+            size="small"
+          >
             {{ currentFeedback.statusDescription }}
           </el-tag>
         </div>
@@ -122,19 +200,30 @@
           <span class="detail-label">提交时间：</span>
           <span class="detail-value">{{ formatTime(currentFeedback.createdTime) }}</span>
         </div>
-        <div class="detail-row" v-if="currentFeedback.handleTime">
+        <div
+          v-if="currentFeedback.handleTime"
+          class="detail-row"
+        >
           <span class="detail-label">处理时间：</span>
           <span class="detail-value">{{ formatTime(currentFeedback.handleTime) }}</span>
         </div>
-        <div class="detail-row" v-if="currentFeedback.handlerName">
+        <div
+          v-if="currentFeedback.handlerName"
+          class="detail-row"
+        >
           <span class="detail-label">处理人：</span>
           <span class="detail-value">{{ currentFeedback.handlerName }}</span>
         </div>
         <div class="detail-section">
           <span class="detail-label">问题描述：</span>
-          <div class="detail-content-box">{{ currentFeedback.content }}</div>
+          <div class="detail-content-box">
+            {{ currentFeedback.content }}
+          </div>
         </div>
-        <div v-if="currentFeedback.images" class="detail-section">
+        <div
+          v-if="currentFeedback.images"
+          class="detail-section"
+        >
           <span class="detail-label">截图凭证：</span>
           <div class="detail-images">
             <el-image
@@ -147,9 +236,14 @@
             />
           </div>
         </div>
-        <div v-if="currentFeedback.handleResult" class="detail-section">
+        <div
+          v-if="currentFeedback.handleResult"
+          class="detail-section"
+        >
           <span class="detail-label">处理结果：</span>
-          <div class="detail-result">{{ currentFeedback.handleResult }}</div>
+          <div class="detail-result">
+            {{ currentFeedback.handleResult }}
+          </div>
         </div>
       </div>
     </el-dialog>

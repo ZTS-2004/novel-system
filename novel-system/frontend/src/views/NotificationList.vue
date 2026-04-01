@@ -1,12 +1,22 @@
 <template>
   <div class="notification-list-container">
-    <AppHeader site-name="小说网站" :show-search="false" :show-nav-buttons="true" />
+    <AppHeader
+      site-name="小说网站"
+      :show-search="false"
+      :show-nav-buttons="true"
+    />
 
     <main class="main-content">
       <div class="page-header">
-        <h1 class="page-title">消息通知</h1>
+        <h1 class="page-title">
+          消息通知
+        </h1>
         <div class="header-actions">
-          <el-button v-if="unreadCount > 0" type="primary" @click="markAllRead">
+          <el-button
+            v-if="unreadCount > 0"
+            type="primary"
+            @click="markAllRead"
+          >
             <el-icon><Check /></el-icon>
             全部已读
           </el-button>
@@ -14,19 +24,43 @@
       </div>
 
       <div class="notification-tabs">
-        <el-radio-group v-model="filterType" @change="handleTypeChange">
-          <el-radio-button :value="null">全部</el-radio-button>
-          <el-radio-button value="SYSTEM">系统通知</el-radio-button>
-          <el-radio-button value="REVIEW">审核通知</el-radio-button>
-          <el-radio-button value="INCOME">收益通知</el-radio-button>
-          <el-radio-button value="COMMENT">评论通知</el-radio-button>
+        <el-radio-group
+          v-model="filterType"
+          @change="handleTypeChange"
+        >
+          <el-radio-button :value="null">
+            全部
+          </el-radio-button>
+          <el-radio-button value="SYSTEM">
+            系统通知
+          </el-radio-button>
+          <el-radio-button value="REVIEW">
+            审核通知
+          </el-radio-button>
+          <el-radio-button value="INCOME">
+            收益通知
+          </el-radio-button>
+          <el-radio-button value="COMMENT">
+            评论通知
+          </el-radio-button>
         </el-radio-group>
       </div>
 
-      <div v-loading="loading" class="notification-list">
-        <div v-if="notifications.length === 0 && !loading" class="empty-state">
+      <div
+        v-loading="loading"
+        class="notification-list"
+      >
+        <div
+          v-if="notifications.length === 0 && !loading"
+          class="empty-state"
+        >
           <el-empty description="暂无消息通知">
-            <el-button type="primary" @click="$router.push('/home')">去阅读小说</el-button>
+            <el-button
+              type="primary"
+              @click="$router.push('/home')"
+            >
+              去阅读小说
+            </el-button>
           </el-empty>
         </div>
 
@@ -45,7 +79,13 @@
           <div class="notification-content">
             <div class="notification-header">
               <span class="notification-title">{{ item.title }}</span>
-              <el-tag v-if="item.isRead === 0" type="danger" size="small">未读</el-tag>
+              <el-tag
+                v-if="item.isRead === 0"
+                type="danger"
+                size="small"
+              >
+                未读
+              </el-tag>
             </div>
             <div class="notification-body">
               {{ item.content }}
@@ -78,7 +118,10 @@
         </div>
       </div>
 
-      <div v-if="total > pageSize" class="pagination-wrapper">
+      <div
+        v-if="total > pageSize"
+        class="pagination-wrapper"
+      >
         <el-pagination
           v-model:current-page="currentPage"
           :page-size="pageSize"

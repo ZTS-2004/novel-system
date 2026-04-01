@@ -1,28 +1,96 @@
 <template>
   <div class="admin-layout">
-    <div class="sidebar-overlay" :class="{ show: mobileMenuOpen }" @click="mobileMenuOpen = false"></div>
-    <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
+    <div
+      class="sidebar-overlay"
+      :class="{ show: mobileMenuOpen }"
+      @click="mobileMenuOpen = false"
+    />
+    <aside
+      class="sidebar"
+      :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }"
+    >
       <div class="sidebar-header">
-        <div class="brand" @click="$router.push('/admin/dashboard')">
+        <div
+          class="brand"
+          @click="$router.push('/admin/dashboard')"
+        >
           <div class="brand-icon">
-            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="6" width="24" height="30" rx="2" fill="var(--color-ink)"/>
-              <rect x="12" y="6" width="24" height="30" rx="2" fill="var(--color-ink-light)"/>
-              <path d="M20 6V36" stroke="var(--color-paper)" stroke-width="1.5"/>
-              <rect x="8" y="10" width="8" height="1.5" rx="0.75" fill="var(--color-paper)"/>
-              <rect x="8" y="14" width="6" height="1" rx="0.5" fill="var(--color-paper)" opacity="0.6"/>
-              <rect x="24" y="10" width="8" height="1.5" rx="0.75" fill="var(--color-paper)"/>
-              <rect x="24" y="14" width="6" height="1" rx="0.5" fill="var(--color-paper)" opacity="0.6"/>
+            <svg
+              viewBox="0 0 40 40"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="4"
+                y="6"
+                width="24"
+                height="30"
+                rx="2"
+                fill="var(--color-ink)"
+              />
+              <rect
+                x="12"
+                y="6"
+                width="24"
+                height="30"
+                rx="2"
+                fill="var(--color-ink-light)"
+              />
+              <path
+                d="M20 6V36"
+                stroke="var(--color-paper)"
+                stroke-width="1.5"
+              />
+              <rect
+                x="8"
+                y="10"
+                width="8"
+                height="1.5"
+                rx="0.75"
+                fill="var(--color-paper)"
+              />
+              <rect
+                x="8"
+                y="14"
+                width="6"
+                height="1"
+                rx="0.5"
+                fill="var(--color-paper)"
+                opacity="0.6"
+              />
+              <rect
+                x="24"
+                y="10"
+                width="8"
+                height="1.5"
+                rx="0.75"
+                fill="var(--color-paper)"
+              />
+              <rect
+                x="24"
+                y="14"
+                width="6"
+                height="1"
+                rx="0.5"
+                fill="var(--color-paper)"
+                opacity="0.6"
+              />
             </svg>
           </div>
           <transition name="fade">
-            <div v-if="!sidebarCollapsed" class="brand-text">
+            <div
+              v-if="!sidebarCollapsed"
+              class="brand-text"
+            >
               <span class="brand-name">墨韵书阁</span>
               <span class="admin-badge">管理后台</span>
             </div>
           </transition>
         </div>
-        <button class="collapse-btn" @click="sidebarCollapsed = !sidebarCollapsed">
+        <button
+          class="collapse-btn"
+          @click="sidebarCollapsed = !sidebarCollapsed"
+        >
           <el-icon><Expand v-if="sidebarCollapsed" /><Fold v-else /></el-icon>
         </button>
       </div>
@@ -30,10 +98,19 @@
       <nav class="sidebar-nav">
         <div class="nav-section">
           <transition name="fade">
-            <span v-if="!sidebarCollapsed" class="nav-section-title">导航菜单</span>
+            <span
+              v-if="!sidebarCollapsed"
+              class="nav-section-title"
+            >导航菜单</span>
           </transition>
-          <template v-for="item in menuItems" :key="item.key">
-            <div v-if="item.children" class="nav-item-group">
+          <template
+            v-for="item in menuItems"
+            :key="item.key"
+          >
+            <div
+              v-if="item.children"
+              class="nav-item-group"
+            >
               <div
                 :class="['nav-item', { active: activeMenu.startsWith(item.key) || activeMenu === item.key }]"
                 @click="toggleSubmenu(item.key)"
@@ -42,16 +119,26 @@
                   <el-icon><component :is="item.icon" /></el-icon>
                 </div>
                 <transition name="fade">
-                  <span v-if="!sidebarCollapsed" class="nav-item-text">{{ item.label }}</span>
+                  <span
+                    v-if="!sidebarCollapsed"
+                    class="nav-item-text"
+                  >{{ item.label }}</span>
                 </transition>
                 <transition name="fade">
-                  <el-icon v-if="!sidebarCollapsed" class="submenu-arrow" :class="{ expanded: expandedMenus.includes(item.key) }">
+                  <el-icon
+                    v-if="!sidebarCollapsed"
+                    class="submenu-arrow"
+                    :class="{ expanded: expandedMenus.includes(item.key) }"
+                  >
                     <ArrowRight />
                   </el-icon>
                 </transition>
               </div>
               <transition name="slide">
-                <div v-if="!sidebarCollapsed && expandedMenus.includes(item.key)" class="nav-submenu">
+                <div
+                  v-if="!sidebarCollapsed && expandedMenus.includes(item.key)"
+                  class="nav-submenu"
+                >
                   <div
                     v-for="child in item.children"
                     :key="child.key"
@@ -63,7 +150,12 @@
                     </div>
                     <span class="nav-item-text">{{ child.label }}</span>
                     <transition name="fade">
-                      <el-badge v-if="menuStore.unreadCount[getMenuKey(child.key)] > 0" :value="menuStore.unreadCount[getMenuKey(child.key)]" :max="99" class="nav-badge" />
+                      <el-badge
+                        v-if="menuStore.unreadCount[getMenuKey(child.key)] > 0"
+                        :value="menuStore.unreadCount[getMenuKey(child.key)]"
+                        :max="99"
+                        class="nav-badge"
+                      />
                     </transition>
                   </div>
                 </div>
@@ -78,10 +170,18 @@
                 <el-icon><component :is="item.icon" /></el-icon>
               </div>
               <transition name="fade">
-                <span v-if="!sidebarCollapsed" class="nav-item-text">{{ item.label }}</span>
+                <span
+                  v-if="!sidebarCollapsed"
+                  class="nav-item-text"
+                >{{ item.label }}</span>
               </transition>
               <transition name="fade">
-                <el-badge v-if="item.badge && !sidebarCollapsed" :value="item.badge" :max="99" class="nav-badge" />
+                <el-badge
+                  v-if="item.badge && !sidebarCollapsed"
+                  :value="item.badge"
+                  :max="99"
+                  class="nav-badge"
+                />
               </transition>
             </div>
           </template>
@@ -89,25 +189,48 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="user-card" :class="{ compact: sidebarCollapsed }">
-          <div class="user-avatar-wrapper" :class="{ loading: avatarLoading }">
-            <el-avatar :key="userStore.user?.avatar || 'default'" :size="sidebarCollapsed ? 36 : 44" class="user-avatar" :src="avatarError ? null : userStore.user?.avatar">
+        <div
+          class="user-card"
+          :class="{ compact: sidebarCollapsed }"
+        >
+          <div
+            class="user-avatar-wrapper"
+            :class="{ loading: avatarLoading }"
+          >
+            <el-avatar
+              :key="userStore.user?.avatar || 'default'"
+              :size="sidebarCollapsed ? 36 : 44"
+              class="user-avatar"
+              :src="avatarError ? null : userStore.user?.avatar"
+            >
               <span>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
             </el-avatar>
-            <div v-if="avatarLoading" class="avatar-loading-overlay">
-              <el-icon class="loading-spinner"><Loading /></el-icon>
+            <div
+              v-if="avatarLoading"
+              class="avatar-loading-overlay"
+            >
+              <el-icon class="loading-spinner">
+                <Loading />
+              </el-icon>
             </div>
-            <div class="avatar-status"></div>
+            <div class="avatar-status" />
           </div>
           <transition name="fade">
-            <div v-if="!sidebarCollapsed" class="user-info">
+            <div
+              v-if="!sidebarCollapsed"
+              class="user-info"
+            >
               <span class="username">{{ userStore.user?.username }}</span>
               <span class="role">超级管理员</span>
             </div>
           </transition>
         </div>
         <transition name="fade">
-          <button v-if="!sidebarCollapsed" class="logout-btn" @click="handleLogout">
+          <button
+            v-if="!sidebarCollapsed"
+            class="logout-btn"
+            @click="handleLogout"
+          >
             <el-icon><SwitchButton /></el-icon>
             <span>退出登录</span>
           </button>
@@ -118,7 +241,10 @@
     <main class="main-area">
       <header class="topbar glass-effect-strong">
         <div class="topbar-left">
-          <button class="mobile-menu-btn" @click="mobileMenuOpen = !mobileMenuOpen">
+          <button
+            class="mobile-menu-btn"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+          >
             <el-icon><Menu /></el-icon>
           </button>
           <div class="breadcrumb">
@@ -130,20 +256,32 @@
           </div>
         </div>
         <div class="topbar-right">
-          <el-button text class="topbar-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="topbar-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><Monitor /></el-icon>
             <span>访问前台</span>
           </el-button>
-          <div class="topbar-divider"></div>
+          <div class="topbar-divider" />
           <el-popover
+            v-model:visible="showNotifications"
             placement="bottom-end"
             :width="360"
             trigger="click"
-            v-model:visible="showNotifications"
           >
             <template #reference>
-              <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99" class="notification-badge">
-                <el-button text class="topbar-btn icon-btn">
+              <el-badge
+                :value="unreadCount"
+                :hidden="unreadCount === 0"
+                :max="99"
+                class="notification-badge"
+              >
+                <el-button
+                  text
+                  class="topbar-btn icon-btn"
+                >
                   <el-icon><Bell /></el-icon>
                 </el-button>
               </el-badge>
@@ -151,12 +289,24 @@
             <div class="notification-panel">
               <div class="notification-header">
                 <span class="title">通知消息</span>
-                <el-button text type="primary" size="small" @click="markAllAsRead" v-if="unreadCount > 0">
+                <el-button
+                  v-if="unreadCount > 0"
+                  text
+                  type="primary"
+                  size="small"
+                  @click="markAllAsRead"
+                >
                   全部已读
                 </el-button>
               </div>
-              <div class="notification-list" v-loading="notificationsLoading">
-                <div v-if="notifications.length === 0" class="empty-notification">
+              <div
+                v-loading="notificationsLoading"
+                class="notification-list"
+              >
+                <div
+                  v-if="notifications.length === 0"
+                  class="empty-notification"
+                >
                   暂无通知
                 </div>
                 <div 
@@ -166,13 +316,23 @@
                   @click="handleNotificationClick(item)"
                 >
                   <div class="notification-icon">
-                    <el-icon v-if="item.type === 'AUTHOR_APPLY'"><EditPen /></el-icon>
-                    <el-icon v-else><Bell /></el-icon>
+                    <el-icon v-if="item.type === 'AUTHOR_APPLY'">
+                      <EditPen />
+                    </el-icon>
+                    <el-icon v-else>
+                      <Bell />
+                    </el-icon>
                   </div>
                   <div class="notification-content">
-                    <div class="notification-title">{{ item.title }}</div>
-                    <div class="notification-text">{{ item.content }}</div>
-                    <div class="notification-time">{{ formatTime(item.createTime) }}</div>
+                    <div class="notification-title">
+                      {{ item.title }}
+                    </div>
+                    <div class="notification-text">
+                      {{ item.content }}
+                    </div>
+                    <div class="notification-time">
+                      {{ formatTime(item.createTime) }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -186,1435 +346,2898 @@
       </header>
 
       <div class="content-wrapper">
-          <div v-if="activeMenu === 'dashboard'" class="dashboard-page">
-              <div class="welcome-banner glass-effect animate-fadeIn">
-                <div class="banner-content">
-                  <div class="banner-badge">
-                    <span class="badge-dot"></span>
-                    <span>管理控制台</span>
-                  </div>
-                  <h1>欢迎回来，{{ userStore.user?.username }}</h1>
-                  <p>{{ currentDate }} · 祝您工作愉快</p>
-                </div>
-                <div class="banner-illustration">
-                  <el-avatar :size="80" :src="userStore.user?.avatar" class="banner-avatar">
-                    {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
-                  </el-avatar>
+        <div
+          v-if="activeMenu === 'dashboard'"
+          class="dashboard-page"
+        >
+          <div class="welcome-banner glass-effect animate-fadeIn">
+            <div class="banner-content">
+              <div class="banner-badge">
+                <span class="badge-dot" />
+                <span>管理控制台</span>
+              </div>
+              <h1>欢迎回来，{{ userStore.user?.username }}</h1>
+              <p>{{ currentDate }} · 祝您工作愉快</p>
+            </div>
+            <div class="banner-illustration">
+              <el-avatar
+                :size="80"
+                :src="userStore.user?.avatar"
+                class="banner-avatar"
+              >
+                {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+              </el-avatar>
+            </div>
+          </div>
+
+          <div
+            class="stats-grid animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon users">
+                  <el-icon><User /></el-icon>
                 </div>
               </div>
-
-              <div class="stats-grid animate-fadeInUp" style="animation-delay: 0.1s">
-                <div class="stat-card">
-                  <div class="stat-header">
-                    <div class="stat-icon users">
-                      <el-icon><User /></el-icon>
-                    </div>
-                  </div>
-                  <div class="stat-body">
-                    <span class="stat-value">{{ animatedStats.totalUsers }}</span>
-                    <span class="stat-label">用户总数</span>
-                  </div>
-                  <div class="stat-footer">
-                    <span>今日新增 {{ animatedStats.todayNewUsers }} 人</span>
-                  </div>
-                </div>
-
-                <div class="stat-card">
-                  <div class="stat-header">
-                    <div class="stat-icon authors">
-                      <el-icon><EditPen /></el-icon>
-                    </div>
-                  </div>
-                  <div class="stat-body">
-                    <span class="stat-value">{{ animatedStats.authorCount }}</span>
-                    <span class="stat-label">作者总数</span>
-                  </div>
-                  <div class="stat-footer">
-                    <span class="action-link" @click="activeMenu = 'authorApplies'">查看申请</span>
-                  </div>
-                </div>
-
-                <div class="stat-card highlight">
-                  <div class="stat-header">
-                    <div class="stat-icon novels">
-                      <el-icon><Notebook /></el-icon>
-                    </div>
-                  </div>
-                  <div class="stat-body">
-                    <span class="stat-value">{{ animatedStats.totalNovels }}</span>
-                    <span class="stat-label">小说总数</span>
-                  </div>
-                  <div class="stat-footer">
-                    <span>在线 {{ animatedStats.onlineNovels }} 本</span>
-                  </div>
-                </div>
-
-                <div class="stat-card">
-                  <div class="stat-header">
-                    <div class="stat-icon pending">
-                      <el-icon><Clock /></el-icon>
-                    </div>
-                  </div>
-                  <div class="stat-body">
-                    <span class="stat-value">{{ animatedStats.pendingNovels + animatedStats.pendingChaptersCount + animatedStats.pendingAuthorAppliesCount }}</span>
-                    <span class="stat-label">待处理</span>
-                  </div>
-                  <div class="stat-footer">
-                    <span>需及时审核</span>
-                  </div>
-                </div>
-
-                <div class="stat-card">
-                  <div class="stat-header">
-                    <div class="stat-icon income">
-                      <el-icon><Coin /></el-icon>
-                    </div>
-                  </div>
-                  <div class="stat-body">
-                    <span class="stat-value">¥{{ animatedStats.platformIncome }}</span>
-                    <span class="stat-label">平台收益</span>
-                  </div>
-                  <div class="stat-footer">
-                    <span>作者 ¥{{ animatedStats.authorIncome }}</span>
-                  </div>
-                </div>
-
-                <div class="stat-card">
-                  <div class="stat-header">
-                    <div class="stat-icon today">
-                      <el-icon><Top /></el-icon>
-                    </div>
-                  </div>
-                  <div class="stat-body">
-                    <span class="stat-value">¥{{ animatedStats.todayRecharge }}</span>
-                    <span class="stat-label">今日充值</span>
-                  </div>
-                  <div class="stat-footer">
-                    <span>累计 ¥{{ animatedStats.totalRecharge }}</span>
-                  </div>
-                </div>
+              <div class="stat-body">
+                <span class="stat-value">{{ animatedStats.totalUsers }}</span>
+                <span class="stat-label">用户总数</span>
               </div>
-
-              <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.2s">
-                <div class="chart-section">
-                  <div class="section-header">
-                    <div class="section-title-wrapper">
-                      <div class="section-icon">
-                        <el-icon><Top /></el-icon>
-                      </div>
-                      <h3>数据趋势</h3>
-                    </div>
-                  </div>
-                  <div ref="trendChartRef" class="chart-container"></div>
-                </div>
-
-                <div class="chart-section">
-                  <div class="section-header">
-                    <div class="section-title-wrapper">
-                      <div class="section-icon">
-                        <el-icon><Coin /></el-icon>
-                      </div>
-                      <h3>收益分布</h3>
-                    </div>
-                  </div>
-                  <div ref="incomeChartRef" class="chart-container"></div>
-                </div>
-              </div>
-
-              <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.22s">
-                <div class="chart-section">
-                  <div class="section-header">
-                    <div class="section-title-wrapper">
-                      <div class="section-icon">
-                        <el-icon><TrendCharts /></el-icon>
-                      </div>
-                      <h3>小说热度榜</h3>
-                    </div>
-                    <el-select v-model="hotNovelTimeRange" size="small" class="time-range-select" @change="loadHotNovels">
-                      <el-option label="近7天" value="7" />
-                      <el-option label="近30天" value="30" />
-                      <el-option label="近90天" value="90" />
-                    </el-select>
-                  </div>
-                  <div v-loading="hotNovelLoading" class="chart-container-with-actions">
-                    <div ref="hotNovelChartRef" class="chart-container"></div>
-                    <div v-if="hotNovels.length > 0" class="export-btn-wrapper">
-                      <el-button size="small" @click="exportHotNovels">
-                        <el-icon><Download /></el-icon> 导出
-                      </el-button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="chart-section">
-                  <div class="section-header">
-                    <div class="section-title-wrapper">
-                      <div class="section-icon">
-                        <el-icon><ShoppingCart /></el-icon>
-                      </div>
-                      <h3>小说购买榜</h3>
-                    </div>
-                    <el-select v-model="purchaseTimeRange" size="small" class="time-range-select" @change="loadPurchaseRanking">
-                      <el-option label="近7天" value="7" />
-                      <el-option label="近30天" value="30" />
-                      <el-option label="近90天" value="90" />
-                    </el-select>
-                  </div>
-                  <div v-loading="purchaseRankLoading" class="chart-container-with-actions">
-                    <div ref="purchaseRankChartRef" class="chart-container"></div>
-                    <div v-if="purchaseRanking.length > 0" class="export-btn-wrapper">
-                      <el-button size="small" @click="exportPurchaseRanking">
-                        <el-icon><Download /></el-icon> 导出
-                      </el-button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="dashboard-row animate-fadeInUp" style="animation-delay: 0.25s">
-                <div class="recent-section">
-                  <div class="section-header">
-                    <div class="section-title-wrapper">
-                      <div class="section-icon">
-                        <el-icon><ShoppingCart /></el-icon>
-                      </div>
-                      <h3>最近订单</h3>
-                    </div>
-                    <el-button text type="primary" class="view-all-btn" @click="activeMenu = 'orders'">
-                      查看全部 <el-icon><ArrowRight /></el-icon>
-                    </el-button>
-                  </div>
-                  <div class="order-list">
-                    <div v-for="order in recentOrders" :key="order.id" class="order-item">
-                      <div class="order-user">
-                        <el-avatar :size="40" class="order-avatar">{{ order.username?.charAt(0) }}</el-avatar>
-                        <div class="user-detail">
-                          <span class="name">{{ order.username }}</span>
-                          <span class="novel">{{ order.novelTitle }}</span>
-                        </div>
-                      </div>
-                      <div class="order-info">
-                        <div class="order-amount">¥{{ order.amount }}</div>
-                        <div class="order-time">{{ order.createTime }}</div>
-                      </div>
-                    </div>
-                    <el-empty v-if="recentOrders.length === 0" description="暂无订单" />
-                  </div>
-                </div>
-
-                <div class="quick-actions">
-                  <div class="section-header">
-                    <div class="section-title-wrapper">
-                      <div class="section-icon">
-                        <el-icon><Operation /></el-icon>
-                      </div>
-                      <h3>快捷操作</h3>
-                    </div>
-                  </div>
-                  <div class="action-grid">
-                    <div class="action-item" @click="activeMenu = 'novelReview'">
-                      <div class="action-icon novels">
-                        <el-icon><Document /></el-icon>
-                      </div>
-                      <span>审核小说</span>
-                    </div>
-                    <div class="action-item" @click="activeMenu = 'userInfo'">
-                      <div class="action-icon users">
-                        <el-icon><User /></el-icon>
-                      </div>
-                      <span>用户管理</span>
-                    </div>
-                    <div class="action-item" @click="activeMenu = 'orders'">
-                      <div class="action-icon orders">
-                        <el-icon><ShoppingCart /></el-icon>
-                      </div>
-                      <span>订单查询</span>
-                    </div>
-                    <div class="action-item" @click="$router.push('/home')">
-                      <div class="action-icon site">
-                        <el-icon><Monitor /></el-icon>
-                      </div>
-                      <span>访问前台</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ai-assistant-section animate-fadeInUp" style="animation-delay: 0.3s">
-                <div class="section-header">
-                  <div class="section-title-wrapper">
-                    <div class="section-icon ai">
-                      <el-icon><Monitor /></el-icon>
-                    </div>
-                    <h3>智能助手</h3>
-                    <el-tag size="small" type="warning">Beta</el-tag>
-                  </div>
-                </div>
-                <div class="ai-assistant-container">
-                  <div class="ai-messages" ref="aiMessagesRef">
-                    <div class="ai-message ai-message-assistant">
-                      <div class="ai-avatar">
-                        <el-icon><Monitor /></el-icon>
-                      </div>
-                      <div class="ai-content">
-                        <p>你好！我是墨韵智能助手。我可以帮你：</p>
-                        <ul>
-                          <li>分析平台数据趋势</li>
-                          <li>生成运营报告</li>
-                          <li>回答管理相关问题</li>
-                        </ul>
-                        <p>试试问我："今天平台表现怎么样？"</p>
-                      </div>
-                    </div>
-                    <div v-for="(msg, index) in aiMessages" :key="index" :class="['ai-message', msg.role === 'user' ? 'ai-message-user' : 'ai-message-assistant']">
-                      <div class="ai-avatar">
-                        <el-icon v-if="msg.role === 'assistant'"><Monitor /></el-icon>
-                        <el-avatar v-else :size="32" :src="userStore.user?.avatar">
-                          {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
-                        </el-avatar>
-                      </div>
-                      <div class="ai-content">
-                        <p v-if="msg.loading" class="ai-typing">
-                          <span></span><span></span><span></span>
-                        </p>
-                        <p v-else>{{ msg.content }}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="ai-input-wrapper">
-                    <el-input
-                      v-model="aiInput"
-                      type="textarea"
-                      :rows="2"
-                      placeholder="输入你的问题... (Ctrl+Enter 发送)"
-                      @keydown.ctrl.enter="sendAiMessage"
-                      class="ai-input"
-                    />
-                    <el-button type="primary" class="ai-send-btn" @click="sendAiMessage" :loading="aiLoading">
-                      <el-icon><Top /></el-icon>
-                    </el-button>
-                  </div>
-                </div>
+              <div class="stat-footer">
+                <span>今日新增 {{ animatedStats.todayNewUsers }} 人</span>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'novelReview'" class="novels-page" key="novelReview">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>小说管理</h2>
-                  <p>管理平台所有小说，审核新上传作品</p>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon authors">
+                  <el-icon><EditPen /></el-icon>
                 </div>
               </div>
-
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedNovels.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteNovels">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedNovels.length }})
-                  </el-button>
-                  <el-select v-model="novelFilter.status" placeholder="审核状态" clearable @change="loadNovels(true)" class="filter-select">
-                    <el-option label="待审核" :value="0" />
-                    <el-option label="已通过" :value="1" />
-                    <el-option label="已拒绝" :value="2" />
-                    <el-option label="已下架" :value="3" />
-                  </el-select>
-                  <el-select v-model="novelFilter.category" placeholder="分类" clearable @change="loadNovels(true)" class="filter-select">
-                    <el-option label="玄幻" value="玄幻" />
-                    <el-option label="都市" value="都市" />
-                    <el-option label="穿越" value="穿越" />
-                    <el-option label="科幻" value="科幻" />
-                    <el-option label="仙侠" value="仙侠" />
-                  </el-select>
-                  <el-input v-model="novelFilter.keyword" placeholder="搜索小说标题或作者" clearable @keyup.enter="loadNovels(true)" @clear="loadNovels(true)" class="filter-input">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                </div>
-                <el-button type="primary" class="search-btn" @click="loadNovels(true)">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
+              <div class="stat-body">
+                <span class="stat-value">{{ animatedStats.authorCount }}</span>
+                <span class="stat-label">作者总数</span>
               </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="novels" style="width: 100%" v-loading="novelsLoading" class="modern-table" @selection-change="handleNovelSelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="ID" width="80" />
-                  <el-table-column label="小说信息" min-width="220">
-                    <template #default="{ row }">
-                      <div class="novel-cell">
-                        <img :src="getCoverUrl(row.cover)" class="novel-cover" @error="handleImageError" />
-                        <div class="novel-info">
-                          <span class="novel-title">{{ row.title }}</span>
-                          <span class="novel-author">{{ row.authorName }}</span>
-                        </div>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="category" label="分类" width="100">
-                    <template #default="{ row }">
-                      <el-tag size="small" class="category-tag">{{ row.category }}</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="price" label="价格" width="100">
-                    <template #default="{ row }">
-                      <span :class="['price', { free: row.price === 0 }]">
-                        {{ row.price > 0 ? row.price + '书币' : '免费' }}
-                      </span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="readCount" label="阅读量" width="100" />
-                  <el-table-column prop="status" label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="getStatusType(row.status)" size="small" effect="dark" class="status-tag">
-                        {{ getStatusText(row.status) }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="280" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="viewNovel(row)">查看详情</el-button>
-                      <el-button v-if="row.status === 1" type="warning" size="small" @click="handleOfflineNovel(row)">下架</el-button>
-                      <el-button v-else-if="row.status === 3" type="success" size="small" @click="handleOnlineNovel(row)">上架</el-button>
-                      <el-button type="danger" size="small" @click="handleDeleteNovel(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="novelsTotal > 0"
-                    :current-page="novelFilter.page"
-                    :page-size="10"
-                    :total="novelsTotal"
-                    @current-change="handleNovelPageChange"
-                    layout="total, prev, pager, next"
-                    background
-                  />
-                </div>
+              <div class="stat-footer">
+                <span
+                  class="action-link"
+                  @click="activeMenu = 'authorApplies'"
+                >查看申请</span>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'userInfo'" class="users-page" key="userInfo">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>用户管理</h2>
-                  <p>管理平台用户，分配用户角色权限</p>
+
+            <div class="stat-card highlight">
+              <div class="stat-header">
+                <div class="stat-icon novels">
+                  <el-icon><Notebook /></el-icon>
                 </div>
               </div>
-
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedUsers.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteUsers">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedUsers.length }})
-                  </el-button>
-                  <el-select v-model="userFilter.role" placeholder="用户角色" clearable @change="loadUsers(true)" class="filter-select">
-                    <el-option label="普通用户" value="USER" />
-                    <el-option label="作者" value="AUTHOR" />
-                    <el-option label="管理员" value="ADMIN" />
-                  </el-select>
-                  <el-input v-model="userFilter.keyword" placeholder="搜索用户名或邮箱" clearable @keyup.enter="loadUsers(true)" @clear="loadUsers(true)" class="filter-input">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                </div>
-                <el-button type="primary" class="search-btn" @click="loadUsers(true)">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
+              <div class="stat-body">
+                <span class="stat-value">{{ animatedStats.totalNovels }}</span>
+                <span class="stat-label">小说总数</span>
               </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="users" style="width: 100%" v-loading="usersLoading" class="modern-table" @selection-change="handleUserSelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="ID" width="80" />
-                  <el-table-column label="用户信息" min-width="220">
-                    <template #default="{ row }">
-                      <div class="user-cell">
-                        <div class="user-avatar-wrapper" :class="{ loading: userAvatarLoading[row.id] }">
-                          <el-avatar :key="row.avatar || `default-${row.id}`" :size="42" class="user-avatar">
-                            <img 
-                              v-if="row.avatar && !userAvatarError[row.id]" 
-                              :src="row.avatar" 
-                              alt="avatar" 
-                              @load="userAvatarLoading[row.id] = false"
-                              @error="handleUserAvatarError(row.id)"
-                            />
-                            <span v-else>{{ row.username?.charAt(0)?.toUpperCase() }}</span>
-                          </el-avatar>
-                          <div v-if="userAvatarLoading[row.id]" class="avatar-loading-overlay">
-                            <el-icon class="loading-spinner"><Loading /></el-icon>
-                          </div>
-                        </div>
-                        <div class="user-info">
-                          <span class="username">{{ row.username }}</span>
-                          <span class="email">{{ row.email || '未设置邮箱' }}</span>
-                        </div>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="balance" label="余额" width="120">
-                    <template #default="{ row }">
-                      <span class="balance">{{ row.balance }} 书币</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="role" label="角色" width="120">
-                    <template #default="{ row }">
-                      <el-tag :type="getRoleType(row.role)" size="small" effect="dark" class="role-tag">
-                        {{ getRoleText(row.role) }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="penName" label="笔名" width="150">
-                    <template #default="{ row }">
-                      <span v-if="row.role === 'AUTHOR'" class="pen-name">{{ row.penName || '未设置' }}</span>
-                      <span v-else class="text-muted">-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="status" label="状态" width="120">
-                    <template #default="{ row }">
-                      <div class="status-cell">
-                        <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small" effect="dark" class="status-indicator">
-                          {{ row.status === 1 ? '正常' : '禁用' }}
-                        </el-tag>
-                        <el-switch
-                          v-model="row.status"
-                          :active-value="1"
-                          :inactive-value="0"
-                          @change="handleUserStatusChange(row, $event)"
-                          :loading="row.statusLoading"
-                          :disabled="row.isCurrentUser"
-                          class="status-switch"
-                        />
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="注册时间" width="180" />
-                  <el-table-column label="操作" width="180" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" class="action-btn" @click="editUserRole(row)">修改角色</el-button>
-                      <el-button v-if="row.status === 0" type="danger" size="small" class="action-btn" @click="handleDeleteUser(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="usersTotal > 0"
-                    :current-page="userFilter.page"
-                    :page-size="10"
-                    :total="usersTotal"
-                    @current-change="handleUserPageChange"
-                    layout="total, prev, pager, next"
-                    background
-                  />
-                </div>
+              <div class="stat-footer">
+                <span>在线 {{ animatedStats.onlineNovels }} 本</span>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'authorApplies'" class="author-applies-page" key="authorApplies">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>作者申请管理</h2>
-                  <p>审核用户提交的作者申请</p>
-                </div>
-                <div class="filter-section">
-                  <el-button v-if="selectedAuthorApplies.length > 0" type="danger" @click="handleBatchDeleteAuthorApplies" style="margin-right: 10px;">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedAuthorApplies.length }})
-                  </el-button>
-                  <el-input v-model="applyFilter.keyword" placeholder="搜索申请人" clearable @keyup.enter="loadAuthorApplies(true)" @clear="loadAuthorApplies(true)" style="width: 160px; margin-right: 10px;">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                  <el-select v-model="applyFilter.status" placeholder="申请状态" clearable @change="loadAuthorApplies" style="width: 140px">
-                    <el-option label="全部" value="" />
-                    <el-option label="待审核" :value="0" />
-                    <el-option label="已通过" :value="1" />
-                    <el-option label="已拒绝" :value="2" />
-                  </el-select>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon pending">
+                  <el-icon><Clock /></el-icon>
                 </div>
               </div>
-
-              <div class="table-container animate-fadeInUp">
-                <el-table :data="authorApplies" style="width: 100%" v-loading="appliesLoading" class="modern-table" @selection-change="handleAuthorApplySelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="申请ID" width="100" />
-                  <el-table-column prop="username" label="申请人" width="150" />
-                  <el-table-column prop="reason" label="申请理由" min-width="250">
-                    <template #default="{ row }">
-                      <el-tooltip :content="row.reason" placement="top" :disabled="!row.reason || row.reason.length < 30">
-                        <span class="reason-text">{{ row.reason || '无' }}</span>
-                      </el-tooltip>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="statusText" label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="getApplyStatusType(row.status)" size="small">{{ row.statusText }}</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="申请时间" width="180">
-                    <template #default="{ row }">
-                      {{ formatTime(row.createTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="adminName" label="处理人" width="120">
-                    <template #default="{ row }">
-                      {{ row.adminName || '-' }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="180" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="showApplyDetail(row)">查看详情</el-button>
-                      <el-button type="danger" size="small" @click="handleDeleteAuthorApply(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="appliesTotal > 0"
-                    :current-page="applyFilter.page"
-                    :page-size="10"
-                    :total="appliesTotal"
-                    @current-change="handleApplyPageChange"
-                    layout="total, prev, pager, next"
-                    background
-                  />
-                </div>
+              <div class="stat-body">
+                <span class="stat-value">{{ animatedStats.pendingNovels + animatedStats.pendingChaptersCount + animatedStats.pendingAuthorAppliesCount }}</span>
+                <span class="stat-label">待处理</span>
+              </div>
+              <div class="stat-footer">
+                <span>需及时审核</span>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'chapterReview'" class="chapters-page" key="chapterReview">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>章节审核</h2>
-                  <p>审核作者提交的章节内容</p>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon income">
+                  <el-icon><Coin /></el-icon>
                 </div>
               </div>
-
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedChapters.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteChapters">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedChapters.length }})
-                  </el-button>
-                  <el-select v-model="chapterFilter.status" placeholder="审核状态" clearable @change="loadPendingChapters(true)" class="filter-select">
-                    <el-option label="待审核" :value="0" />
-                    <el-option label="已通过" :value="1" />
-                    <el-option label="已拒绝" :value="2" />
-                  </el-select>
-                  <el-input v-model="chapterFilter.keyword" placeholder="搜索小说/章节/章节ID" clearable @keyup.enter="loadPendingChapters(true)" @clear="loadPendingChapters(true)" class="filter-input">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                </div>
-                <el-button type="primary" class="search-btn" @click="loadPendingChapters(true)">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
+              <div class="stat-body">
+                <span class="stat-value">¥{{ animatedStats.platformIncome }}</span>
+                <span class="stat-label">平台收益</span>
               </div>
-
-              <div class="table-container animate-fadeInUp">
-                <el-alert
-                  v-if="chaptersTotal > 0"
-                  :title="getChapterAlertTitle()"
-                  type="info"
-                  :closable="false"
-                  show-icon
-                  class="audit-tip"
-                >
-                  <template #default>
-                    <span v-if="chapterFilter.status === null">请仔细审核章节内容，点击「查看详情」进行审核操作。审核通过后，用户即可阅读该章节。</span>
-                    <span v-else-if="chapterFilter.status === 0">请仔细审核待审核的章节内容，点击「查看详情」进行审核操作。</span>
-                    <span v-else-if="chapterFilter.status === 1">以下是已通过的章节列表，管理员可以查看审核历史记录。</span>
-                    <span v-else-if="chapterFilter.status === 2">以下是已拒绝的章节列表，可根据需要执行删除操作。</span>
-                  </template>
-                </el-alert>
-                <el-table :data="pendingChapters" style="width: 100%" v-loading="chaptersLoading" class="modern-table" @selection-change="handleChapterSelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="ID" width="80" />
-                  <el-table-column prop="novelTitle" label="所属小说" min-width="150" />
-                  <el-table-column prop="title" label="章节标题" min-width="200" />
-                  <el-table-column prop="chapterOrder" label="章节序号" width="100" />
-                  <el-table-column label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag v-if="row.status === 0" type="warning" size="small">待审核</el-tag>
-                      <el-tag v-else-if="row.status === 1" type="success" size="small">已通过</el-tag>
-                      <el-tag v-else-if="row.status === 2" type="danger" size="small">已拒绝</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="提交时间" width="180" />
-                  <el-table-column label="操作" width="180" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="viewChapterDetail(row)">查看详情</el-button>
-                      <el-button v-if="row.status === 2" type="danger" size="small" @click="handleDeleteChapter(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="chaptersTotal > 0"
-                    :current-page="chapterFilter.page"
-                    :page-size="10"
-                    :total="chaptersTotal"
-                    @current-change="handleChapterPageChange"
-                    layout="total, prev, pager, next"
-                    background
-                  />
-                </div>
+              <div class="stat-footer">
+                <span>作者 ¥{{ animatedStats.authorIncome }}</span>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'orders'" class="orders-page" key="orders">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>订单管理</h2>
-                  <p>查看平台所有交易订单记录</p>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <div class="stat-icon today">
+                  <el-icon><Top /></el-icon>
                 </div>
               </div>
-
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedOrders.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteOrders">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedOrders.length }})
-                  </el-button>
-                  <el-input v-model="orderFilter.keyword" placeholder="搜索订单号/用户名/小说名" clearable @keyup.enter="loadOrders(true)" @clear="loadOrders(true)" class="filter-input">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                  <el-select v-model="orderFilter.status" placeholder="订单状态" clearable @change="loadOrders(true)" class="filter-select">
-                    <el-option label="待支付" :value="0" />
-                    <el-option label="已支付" :value="1" />
-                    <el-option label="已取消" :value="2" />
-                    <el-option label="已退款" :value="3" />
-                  </el-select>
-                </div>
-                <el-button type="primary" class="search-btn" @click="loadOrders(true)">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
+              <div class="stat-body">
+                <span class="stat-value">¥{{ animatedStats.todayRecharge }}</span>
+                <span class="stat-label">今日充值</span>
               </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="orders" style="width: 100%" v-loading="ordersLoading" class="modern-table" @selection-change="handleOrderSelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="订单ID" width="100" />
-                  <el-table-column prop="username" label="用户" width="120" />
-                  <el-table-column prop="novelTitle" label="小说" min-width="180" />
-                  <el-table-column prop="amount" label="金额" width="100">
-                    <template #default="{ row }">
-                      <span class="amount">¥{{ row.amount }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="statusText" label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="getOrderStatusType(row.status)" size="small">
-                        {{ row.statusText || '已支付' }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="cancelReason" label="退款原因" width="150">
-                    <template #default="{ row }">
-                      <span v-if="row.status === 3 && row.cancelReason" class="refund-reason">{{ row.cancelReason }}</span>
-                      <span v-else-if="row.status === 3 && !row.cancelReason" class="text-muted">-</span>
-                      <span v-else class="text-muted">-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="下单时间" width="160">
-                    <template #default="{ row }">
-                      {{ formatTime(row.createTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="180" fixed="right">
-                    <template #default="{ row }">
-                      <el-button
-                        v-if="row.status !== 3 && row.status !== 2"
-                        type="danger"
-                        size="small"
-                        @click="showRefundDialog(row)"
-                      >
-                        退款
-                      </el-button>
-                      <el-button
-                        v-if="row.status === 3"
-                        type="danger"
-                        size="small"
-                        @click="handleDeleteOrder(row)"
-                      >
-                        删除
-                      </el-button>
-                      <span v-if="row.status === 2" class="text-muted">已取消</span>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="ordersTotal > 0"
-                    :current-page="orderFilter.page"
-                    :page-size="10"
-                    :total="ordersTotal"
-                    @current-change="handleOrderPageChange"
-                    layout="total, prev, pager, next"
-                    background
-                  />
-                </div>
+              <div class="stat-footer">
+                <span>累计 ¥{{ animatedStats.totalRecharge }}</span>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'recharges'" class="recharges-page" key="recharges">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>充值订单</h2>
-                  <p>查看平台所有充值订单记录，支持搜索、筛选和导出</p>
+          </div>
+
+          <div
+            class="dashboard-row animate-fadeInUp"
+            style="animation-delay: 0.2s"
+          >
+            <div class="chart-section">
+              <div class="section-header">
+                <div class="section-title-wrapper">
+                  <div class="section-icon">
+                    <el-icon><Top /></el-icon>
+                  </div>
+                  <h3>数据趋势</h3>
                 </div>
               </div>
+              <div
+                ref="trendChartRef"
+                class="chart-container"
+              />
+            </div>
 
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-input v-model="rechargeFilter.keyword" placeholder="搜索用户ID/用户名/订单号" clearable @keyup.enter="loadRecharges(true)" @clear="loadRecharges(true)" class="filter-input">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                  <el-select v-model="rechargeFilter.status" placeholder="订单状态" clearable @change="loadRecharges(true)" class="filter-select">
-                    <el-option label="待处理" :value="0" />
-                    <el-option label="已完成" :value="1" />
-                    <el-option label="已取消" :value="2" />
-                  </el-select>
-                  <el-select v-model="rechargeFilter.sortBy" placeholder="排序字段" @change="loadRecharges(true)" class="filter-select">
-                    <el-option label="按时间排序" value="createTime" />
-                    <el-option label="按金额排序" value="amount" />
-                  </el-select>
-                  <el-select v-model="rechargeFilter.sortOrder" placeholder="排序方向" @change="loadRecharges(true)" class="filter-select">
-                    <el-option label="升序" value="asc" />
-                    <el-option label="降序" value="desc" />
-                  </el-select>
-                </div>
-                <div class="filter-right">
-                  <el-button type="success" @click="exportRecharges" :loading="exportLoading">
-                    <el-icon><Download /></el-icon>
-                    导出Excel
-                  </el-button>
-                  <el-button type="primary" class="search-btn" @click="loadRecharges(true)" :loading="rechargesLoading">
-                    <el-icon><Search /></el-icon>
-                    搜索
-                  </el-button>
-                </div>
-              </div>
-
-              <div class="stats-cards animate-fadeInUp">
-                <div class="stat-card">
-                  <div class="stat-icon-wrapper recharge-icon">
+            <div class="chart-section">
+              <div class="section-header">
+                <div class="section-title-wrapper">
+                  <div class="section-icon">
                     <el-icon><Coin /></el-icon>
                   </div>
-                  <div class="stat-content">
-                    <div class="stat-label">总充值金额</div>
-                    <div class="stat-value">¥{{ rechargeStats.totalAmount }}</div>
-                  </div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-icon-wrapper completed-icon">
-                    <el-icon><SuccessFilled /></el-icon>
-                  </div>
-                  <div class="stat-content">
-                    <div class="stat-label">已完成订单</div>
-                    <div class="stat-value">{{ rechargeStats.completedCount }} 笔</div>
-                  </div>
-                </div>
-                <div class="stat-card">
-                  <div class="stat-icon-wrapper pending-icon">
-                    <el-icon><Clock /></el-icon>
-                  </div>
-                  <div class="stat-content">
-                    <div class="stat-label">待处理订单</div>
-                    <div class="stat-value">{{ rechargeStats.pendingCount }} 笔</div>
-                  </div>
+                  <h3>收益分布</h3>
                 </div>
               </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="recharges" style="width: 100%" v-loading="rechargesLoading" class="modern-table">
-                  <el-table-column prop="id" label="订单ID" width="100" />
-                  <el-table-column prop="userId" label="用户ID" width="100" />
-                  <el-table-column prop="username" label="用户名" width="120" />
-                  <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip />
-                  <el-table-column prop="amount" label="充值金额" width="120">
-                    <template #default="{ row }">
-                      <span class="amount">¥{{ row.amount }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="bonus" label="赠送金额" width="100">
-                    <template #default="{ row }">
-                      <span v-if="row.bonus" class="bonus-amount">+{{ row.bonus }}</span>
-                      <span v-else class="text-muted">-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="statusText" label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="getRechargeStatusType(row.status)" size="small">
-                        {{ row.statusText || (row.status === 1 ? '已完成' : row.status === 0 ? '待处理' : '已取消') }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="充值时间" width="160">
-                    <template #default="{ row }">
-                      {{ formatTime(row.createTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="120" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="viewRechargeDetail(row)">
-                        详情
-                      </el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="rechargesTotal > 0"
-                    :current-page="rechargeFilter.page"
-                    :page-size="rechargeFilter.pageSize"
-                    :total="rechargesTotal"
-                    :page-sizes="[10, 20, 50, 100]"
-                    @current-change="handleRechargePageChange"
-                    @size-change="handleRechargeSizeChange"
-                    layout="total, sizes, prev, pager, next, jumper"
-                    background
-                  />
-                </div>
-              </div>
+              <div
+                ref="incomeChartRef"
+                class="chart-container"
+              />
             </div>
-          <div v-else-if="activeMenu === 'commentManage'" class="comments-page" key="commentManage">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>评论管理</h2>
-                  <p>管理平台所有小说评论，支持搜索、删除等操作</p>
-                </div>
-              </div>
+          </div>
 
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedComments.length > 0" type="danger" class="batch-delete-btn" @click="handleBatchDeleteComments" :loading="batchDeleteLoading">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedComments.length }})
-                  </el-button>
-                  <el-input v-model="commentFilter.keyword" placeholder="搜索评论ID/小说名/用户名/内容" clearable @keyup.enter="loadComments(true)" @clear="loadComments(true)" class="filter-input" :prefix-icon="Search">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
+          <div
+            class="dashboard-row animate-fadeInUp"
+            style="animation-delay: 0.22s"
+          >
+            <div class="chart-section">
+              <div class="section-header">
+                <div class="section-title-wrapper">
+                  <div class="section-icon">
+                    <el-icon><TrendCharts /></el-icon>
+                  </div>
+                  <h3>小说热度榜</h3>
                 </div>
-                <div class="filter-right">
-                  <el-select v-model="commentFilter.sortOrder" placeholder="排序" clearable @change="loadComments(true)" class="filter-select">
-                    <el-option label="按时间升序" value="asc" />
-                    <el-option label="按时间降序" value="desc" />
-                  </el-select>
-                  <el-select v-model="commentFilter.pageSize" placeholder="每页条数" @change="loadComments(true)" class="filter-select">
-                    <el-option label="10条/页" :value="10" />
-                    <el-option label="20条/页" :value="20" />
-                    <el-option label="50条/页" :value="50" />
-                  </el-select>
-                  <el-button type="primary" class="search-btn" @click="loadComments(true)" :loading="commentsLoading">
-                    <el-icon><Search /></el-icon>
-                    搜索
-                  </el-button>
-                </div>
-              </div>
-
-              <div class="search-history-section" v-if="commentSearchHistory.length > 0">
-                <div class="search-history-label">
-                  <el-icon><Clock /></el-icon>
-                  搜索历史
-                </div>
-                <el-tag
-                  v-for="(item, index) in commentSearchHistory"
-                  :key="index"
-                  closable
+                <el-select
+                  v-model="hotNovelTimeRange"
                   size="small"
-                  class="search-history-tag"
-                  @click="applyCommentSearchHistory(item)"
-                  @close="removeCommentSearchHistory(index)"
+                  class="time-range-select"
+                  @change="loadHotNovels"
                 >
-                  {{ item }}
+                  <el-option
+                    label="近7天"
+                    value="7"
+                  />
+                  <el-option
+                    label="近30天"
+                    value="30"
+                  />
+                  <el-option
+                    label="近90天"
+                    value="90"
+                  />
+                </el-select>
+              </div>
+              <div
+                v-loading="hotNovelLoading"
+                class="chart-container-with-actions"
+              >
+                <div
+                  ref="hotNovelChartRef"
+                  class="chart-container"
+                />
+                <div
+                  v-if="hotNovels.length > 0"
+                  class="export-btn-wrapper"
+                >
+                  <el-button
+                    size="small"
+                    @click="exportHotNovels"
+                  >
+                    <el-icon><Download /></el-icon> 导出
+                  </el-button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-section">
+              <div class="section-header">
+                <div class="section-title-wrapper">
+                  <div class="section-icon">
+                    <el-icon><ShoppingCart /></el-icon>
+                  </div>
+                  <h3>小说购买榜</h3>
+                </div>
+                <el-select
+                  v-model="purchaseTimeRange"
+                  size="small"
+                  class="time-range-select"
+                  @change="loadPurchaseRanking"
+                >
+                  <el-option
+                    label="近7天"
+                    value="7"
+                  />
+                  <el-option
+                    label="近30天"
+                    value="30"
+                  />
+                  <el-option
+                    label="近90天"
+                    value="90"
+                  />
+                </el-select>
+              </div>
+              <div
+                v-loading="purchaseRankLoading"
+                class="chart-container-with-actions"
+              >
+                <div
+                  ref="purchaseRankChartRef"
+                  class="chart-container"
+                />
+                <div
+                  v-if="purchaseRanking.length > 0"
+                  class="export-btn-wrapper"
+                >
+                  <el-button
+                    size="small"
+                    @click="exportPurchaseRanking"
+                  >
+                    <el-icon><Download /></el-icon> 导出
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="dashboard-row animate-fadeInUp"
+            style="animation-delay: 0.25s"
+          >
+            <div class="recent-section">
+              <div class="section-header">
+                <div class="section-title-wrapper">
+                  <div class="section-icon">
+                    <el-icon><ShoppingCart /></el-icon>
+                  </div>
+                  <h3>最近订单</h3>
+                </div>
+                <el-button
+                  text
+                  type="primary"
+                  class="view-all-btn"
+                  @click="activeMenu = 'orders'"
+                >
+                  查看全部 <el-icon><ArrowRight /></el-icon>
+                </el-button>
+              </div>
+              <div class="order-list">
+                <div
+                  v-for="order in recentOrders"
+                  :key="order.id"
+                  class="order-item"
+                >
+                  <div class="order-user">
+                    <el-avatar
+                      :size="40"
+                      class="order-avatar"
+                    >
+                      {{ order.username?.charAt(0) }}
+                    </el-avatar>
+                    <div class="user-detail">
+                      <span class="name">{{ order.username }}</span>
+                      <span class="novel">{{ order.novelTitle }}</span>
+                    </div>
+                  </div>
+                  <div class="order-info">
+                    <div class="order-amount">
+                      ¥{{ order.amount }}
+                    </div>
+                    <div class="order-time">
+                      {{ order.createTime }}
+                    </div>
+                  </div>
+                </div>
+                <el-empty
+                  v-if="recentOrders.length === 0"
+                  description="暂无订单"
+                />
+              </div>
+            </div>
+
+            <div class="quick-actions">
+              <div class="section-header">
+                <div class="section-title-wrapper">
+                  <div class="section-icon">
+                    <el-icon><Operation /></el-icon>
+                  </div>
+                  <h3>快捷操作</h3>
+                </div>
+              </div>
+              <div class="action-grid">
+                <div
+                  class="action-item"
+                  @click="activeMenu = 'novelReview'"
+                >
+                  <div class="action-icon novels">
+                    <el-icon><Document /></el-icon>
+                  </div>
+                  <span>审核小说</span>
+                </div>
+                <div
+                  class="action-item"
+                  @click="activeMenu = 'userInfo'"
+                >
+                  <div class="action-icon users">
+                    <el-icon><User /></el-icon>
+                  </div>
+                  <span>用户管理</span>
+                </div>
+                <div
+                  class="action-item"
+                  @click="activeMenu = 'orders'"
+                >
+                  <div class="action-icon orders">
+                    <el-icon><ShoppingCart /></el-icon>
+                  </div>
+                  <span>订单查询</span>
+                </div>
+                <div
+                  class="action-item"
+                  @click="$router.push('/home')"
+                >
+                  <div class="action-icon site">
+                    <el-icon><Monitor /></el-icon>
+                  </div>
+                  <span>访问前台</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="ai-assistant-section animate-fadeInUp"
+            style="animation-delay: 0.3s"
+          >
+            <div class="section-header">
+              <div class="section-title-wrapper">
+                <div class="section-icon ai">
+                  <el-icon><Monitor /></el-icon>
+                </div>
+                <h3>智能助手</h3>
+                <el-tag
+                  size="small"
+                  type="warning"
+                >
+                  Beta
                 </el-tag>
-                <el-button text type="info" size="small" @click="clearCommentSearchHistory" v-if="commentSearchHistory.length > 1">
-                  清除历史
-                </el-button>
-              </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="comments" style="width: 100%" v-loading="commentsLoading" class="modern-table" @selection-change="handleCommentSelectionChange" row-key="id">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="评论ID" width="100" sortable />
-                  <el-table-column prop="novelTitle" label="关联小说" min-width="180" show-overflow-tooltip>
-                    <template #default="{ row }">
-                      <div class="novel-cell">
-                        <span class="novel-title" :title="row.novelTitle">{{ row.novelTitle || '-' }}</span>
-                        <span class="novel-id">(ID: {{ row.novelId }})</span>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="username" label="用户" width="120">
-                    <template #default="{ row }">
-                      <div class="user-cell">
-                        <el-avatar :size="28" class="user-avatar-mini" :src="row.avatar">
-                          {{ row.username?.charAt(0)?.toUpperCase() }}
-                        </el-avatar>
-                        <span class="username-text">{{ row.username || '-' }}</span>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="content" label="评论内容" min-width="250" show-overflow-tooltip>
-                    <template #default="{ row }">
-                      <div class="content-cell">
-                        <span v-if="row.isReply" class="reply-badge">回复</span>
-                        <span class="content-text" :title="row.content">{{ row.content }}</span>
-                        <span v-if="row.parentContent" class="parent-content">// {{ row.parentContent }}</span>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="likeCount" label="点赞数" width="90" sortable>
-                    <template #default="{ row }">
-                      <span class="like-count">
-                        <el-icon><Star /></el-icon>
-                        {{ row.likeCount || 0 }}
-                      </span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="评论时间" width="160" sortable>
-                    <template #default="{ row }">
-                      {{ formatTime(row.createTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="120" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="danger" size="small" @click="handleDeleteComment(row)" :loading="row.deleting">
-                        <el-icon><Delete /></el-icon>
-                        删除
-                      </el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="commentsTotal > 0"
-                    :current-page="commentFilter.page"
-                    :page-size="commentFilter.pageSize"
-                    :page-sizes="[10, 20, 50]"
-                    :total="commentsTotal"
-                    @current-change="handleCommentPageChange"
-                    @size-change="handleCommentSizeChange"
-                    layout="total, sizes, prev, pager, next, jumper"
-                    background
-                  />
-                </div>
-                <div v-if="comments.length === 0 && !commentsLoading" class="empty-state">
-                  <el-empty description="暂无评论数据">
-                    <el-button type="primary" @click="loadComments">刷新</el-button>
-                  </el-empty>
-                </div>
               </div>
             </div>
-          <div v-else-if="activeMenu === 'aiConfig'" class="ai-config-page" key="aiConfig">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>AI服务配置</h2>
-                  <p>配置AI写作服务，支持阿里通义、DeepSeek等多种大模型</p>
-                </div>
-                <el-button type="primary" @click="openAddAiConfig">
-                  <el-icon><Plus /></el-icon>
-                  添加配置
-                </el-button>
-              </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="aiConfigs" style="width: 100%" v-loading="aiConfigsLoading" class="modern-table">
-                  <el-table-column prop="provider" label="服务商" width="150">
-                    <template #default="{ row }">
-                      <el-tag type="info">{{ getProviderName(row.provider) }}</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="model" label="模型" width="180" />
-                  <el-table-column prop="apiUrl" label="API地址" min-width="250" show-overflow-tooltip />
-                  <el-table-column prop="isDefault" label="默认" width="80">
-                    <template #default="{ row }">
-                      <el-tag v-if="row.isDefault === 1" type="success" size="small">默认</el-tag>
-                      <span v-else>-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="status" label="状态" width="80">
-                    <template #default="{ row }">
-                      <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
-                        {{ row.status === 1 ? '启用' : '禁用' }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createTime" label="创建时间" width="160">
-                    <template #default="{ row }">
-                      {{ formatTime(row.createTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="200" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="editAiConfig(row)">编辑</el-button>
-                      <el-button v-if="row.isDefault !== 1" type="warning" size="small" @click="setAiDefault(row)">设为默认</el-button>
-                      <el-button type="danger" size="small" @click="deleteAiConfig(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-
-              <div class="ai-config-tip animate-fadeInUp" style="animation-delay: 0.2s">
-                <el-alert type="info" :closable="false">
-                  <template #title>
-                    <strong>配置说明</strong>
-                  </template>
-                  <ul>
-                    <li>阿里通义千问：需要阿里云百炼API密钥，模型推荐 qwen-turbo（免费额度大）</li>
-                    <li>DeepSeek：需要 DeepSeek API密钥，模型推荐 deepseek-chat</li>
-                    <li>硅基流动：提供多种免费模型，注册送额度</li>
-                    <li>配置完成后，作者在创作小说时即可使用AI扩写功能</li>
-                  </ul>
-                </el-alert>
-              </div>
-            </div>
-          <div v-else-if="activeMenu === 'newsManage'" class="news-page" key="newsManage">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>📢 新闻发布</h2>
-                  <p>管理平台新闻公告，支持新闻发布、编辑、删除和预览</p>
-                </div>
-                <el-button type="primary" @click="openAddNews">
-                  <el-icon><Plus /></el-icon>
-                  发布新闻
-                </el-button>
-              </div>
-
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedNews.length > 0" type="danger" @click="handleBatchDeleteNews">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedNews.length }})
-                  </el-button>
-                  <el-button v-if="selectedNews.length > 0" type="warning" @click="handleBatchUpdateStatus(1)">
-                    <el-icon><VideoPlay /></el-icon>
-                    批量上架
-                  </el-button>
-                  <el-button v-if="selectedNews.length > 0" type="info" @click="handleBatchUpdateStatus(0)">
-                    <el-icon><VideoPause /></el-icon>
-                    批量下架
-                  </el-button>
-                  <el-button v-if="selectedNews.length > 0" type="success" @click="handleBatchUpdateCarousel(1)">
-                    <el-icon><Picture /></el-icon>
-                    批量设轮播
-                  </el-button>
-                  <el-button v-if="selectedNews.length > 0" type="info" @click="handleBatchUpdateCarousel(0)">
-                    <el-icon><Close /></el-icon>
-                    批量取消轮播
-                  </el-button>
-                  <el-select v-model="newsFilter.category" placeholder="新闻分类" clearable @change="loadNews(true)" style="width: 140px; margin-right: 10px;">
-                    <el-option label="平台公告" value="平台公告" />
-                    <el-option label="活动公告" value="活动公告" />
-                    <el-option label="作者福利" value="作者福利" />
-                    <el-option label="其他" value="其他" />
-                  </el-select>
-                  <el-select v-model="newsFilter.status" placeholder="发布状态" clearable @change="loadNews(true)" style="width: 120px; margin-right: 10px;">
-                    <el-option label="已发布" :value="1" />
-                    <el-option label="草稿" :value="2" />
-                    <el-option label="已下架" :value="0" />
-                  </el-select>
-                  <el-select v-model="newsFilter.isCarousel" placeholder="轮播状态" clearable @change="loadNews(true)" style="width: 120px; margin-right: 10px;">
-                    <el-option label="轮播" :value="1" />
-                    <el-option label="非轮播" :value="0" />
-                  </el-select>
-                  <el-input v-model="newsFilter.keyword" placeholder="搜索新闻标题" clearable @keyup.enter="loadNews(true)" @clear="loadNews(true)" style="width: 200px;">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                </div>
-                <el-button type="primary" @click="loadNews(true)">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
-              </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="newsList" style="width: 100%" v-loading="newsLoading" class="modern-table" @selection-change="handleNewsSelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="ID" width="80" />
-                  <el-table-column label="轮播封面" width="120">
-                    <template #default="{ row }">
-                      <el-image v-if="row.coverImage" :src="getFileUrl(row.coverImage)" class="news-cover" fit="cover" style="width: 80px; height: 45px;" />
-                      <div v-else class="news-cover-placeholder" style="width: 80px; height: 45px;">
-                        <el-icon><Picture /></el-icon>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="新闻标题" min-width="200">
-                    <template #default="{ row }">
-                      <div class="news-info">
-                        <span class="news-title">{{ row.title }}</span>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="isCarousel" label="轮播" width="80">
-                    <template #default="{ row }">
-                      <el-tag :type="row.isCarousel === 1 ? 'success' : 'info'" size="small">
-                        {{ row.isCarousel === 1 ? '是' : '否' }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="carouselOrder" label="排序" width="80">
-                    <template #default="{ row }">
-                      <span>{{ row.carouselOrder || 99 }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="status" label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="row.status === 1 ? 'success' : row.status === 2 ? 'warning' : 'danger'" size="small">
-                        {{ row.status === 1 ? '已发布' : row.status === 2 ? '草稿' : '已下架' }}
-                      </el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="publishTime" label="发布时间" width="160">
-                    <template #default="{ row }">
-                      {{ formatTime(row.publishTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="280" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="previewNews(row)">查看</el-button>
-                      <el-button type="warning" size="small" @click="editNews(row)">编辑</el-button>
-                      <el-button type="success" size="small" @click="toggleStatus(row)" v-if="row.status !== 1">上架</el-button>
-                      <el-button type="danger" size="small" @click="toggleStatus(row)" v-else>下架</el-button>
-                      <el-button type="info" size="small" @click="deleteNews(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-if="newsTotal > 0"
-                    :current-page="newsFilter.page"
-                    :page-size="10"
-                    :total="newsTotal"
-                    @current-change="handleNewsPageChange"
-                    layout="total, prev, pager, next"
-                    background
-                  />
-                </div>
-              </div>
-            </div>
-          <div v-else-if="activeMenu === 'feedbacks'" class="feedbacks-page" key="feedbacks">
-              <div class="page-header animate-fadeIn">
-                <div class="page-title-section">
-                  <h2>反馈管理</h2>
-                  <p>处理用户提交的反馈信息</p>
-                </div>
-              </div>
-
-              <div class="filter-bar animate-fadeInUp">
-                <div class="filter-left">
-                  <el-button v-if="selectedFeedbacks.length > 0" type="danger" @click="handleBatchDeleteFeedbacks">
-                    <el-icon><Delete /></el-icon>
-                    批量删除 ({{ selectedFeedbacks.length }})
-                  </el-button>
-                  <el-select v-model="feedbackFilter.type" placeholder="反馈类型" clearable @change="loadFeedbacks(true)" class="filter-select">
-                    <el-option label="小说反馈" value="NOVEL" />
-                    <el-option label="章节反馈" value="CHAPTER" />
-                    <el-option label="评论反馈" value="COMMENT" />
-                    <el-option label="订单反馈" value="ORDER" />
-                  </el-select>
-                  <el-select v-model="feedbackFilter.status" placeholder="处理状态" clearable @change="loadFeedbacks(true)" class="filter-select">
-                    <el-option label="待处理" :value="0" />
-                    <el-option label="处理中" :value="1" />
-                    <el-option label="已处理" :value="2" />
-                    <el-option label="已驳回" :value="3" />
-                  </el-select>
-                  <el-select v-model="feedbackFilter.priority" placeholder="优先级" clearable @change="loadFeedbacks(true)" class="filter-select">
-                    <el-option label="紧急" :value="1" />
-                    <el-option label="普通" :value="2" />
-                    <el-option label="低" :value="3" />
-                  </el-select>
-                  <el-input v-model="feedbackFilter.keyword" placeholder="搜索反馈内容" clearable @keyup.enter="loadFeedbacks(true)" @clear="loadFeedbacks(true)" class="filter-input">
-                    <template #prefix>
-                      <el-icon><Search /></el-icon>
-                    </template>
-                  </el-input>
-                </div>
-                <el-button type="primary" @click="loadFeedbacks(true)">
-                  <el-icon><Search /></el-icon>
-                  搜索
-                </el-button>
-              </div>
-
-              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-                <el-table :data="feedbacks" style="width: 100%" v-loading="feedbacksLoading" class="modern-table" @selection-change="handleFeedbackSelectionChange">
-                  <el-table-column type="selection" width="55" />
-                  <el-table-column prop="id" label="ID" width="80" />
-                  <el-table-column label="反馈类型" width="120">
-                    <template #default="{ row }">
-                      <el-tag :type="getFeedbackTypeTagType(row.type)" size="small">{{ row.typeDescription }}</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="反馈对象" min-width="180">
-                    <template #default="{ row }">
-                      <div class="feedback-target-cell">
-                        <span class="target-title" @click="jumpToTarget(row)">{{ row.targetTitle }}</span>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="userNickname" label="提交用户" width="120" />
-                  <el-table-column prop="priority" label="优先级" width="80">
-                    <template #default="{ row }">
-                      <el-tag v-if="row.priority === 1" type="danger" size="small" effect="dark">紧急</el-tag>
-                      <el-tag v-else type="info" size="small">{{ row.priorityDescription }}</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="status" label="状态" width="100">
-                    <template #default="{ row }">
-                      <el-tag :type="getFeedbackStatusTagType(row.status)" size="small">{{ row.statusDescription }}</el-tag>
-                    </template>
-                  </el-table-column>
-                  <el-table-column prop="createdTime" label="提交时间" width="160">
-                    <template #default="{ row }">
-                      {{ formatTime(row.createdTime) }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="200" fixed="right">
-                    <template #default="{ row }">
-                      <el-button type="primary" size="small" @click="viewFeedbackDetail(row)">查看</el-button>
-                      <el-button type="success" size="small" @click="openHandleDialog(row)" v-if="row.status !== 2 && row.status !== 3">处理</el-button>
-                      <el-button type="danger" size="small" @click="handleDeleteFeedback(row)">删除</el-button>
-                    </template>
-                  </el-table-column>
-                </el-table>
-                <div class="pagination-wrapper">
-                  <el-pagination
-                    v-model:current-page="feedbackFilter.page"
-                    :page-size="20"
-                    :total="feedbacksTotal"
-                    layout="total, prev, pager, next"
-                    @current-change="loadFeedbacks"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <el-dialog v-model="showFeedbackDetail" title="反馈详情" width="650px">
-              <div v-if="currentFeedback" class="feedback-detail-content">
-                <div class="detail-section">
-                  <h4>基本信息</h4>
-                  <div class="detail-grid">
-                    <div class="detail-item">
-                      <span class="label">反馈ID：</span>
-                      <span class="value">{{ currentFeedback.id }}</span>
-                    </div>
-                    <div class="detail-item">
-                      <span class="label">反馈类型：</span>
-                      <el-tag :type="getFeedbackTypeTagType(currentFeedback.type)" size="small">{{ currentFeedback.typeDescription }}</el-tag>
-                    </div>
-                    <div class="detail-item">
-                      <span class="label">优先级：</span>
-                      <el-tag v-if="currentFeedback.priority === 1" type="danger" size="small" effect="dark">紧急</el-tag>
-                      <el-tag v-else type="info" size="small">{{ currentFeedback.priorityDescription }}</el-tag>
-                    </div>
-                    <div class="detail-item">
-                      <span class="label">状态：</span>
-                      <el-tag :type="getFeedbackStatusTagType(currentFeedback.status)" size="small">{{ currentFeedback.statusDescription }}</el-tag>
-                    </div>
-                    <div class="detail-item">
-                      <span class="label">提交用户：</span>
-                      <span class="value">{{ currentFeedback.userNickname }}</span>
-                    </div>
-                    <div class="detail-item">
-                      <span class="label">提交时间：</span>
-                      <span class="value">{{ formatTime(currentFeedback.createdTime) }}</span>
-                    </div>
+            <div class="ai-assistant-container">
+              <div
+                ref="aiMessagesRef"
+                class="ai-messages"
+              >
+                <div class="ai-message ai-message-assistant">
+                  <div class="ai-avatar">
+                    <el-icon><Monitor /></el-icon>
+                  </div>
+                  <div class="ai-content">
+                    <p>你好！我是墨韵智能助手。我可以帮你：</p>
+                    <ul>
+                      <li>分析平台数据趋势</li>
+                      <li>生成运营报告</li>
+                      <li>回答管理相关问题</li>
+                    </ul>
+                    <p>试试问我："今天平台表现怎么样？"</p>
                   </div>
                 </div>
-                <div class="detail-section">
-                  <h4>反馈对象</h4>
-                  <div class="target-info">
-                    <span class="target-title-link" @click="jumpToTarget(currentFeedback)">
-                      <el-icon><Link /></el-icon>
-                      {{ currentFeedback.targetTitle }}（点击跳转管理页面）
-                    </span>
+                <div
+                  v-for="(msg, index) in aiMessages"
+                  :key="index"
+                  :class="['ai-message', msg.role === 'user' ? 'ai-message-user' : 'ai-message-assistant']"
+                >
+                  <div class="ai-avatar">
+                    <el-icon v-if="msg.role === 'assistant'">
+                      <Monitor />
+                    </el-icon>
+                    <el-avatar
+                      v-else
+                      :size="32"
+                      :src="userStore.user?.avatar"
+                    >
+                      {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+                    </el-avatar>
+                  </div>
+                  <div class="ai-content">
+                    <p
+                      v-if="msg.loading"
+                      class="ai-typing"
+                    >
+                      <span /><span /><span />
+                    </p>
+                    <p v-else>
+                      {{ msg.content }}
+                    </p>
                   </div>
                 </div>
-                <div class="detail-section">
-                  <h4>问题描述</h4>
-                  <div class="content-box">{{ currentFeedback.content }}</div>
-                </div>
-                <div v-if="currentFeedback.images" class="detail-section">
-                  <h4>截图凭证</h4>
-                  <div class="image-list">
-                    <el-image
-                      v-for="(img, idx) in currentFeedback.images.split(',')"
-                      :key="idx"
-                      :src="getFileUrl(img)"
-                      :preview-src-list="currentFeedback.images.split(',').map(i => getFileUrl(i))"
-                      fit="cover"
-                      class="detail-image"
+              </div>
+              <div class="ai-input-wrapper">
+                <el-input
+                  v-model="aiInput"
+                  type="textarea"
+                  :rows="2"
+                  placeholder="输入你的问题... (Ctrl+Enter 发送)"
+                  class="ai-input"
+                  @keydown.ctrl.enter="sendAiMessage"
+                />
+                <el-button
+                  type="primary"
+                  class="ai-send-btn"
+                  :loading="aiLoading"
+                  @click="sendAiMessage"
+                >
+                  <el-icon><Top /></el-icon>
+                </el-button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'novelReview'"
+          key="novelReview"
+          class="novels-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>小说管理</h2>
+              <p>管理平台所有小说，审核新上传作品</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedNovels.length > 0"
+                type="danger"
+                class="batch-delete-btn"
+                @click="handleBatchDeleteNovels"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedNovels.length }})
+              </el-button>
+              <el-select
+                v-model="novelFilter.status"
+                placeholder="审核状态"
+                clearable
+                class="filter-select"
+                @change="loadNovels(true)"
+              >
+                <el-option
+                  label="待审核"
+                  :value="0"
+                />
+                <el-option
+                  label="已通过"
+                  :value="1"
+                />
+                <el-option
+                  label="已拒绝"
+                  :value="2"
+                />
+                <el-option
+                  label="已下架"
+                  :value="3"
+                />
+              </el-select>
+              <el-select
+                v-model="novelFilter.category"
+                placeholder="分类"
+                clearable
+                class="filter-select"
+                @change="loadNovels(true)"
+              >
+                <el-option
+                  label="玄幻"
+                  value="玄幻"
+                />
+                <el-option
+                  label="都市"
+                  value="都市"
+                />
+                <el-option
+                  label="穿越"
+                  value="穿越"
+                />
+                <el-option
+                  label="科幻"
+                  value="科幻"
+                />
+                <el-option
+                  label="仙侠"
+                  value="仙侠"
+                />
+              </el-select>
+              <el-input
+                v-model="novelFilter.keyword"
+                placeholder="搜索小说标题或作者"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadNovels(true)"
+                @clear="loadNovels(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <el-button
+              type="primary"
+              class="search-btn"
+              @click="loadNovels(true)"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="novelsLoading"
+              :data="novels"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleNovelSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                label="小说信息"
+                min-width="220"
+              >
+                <template #default="{ row }">
+                  <div class="novel-cell">
+                    <img
+                      :src="getCoverUrl(row.cover)"
+                      class="novel-cover"
+                      @error="handleImageError"
+                    >
+                    <div class="novel-info">
+                      <span class="novel-title">{{ row.title }}</span>
+                      <span class="novel-author">{{ row.authorName }}</span>
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="category"
+                label="分类"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    size="small"
+                    class="category-tag"
+                  >
+                    {{ row.category }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="price"
+                label="价格"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <span :class="['price', { free: row.price === 0 }]">
+                    {{ row.price > 0 ? row.price + '书币' : '免费' }}
+                  </span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="readCount"
+                label="阅读量"
+                width="100"
+              />
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getStatusType(row.status)"
+                    size="small"
+                    effect="dark"
+                    class="status-tag"
+                  >
+                    {{ getStatusText(row.status) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="280"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="viewNovel(row)"
+                  >
+                    查看详情
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 1"
+                    type="warning"
+                    size="small"
+                    @click="handleOfflineNovel(row)"
+                  >
+                    下架
+                  </el-button>
+                  <el-button
+                    v-else-if="row.status === 3"
+                    type="success"
+                    size="small"
+                    @click="handleOnlineNovel(row)"
+                  >
+                    上架
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    size="small"
+                    @click="handleDeleteNovel(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="novelsTotal > 0"
+                :current-page="novelFilter.page"
+                :page-size="10"
+                :total="novelsTotal"
+                layout="total, prev, pager, next"
+                background
+                @current-change="handleNovelPageChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'userInfo'"
+          key="userInfo"
+          class="users-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>用户管理</h2>
+              <p>管理平台用户，分配用户角色权限</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedUsers.length > 0"
+                type="danger"
+                class="batch-delete-btn"
+                @click="handleBatchDeleteUsers"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedUsers.length }})
+              </el-button>
+              <el-select
+                v-model="userFilter.role"
+                placeholder="用户角色"
+                clearable
+                class="filter-select"
+                @change="loadUsers(true)"
+              >
+                <el-option
+                  label="普通用户"
+                  value="USER"
+                />
+                <el-option
+                  label="作者"
+                  value="AUTHOR"
+                />
+                <el-option
+                  label="管理员"
+                  value="ADMIN"
+                />
+              </el-select>
+              <el-input
+                v-model="userFilter.keyword"
+                placeholder="搜索用户名或邮箱"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadUsers(true)"
+                @clear="loadUsers(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <el-button
+              type="primary"
+              class="search-btn"
+              @click="loadUsers(true)"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="usersLoading"
+              :data="users"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleUserSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                label="用户信息"
+                min-width="220"
+              >
+                <template #default="{ row }">
+                  <div class="user-cell">
+                    <div
+                      class="user-avatar-wrapper"
+                      :class="{ loading: userAvatarLoading[row.id] }"
+                    >
+                      <el-avatar
+                        :key="row.avatar || `default-${row.id}`"
+                        :size="42"
+                        class="user-avatar"
+                      >
+                        <img 
+                          v-if="row.avatar && !userAvatarError[row.id]" 
+                          :src="row.avatar" 
+                          alt="avatar" 
+                          @load="userAvatarLoading[row.id] = false"
+                          @error="handleUserAvatarError(row.id)"
+                        >
+                        <span v-else>{{ row.username?.charAt(0)?.toUpperCase() }}</span>
+                      </el-avatar>
+                      <div
+                        v-if="userAvatarLoading[row.id]"
+                        class="avatar-loading-overlay"
+                      >
+                        <el-icon class="loading-spinner">
+                          <Loading />
+                        </el-icon>
+                      </div>
+                    </div>
+                    <div class="user-info">
+                      <span class="username">{{ row.username }}</span>
+                      <span class="email">{{ row.email || '未设置邮箱' }}</span>
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="balance"
+                label="余额"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <span class="balance">{{ row.balance }} 书币</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="role"
+                label="角色"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getRoleType(row.role)"
+                    size="small"
+                    effect="dark"
+                    class="role-tag"
+                  >
+                    {{ getRoleText(row.role) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="penName"
+                label="笔名"
+                width="150"
+              >
+                <template #default="{ row }">
+                  <span
+                    v-if="row.role === 'AUTHOR'"
+                    class="pen-name"
+                  >{{ row.penName || '未设置' }}</span>
+                  <span
+                    v-else
+                    class="text-muted"
+                  >-</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <div class="status-cell">
+                    <el-tag
+                      :type="row.status === 1 ? 'success' : 'danger'"
+                      size="small"
+                      effect="dark"
+                      class="status-indicator"
+                    >
+                      {{ row.status === 1 ? '正常' : '禁用' }}
+                    </el-tag>
+                    <el-switch
+                      v-model="row.status"
+                      :active-value="1"
+                      :inactive-value="0"
+                      :loading="row.statusLoading"
+                      :disabled="row.isCurrentUser"
+                      class="status-switch"
+                      @change="handleUserStatusChange(row, $event)"
                     />
                   </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="注册时间"
+                width="180"
+              />
+              <el-table-column
+                label="操作"
+                width="180"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    class="action-btn"
+                    @click="editUserRole(row)"
+                  >
+                    修改角色
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 0"
+                    type="danger"
+                    size="small"
+                    class="action-btn"
+                    @click="handleDeleteUser(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="usersTotal > 0"
+                :current-page="userFilter.page"
+                :page-size="10"
+                :total="usersTotal"
+                layout="total, prev, pager, next"
+                background
+                @current-change="handleUserPageChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'authorApplies'"
+          key="authorApplies"
+          class="author-applies-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>作者申请管理</h2>
+              <p>审核用户提交的作者申请</p>
+            </div>
+            <div class="filter-section">
+              <el-button
+                v-if="selectedAuthorApplies.length > 0"
+                type="danger"
+                style="margin-right: 10px;"
+                @click="handleBatchDeleteAuthorApplies"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedAuthorApplies.length }})
+              </el-button>
+              <el-input
+                v-model="applyFilter.keyword"
+                placeholder="搜索申请人"
+                clearable
+                style="width: 160px; margin-right: 10px;"
+                @keyup.enter="loadAuthorApplies(true)"
+                @clear="loadAuthorApplies(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-select
+                v-model="applyFilter.status"
+                placeholder="申请状态"
+                clearable
+                style="width: 140px"
+                @change="loadAuthorApplies"
+              >
+                <el-option
+                  label="全部"
+                  value=""
+                />
+                <el-option
+                  label="待审核"
+                  :value="0"
+                />
+                <el-option
+                  label="已通过"
+                  :value="1"
+                />
+                <el-option
+                  label="已拒绝"
+                  :value="2"
+                />
+              </el-select>
+            </div>
+          </div>
+
+          <div class="table-container animate-fadeInUp">
+            <el-table
+              v-loading="appliesLoading"
+              :data="authorApplies"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleAuthorApplySelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="申请ID"
+                width="100"
+              />
+              <el-table-column
+                prop="username"
+                label="申请人"
+                width="150"
+              />
+              <el-table-column
+                prop="reason"
+                label="申请理由"
+                min-width="250"
+              >
+                <template #default="{ row }">
+                  <el-tooltip
+                    :content="row.reason"
+                    placement="top"
+                    :disabled="!row.reason || row.reason.length < 30"
+                  >
+                    <span class="reason-text">{{ row.reason || '无' }}</span>
+                  </el-tooltip>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="statusText"
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getApplyStatusType(row.status)"
+                    size="small"
+                  >
+                    {{ row.statusText }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="申请时间"
+                width="180"
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="adminName"
+                label="处理人"
+                width="120"
+              >
+                <template #default="{ row }">
+                  {{ row.adminName || '-' }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="180"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="showApplyDetail(row)"
+                  >
+                    查看详情
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    size="small"
+                    @click="handleDeleteAuthorApply(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="appliesTotal > 0"
+                :current-page="applyFilter.page"
+                :page-size="10"
+                :total="appliesTotal"
+                layout="total, prev, pager, next"
+                background
+                @current-change="handleApplyPageChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'chapterReview'"
+          key="chapterReview"
+          class="chapters-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>章节审核</h2>
+              <p>审核作者提交的章节内容</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedChapters.length > 0"
+                type="danger"
+                class="batch-delete-btn"
+                @click="handleBatchDeleteChapters"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedChapters.length }})
+              </el-button>
+              <el-select
+                v-model="chapterFilter.status"
+                placeholder="审核状态"
+                clearable
+                class="filter-select"
+                @change="loadPendingChapters(true)"
+              >
+                <el-option
+                  label="待审核"
+                  :value="0"
+                />
+                <el-option
+                  label="已通过"
+                  :value="1"
+                />
+                <el-option
+                  label="已拒绝"
+                  :value="2"
+                />
+              </el-select>
+              <el-input
+                v-model="chapterFilter.keyword"
+                placeholder="搜索小说/章节/章节ID"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadPendingChapters(true)"
+                @clear="loadPendingChapters(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <el-button
+              type="primary"
+              class="search-btn"
+              @click="loadPendingChapters(true)"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <div class="table-container animate-fadeInUp">
+            <el-alert
+              v-if="chaptersTotal > 0"
+              :title="getChapterAlertTitle()"
+              type="info"
+              :closable="false"
+              show-icon
+              class="audit-tip"
+            >
+              <template #default>
+                <span v-if="chapterFilter.status === null">请仔细审核章节内容，点击「查看详情」进行审核操作。审核通过后，用户即可阅读该章节。</span>
+                <span v-else-if="chapterFilter.status === 0">请仔细审核待审核的章节内容，点击「查看详情」进行审核操作。</span>
+                <span v-else-if="chapterFilter.status === 1">以下是已通过的章节列表，管理员可以查看审核历史记录。</span>
+                <span v-else-if="chapterFilter.status === 2">以下是已拒绝的章节列表，可根据需要执行删除操作。</span>
+              </template>
+            </el-alert>
+            <el-table
+              v-loading="chaptersLoading"
+              :data="pendingChapters"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleChapterSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                prop="novelTitle"
+                label="所属小说"
+                min-width="150"
+              />
+              <el-table-column
+                prop="title"
+                label="章节标题"
+                min-width="200"
+              />
+              <el-table-column
+                prop="chapterOrder"
+                label="章节序号"
+                width="100"
+              />
+              <el-table-column
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    v-if="row.status === 0"
+                    type="warning"
+                    size="small"
+                  >
+                    待审核
+                  </el-tag>
+                  <el-tag
+                    v-else-if="row.status === 1"
+                    type="success"
+                    size="small"
+                  >
+                    已通过
+                  </el-tag>
+                  <el-tag
+                    v-else-if="row.status === 2"
+                    type="danger"
+                    size="small"
+                  >
+                    已拒绝
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="提交时间"
+                width="180"
+              />
+              <el-table-column
+                label="操作"
+                width="180"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="viewChapterDetail(row)"
+                  >
+                    查看详情
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 2"
+                    type="danger"
+                    size="small"
+                    @click="handleDeleteChapter(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="chaptersTotal > 0"
+                :current-page="chapterFilter.page"
+                :page-size="10"
+                :total="chaptersTotal"
+                layout="total, prev, pager, next"
+                background
+                @current-change="handleChapterPageChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'orders'"
+          key="orders"
+          class="orders-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>订单管理</h2>
+              <p>查看平台所有交易订单记录</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedOrders.length > 0"
+                type="danger"
+                class="batch-delete-btn"
+                @click="handleBatchDeleteOrders"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedOrders.length }})
+              </el-button>
+              <el-input
+                v-model="orderFilter.keyword"
+                placeholder="搜索订单号/用户名/小说名"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadOrders(true)"
+                @clear="loadOrders(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-select
+                v-model="orderFilter.status"
+                placeholder="订单状态"
+                clearable
+                class="filter-select"
+                @change="loadOrders(true)"
+              >
+                <el-option
+                  label="待支付"
+                  :value="0"
+                />
+                <el-option
+                  label="已支付"
+                  :value="1"
+                />
+                <el-option
+                  label="已取消"
+                  :value="2"
+                />
+                <el-option
+                  label="已退款"
+                  :value="3"
+                />
+              </el-select>
+            </div>
+            <el-button
+              type="primary"
+              class="search-btn"
+              @click="loadOrders(true)"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="ordersLoading"
+              :data="orders"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleOrderSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="订单ID"
+                width="100"
+              />
+              <el-table-column
+                prop="username"
+                label="用户"
+                width="120"
+              />
+              <el-table-column
+                prop="novelTitle"
+                label="小说"
+                min-width="180"
+              />
+              <el-table-column
+                prop="amount"
+                label="金额"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <span class="amount">¥{{ row.amount }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="statusText"
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getOrderStatusType(row.status)"
+                    size="small"
+                  >
+                    {{ row.statusText || '已支付' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="cancelReason"
+                label="退款原因"
+                width="150"
+              >
+                <template #default="{ row }">
+                  <span
+                    v-if="row.status === 3 && row.cancelReason"
+                    class="refund-reason"
+                  >{{ row.cancelReason }}</span>
+                  <span
+                    v-else-if="row.status === 3 && !row.cancelReason"
+                    class="text-muted"
+                  >-</span>
+                  <span
+                    v-else
+                    class="text-muted"
+                  >-</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="下单时间"
+                width="160"
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="180"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    v-if="row.status !== 3 && row.status !== 2"
+                    type="danger"
+                    size="small"
+                    @click="showRefundDialog(row)"
+                  >
+                    退款
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 3"
+                    type="danger"
+                    size="small"
+                    @click="handleDeleteOrder(row)"
+                  >
+                    删除
+                  </el-button>
+                  <span
+                    v-if="row.status === 2"
+                    class="text-muted"
+                  >已取消</span>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="ordersTotal > 0"
+                :current-page="orderFilter.page"
+                :page-size="10"
+                :total="ordersTotal"
+                layout="total, prev, pager, next"
+                background
+                @current-change="handleOrderPageChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'recharges'"
+          key="recharges"
+          class="recharges-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>充值订单</h2>
+              <p>查看平台所有充值订单记录，支持搜索、筛选和导出</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-input
+                v-model="rechargeFilter.keyword"
+                placeholder="搜索用户ID/用户名/订单号"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadRecharges(true)"
+                @clear="loadRecharges(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-select
+                v-model="rechargeFilter.status"
+                placeholder="订单状态"
+                clearable
+                class="filter-select"
+                @change="loadRecharges(true)"
+              >
+                <el-option
+                  label="待处理"
+                  :value="0"
+                />
+                <el-option
+                  label="已完成"
+                  :value="1"
+                />
+                <el-option
+                  label="已取消"
+                  :value="2"
+                />
+              </el-select>
+              <el-select
+                v-model="rechargeFilter.sortBy"
+                placeholder="排序字段"
+                class="filter-select"
+                @change="loadRecharges(true)"
+              >
+                <el-option
+                  label="按时间排序"
+                  value="createTime"
+                />
+                <el-option
+                  label="按金额排序"
+                  value="amount"
+                />
+              </el-select>
+              <el-select
+                v-model="rechargeFilter.sortOrder"
+                placeholder="排序方向"
+                class="filter-select"
+                @change="loadRecharges(true)"
+              >
+                <el-option
+                  label="升序"
+                  value="asc"
+                />
+                <el-option
+                  label="降序"
+                  value="desc"
+                />
+              </el-select>
+            </div>
+            <div class="filter-right">
+              <el-button
+                type="success"
+                :loading="exportLoading"
+                @click="exportRecharges"
+              >
+                <el-icon><Download /></el-icon>
+                导出Excel
+              </el-button>
+              <el-button
+                type="primary"
+                class="search-btn"
+                :loading="rechargesLoading"
+                @click="loadRecharges(true)"
+              >
+                <el-icon><Search /></el-icon>
+                搜索
+              </el-button>
+            </div>
+          </div>
+
+          <div class="stats-cards animate-fadeInUp">
+            <div class="stat-card">
+              <div class="stat-icon-wrapper recharge-icon">
+                <el-icon><Coin /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-label">
+                  总充值金额
                 </div>
-                <div v-if="currentFeedback.handleResult" class="detail-section">
-                  <h4>处理结果</h4>
-                  <div class="handle-result-box">
-                    <div class="result-header">
-                      <span>处理人：{{ currentFeedback.handlerName }}</span>
-                      <span>处理时间：{{ formatTime(currentFeedback.handleTime) }}</span>
-                    </div>
-                    <div class="result-content">{{ currentFeedback.handleResult }}</div>
-                  </div>
+                <div class="stat-value">
+                  ¥{{ rechargeStats.totalAmount }}
                 </div>
               </div>
-            </el-dialog>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrapper completed-icon">
+                <el-icon><SuccessFilled /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-label">
+                  已完成订单
+                </div>
+                <div class="stat-value">
+                  {{ rechargeStats.completedCount }} 笔
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrapper pending-icon">
+                <el-icon><Clock /></el-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-label">
+                  待处理订单
+                </div>
+                <div class="stat-value">
+                  {{ rechargeStats.pendingCount }} 笔
+                </div>
+              </div>
+            </div>
+          </div>
 
-            <el-dialog v-model="showHandleFeedbackDialog" title="处理反馈" width="500px">
-              <el-form ref="handleFeedbackFormRef" :model="handleFeedbackForm" label-width="80px">
-                <el-form-item label="处理状态">
-                  <el-select v-model="handleFeedbackForm.status" placeholder="请选择处理状态">
-                    <el-option label="处理中" :value="1" />
-                    <el-option label="已处理" :value="2" />
-                    <el-option label="已驳回" :value="3" />
-                  </el-select>
-                </el-form-item>
-                <el-form-item label="处理结果" prop="handleResult">
-                  <el-input v-model="handleFeedbackForm.handleResult" type="textarea" :rows="4" placeholder="请输入处理结果说明..." />
-                </el-form-item>
-              </el-form>
-              <template #footer>
-                <el-button @click="showHandleFeedbackDialog = false">取消</el-button>
-                <el-button type="primary" :loading="handleFeedbackLoading" @click="submitHandleFeedback">确认处理</el-button>
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="rechargesLoading"
+              :data="recharges"
+              style="width: 100%"
+              class="modern-table"
+            >
+              <el-table-column
+                prop="id"
+                label="订单ID"
+                width="100"
+              />
+              <el-table-column
+                prop="userId"
+                label="用户ID"
+                width="100"
+              />
+              <el-table-column
+                prop="username"
+                label="用户名"
+                width="120"
+              />
+              <el-table-column
+                prop="orderNo"
+                label="订单号"
+                min-width="200"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                prop="amount"
+                label="充值金额"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <span class="amount">¥{{ row.amount }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="bonus"
+                label="赠送金额"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <span
+                    v-if="row.bonus"
+                    class="bonus-amount"
+                  >+{{ row.bonus }}</span>
+                  <span
+                    v-else
+                    class="text-muted"
+                  >-</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="statusText"
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getRechargeStatusType(row.status)"
+                    size="small"
+                  >
+                    {{ row.statusText || (row.status === 1 ? '已完成' : row.status === 0 ? '待处理' : '已取消') }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="充值时间"
+                width="160"
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="120"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="viewRechargeDetail(row)"
+                  >
+                    详情
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="rechargesTotal > 0"
+                :current-page="rechargeFilter.page"
+                :page-size="rechargeFilter.pageSize"
+                :total="rechargesTotal"
+                :page-sizes="[10, 20, 50, 100]"
+                layout="total, sizes, prev, pager, next, jumper"
+                background
+                @current-change="handleRechargePageChange"
+                @size-change="handleRechargeSizeChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'commentManage'"
+          key="commentManage"
+          class="comments-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>评论管理</h2>
+              <p>管理平台所有小说评论，支持搜索、删除等操作</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedComments.length > 0"
+                type="danger"
+                class="batch-delete-btn"
+                :loading="batchDeleteLoading"
+                @click="handleBatchDeleteComments"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedComments.length }})
+              </el-button>
+              <el-input
+                v-model="commentFilter.keyword"
+                placeholder="搜索评论ID/小说名/用户名/内容"
+                clearable
+                class="filter-input"
+                :prefix-icon="Search"
+                @keyup.enter="loadComments(true)"
+                @clear="loadComments(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <div class="filter-right">
+              <el-select
+                v-model="commentFilter.sortOrder"
+                placeholder="排序"
+                clearable
+                class="filter-select"
+                @change="loadComments(true)"
+              >
+                <el-option
+                  label="按时间升序"
+                  value="asc"
+                />
+                <el-option
+                  label="按时间降序"
+                  value="desc"
+                />
+              </el-select>
+              <el-select
+                v-model="commentFilter.pageSize"
+                placeholder="每页条数"
+                class="filter-select"
+                @change="loadComments(true)"
+              >
+                <el-option
+                  label="10条/页"
+                  :value="10"
+                />
+                <el-option
+                  label="20条/页"
+                  :value="20"
+                />
+                <el-option
+                  label="50条/页"
+                  :value="50"
+                />
+              </el-select>
+              <el-button
+                type="primary"
+                class="search-btn"
+                :loading="commentsLoading"
+                @click="loadComments(true)"
+              >
+                <el-icon><Search /></el-icon>
+                搜索
+              </el-button>
+            </div>
+          </div>
+
+          <div
+            v-if="commentSearchHistory.length > 0"
+            class="search-history-section"
+          >
+            <div class="search-history-label">
+              <el-icon><Clock /></el-icon>
+              搜索历史
+            </div>
+            <el-tag
+              v-for="(item, index) in commentSearchHistory"
+              :key="index"
+              closable
+              size="small"
+              class="search-history-tag"
+              @click="applyCommentSearchHistory(item)"
+              @close="removeCommentSearchHistory(index)"
+            >
+              {{ item }}
+            </el-tag>
+            <el-button
+              v-if="commentSearchHistory.length > 1"
+              text
+              type="info"
+              size="small"
+              @click="clearCommentSearchHistory"
+            >
+              清除历史
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="commentsLoading"
+              :data="comments"
+              style="width: 100%"
+              class="modern-table"
+              row-key="id"
+              @selection-change="handleCommentSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="评论ID"
+                width="100"
+                sortable
+              />
+              <el-table-column
+                prop="novelTitle"
+                label="关联小说"
+                min-width="180"
+                show-overflow-tooltip
+              >
+                <template #default="{ row }">
+                  <div class="novel-cell">
+                    <span
+                      class="novel-title"
+                      :title="row.novelTitle"
+                    >{{ row.novelTitle || '-' }}</span>
+                    <span class="novel-id">(ID: {{ row.novelId }})</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="username"
+                label="用户"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <div class="user-cell">
+                    <el-avatar
+                      :size="28"
+                      class="user-avatar-mini"
+                      :src="row.avatar"
+                    >
+                      {{ row.username?.charAt(0)?.toUpperCase() }}
+                    </el-avatar>
+                    <span class="username-text">{{ row.username || '-' }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="content"
+                label="评论内容"
+                min-width="250"
+                show-overflow-tooltip
+              >
+                <template #default="{ row }">
+                  <div class="content-cell">
+                    <span
+                      v-if="row.isReply"
+                      class="reply-badge"
+                    >回复</span>
+                    <span
+                      class="content-text"
+                      :title="row.content"
+                    >{{ row.content }}</span>
+                    <span
+                      v-if="row.parentContent"
+                      class="parent-content"
+                    >// {{ row.parentContent }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="likeCount"
+                label="点赞数"
+                width="90"
+                sortable
+              >
+                <template #default="{ row }">
+                  <span class="like-count">
+                    <el-icon><Star /></el-icon>
+                    {{ row.likeCount || 0 }}
+                  </span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="评论时间"
+                width="160"
+                sortable
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="120"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="danger"
+                    size="small"
+                    :loading="row.deleting"
+                    @click="handleDeleteComment(row)"
+                  >
+                    <el-icon><Delete /></el-icon>
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="commentsTotal > 0"
+                :current-page="commentFilter.page"
+                :page-size="commentFilter.pageSize"
+                :page-sizes="[10, 20, 50]"
+                :total="commentsTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                background
+                @current-change="handleCommentPageChange"
+                @size-change="handleCommentSizeChange"
+              />
+            </div>
+            <div
+              v-if="comments.length === 0 && !commentsLoading"
+              class="empty-state"
+            >
+              <el-empty description="暂无评论数据">
+                <el-button
+                  type="primary"
+                  @click="loadComments"
+                >
+                  刷新
+                </el-button>
+              </el-empty>
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'aiConfig'"
+          key="aiConfig"
+          class="ai-config-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>AI服务配置</h2>
+              <p>配置AI写作服务，支持阿里通义、DeepSeek等多种大模型</p>
+            </div>
+            <el-button
+              type="primary"
+              @click="openAddAiConfig"
+            >
+              <el-icon><Plus /></el-icon>
+              添加配置
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="aiConfigsLoading"
+              :data="aiConfigs"
+              style="width: 100%"
+              class="modern-table"
+            >
+              <el-table-column
+                prop="provider"
+                label="服务商"
+                width="150"
+              >
+                <template #default="{ row }">
+                  <el-tag type="info">
+                    {{ getProviderName(row.provider) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="model"
+                label="模型"
+                width="180"
+              />
+              <el-table-column
+                prop="apiUrl"
+                label="API地址"
+                min-width="250"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                prop="isDefault"
+                label="默认"
+                width="80"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    v-if="row.isDefault === 1"
+                    type="success"
+                    size="small"
+                  >
+                    默认
+                  </el-tag>
+                  <span v-else>-</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="80"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="row.status === 1 ? 'success' : 'danger'"
+                    size="small"
+                  >
+                    {{ row.status === 1 ? '启用' : '禁用' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createTime"
+                label="创建时间"
+                width="160"
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="200"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="editAiConfig(row)"
+                  >
+                    编辑
+                  </el-button>
+                  <el-button
+                    v-if="row.isDefault !== 1"
+                    type="warning"
+                    size="small"
+                    @click="setAiDefault(row)"
+                  >
+                    设为默认
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    size="small"
+                    @click="deleteAiConfig(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+
+          <div
+            class="ai-config-tip animate-fadeInUp"
+            style="animation-delay: 0.2s"
+          >
+            <el-alert
+              type="info"
+              :closable="false"
+            >
+              <template #title>
+                <strong>配置说明</strong>
               </template>
-            </el-dialog>
+              <ul>
+                <li>阿里通义千问：需要阿里云百炼API密钥，模型推荐 qwen-turbo（免费额度大）</li>
+                <li>DeepSeek：需要 DeepSeek API密钥，模型推荐 deepseek-chat</li>
+                <li>硅基流动：提供多种免费模型，注册送额度</li>
+                <li>配置完成后，作者在创作小说时即可使用AI扩写功能</li>
+              </ul>
+            </el-alert>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'newsManage'"
+          key="newsManage"
+          class="news-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>📢 新闻发布</h2>
+              <p>管理平台新闻公告，支持新闻发布、编辑、删除和预览</p>
+            </div>
+            <el-button
+              type="primary"
+              @click="openAddNews"
+            >
+              <el-icon><Plus /></el-icon>
+              发布新闻
+            </el-button>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedNews.length > 0"
+                type="danger"
+                @click="handleBatchDeleteNews"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedNews.length }})
+              </el-button>
+              <el-button
+                v-if="selectedNews.length > 0"
+                type="warning"
+                @click="handleBatchUpdateStatus(1)"
+              >
+                <el-icon><VideoPlay /></el-icon>
+                批量上架
+              </el-button>
+              <el-button
+                v-if="selectedNews.length > 0"
+                type="info"
+                @click="handleBatchUpdateStatus(0)"
+              >
+                <el-icon><VideoPause /></el-icon>
+                批量下架
+              </el-button>
+              <el-button
+                v-if="selectedNews.length > 0"
+                type="success"
+                @click="handleBatchUpdateCarousel(1)"
+              >
+                <el-icon><Picture /></el-icon>
+                批量设轮播
+              </el-button>
+              <el-button
+                v-if="selectedNews.length > 0"
+                type="info"
+                @click="handleBatchUpdateCarousel(0)"
+              >
+                <el-icon><Close /></el-icon>
+                批量取消轮播
+              </el-button>
+              <el-select
+                v-model="newsFilter.category"
+                placeholder="新闻分类"
+                clearable
+                style="width: 140px; margin-right: 10px;"
+                @change="loadNews(true)"
+              >
+                <el-option
+                  label="平台公告"
+                  value="平台公告"
+                />
+                <el-option
+                  label="活动公告"
+                  value="活动公告"
+                />
+                <el-option
+                  label="作者福利"
+                  value="作者福利"
+                />
+                <el-option
+                  label="其他"
+                  value="其他"
+                />
+              </el-select>
+              <el-select
+                v-model="newsFilter.status"
+                placeholder="发布状态"
+                clearable
+                style="width: 120px; margin-right: 10px;"
+                @change="loadNews(true)"
+              >
+                <el-option
+                  label="已发布"
+                  :value="1"
+                />
+                <el-option
+                  label="草稿"
+                  :value="2"
+                />
+                <el-option
+                  label="已下架"
+                  :value="0"
+                />
+              </el-select>
+              <el-select
+                v-model="newsFilter.isCarousel"
+                placeholder="轮播状态"
+                clearable
+                style="width: 120px; margin-right: 10px;"
+                @change="loadNews(true)"
+              >
+                <el-option
+                  label="轮播"
+                  :value="1"
+                />
+                <el-option
+                  label="非轮播"
+                  :value="0"
+                />
+              </el-select>
+              <el-input
+                v-model="newsFilter.keyword"
+                placeholder="搜索新闻标题"
+                clearable
+                style="width: 200px;"
+                @keyup.enter="loadNews(true)"
+                @clear="loadNews(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <el-button
+              type="primary"
+              @click="loadNews(true)"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="newsLoading"
+              :data="newsList"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleNewsSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                label="轮播封面"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <el-image
+                    v-if="row.coverImage"
+                    :src="getFileUrl(row.coverImage)"
+                    class="news-cover"
+                    fit="cover"
+                    style="width: 80px; height: 45px;"
+                  />
+                  <div
+                    v-else
+                    class="news-cover-placeholder"
+                    style="width: 80px; height: 45px;"
+                  >
+                    <el-icon><Picture /></el-icon>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="新闻标题"
+                min-width="200"
+              >
+                <template #default="{ row }">
+                  <div class="news-info">
+                    <span class="news-title">{{ row.title }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="isCarousel"
+                label="轮播"
+                width="80"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="row.isCarousel === 1 ? 'success' : 'info'"
+                    size="small"
+                  >
+                    {{ row.isCarousel === 1 ? '是' : '否' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="carouselOrder"
+                label="排序"
+                width="80"
+              >
+                <template #default="{ row }">
+                  <span>{{ row.carouselOrder || 99 }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="row.status === 1 ? 'success' : row.status === 2 ? 'warning' : 'danger'"
+                    size="small"
+                  >
+                    {{ row.status === 1 ? '已发布' : row.status === 2 ? '草稿' : '已下架' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="publishTime"
+                label="发布时间"
+                width="160"
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.publishTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="280"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="previewNews(row)"
+                  >
+                    查看
+                  </el-button>
+                  <el-button
+                    type="warning"
+                    size="small"
+                    @click="editNews(row)"
+                  >
+                    编辑
+                  </el-button>
+                  <el-button
+                    v-if="row.status !== 1"
+                    type="success"
+                    size="small"
+                    @click="toggleStatus(row)"
+                  >
+                    上架
+                  </el-button>
+                  <el-button
+                    v-else
+                    type="danger"
+                    size="small"
+                    @click="toggleStatus(row)"
+                  >
+                    下架
+                  </el-button>
+                  <el-button
+                    type="info"
+                    size="small"
+                    @click="deleteNews(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-if="newsTotal > 0"
+                :current-page="newsFilter.page"
+                :page-size="10"
+                :total="newsTotal"
+                layout="total, prev, pager, next"
+                background
+                @current-change="handleNewsPageChange"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="activeMenu === 'feedbacks'"
+          key="feedbacks"
+          class="feedbacks-page"
+        >
+          <div class="page-header animate-fadeIn">
+            <div class="page-title-section">
+              <h2>反馈管理</h2>
+              <p>处理用户提交的反馈信息</p>
+            </div>
+          </div>
+
+          <div class="filter-bar animate-fadeInUp">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedFeedbacks.length > 0"
+                type="danger"
+                @click="handleBatchDeleteFeedbacks"
+              >
+                <el-icon><Delete /></el-icon>
+                批量删除 ({{ selectedFeedbacks.length }})
+              </el-button>
+              <el-select
+                v-model="feedbackFilter.type"
+                placeholder="反馈类型"
+                clearable
+                class="filter-select"
+                @change="loadFeedbacks(true)"
+              >
+                <el-option
+                  label="小说反馈"
+                  value="NOVEL"
+                />
+                <el-option
+                  label="章节反馈"
+                  value="CHAPTER"
+                />
+                <el-option
+                  label="评论反馈"
+                  value="COMMENT"
+                />
+                <el-option
+                  label="订单反馈"
+                  value="ORDER"
+                />
+              </el-select>
+              <el-select
+                v-model="feedbackFilter.status"
+                placeholder="处理状态"
+                clearable
+                class="filter-select"
+                @change="loadFeedbacks(true)"
+              >
+                <el-option
+                  label="待处理"
+                  :value="0"
+                />
+                <el-option
+                  label="处理中"
+                  :value="1"
+                />
+                <el-option
+                  label="已处理"
+                  :value="2"
+                />
+                <el-option
+                  label="已驳回"
+                  :value="3"
+                />
+              </el-select>
+              <el-select
+                v-model="feedbackFilter.priority"
+                placeholder="优先级"
+                clearable
+                class="filter-select"
+                @change="loadFeedbacks(true)"
+              >
+                <el-option
+                  label="紧急"
+                  :value="1"
+                />
+                <el-option
+                  label="普通"
+                  :value="2"
+                />
+                <el-option
+                  label="低"
+                  :value="3"
+                />
+              </el-select>
+              <el-input
+                v-model="feedbackFilter.keyword"
+                placeholder="搜索反馈内容"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadFeedbacks(true)"
+                @clear="loadFeedbacks(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <el-button
+              type="primary"
+              @click="loadFeedbacks(true)"
+            >
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <div
+            class="table-container animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <el-table
+              v-loading="feedbacksLoading"
+              :data="feedbacks"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleFeedbackSelectionChange"
+            >
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                label="反馈类型"
+                width="120"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getFeedbackTypeTagType(row.type)"
+                    size="small"
+                  >
+                    {{ row.typeDescription }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="反馈对象"
+                min-width="180"
+              >
+                <template #default="{ row }">
+                  <div class="feedback-target-cell">
+                    <span
+                      class="target-title"
+                      @click="jumpToTarget(row)"
+                    >{{ row.targetTitle }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="userNickname"
+                label="提交用户"
+                width="120"
+              />
+              <el-table-column
+                prop="priority"
+                label="优先级"
+                width="80"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    v-if="row.priority === 1"
+                    type="danger"
+                    size="small"
+                    effect="dark"
+                  >
+                    紧急
+                  </el-tag>
+                  <el-tag
+                    v-else
+                    type="info"
+                    size="small"
+                  >
+                    {{ row.priorityDescription }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="100"
+              >
+                <template #default="{ row }">
+                  <el-tag
+                    :type="getFeedbackStatusTagType(row.status)"
+                    size="small"
+                  >
+                    {{ row.statusDescription }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column
+                prop="createdTime"
+                label="提交时间"
+                width="160"
+              >
+                <template #default="{ row }">
+                  {{ formatTime(row.createdTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="操作"
+                width="200"
+                fixed="right"
+              >
+                <template #default="{ row }">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    @click="viewFeedbackDetail(row)"
+                  >
+                    查看
+                  </el-button>
+                  <el-button
+                    v-if="row.status !== 2 && row.status !== 3"
+                    type="success"
+                    size="small"
+                    @click="openHandleDialog(row)"
+                  >
+                    处理
+                  </el-button>
+                  <el-button
+                    type="danger"
+                    size="small"
+                    @click="handleDeleteFeedback(row)"
+                  >
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-model:current-page="feedbackFilter.page"
+                :page-size="20"
+                :total="feedbacksTotal"
+                layout="total, prev, pager, next"
+                @current-change="loadFeedbacks"
+              />
+            </div>
+          </div>
+        </div>
+
+        <el-dialog
+          v-model="showFeedbackDetail"
+          title="反馈详情"
+          width="650px"
+        >
+          <div
+            v-if="currentFeedback"
+            class="feedback-detail-content"
+          >
+            <div class="detail-section">
+              <h4>基本信息</h4>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <span class="label">反馈ID：</span>
+                  <span class="value">{{ currentFeedback.id }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">反馈类型：</span>
+                  <el-tag
+                    :type="getFeedbackTypeTagType(currentFeedback.type)"
+                    size="small"
+                  >
+                    {{ currentFeedback.typeDescription }}
+                  </el-tag>
+                </div>
+                <div class="detail-item">
+                  <span class="label">优先级：</span>
+                  <el-tag
+                    v-if="currentFeedback.priority === 1"
+                    type="danger"
+                    size="small"
+                    effect="dark"
+                  >
+                    紧急
+                  </el-tag>
+                  <el-tag
+                    v-else
+                    type="info"
+                    size="small"
+                  >
+                    {{ currentFeedback.priorityDescription }}
+                  </el-tag>
+                </div>
+                <div class="detail-item">
+                  <span class="label">状态：</span>
+                  <el-tag
+                    :type="getFeedbackStatusTagType(currentFeedback.status)"
+                    size="small"
+                  >
+                    {{ currentFeedback.statusDescription }}
+                  </el-tag>
+                </div>
+                <div class="detail-item">
+                  <span class="label">提交用户：</span>
+                  <span class="value">{{ currentFeedback.userNickname }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">提交时间：</span>
+                  <span class="value">{{ formatTime(currentFeedback.createdTime) }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="detail-section">
+              <h4>反馈对象</h4>
+              <div class="target-info">
+                <span
+                  class="target-title-link"
+                  @click="jumpToTarget(currentFeedback)"
+                >
+                  <el-icon><Link /></el-icon>
+                  {{ currentFeedback.targetTitle }}（点击跳转管理页面）
+                </span>
+              </div>
+            </div>
+            <div class="detail-section">
+              <h4>问题描述</h4>
+              <div class="content-box">
+                {{ currentFeedback.content }}
+              </div>
+            </div>
+            <div
+              v-if="currentFeedback.images"
+              class="detail-section"
+            >
+              <h4>截图凭证</h4>
+              <div class="image-list">
+                <el-image
+                  v-for="(img, idx) in currentFeedback.images.split(',')"
+                  :key="idx"
+                  :src="getFileUrl(img)"
+                  :preview-src-list="currentFeedback.images.split(',').map(i => getFileUrl(i))"
+                  fit="cover"
+                  class="detail-image"
+                />
+              </div>
+            </div>
+            <div
+              v-if="currentFeedback.handleResult"
+              class="detail-section"
+            >
+              <h4>处理结果</h4>
+              <div class="handle-result-box">
+                <div class="result-header">
+                  <span>处理人：{{ currentFeedback.handlerName }}</span>
+                  <span>处理时间：{{ formatTime(currentFeedback.handleTime) }}</span>
+                </div>
+                <div class="result-content">
+                  {{ currentFeedback.handleResult }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </el-dialog>
+
+        <el-dialog
+          v-model="showHandleFeedbackDialog"
+          title="处理反馈"
+          width="500px"
+        >
+          <el-form
+            ref="handleFeedbackFormRef"
+            :model="handleFeedbackForm"
+            label-width="80px"
+          >
+            <el-form-item label="处理状态">
+              <el-select
+                v-model="handleFeedbackForm.status"
+                placeholder="请选择处理状态"
+              >
+                <el-option
+                  label="处理中"
+                  :value="1"
+                />
+                <el-option
+                  label="已处理"
+                  :value="2"
+                />
+                <el-option
+                  label="已驳回"
+                  :value="3"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item
+              label="处理结果"
+              prop="handleResult"
+            >
+              <el-input
+                v-model="handleFeedbackForm.handleResult"
+                type="textarea"
+                :rows="4"
+                placeholder="请输入处理结果说明..."
+              />
+            </el-form-item>
+          </el-form>
+          <template #footer>
+            <el-button @click="showHandleFeedbackDialog = false">
+              取消
+            </el-button>
+            <el-button
+              type="primary"
+              :loading="handleFeedbackLoading"
+              @click="submitHandleFeedback"
+            >
+              确认处理
+            </el-button>
+          </template>
+        </el-dialog>
       </div>
     </main>
 
-    <el-dialog v-model="showRoleDialog" title="修改用户角色" width="420px" class="modern-dialog">
+    <el-dialog
+      v-model="showRoleDialog"
+      title="修改用户角色"
+      width="420px"
+      class="modern-dialog"
+    >
       <div class="role-dialog-content">
         <div class="user-preview">
-          <el-avatar :size="52" class="preview-avatar">{{ editRoleForm.username?.charAt(0)?.toUpperCase() }}</el-avatar>
+          <el-avatar
+            :size="52"
+            class="preview-avatar"
+          >
+            {{ editRoleForm.username?.charAt(0)?.toUpperCase() }}
+          </el-avatar>
           <div class="user-detail">
             <span class="username">{{ editRoleForm.username }}</span>
             <span class="current-role">当前角色：{{ getRoleText(editRoleForm.currentRole) }}</span>
           </div>
         </div>
-        <el-radio-group v-model="editRoleForm.role" class="role-radio-group">
-          <el-radio value="USER" class="role-radio">
+        <el-radio-group
+          v-model="editRoleForm.role"
+          class="role-radio-group"
+        >
+          <el-radio
+            value="USER"
+            class="role-radio"
+          >
             <div class="role-option">
               <span class="role-name">普通用户</span>
               <span class="role-desc">可阅读、购买小说</span>
             </div>
           </el-radio>
-          <el-radio value="AUTHOR" class="role-radio">
+          <el-radio
+            value="AUTHOR"
+            class="role-radio"
+          >
             <div class="role-option">
               <span class="role-name">作者</span>
               <span class="role-desc">可创作、发布小说</span>
             </div>
           </el-radio>
-          <el-radio value="ADMIN" class="role-radio">
+          <el-radio
+            value="ADMIN"
+            class="role-radio"
+          >
             <div class="role-option">
               <span class="role-name">管理员</span>
               <span class="role-desc">拥有全部权限</span>
@@ -1623,22 +3246,46 @@
         </el-radio-group>
       </div>
       <template #footer>
-        <el-button @click="showRoleDialog = false">取消</el-button>
-        <el-button type="primary" :loading="roleLoading" @click="submitRoleChange">确认修改</el-button>
+        <el-button @click="showRoleDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="roleLoading"
+          @click="submitRoleChange"
+        >
+          确认修改
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showRejectApplyDialog" title="拒绝申请" width="500px" class="modern-dialog">
+    <el-dialog
+      v-model="showRejectApplyDialog"
+      title="拒绝申请"
+      width="500px"
+      class="modern-dialog"
+    >
       <div class="reject-dialog-content">
         <div class="apply-preview">
-          <el-avatar :size="52" class="preview-avatar">{{ rejectApplyForm.username?.charAt(0)?.toUpperCase() }}</el-avatar>
+          <el-avatar
+            :size="52"
+            class="preview-avatar"
+          >
+            {{ rejectApplyForm.username?.charAt(0)?.toUpperCase() }}
+          </el-avatar>
           <div class="user-detail">
             <span class="username">{{ rejectApplyForm.username }}</span>
             <span class="apply-time">申请时间：{{ formatTime(rejectApplyForm.createTime) }}</span>
           </div>
         </div>
-        <el-form :model="rejectApplyForm" label-position="top">
-          <el-form-item label="拒绝理由（最多500字）" required>
+        <el-form
+          :model="rejectApplyForm"
+          label-position="top"
+        >
+          <el-form-item
+            label="拒绝理由（最多500字）"
+            required
+          >
             <el-input
               v-model="rejectApplyForm.rejectReason"
               type="textarea"
@@ -1651,22 +3298,47 @@
         </el-form>
       </div>
       <template #footer>
-        <el-button @click="showRejectApplyDialog = false">取消</el-button>
-        <el-button type="danger" :loading="rejectLoading" :disabled="!rejectApplyForm.rejectReason || rejectApplyForm.rejectReason.length > 500" @click="submitRejectApply">确认拒绝</el-button>
+        <el-button @click="showRejectApplyDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="danger"
+          :loading="rejectLoading"
+          :disabled="!rejectApplyForm.rejectReason || rejectApplyForm.rejectReason.length > 500"
+          @click="submitRejectApply"
+        >
+          确认拒绝
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showApplyDetailDialog" title="申请详情" width="500px" class="modern-dialog">
-      <div class="apply-detail-content" v-if="currentApplyDetail">
+    <el-dialog
+      v-model="showApplyDetailDialog"
+      title="申请详情"
+      width="500px"
+      class="modern-dialog"
+    >
+      <div
+        v-if="currentApplyDetail"
+        class="apply-detail-content"
+      >
         <div class="detail-item">
           <span class="label">申请人：</span>
           <span class="value">{{ currentApplyDetail.username }}</span>
         </div>
         <div class="detail-item">
           <span class="label">申请状态：</span>
-          <el-tag :type="getApplyStatusType(currentApplyDetail.status)" size="small">{{ currentApplyDetail.statusText }}</el-tag>
+          <el-tag
+            :type="getApplyStatusType(currentApplyDetail.status)"
+            size="small"
+          >
+            {{ currentApplyDetail.statusText }}
+          </el-tag>
         </div>
-        <div class="detail-item" v-if="currentApplyDetail.status === 1">
+        <div
+          v-if="currentApplyDetail.status === 1"
+          class="detail-item"
+        >
           <span class="label">笔名：</span>
           <span class="value">{{ currentApplyDetail.penName || '未设置' }}</span>
         </div>
@@ -1676,50 +3348,108 @@
         </div>
         <div class="detail-item">
           <span class="label">申请理由：</span>
-          <p class="reason-content">{{ currentApplyDetail.reason || '无' }}</p>
+          <p class="reason-content">
+            {{ currentApplyDetail.reason || '无' }}
+          </p>
         </div>
-        <div class="detail-item" v-if="currentApplyDetail.adminName">
+        <div
+          v-if="currentApplyDetail.adminName"
+          class="detail-item"
+        >
           <span class="label">处理人：</span>
           <span class="value">{{ currentApplyDetail.adminName }}</span>
         </div>
-        <div class="detail-item" v-if="currentApplyDetail.handleTime">
+        <div
+          v-if="currentApplyDetail.handleTime"
+          class="detail-item"
+        >
           <span class="label">处理时间：</span>
           <span class="value">{{ formatTime(currentApplyDetail.handleTime) }}</span>
         </div>
-        <div class="detail-item" v-if="currentApplyDetail.status === 2 && currentApplyDetail.rejectReason">
+        <div
+          v-if="currentApplyDetail.status === 2 && currentApplyDetail.rejectReason"
+          class="detail-item"
+        >
           <span class="label">拒绝理由：</span>
-          <p class="reason-content reject">{{ currentApplyDetail.rejectReason }}</p>
+          <p class="reason-content reject">
+            {{ currentApplyDetail.rejectReason }}
+          </p>
         </div>
       </div>
       <template #footer>
         <template v-if="currentApplyDetail?.status === 0">
-          <el-button @click="showApplyDetailDialog = false">取消</el-button>
-          <el-button type="danger" @click="showRejectDialog(currentApplyDetail); showApplyDetailDialog = false">拒绝</el-button>
-          <el-button type="primary" @click="handleApproveApply(currentApplyDetail, true)">通过</el-button>
+          <el-button @click="showApplyDetailDialog = false">
+            取消
+          </el-button>
+          <el-button
+            type="danger"
+            @click="showRejectDialog(currentApplyDetail); showApplyDetailDialog = false"
+          >
+            拒绝
+          </el-button>
+          <el-button
+            type="primary"
+            @click="handleApproveApply(currentApplyDetail, true)"
+          >
+            通过
+          </el-button>
         </template>
         <template v-else-if="currentApplyDetail?.status === 1">
-          <el-button type="primary" @click="viewAuthorNovels(currentApplyDetail.userId)">查看作品列表</el-button>
-          <el-button @click="showApplyDetailDialog = false">关闭</el-button>
+          <el-button
+            type="primary"
+            @click="viewAuthorNovels(currentApplyDetail.userId)"
+          >
+            查看作品列表
+          </el-button>
+          <el-button @click="showApplyDetailDialog = false">
+            关闭
+          </el-button>
         </template>
-        <el-button v-else @click="showApplyDetailDialog = false">关闭</el-button>
+        <el-button
+          v-else
+          @click="showApplyDetailDialog = false"
+        >
+          关闭
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showNovelDetailDialog" title="小说详情" width="600px" class="modern-dialog">
-      <div class="apply-detail-content" v-if="currentNovelDetail">
+    <el-dialog
+      v-model="showNovelDetailDialog"
+      title="小说详情"
+      width="600px"
+      class="modern-dialog"
+    >
+      <div
+        v-if="currentNovelDetail"
+        class="apply-detail-content"
+      >
         <div class="novel-detail-header">
           <div class="cover-upload-wrapper">
-            <img :src="getCoverUrl(currentNovelDetail.cover)" class="novel-cover-large" @error="handleImageError" />
-            <el-button v-if="currentNovelDetail.status === 0" size="small" class="change-cover-btn" @click="showCoverUploadDialog = true">
+            <img
+              :src="getCoverUrl(currentNovelDetail.cover)"
+              class="novel-cover-large"
+              @error="handleImageError"
+            >
+            <el-button
+              v-if="currentNovelDetail.status === 0"
+              size="small"
+              class="change-cover-btn"
+              @click="showCoverUploadDialog = true"
+            >
               <el-icon><Edit /></el-icon>
               更换封面
             </el-button>
           </div>
           <div class="novel-info-large">
             <h3>{{ currentNovelDetail.title }}</h3>
-            <p class="author-name">作者：{{ currentNovelDetail.authorName }}</p>
+            <p class="author-name">
+              作者：{{ currentNovelDetail.authorName }}
+            </p>
             <div class="novel-meta">
-              <el-tag size="small">{{ currentNovelDetail.category }}</el-tag>
+              <el-tag size="small">
+                {{ currentNovelDetail.category }}
+              </el-tag>
               <span class="price">{{ currentNovelDetail.price > 0 ? currentNovelDetail.price + '书币' : '免费' }}</span>
             </div>
             <div class="novel-stats">
@@ -1729,37 +3459,81 @@
         </div>
         <div class="detail-item">
           <span class="label">审核状态：</span>
-          <el-tag :type="getStatusType(currentNovelDetail.status)" size="small">{{ getStatusText(currentNovelDetail.status) }}</el-tag>
+          <el-tag
+            :type="getStatusType(currentNovelDetail.status)"
+            size="small"
+          >
+            {{ getStatusText(currentNovelDetail.status) }}
+          </el-tag>
         </div>
         <div class="detail-item">
           <span class="label">小说简介：</span>
-          <p class="reason-content">{{ currentNovelDetail.intro || '暂无简介' }}</p>
+          <p class="reason-content">
+            {{ currentNovelDetail.intro || '暂无简介' }}
+          </p>
         </div>
-        <div class="detail-item" v-if="currentNovelDetail.status === 2 && currentNovelDetail.reviewReason">
+        <div
+          v-if="currentNovelDetail.status === 2 && currentNovelDetail.reviewReason"
+          class="detail-item"
+        >
           <span class="label">审核备注：</span>
-          <p class="reason-content">{{ currentNovelDetail.reviewReason }}</p>
+          <p class="reason-content">
+            {{ currentNovelDetail.reviewReason }}
+          </p>
         </div>
         <div class="detail-section">
           <h4>章节列表</h4>
-          <div v-loading="chaptersLoading" class="chapter-list-container">
-            <el-table :data="novelChapters" style="width: 100%" size="small">
-              <el-table-column prop="chapterOrder" label="序号" width="80" />
-              <el-table-column prop="title" label="章节标题" min-width="250" />
-              <el-table-column prop="createTime" label="发布时间" width="180" />
-              <el-table-column prop="status" label="状态" width="120">
+          <div
+            v-loading="chaptersLoading"
+            class="chapter-list-container"
+          >
+            <el-table
+              :data="novelChapters"
+              style="width: 100%"
+              size="small"
+            >
+              <el-table-column
+                prop="chapterOrder"
+                label="序号"
+                width="80"
+              />
+              <el-table-column
+                prop="title"
+                label="章节标题"
+                min-width="250"
+              />
+              <el-table-column
+                prop="createTime"
+                label="发布时间"
+                width="180"
+              />
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="120"
+              >
                 <template #default="{ row }">
-                  <el-tag :type="getStatusType(row.status)" size="small">
+                  <el-tag
+                    :type="getStatusType(row.status)"
+                    size="small"
+                  >
                     {{ getStatusText(row.status) }}
                   </el-tag>
                 </template>
               </el-table-column>
             </el-table>
-            <div v-if="novelChapters.length === 0" class="empty-chapters">
+            <div
+              v-if="novelChapters.length === 0"
+              class="empty-chapters"
+            >
               暂无章节
             </div>
           </div>
         </div>
-        <div v-if="currentNovelDetail.status === 0" class="reject-section">
+        <div
+          v-if="currentNovelDetail.status === 0"
+          class="reject-section"
+        >
           <el-divider />
           <el-form-item label="拒绝理由（审核不通过时必填）">
             <el-input
@@ -1775,126 +3549,340 @@
       </div>
       <template #footer>
         <template v-if="currentNovelDetail?.status === 0">
-          <el-button @click="showNovelDetailDialog = false">取消</el-button>
-          <el-button type="danger" :loading="novelRejectLoading" :disabled="!novelRejectReason" @click="submitNovelReject">拒绝</el-button>
-          <el-button type="primary" @click="reviewNovelPass(currentNovelDetail)">通过</el-button>
+          <el-button @click="showNovelDetailDialog = false">
+            取消
+          </el-button>
+          <el-button
+            type="danger"
+            :loading="novelRejectLoading"
+            :disabled="!novelRejectReason"
+            @click="submitNovelReject"
+          >
+            拒绝
+          </el-button>
+          <el-button
+            type="primary"
+            @click="reviewNovelPass(currentNovelDetail)"
+          >
+            通过
+          </el-button>
         </template>
         <template v-else-if="currentNovelDetail?.status === 1">
-          <el-button @click="showNovelDetailDialog = false">关闭</el-button>
-          <el-button type="warning" @click="offlineNovel(currentNovelDetail); showNovelDetailDialog = false">下架</el-button>
+          <el-button @click="showNovelDetailDialog = false">
+            关闭
+          </el-button>
+          <el-button
+            type="warning"
+            @click="offlineNovel(currentNovelDetail); showNovelDetailDialog = false"
+          >
+            下架
+          </el-button>
         </template>
         <template v-else-if="currentNovelDetail?.status === 3">
-          <el-button @click="showNovelDetailDialog = false">关闭</el-button>
-          <el-button type="success" @click="onlineNovel(currentNovelDetail); showNovelDetailDialog = false">上架</el-button>
+          <el-button @click="showNovelDetailDialog = false">
+            关闭
+          </el-button>
+          <el-button
+            type="success"
+            @click="onlineNovel(currentNovelDetail); showNovelDetailDialog = false"
+          >
+            上架
+          </el-button>
         </template>
-        <el-button v-else @click="showNovelDetailDialog = false">关闭</el-button>
+        <el-button
+          v-else
+          @click="showNovelDetailDialog = false"
+        >
+          关闭
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showCoverUploadDialog" title="更换封面" width="400px" append-to-body>
+    <el-dialog
+      v-model="showCoverUploadDialog"
+      title="更换封面"
+      width="400px"
+      append-to-body
+    >
       <div class="cover-upload-dialog-content">
-        <CoverUpload v-model="tempCoverUrl" placeholder="上传新封面" />
+        <CoverUpload
+          v-model="tempCoverUrl"
+          placeholder="上传新封面"
+        />
       </div>
       <template #footer>
-        <el-button @click="showCoverUploadDialog = false">取消</el-button>
-        <el-button type="primary" :loading="coverUploadLoading" @click="handleUpdateCover">确认更换</el-button>
+        <el-button @click="showCoverUploadDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="coverUploadLoading"
+          @click="handleUpdateCover"
+        >
+          确认更换
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showNewsCoverUploadDialog" title="上传新闻封面" width="400px" append-to-body>
+    <el-dialog
+      v-model="showNewsCoverUploadDialog"
+      title="上传新闻封面"
+      width="400px"
+      append-to-body
+    >
       <div class="cover-upload-dialog-content">
-        <CoverUpload v-model="tempNewsCoverUrl" placeholder="上传新闻封面" :aspect-ratio="4/3" />
+        <CoverUpload
+          v-model="tempNewsCoverUrl"
+          placeholder="上传新闻封面"
+          :aspect-ratio="4/3"
+        />
       </div>
       <template #footer>
-        <el-button @click="showNewsCoverUploadDialog = false">取消</el-button>
-        <el-button type="primary" @click="confirmNewsCoverUpload">确认</el-button>
+        <el-button @click="showNewsCoverUploadDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          @click="confirmNewsCoverUpload"
+        >
+          确认
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showNewsDialog" :title="isEditingNews ? '编辑新闻' : '发布新闻'" width="700px" class="modern-dialog">
-      <el-form ref="newsFormRef" :model="newsForm" label-width="100px" :rules="newsFormRules">
-        <el-form-item label="新闻标题" prop="title">
-          <el-input v-model="newsForm.title" placeholder="请输入新闻标题" maxlength="200" show-word-limit />
+    <el-dialog
+      v-model="showNewsDialog"
+      :title="isEditingNews ? '编辑新闻' : '发布新闻'"
+      width="700px"
+      class="modern-dialog"
+    >
+      <el-form
+        ref="newsFormRef"
+        :model="newsForm"
+        label-width="100px"
+        :rules="newsFormRules"
+      >
+        <el-form-item
+          label="新闻标题"
+          prop="title"
+        >
+          <el-input
+            v-model="newsForm.title"
+            placeholder="请输入新闻标题"
+            maxlength="200"
+            show-word-limit
+          />
         </el-form-item>
-        <el-form-item label="新闻分类" prop="category">
-          <el-select v-model="newsForm.category" placeholder="请选择分类" style="width: 100%;">
-            <el-option label="平台公告" value="平台公告" />
-            <el-option label="活动公告" value="活动公告" />
-            <el-option label="作者福利" value="作者福利" />
-            <el-option label="其他" value="其他" />
+        <el-form-item
+          label="新闻分类"
+          prop="category"
+        >
+          <el-select
+            v-model="newsForm.category"
+            placeholder="请选择分类"
+            style="width: 100%;"
+          >
+            <el-option
+              label="平台公告"
+              value="平台公告"
+            />
+            <el-option
+              label="活动公告"
+              value="活动公告"
+            />
+            <el-option
+              label="作者福利"
+              value="作者福利"
+            />
+            <el-option
+              label="其他"
+              value="其他"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item label="封面图片" prop="coverImage">
+        <el-form-item
+          label="封面图片"
+          prop="coverImage"
+        >
           <div class="cover-upload-wrapper">
-            <img v-if="newsForm.coverImage" :src="getFileUrl(newsForm.coverImage)" class="news-cover-preview" />
-            <div v-else class="cover-placeholder" @click="openNewsCoverUpload">
+            <img
+              v-if="newsForm.coverImage"
+              :src="getFileUrl(newsForm.coverImage)"
+              class="news-cover-preview"
+            >
+            <div
+              v-else
+              class="cover-placeholder"
+              @click="openNewsCoverUpload"
+            >
               <el-icon><Plus /></el-icon>
               <span>点击上传封面</span>
             </div>
-            <el-button v-if="newsForm.coverImage" type="danger" size="small" @click="newsForm.coverImage = ''" style="margin-left: 10px;">删除</el-button>
+            <el-button
+              v-if="newsForm.coverImage"
+              type="danger"
+              size="small"
+              style="margin-left: 10px;"
+              @click="newsForm.coverImage = ''"
+            >
+              删除
+            </el-button>
           </div>
         </el-form-item>
-        <el-form-item label="摘要" prop="summary">
-          <el-input v-model="newsForm.summary" type="textarea" :rows="2" placeholder="请输入新闻摘要" maxlength="500" show-word-limit />
+        <el-form-item
+          label="摘要"
+          prop="summary"
+        >
+          <el-input
+            v-model="newsForm.summary"
+            type="textarea"
+            :rows="2"
+            placeholder="请输入新闻摘要"
+            maxlength="500"
+            show-word-limit
+          />
         </el-form-item>
-        <el-form-item label="正文内容" prop="content">
-          <el-input v-model="newsForm.content" type="textarea" :rows="10" placeholder="请输入新闻正文内容" />
+        <el-form-item
+          label="正文内容"
+          prop="content"
+        >
+          <el-input
+            v-model="newsForm.content"
+            type="textarea"
+            :rows="10"
+            placeholder="请输入新闻正文内容"
+          />
         </el-form-item>
-        <el-form-item label="跳转链接" prop="redirectUrl">
-          <el-input v-model="newsForm.redirectUrl" placeholder="请输入跳转链接（可选，优先级高于新闻详情页）" />
+        <el-form-item
+          label="跳转链接"
+          prop="redirectUrl"
+        >
+          <el-input
+            v-model="newsForm.redirectUrl"
+            placeholder="请输入跳转链接（可选，优先级高于新闻详情页）"
+          />
         </el-form-item>
-        <el-form-item label="排序序号" prop="carouselOrder">
-          <el-input-number v-model="newsForm.carouselOrder" :min="0" :max="999" :step="1" placeholder="数字越小越靠前" style="width: 100%;" />
+        <el-form-item
+          label="排序序号"
+          prop="carouselOrder"
+        >
+          <el-input-number
+            v-model="newsForm.carouselOrder"
+            :min="0"
+            :max="999"
+            :step="1"
+            placeholder="数字越小越靠前"
+            style="width: 100%;"
+          />
         </el-form-item>
-        <el-form-item label="发布时间" prop="publishTime">
-          <el-date-picker v-model="newsForm.publishTime" type="datetime" placeholder="选择发布时间" style="width: 100%;" />
+        <el-form-item
+          label="发布时间"
+          prop="publishTime"
+        >
+          <el-date-picker
+            v-model="newsForm.publishTime"
+            type="datetime"
+            placeholder="选择发布时间"
+            style="width: 100%;"
+          />
         </el-form-item>
         <el-form-item label="轮播展示">
-          <el-switch v-model="newsForm.isCarousel" :active-value="1" :inactive-value="0" />
+          <el-switch
+            v-model="newsForm.isCarousel"
+            :active-value="1"
+            :inactive-value="0"
+          />
           <span style="margin-left: 10px; color: #909399; font-size: 12px;">开启后将在前台首页轮播展示</span>
         </el-form-item>
         <el-form-item label="发布状态">
           <el-radio-group v-model="newsForm.status">
-            <el-radio :label="2">草稿</el-radio>
-            <el-radio :label="1">已发布</el-radio>
-            <el-radio :label="0">已下架</el-radio>
+            <el-radio :label="2">
+              草稿
+            </el-radio>
+            <el-radio :label="1">
+              已发布
+            </el-radio>
+            <el-radio :label="0">
+              已下架
+            </el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showNewsDialog = false">取消</el-button>
-        <el-button type="primary" :loading="newsSaveLoading" @click="submitNews">{{ isEditingNews ? '保存修改' : '确认发布' }}</el-button>
+        <el-button @click="showNewsDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="newsSaveLoading"
+          @click="submitNews"
+        >
+          {{ isEditingNews ? '保存修改' : '确认发布' }}
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showNewsPreview" title="新闻预览" width="600px" class="modern-dialog" destroy-on-close>
-      <div class="news-preview-content" v-if="currentPreviewNews">
+    <el-dialog
+      v-model="showNewsPreview"
+      title="新闻预览"
+      width="600px"
+      class="modern-dialog"
+      destroy-on-close
+    >
+      <div
+        v-if="currentPreviewNews"
+        class="news-preview-content"
+      >
         <div class="preview-header">
-          <el-image v-if="currentPreviewNews.coverImage" :src="getFileUrl(currentPreviewNews.coverImage)" class="preview-cover" fit="cover" />
+          <el-image
+            v-if="currentPreviewNews.coverImage"
+            :src="getFileUrl(currentPreviewNews.coverImage)"
+            class="preview-cover"
+            fit="cover"
+          />
           <div class="preview-meta">
-            <h1 class="preview-title">{{ currentPreviewNews.title }}</h1>
+            <h1 class="preview-title">
+              {{ currentPreviewNews.title }}
+            </h1>
             <div class="preview-info">
-              <el-tag size="small">{{ currentPreviewNews.category || '未分类' }}</el-tag>
+              <el-tag size="small">
+                {{ currentPreviewNews.category || '未分类' }}
+              </el-tag>
               <span class="preview-time">{{ formatTime(currentPreviewNews.publishTime) }}</span>
               <span class="preview-views">浏览 {{ currentPreviewNews.viewCount || 0 }} 次</span>
             </div>
           </div>
         </div>
-        <div class="preview-summary" v-if="currentPreviewNews.summary">
+        <div
+          v-if="currentPreviewNews.summary"
+          class="preview-summary"
+        >
           <strong>摘要：</strong>{{ currentPreviewNews.summary }}
         </div>
         <el-divider />
         <div class="preview-body">
-          <p style="white-space: pre-wrap;">{{ currentPreviewNews.content }}</p>
+          <p style="white-space: pre-wrap;">
+            {{ currentPreviewNews.content }}
+          </p>
         </div>
       </div>
       <template #footer>
-        <el-button @click="showNewsPreview = false">关闭</el-button>
+        <el-button @click="showNewsPreview = false">
+          关闭
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showChapterDetailDialog" title="章节详情" width="700px" class="modern-dialog">
-      <div class="apply-detail-content" v-if="currentChapterDetail">
+    <el-dialog
+      v-model="showChapterDetailDialog"
+      title="章节详情"
+      width="700px"
+      class="modern-dialog"
+    >
+      <div
+        v-if="currentChapterDetail"
+        class="apply-detail-content"
+      >
         <el-alert
           title="审核操作提示"
           type="info"
@@ -1950,14 +3938,36 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="showChapterDetailDialog = false">取消</el-button>
-        <el-button type="danger" :loading="rejectChapterLoading" :disabled="!rejectChapterForm.reason" @click="submitRejectChapter">拒绝</el-button>
-        <el-button type="primary" @click="reviewChapterPass(currentChapterDetail)">通过</el-button>
+        <el-button @click="showChapterDetailDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="danger"
+          :loading="rejectChapterLoading"
+          :disabled="!rejectChapterForm.reason"
+          @click="submitRejectChapter"
+        >
+          拒绝
+        </el-button>
+        <el-button
+          type="primary"
+          @click="reviewChapterPass(currentChapterDetail)"
+        >
+          通过
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showRefundDialogModal" title="订单退款" width="450px" class="modern-dialog">
-      <div class="refund-dialog-content" v-if="currentRefundOrder">
+    <el-dialog
+      v-model="showRefundDialogModal"
+      title="订单退款"
+      width="450px"
+      class="modern-dialog"
+    >
+      <div
+        v-if="currentRefundOrder"
+        class="refund-dialog-content"
+      >
         <div class="refund-order-info">
           <div class="info-row">
             <span class="label">订单编号：</span>
@@ -1978,17 +3988,44 @@
         </div>
         <el-divider />
         <div class="refund-reason-section">
-          <p class="warning-text">退款操作将把金额返还给用户，请谨慎操作！</p>
-          <el-form :model="{}" label-position="top">
-            <el-form-item label="退款原因" required>
-              <el-select v-model="refundReason" placeholder="请选择退款原因" style="width: 100%">
-                <el-option label="重复购买" value="重复购买" />
-                <el-option label="误购买" value="误购买" />
-                <el-option label="小说内容问题" value="小说内容问题" />
-                <el-option label="其他" value="其他" />
+          <p class="warning-text">
+            退款操作将把金额返还给用户，请谨慎操作！
+          </p>
+          <el-form
+            :model="{}"
+            label-position="top"
+          >
+            <el-form-item
+              label="退款原因"
+              required
+            >
+              <el-select
+                v-model="refundReason"
+                placeholder="请选择退款原因"
+                style="width: 100%"
+              >
+                <el-option
+                  label="重复购买"
+                  value="重复购买"
+                />
+                <el-option
+                  label="误购买"
+                  value="误购买"
+                />
+                <el-option
+                  label="小说内容问题"
+                  value="小说内容问题"
+                />
+                <el-option
+                  label="其他"
+                  value="其他"
+                />
               </el-select>
             </el-form-item>
-            <el-form-item label="详细说明" v-if="refundReason === '其他'">
+            <el-form-item
+              v-if="refundReason === '其他'"
+              label="详细说明"
+            >
               <el-input
                 v-model="refundReason"
                 type="textarea"
@@ -2001,13 +4038,29 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="showRefundDialogModal = false">取消</el-button>
-        <el-button type="danger" :loading="refundLoading" @click="submitRefund">确认退款</el-button>
+        <el-button @click="showRefundDialogModal = false">
+          取消
+        </el-button>
+        <el-button
+          type="danger"
+          :loading="refundLoading"
+          @click="submitRefund"
+        >
+          确认退款
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showRechargeDetailDialog" title="充值详情" width="500px" class="modern-dialog">
-      <div class="refund-dialog-content" v-if="currentRechargeDetail">
+    <el-dialog
+      v-model="showRechargeDetailDialog"
+      title="充值详情"
+      width="500px"
+      class="modern-dialog"
+    >
+      <div
+        v-if="currentRechargeDetail"
+        class="refund-dialog-content"
+      >
         <div class="refund-order-info">
           <div class="info-row">
             <span class="label">订单ID：</span>
@@ -2035,7 +4088,10 @@
           </div>
           <div class="info-row">
             <span class="label">订单状态：</span>
-            <el-tag :type="getRechargeStatusType(currentRechargeDetail.status)" size="small">
+            <el-tag
+              :type="getRechargeStatusType(currentRechargeDetail.status)"
+              size="small"
+            >
               {{ currentRechargeDetail.status === 1 ? '已完成' : currentRechargeDetail.status === 0 ? '待处理' : '已取消' }}
             </el-tag>
           </div>
@@ -2046,40 +4102,99 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="showRechargeDetailDialog = false">关闭</el-button>
+        <el-button @click="showRechargeDetailDialog = false">
+          关闭
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showAiConfigDialog" title="AI服务配置" width="600px" class="modern-dialog">
-      <el-form :model="aiConfigForm" label-position="top" class="ai-config-form">
+    <el-dialog
+      v-model="showAiConfigDialog"
+      title="AI服务配置"
+      width="600px"
+      class="modern-dialog"
+    >
+      <el-form
+        :model="aiConfigForm"
+        label-position="top"
+        class="ai-config-form"
+      >
         <el-form-item label="服务提供商">
-          <el-select v-model="aiConfigForm.provider" placeholder="请选择AI服务提供商" style="width: 100%">
-            <el-option label="阿里通义千问 (Qwen)" value="qwen" />
-            <el-option label="DeepSeek" value="deepseek" />
-            <el-option label="OpenAI" value="openai" />
-            <el-option label="硅基流动 (SiliconFlow)" value="siliconflow" />
-            <el-option label="智谱 GLM" value="zhipu" />
+          <el-select
+            v-model="aiConfigForm.provider"
+            placeholder="请选择AI服务提供商"
+            style="width: 100%"
+          >
+            <el-option
+              label="阿里通义千问 (Qwen)"
+              value="qwen"
+            />
+            <el-option
+              label="DeepSeek"
+              value="deepseek"
+            />
+            <el-option
+              label="OpenAI"
+              value="openai"
+            />
+            <el-option
+              label="硅基流动 (SiliconFlow)"
+              value="siliconflow"
+            />
+            <el-option
+              label="智谱 GLM"
+              value="zhipu"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="API密钥">
-          <el-input v-model="aiConfigForm.apiKey" :placeholder="editingAiConfig ? '不修改请留空，将保留原密钥' : '请输入API密钥'" show-password />
-          <div v-if="editingAiConfig" class="form-tip">留空则保留原密钥，仅在需要更换时填写</div>
+          <el-input
+            v-model="aiConfigForm.apiKey"
+            :placeholder="editingAiConfig ? '不修改请留空，将保留原密钥' : '请输入API密钥'"
+            show-password
+          />
+          <div
+            v-if="editingAiConfig"
+            class="form-tip"
+          >
+            留空则保留原密钥，仅在需要更换时填写
+          </div>
         </el-form-item>
         <el-form-item label="API地址（可选）">
-          <el-input v-model="aiConfigForm.apiUrl" placeholder="留空则使用默认值" />
-          <div class="form-tip">如使用代理或特殊接口，可在此处填写完整API地址</div>
+          <el-input
+            v-model="aiConfigForm.apiUrl"
+            placeholder="留空则使用默认值"
+          />
+          <div class="form-tip">
+            如使用代理或特殊接口，可在此处填写完整API地址
+          </div>
         </el-form-item>
         <el-form-item label="模型名称">
-          <el-input v-model="aiConfigForm.model" placeholder="如 qwen-turbo、gpt-3.5-turbo" />
-          <div class="form-tip">不同提供商的默认模型：通义qwen-turbo、DeepSeek deepseek-chat、OpenAI gpt-3.5-turbo</div>
+          <el-input
+            v-model="aiConfigForm.model"
+            placeholder="如 qwen-turbo、gpt-3.5-turbo"
+          />
+          <div class="form-tip">
+            不同提供商的默认模型：通义qwen-turbo、DeepSeek deepseek-chat、OpenAI gpt-3.5-turbo
+          </div>
         </el-form-item>
         <el-form-item>
-          <el-checkbox v-model="aiConfigForm.isDefault">设为默认配置</el-checkbox>
+          <el-checkbox v-model="aiConfigForm.isDefault">
+            设为默认配置
+          </el-checkbox>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showAiConfigDialog = false">取消</el-button>
-        <el-button type="primary" :loading="aiConfigLoading" @click="submitAiConfig">保存配置</el-button>
+        <el-button @click="showAiConfigDialog = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="aiConfigLoading"
+          @click="submitAiConfig"
+        >
+          保存配置
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -3945,7 +6060,7 @@ const loadUnreadCount = async () => {
       method: 'GET',
       url: API.notification.unreadCount.path
     })
-    unreadCount.value = (res && res.data != null) ? (res.data.unreadCount ?? res.data ?? 0) : 0
+    unreadCount.value = (res && res.data !== null && res.data !== undefined) ? (res.data.unreadCount ?? res.data ?? 0) : 0
   } catch (error) {
     console.error('获取未读数失败', error)
     unreadCount.value = 0
@@ -3990,6 +6105,7 @@ const handleNotificationClick = async (item) => {
   } else if (relatedType === 'CHAPTER' || item.type === 'CHAPTER' || item.type === 'CHAPTER_REVIEW' || item.type === 'REVIEW') {
     activeMenu.value = 'chapterReview'
   } else if (item.type === 'SYSTEM' || item.type === 'INCOME' || item.type === 'COMMENT') {
+    // 系统通知、收入通知、评论通知不需要切换菜单
   }
 }
 
