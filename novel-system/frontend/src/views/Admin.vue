@@ -3673,9 +3673,10 @@ const handleChapterSelectionChange = (selection) => {
 }
 
 const getChapterAlertTitle = () => {
-  const statusText = chapterFilter.status === null ? '个章节' :
-                     chapterFilter.status === 0 ? '个待审核章节' :
-                     chapterFilter.status === 1 ? '个已通过章节' :
+  const status = chapterFilter.value.status
+  const statusText = status === null ? '个章节' :
+                     status === 0 ? '个待审核章节' :
+                     status === 1 ? '个已通过章节' :
                      '个已拒绝章节'
   return `共 ${chaptersTotal.value} ${statusText}`
 }
