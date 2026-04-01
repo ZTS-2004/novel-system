@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import request from '@/utils/request'
+import { API } from '@/utils/request'
 
 export const useUserStore = defineStore('user', () => {
   const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
@@ -31,6 +33,23 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem('user', JSON.stringify(userData))
   }
 
+  async function refreshToken() {
+    try {
+      const res = await request({
+        method: API.auth.refreshToken.method,
+        url: API.auth.refreshToken.path
+      })
+      if (res.data) {
+        setUserInfo(res.data.user, res.data.token)
+        return true
+      }
+      return false
+    } catch (error) {
+      console.error('刷新Token失败:', error)
+      return false
+    }
+  }
+
   function logout() {
     user.value = null
     token.value = ''
@@ -48,6 +67,7 @@ export const useUserStore = defineStore('user', () => {
     setUser,
     setUserInfo,
     updateUser,
+    refreshToken,
     logout
   }
 })

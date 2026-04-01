@@ -145,6 +145,22 @@ public class AuthServiceImpl implements AuthService {
         userMapper.updateById(user);
     }
 
+    @Override
+    public LoginVO refreshToken(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        if (user.getStatus() != null && user.getStatus() == 0) {
+            throw new BizException(403, "账号已被禁用");
+        }
+        String newToken = jwtUtil.generateToken(user.getId(), user.getRole());
+        return LoginVO.builder()
+                .token(newToken)
+                .user(toUserVO(user))
+                .build();
+    }
+
     private UserVO toUserVO(User user) {
         return UserVO.builder()
                 .id(user.getId())

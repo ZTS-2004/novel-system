@@ -61,4 +61,9 @@ public class AuthController {
         authorService.updatePenName(userId, request.get("penName"));
         return Result.noContent();
     }
+
+    @PostMapping("/refresh-token")
+    public Result<LoginVO> refreshToken(@RequestAttribute("userId") Long userId) {
+        return Result.success(authService.refreshToken(userId));
+    }
 }

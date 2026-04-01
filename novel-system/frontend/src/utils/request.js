@@ -72,7 +72,8 @@ const API = {
     updatePassword: { method: 'PUT', path: '/users/password' },
     updateProfile: { method: 'PUT', path: '/users/me/profile' },
     updatePenName: { method: 'PUT', path: '/users/me/pen-name' },
-    getUserInfo: { method: 'GET', path: '/users/me' }
+    getUserInfo: { method: 'GET', path: '/users/me' },
+    refreshToken: { method: 'POST', path: '/users/refresh-token' }
   },
   novels: {
     list: { method: 'GET', path: '/novels' },

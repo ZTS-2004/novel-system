@@ -63,8 +63,11 @@ import { ElMessage } from 'element-plus'
 import { Plus, Refresh, RefreshLeft, RefreshRight } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
+import { useUserStore } from '@/stores/user'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
+
+const userStore = useUserStore()
 
 const props = defineProps({
   modelValue: {
@@ -263,7 +266,12 @@ const handleConfirm = async () => {
   } catch (error) {
     console.error('上传失败:', error)
     if (error.code === 403) {
-      ElMessage.error('无权限上传，请先申请成为作者')
+      const refreshed = await userStore.refreshToken()
+      if (refreshed) {
+        ElMessage.info('权限已更新，请重新上传')
+      } else {
+        ElMessage.error('无权限上传，请先申请成为作者')
+      }
     } else if (error.code === 401) {
       ElMessage.error('请先登录')
     } else {
