@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:tc:mysql:8.0:///novel_system_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: test
+    password: test
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 1
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+jwt:
+  secret: test-jwt-secret-key-for-unit-testing
+  expiration: 86400000
+  admin-expiration: 28800000
+  header: Authorization
+
+upload:
+  path: ./test-uploads
+
+logging:
+  level:
+    com.novel: debug
+    org.springframework.web: info

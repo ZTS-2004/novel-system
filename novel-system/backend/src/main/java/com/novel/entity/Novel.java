@@ -7,6 +7,11 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * 小说实体类
+ * 存储小说基本信息，包括标题、作者、分类、价格、状态等
+ * status: 0-待审核 1-已通过 2-已拒绝 3-已下架
+ */
 @Data
 @TableName("novel")
 public class Novel {

@@ -6,6 +6,8 @@ import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.UserMapper;
 import com.novel.service.UploadService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import java.util.List;
 
 @Service
 public class UploadServiceImpl implements UploadService {
+
+    private static final Logger log = LoggerFactory.getLogger(UploadServiceImpl.class);
 
     @Value("${upload.path}")
     private String uploadPath;
@@ -66,7 +70,7 @@ public class UploadServiceImpl implements UploadService {
         try {
             file.transferTo(destFile);
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("封面上传失败，用户ID: {}, 文件名: {}", userId, newFilename, e);
             throw new BizException(500, "文件上传失败：" + e.getMessage());
         }
 
