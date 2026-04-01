@@ -43,7 +43,7 @@ public interface AdminService {
 
     DashboardStatsVO getDashboardStats();
     PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword);
-    void reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId);
+    String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId);
     PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username);
     PageResult<PurchaseVO> getPurchaseList(Integer page, Integer size, String username, String novelTitle);
 

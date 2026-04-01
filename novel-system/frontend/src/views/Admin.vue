@@ -3491,12 +3491,16 @@ const handleApproveApply = async (row, approved) => {
   if (approved) {
     try {
       await ElMessageBox.confirm('确定通过该用户的作者申请吗？', '确认操作', { type: 'warning' })
-      await request({
+      const res = await request({
         method: 'POST',
         url: API.admin.reviewApply(row.id).path,
         params: { approved: true }
       })
-      ElMessage.success('已通过申请')
+      if (res.data) {
+        ElMessage.success('已通过申请')
+      } else {
+        ElMessage.success('已通过申请，请通知用户重新登录以刷新权限')
+      }
       loadAuthorApplies()
     } catch (error) {
       if (error !== 'cancel') ElMessage.error(error.message || '操作失败')

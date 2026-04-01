@@ -346,15 +346,15 @@ public class AdminController {
     }
 
     @PostMapping("/author-applies/{id}/review")
-    public Result<Void> reviewAuthorApply(
+    public Result<String> reviewAuthorApply(
             @RequestAttribute("role") String role,
             @RequestAttribute("userId") Long adminId,
             @PathVariable Long id,
             @RequestParam boolean approved,
             @RequestParam(required = false) String rejectReason) {
         checkAdmin(role);
-        adminService.reviewAuthorApply(id, approved, rejectReason, adminId);
-        return Result.noContent();
+        String newToken = adminService.reviewAuthorApply(id, approved, rejectReason, adminId);
+        return Result.success("审核完成", newToken);
     }
 
     @GetMapping("/recharges")

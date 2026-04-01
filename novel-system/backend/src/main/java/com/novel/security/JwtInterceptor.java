@@ -41,7 +41,7 @@ public class JwtInterceptor implements HandlerInterceptor {
         }
 
         Long userId = jwtUtil.getUserIdFromToken(token);
-        
+
         User user = userMapper.selectById(userId);
         if (user == null) {
             throw new BizException(401, "用户不存在");

@@ -678,7 +678,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public void reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId) {
+    public String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId) {
         AuthorApply apply = authorApplyMapper.selectById(applyId);
         if (apply == null) {
             throw new BizException(404, "申请记录不存在");
@@ -689,7 +689,8 @@ public class AdminServiceImpl implements AdminService {
         }
 
         User user = userMapper.selectById(apply.getUserId());
-        
+        String newToken = null;
+
         if (approved) {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             if (user != null) {
@@ -698,6 +699,7 @@ public class AdminServiceImpl implements AdminService {
                     user.setPenName(apply.getPenName());
                 }
                 userMapper.updateById(user);
+                newToken = jwtUtil.generateToken(user.getId(), user.getRole());
             }
         } else {
             if (rejectReason == null || rejectReason.trim().isEmpty()) {
@@ -709,25 +711,27 @@ public class AdminServiceImpl implements AdminService {
             apply.setStatus(StatusEnum.APPLY_REJECTED);
             apply.setRejectReason(rejectReason);
         }
-        
+
         apply.setAdminId(adminId);
         apply.setHandleTime(LocalDateTime.now());
         authorApplyMapper.updateById(apply);
-        
+
         if (notificationService != null) {
             String title = approved ? "作者申请已通过" : "作者申请被拒绝";
-            String content = approved 
+            String content = approved
                 ? "恭喜您！您的作者申请已通过审核，现在可以发布作品了。"
                 : "很抱歉，您的作者申请未通过审核。拒绝理由：" + rejectReason;
             notificationService.sendNotification(
-                apply.getUserId(), 
-                "SYSTEM", 
-                title, 
-                content, 
-                applyId, 
+                apply.getUserId(),
+                "SYSTEM",
+                title,
+                content,
+                applyId,
                 "AUTHOR_APPLY"
             );
         }
+
+        return newToken;
     }
 
     @Autowired(required = false)
