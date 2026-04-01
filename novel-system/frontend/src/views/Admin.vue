@@ -3370,7 +3370,7 @@ const reviewNovel = async (novel, status) => {
     if (status === 1) {
       ElMessage.success('审核通过')
     } else {
-      ElMessage.error('已拒绝')
+      ElMessage.success('已拒绝')
     }
     loadNovels()
     loadStats()
@@ -3512,7 +3512,7 @@ const submitNovelReject = async () => {
         reason: novelRejectReason.value
       }
     })
-    ElMessage.error('已拒绝该小说')
+    ElMessage.success('已拒绝该小说')
     showNovelDetailDialog.value = false
     loadNovels()
     loadStats()
@@ -3758,7 +3758,7 @@ const submitRejectChapter = async () => {
         reason: rejectChapterForm.value.reason
       }
     })
-    ElMessage.error('已拒绝该章节')
+    ElMessage.success('已拒绝该章节')
     showChapterDetailDialog.value = false
     loadPendingChapters()
     loadStats()
@@ -3878,7 +3878,7 @@ const submitRejectApply = async () => {
       url: `/admin/author-applies/${rejectApplyForm.value.id}/review`,
       params: { approved: false, rejectReason: rejectApplyForm.value.rejectReason }
     })
-    ElMessage.error('已拒绝申请')
+    ElMessage.success('已拒绝申请')
     showRejectApplyDialog.value = false
     loadAuthorApplies()
   } catch (error) {
