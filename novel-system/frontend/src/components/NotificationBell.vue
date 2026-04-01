@@ -133,7 +133,7 @@ const handleClick = async (item) => {
       if (relatedId) router.push(`/novel/${relatedId}`)
       break
     case 'CHAPTER':
-      if (relatedId) router.push(`/novel/${relatedId}/chapter/${relatedId}`)
+      if (relatedId) router.push(`/novel/${item.novelId || relatedId}/chapter/${relatedId}`)
       break
     case 'AUTHOR_APPLY':
     case 'AUTHOR_STATUS':
