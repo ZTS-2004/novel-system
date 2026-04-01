@@ -1676,7 +1676,7 @@
           <span class="label">处理时间：</span>
           <span class="value">{{ formatTime(currentApplyDetail.handleTime) }}</span>
         </div>
-        <div class="detail-item" v-if="currentApplyDetail.rejectReason">
+        <div class="detail-item" v-if="currentApplyDetail.status === 2 && currentApplyDetail.rejectReason">
           <span class="label">拒绝理由：</span>
           <p class="reason-content reject">{{ currentApplyDetail.rejectReason }}</p>
         </div>
@@ -1721,7 +1721,7 @@
           <span class="label">小说简介：</span>
           <p class="reason-content">{{ currentNovelDetail.intro || '暂无简介' }}</p>
         </div>
-        <div class="detail-item" v-if="currentNovelDetail.reviewReason">
+        <div class="detail-item" v-if="currentNovelDetail.status === 2 && currentNovelDetail.reviewReason">
           <span class="label">审核备注：</span>
           <p class="reason-content">{{ currentNovelDetail.reviewReason }}</p>
         </div>
