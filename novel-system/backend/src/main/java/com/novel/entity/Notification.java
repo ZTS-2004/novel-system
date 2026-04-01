@@ -46,4 +46,12 @@ public class Notification {
     private String targetType;
 
     private String targetValue;
+
+    private Long novelId;
+
+    private Long chapterId;
+
+    private String jumpPath;
+
+    private String extParams;
 }

@@ -125,37 +125,38 @@ const handleClick = async (item) => {
     }
   }
 
-  const { relatedType, relatedId } = item
   showPopover.value = false
 
-  switch (relatedType) {
-    case 'NOVEL':
-      if (relatedId) router.push(`/novel/${relatedId}`)
-      break
-    case 'CHAPTER':
-      if (relatedId) router.push(`/novel/${item.novelId || relatedId}/chapter/${relatedId}`)
-      break
-    case 'AUTHOR_APPLY':
-    case 'AUTHOR_STATUS':
-      router.push('/user/author')
-      break
-    case 'AUTHOR_REJECTED':
-      router.push('/user?showAuthorReject=1')
-      break
-    case 'REVIEW':
-      if (relatedId) router.push(`/author/novels/${relatedId}`)
-      break
-    case 'COMMENT':
-      if (relatedId) router.push(`/novel/${relatedId}`)
-      break
-    case 'PURCHASE':
-    case 'RECHARGE':
-      router.push('/user/wallet')
-      break
-    case 'SYSTEM':
-    default:
-      break
+  const relatedType = item.relatedType || item.type
+  const relatedId = item.relatedId
+  const novelId = item.novelId
+  const chapterId = item.chapterId
+
+  const pathMap = {
+    'SYSTEM': '/user/notifications',
+    'PLATFORM_NEWS': relatedId ? `/news/${relatedId}` : '/user/notifications',
+    'REVIEW': novelId ? `/author/novels/${novelId}` : '/user',
+    'AUTHOR_APPLY': '/user',
+    'AUTHOR_STATUS': '/user',
+    'AUTHOR_REJECTED': '/user?showAuthorReject=1',
+    'WITHDRAWAL': '/user/income',
+    'INCOME': '/user/income',
+    'CHAPTER_UPDATE': chapterId && novelId ? `/novel/${novelId}/chapter/${chapterId}` : (novelId ? `/novel/${novelId}` : '/home'),
+    'RATING': relatedId ? `/novel/${relatedId}` : '/home',
+    'FEEDBACK': relatedId ? `/user/feedback/${relatedId}` : '/user/feedback',
+    'COMMENT': novelId ? `/novel/${novelId}` : '/home',
+    'COMMENT_REPLY': novelId ? `/novel/${novelId}` : '/home',
+    'COMMENT_LIKE': novelId ? `/novel/${novelId}` : '/home',
+    'SUBSCRIBE': novelId ? `/novel/${novelId}` : '/home',
+    'NOVEL': relatedId ? `/novel/${relatedId}` : '/home',
+    'CHAPTER': chapterId && novelId ? `/novel/${novelId}/chapter/${chapterId}` : (novelId ? `/novel/${novelId}` : '/home'),
+    'PURCHASE': '/user/wallet',
+    'RECHARGE': '/user/wallet',
+    'NEWS': relatedId ? `/news/${relatedId}` : '/home'
   }
+
+  const jumpPath = item.jumpPath || pathMap[relatedType] || pathMap[item.type] || '/user/notifications'
+  router.push(jumpPath)
 }
 
 const getTypeIcon = (type) => {
