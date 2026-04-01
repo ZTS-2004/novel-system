@@ -25,4 +25,11 @@ public class NewsController {
         return Result.success(newsService.getNewsList(page, size, category, status, isCarousel, keyword));
     }
 
+    @GetMapping("/carousel")
+    public Result<PageResult<News>> getCarouselNews(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "5") Integer size) {
+        return Result.success(newsService.getCarouselNews(page, size));
+    }
+
 }
