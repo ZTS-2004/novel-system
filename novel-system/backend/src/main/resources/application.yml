@@ -95,6 +95,7 @@ springdoc:
 
 logging:
   level:
+    root: info
     com.novel: debug
     com.alibaba.druid: info
     org.springframework.web: debug
@@ -106,4 +107,3 @@ cors:
 rate-limit:
   enabled: ${RATE_LIMIT_ENABLED:false}
   requests-per-minute: ${RATE_LIMIT_REQUESTS_PER_MINUTE:60}
-    root: info
