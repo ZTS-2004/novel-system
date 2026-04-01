@@ -25,6 +25,25 @@ public class AuthorController {
     @Autowired
     private AuthorService authorService;
 
+    @Autowired
+    private com.novel.mapper.UserMapper userMapper;
+
+    @GetMapping("/me")
+    public Result<java.util.Map<String, Object>> getAuthorInfo(@RequestAttribute("userId") Long userId) {
+        com.novel.entity.User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new com.novel.exception.BizException(404, "用户不存在");
+        }
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        result.put("id", user.getId());
+        result.put("username", user.getUsername());
+        result.put("penName", user.getPenName());
+        result.put("role", user.getRole());
+        result.put("avatar", user.getAvatar());
+        result.put("balance", user.getBalance());
+        return Result.success(result);
+    }
+
     @PostMapping("/apply")
     public Result<Void> applyAuthor(
             @RequestAttribute("userId") Long userId,
