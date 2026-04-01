@@ -3390,7 +3390,7 @@ const viewNovel = (novel) => {
 const loadNovelChapters = async (novelId) => {
   chaptersLoading.value = true
   try {
-    const res = await request.get('novels.chapters', { novelId })
+    const res = await request.get(`/novels/${novelId}/chapters`)
     if (res.data) {
       novelChapters.value = res.data.map(chapter => ({
         ...chapter,
