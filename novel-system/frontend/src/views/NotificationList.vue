@@ -255,7 +255,8 @@ const handleNotificationClick = async (item) => {
       break
     case 'AUTHOR_APPLY':
     case 'AUTHOR_STATUS':
-      router.push('/user/author')
+    case 'AUTHOR_REJECTED':
+      router.push('/user')
       break
     case 'REVIEW':
       if (relatedId) router.push(`/novel/${relatedId}`)

@@ -139,6 +139,9 @@ const handleClick = async (item) => {
     case 'AUTHOR_STATUS':
       router.push('/user/author')
       break
+    case 'AUTHOR_REJECTED':
+      router.push('/user?showAuthorReject=1')
+      break
     case 'REVIEW':
       if (relatedId) router.push(`/author/novels/${relatedId}`)
       break

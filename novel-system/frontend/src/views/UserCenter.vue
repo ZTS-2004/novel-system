@@ -631,7 +631,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
@@ -646,6 +646,7 @@ import FeedbackDialog from '@/components/FeedbackDialog.vue'
 import { emitAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 
 const activeTab = ref('favorites')
@@ -1323,7 +1324,11 @@ onMounted(async () => {
   loadBalance()
   loadFavorites()
   loadPurchased()
-  loadAuthorApplyStatus()
+  loadAuthorApplyStatus().then(() => {
+    if (route.query.showAuthorReject === '1' && authorApplyStatus.value && authorApplyStatus.value.status === 2) {
+      showApplyResult.value = true
+    }
+  })
   loadReadingStats()
 })
 
