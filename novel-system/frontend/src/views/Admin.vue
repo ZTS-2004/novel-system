@@ -954,6 +954,129 @@
                 </div>
               </div>
             </div>
+          <div v-else-if="activeMenu === 'recharges'" class="recharges-page" key="recharges">
+              <div class="page-header animate-fadeIn">
+                <div class="page-title-section">
+                  <h2>充值订单</h2>
+                  <p>查看平台所有充值订单记录，支持搜索、筛选和导出</p>
+                </div>
+              </div>
+
+              <div class="filter-bar animate-fadeInUp">
+                <div class="filter-left">
+                  <el-input v-model="rechargeFilter.keyword" placeholder="搜索用户ID/用户名/订单号" clearable @keyup.enter="loadRecharges(true)" @clear="loadRecharges(true)" class="filter-input">
+                    <template #prefix>
+                      <el-icon><Search /></el-icon>
+                    </template>
+                  </el-input>
+                  <el-select v-model="rechargeFilter.status" placeholder="订单状态" clearable @change="loadRecharges(true)" class="filter-select">
+                    <el-option label="待处理" :value="0" />
+                    <el-option label="已完成" :value="1" />
+                    <el-option label="已取消" :value="2" />
+                  </el-select>
+                  <el-select v-model="rechargeFilter.sortBy" placeholder="排序字段" @change="loadRecharges(true)" class="filter-select">
+                    <el-option label="按时间排序" value="createTime" />
+                    <el-option label="按金额排序" value="amount" />
+                  </el-select>
+                  <el-select v-model="rechargeFilter.sortOrder" placeholder="排序方向" @change="loadRecharges(true)" class="filter-select">
+                    <el-option label="升序" value="asc" />
+                    <el-option label="降序" value="desc" />
+                  </el-select>
+                </div>
+                <div class="filter-right">
+                  <el-button type="success" @click="exportRecharges" :loading="exportLoading">
+                    <el-icon><Download /></el-icon>
+                    导出Excel
+                  </el-button>
+                  <el-button type="primary" class="search-btn" @click="loadRecharges(true)" :loading="rechargesLoading">
+                    <el-icon><Search /></el-icon>
+                    搜索
+                  </el-button>
+                </div>
+              </div>
+
+              <div class="stats-cards animate-fadeInUp">
+                <div class="stat-card">
+                  <div class="stat-icon-wrapper recharge-icon">
+                    <el-icon><Coin /></el-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-label">总充值金额</div>
+                    <div class="stat-value">¥{{ rechargeStats.totalAmount }}</div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon-wrapper completed-icon">
+                    <el-icon><SuccessFilled /></el-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-label">已完成订单</div>
+                    <div class="stat-value">{{ rechargeStats.completedCount }} 笔</div>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-icon-wrapper pending-icon">
+                    <el-icon><Clock /></el-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-label">待处理订单</div>
+                    <div class="stat-value">{{ rechargeStats.pendingCount }} 笔</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
+                <el-table :data="recharges" style="width: 100%" v-loading="rechargesLoading" class="modern-table">
+                  <el-table-column prop="id" label="订单ID" width="100" />
+                  <el-table-column prop="userId" label="用户ID" width="100" />
+                  <el-table-column prop="username" label="用户名" width="120" />
+                  <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip />
+                  <el-table-column prop="amount" label="充值金额" width="120">
+                    <template #default="{ row }">
+                      <span class="amount">¥{{ row.amount }}</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="bonus" label="赠送金额" width="100">
+                    <template #default="{ row }">
+                      <span v-if="row.bonus" class="bonus-amount">+{{ row.bonus }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="statusText" label="状态" width="100">
+                    <template #default="{ row }">
+                      <el-tag :type="getRechargeStatusType(row.status)" size="small">
+                        {{ row.statusText || (row.status === 1 ? '已完成' : row.status === 0 ? '待处理' : '已取消') }}
+                      </el-tag>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="createTime" label="充值时间" width="160">
+                    <template #default="{ row }">
+                      {{ formatTime(row.createTime) }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="120" fixed="right">
+                    <template #default="{ row }">
+                      <el-button type="primary" size="small" @click="viewRechargeDetail(row)">
+                        详情
+                      </el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div class="pagination-wrapper">
+                  <el-pagination
+                    v-if="rechargesTotal > 0"
+                    :current-page="rechargeFilter.page"
+                    :page-size="rechargeFilter.pageSize"
+                    :total="rechargesTotal"
+                    :page-sizes="[10, 20, 50, 100]"
+                    @current-change="handleRechargePageChange"
+                    @size-change="handleRechargeSizeChange"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    background
+                  />
+                </div>
+              </div>
+            </div>
           <div v-else-if="activeMenu === 'commentManage'" class="comments-page" key="commentManage">
               <div class="page-header animate-fadeIn">
                 <div class="page-title-section">
@@ -1845,6 +1968,50 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="showRechargeDetailDialog" title="充值详情" width="500px" class="modern-dialog">
+      <div class="refund-dialog-content" v-if="currentRechargeDetail">
+        <div class="refund-order-info">
+          <div class="info-row">
+            <span class="label">订单ID：</span>
+            <span class="value">{{ currentRechargeDetail.id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">用户ID：</span>
+            <span class="value">{{ currentRechargeDetail.userId }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">用户名：</span>
+            <span class="value">{{ currentRechargeDetail.username || '-' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">订单号：</span>
+            <span class="value">{{ currentRechargeDetail.orderNo }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">充值金额：</span>
+            <span class="value amount">¥{{ currentRechargeDetail.amount }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">赠送金额：</span>
+            <span class="value">{{ currentRechargeDetail.bonus ? '+' + currentRechargeDetail.bonus : '-' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">订单状态：</span>
+            <el-tag :type="getRechargeStatusType(currentRechargeDetail.status)" size="small">
+              {{ currentRechargeDetail.status === 1 ? '已完成' : currentRechargeDetail.status === 0 ? '待处理' : '已取消' }}
+            </el-tag>
+          </div>
+          <div class="info-row">
+            <span class="label">充值时间：</span>
+            <span class="value">{{ formatTime(currentRechargeDetail.createTime) }}</span>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="showRechargeDetailDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
     <el-dialog v-model="showAiConfigDialog" title="AI服务配置" width="600px" class="modern-dialog">
       <el-form :model="aiConfigForm" label-position="top" class="ai-config-form">
         <el-form-item label="服务提供商">
@@ -1966,7 +2133,8 @@ const menuItems = reactive([
     children: [
       { key: 'userInfo', label: '用户信息', icon: 'UserFilled', badge: null },
       { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
-      { key: 'orders', label: '订单信息', icon: 'ShoppingCart', badge: null }
+      { key: 'orders', label: '订单信息', icon: 'ShoppingCart', badge: null },
+      { key: 'recharges', label: '充值订单', icon: 'Coin', badge: null }
     ]
   },
   {
@@ -2077,6 +2245,15 @@ const applyFilter = ref({ page: 1, status: null, keyword: '' })
 const showRejectApplyDialog = ref(false)
 const rejectLoading = ref(false)
 const rejectApplyForm = ref({ id: null, username: '', createTime: null, rejectReason: '' })
+
+const recharges = ref([])
+const rechargesTotal = ref(0)
+const rechargesLoading = ref(false)
+const exportLoading = ref(false)
+const rechargeFilter = ref({ page: 1, keyword: '', status: null, sortBy: 'createTime', sortOrder: 'desc', pageSize: 10 })
+const rechargeStats = ref({ totalAmount: 0, completedCount: 0, pendingCount: 0 })
+const showRechargeDetailDialog = ref(false)
+const currentRechargeDetail = ref(null)
 
 const showApplyDetailDialog = ref(false)
 const currentApplyDetail = ref(null)
@@ -2749,6 +2926,116 @@ const handleBatchDeleteOrders = async () => {
     loadOrders()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const loadRecharges = async (resetPage = false) => {
+  if (resetPage) {
+    rechargeFilter.value.page = 1
+  }
+  rechargesLoading.value = true
+  try {
+    const params = {
+      page: rechargeFilter.value.page,
+      size: rechargeFilter.value.pageSize
+    }
+    if (rechargeFilter.value.keyword) {
+      params.username = rechargeFilter.value.keyword
+    }
+    if (rechargeFilter.value.status !== null && rechargeFilter.value.status !== '') {
+      params.status = rechargeFilter.value.status
+    }
+    if (rechargeFilter.value.sortBy) {
+      params.sortBy = rechargeFilter.value.sortBy
+    }
+    if (rechargeFilter.value.sortOrder) {
+      params.sortOrder = rechargeFilter.value.sortOrder
+    }
+    const res = await request({
+      method: API.admin.recharges.method,
+      url: API.admin.recharges.path,
+      params
+    })
+    recharges.value = res.data.records || res.data || []
+    rechargesTotal.value = res.data.total || recharges.value.length
+
+    rechargeStats.value = {
+      totalAmount: res.data.totalAmount || recharges.value.reduce((sum, r) => sum + (r.amount || 0), 0),
+      completedCount: res.data.completedCount || recharges.value.filter(r => r.status === 1).length,
+      pendingCount: res.data.pendingCount || recharges.value.filter(r => r.status === 0).length
+    }
+  } catch (error) {
+    console.error('加载充值记录失败', error)
+    ElMessage.error('加载充值记录失败')
+  } finally {
+    rechargesLoading.value = false
+  }
+}
+
+const handleRechargePageChange = (page) => {
+  rechargeFilter.value.page = page
+  loadRecharges()
+}
+
+const handleRechargeSizeChange = (size) => {
+  rechargeFilter.value.pageSize = size
+  rechargeFilter.value.page = 1
+  loadRecharges()
+}
+
+const viewRechargeDetail = (recharge) => {
+  currentRechargeDetail.value = recharge
+  showRechargeDetailDialog.value = true
+}
+
+const getRechargeStatusType = (status) => {
+  const types = { 0: 'warning', 1: 'success', 2: 'info' }
+  return types[status] || 'info'
+}
+
+const exportRecharges = async () => {
+  exportLoading.value = true
+  try {
+    const params = {}
+    if (rechargeFilter.value.keyword) {
+      params.username = rechargeFilter.value.keyword
+    }
+    if (rechargeFilter.value.status !== null && rechargeFilter.value.status !== '') {
+      params.status = rechargeFilter.value.status
+    }
+    const res = await request({
+      method: API.admin.recharges.method,
+      url: API.admin.recharges.path,
+      params: { ...params, page: 1, size: 10000 }
+    })
+    const data = res.data.records || res.data || []
+    const csvContent = [
+      ['订单ID', '用户ID', '用户名', '订单号', '充值金额', '赠送金额', '状态', '充值时间'].join(','),
+      ...data.map(r => [
+        r.id,
+        r.userId,
+        r.username || '',
+        r.orderNo,
+        r.amount,
+        r.bonus || 0,
+        r.status === 1 ? '已完成' : r.status === 0 ? '待处理' : '已取消',
+        r.createTime ? new Date(r.createTime).toLocaleString() : ''
+      ].join(','))
+    ].join('\n')
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `充值订单_${new Date().toISOString().slice(0, 10)}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+    ElMessage.success('导出成功')
+  } catch (error) {
+    console.error('导出失败', error)
+    ElMessage.error('导出失败')
+  } finally {
+    exportLoading.value = false
   }
 }
 
@@ -3664,6 +3951,7 @@ watch(activeMenu, (val) => {
   else if (val === 'commentManage') loadComments()
   else if (val === 'feedbacks') loadFeedbacks()
   else if (val === 'newsManage') loadNews()
+  else if (val === 'recharges') loadRecharges()
 })
 
 let timeInterval = null

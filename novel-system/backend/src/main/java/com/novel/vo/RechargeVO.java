@@ -13,6 +13,7 @@ public class RechargeVO {
     private Long userId;
     private String username;
     private BigDecimal amount;
+    private BigDecimal bonus;
     private Integer status;
     private String statusText;
     private String orderNo;

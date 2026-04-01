@@ -44,7 +44,7 @@ public interface AdminService {
     DashboardStatsVO getDashboardStats();
     PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword);
     String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId);
-    PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username);
+    PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder);
     PageResult<PurchaseVO> getPurchaseList(Integer page, Integer size, String username, String novelTitle);
 
     Page<Withdrawal> getPendingWithdrawals(Integer page, Integer size);

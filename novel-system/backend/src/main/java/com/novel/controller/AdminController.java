@@ -25,6 +25,8 @@ import com.novel.vo.UserVO;
 import com.novel.vo.AdminCommentVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +37,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/admin")
 public class AdminController {
+
+    private static final Logger log = LoggerFactory.getLogger(AdminController.class);
 
     @Autowired
     private AdminService adminService;
@@ -362,9 +366,14 @@ public class AdminController {
             @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String username) {
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) String sortOrder) {
         checkAdmin(role);
-        return Result.success(adminService.getRechargeList(page, size, username));
+        log.info("[管理员操作] 查询充值订单列表 - page:{}, size:{}, username:{}, status:{}, sortBy:{}, sortOrder:{}",
+                page, size, username, status, sortBy, sortOrder);
+        return Result.success(adminService.getRechargeList(page, size, username, status, sortBy, sortOrder));
     }
 
     @GetMapping("/purchases")

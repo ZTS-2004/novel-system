@@ -738,7 +738,7 @@ public class AdminServiceImpl implements AdminService {
     private NotificationService notificationService;
 
     @Override
-    public PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username) {
+    public PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -754,7 +754,26 @@ public class AdminServiceImpl implements AdminService {
                 return PageResult.of(List.of(), 0L, page, size);
             }
         }
-        wrapper.orderByDesc(Recharge::getId);
+        if (status != null) {
+            wrapper.eq(Recharge::getStatus, status);
+        }
+
+        boolean ascending = "asc".equalsIgnoreCase(sortOrder);
+        if ("amount".equalsIgnoreCase(sortBy)) {
+            if (ascending) {
+                wrapper.orderByAsc(Recharge::getAmount);
+            } else {
+                wrapper.orderByDesc(Recharge::getAmount);
+            }
+        } else if ("createTime".equalsIgnoreCase(sortBy)) {
+            if (ascending) {
+                wrapper.orderByAsc(Recharge::getCreateTime);
+            } else {
+                wrapper.orderByDesc(Recharge::getCreateTime);
+            }
+        } else {
+            wrapper.orderByDesc(Recharge::getId);
+        }
 
         Page<Recharge> pageResult = rechargeMapper.selectPage(new Page<>(page, size), wrapper);
 
@@ -901,14 +920,27 @@ public class AdminServiceImpl implements AdminService {
 
     private RechargeVO toRechargeVO(Recharge recharge) {
         User user = userMapper.selectById(recharge.getUserId());
+        Integer status = recharge.getStatus();
+        String statusText;
+        if (status == null || status == 1) {
+            statusText = "已完成";
+            status = 1;
+        } else if (status == 0) {
+            statusText = "待处理";
+        } else if (status == 2) {
+            statusText = "已取消";
+        } else {
+            statusText = "未知";
+        }
         return RechargeVO.builder()
                 .id(recharge.getId())
                 .userId(recharge.getUserId())
                 .username(user != null ? user.getUsername() : "")
                 .amount(recharge.getAmount())
-                .status(1)
-                .statusText("成功")
-                .orderNo(null)
+                .bonus(recharge.getBonus())
+                .status(status)
+                .statusText(statusText)
+                .orderNo(recharge.getOrderNo())
                 .createTime(recharge.getCreateTime())
                 .build();
     }
