@@ -331,6 +331,10 @@ request.interceptors.response.use(
         const err = new Error(data.message || '请求失败')
         err.code = data.code
         return Promise.reject(err)
+      } else {
+        const err = new Error('系统内部错误')
+        err.code = status
+        return Promise.reject(err)
       }
     } else if (error.request) {
       ElMessage.error('网络错误，请检查您的网络连接')

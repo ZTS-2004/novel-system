@@ -140,10 +140,12 @@ const getFileUrl = (url) => {
 
 const loadNews = async () => {
   try {
+    console.log('请求URL:', API.news.carousel.path)
     const res = await request({
       method: 'GET',
       url: API.news.carousel.path
     })
+    console.log('响应数据:', res)
     if (res.code === 200 && res.data) {
       let items = []
       if (Array.isArray(res.data)) {
