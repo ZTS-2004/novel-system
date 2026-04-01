@@ -87,10 +87,16 @@ const loadNews = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.news.list.path
+      url: API.news.carousel.path
     })
-    if (res.code === 200) {
-      newsItems.value = res.data.records || []
+    if (res.code === 200 && res.data) {
+      let items = []
+      if (Array.isArray(res.data)) {
+        items = res.data
+      } else if (res.data.records && Array.isArray(res.data.records)) {
+        items = res.data.records
+      }
+      newsItems.value = items
     }
   } catch (error) {
     console.error('加载轮播新闻失败', error)

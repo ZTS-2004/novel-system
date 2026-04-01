@@ -7,6 +7,7 @@ import com.novel.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,9 +20,16 @@ public class NotificationController {
 
     @GetMapping
     public Result<Map<String, Object>> getNotifications(
-            @RequestAttribute("userId") Long userId,
+            @RequestAttribute(value = "userId", required = false) Long userId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
+        if (userId == null) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("records", Collections.emptyList());
+            result.put("total", 0);
+            result.put("unreadCount", 0);
+            return Result.success(result);
+        }
         Page<Notification> pageResult = notificationService.getUserNotifications(userId, page, size);
         Map<String, Object> result = new HashMap<>();
         result.put("records", pageResult.getRecords());
@@ -31,7 +39,10 @@ public class NotificationController {
     }
 
     @GetMapping("/unread-count")
-    public Result<Integer> getUnreadCount(@RequestAttribute("userId") Long userId) {
+    public Result<Integer> getUnreadCount(@RequestAttribute(value = "userId", required = false) Long userId) {
+        if (userId == null) {
+            return Result.success(0);
+        }
         return Result.success(notificationService.getUnreadCount(userId));
     }
 

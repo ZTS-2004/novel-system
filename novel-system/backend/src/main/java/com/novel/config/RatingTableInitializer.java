@@ -8,11 +8,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class RatingTableInitializer implements CommandLineRunner {
 
-    @Autowired
+    @Autowired(required = false)
     private JdbcTemplate jdbcTemplate;
 
     @Override
     public void run(String... args) {
+        if (jdbcTemplate == null) {
+            return;
+        }
         try {
             jdbcTemplate.execute(
                 "CREATE TABLE IF NOT EXISTS rating (" +

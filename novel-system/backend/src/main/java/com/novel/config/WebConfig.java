@@ -46,6 +46,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/monthly-tickets/novels/**",
                         "/search",
                         "/categories",
+                        "/news/**",
                         "/ai/**",
                         "/customer/quick-replies",
                         "/error",
@@ -57,7 +58,6 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/users/login",
                         "/users/register",
-                        "/users/me/**",
                         "/admin/login",
                         "/novels/**",
                         "/search",

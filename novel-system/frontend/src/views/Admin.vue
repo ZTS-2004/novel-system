@@ -665,6 +665,12 @@
                       </el-tag>
                     </template>
                   </el-table-column>
+                  <el-table-column prop="penName" label="笔名" width="150">
+                    <template #default="{ row }">
+                      <span v-if="row.role === 'AUTHOR'" class="pen-name">{{ row.penName || '未设置' }}</span>
+                      <span v-else class="text-muted">-</span>
+                    </template>
+                  </el-table-column>
                   <el-table-column prop="status" label="状态" width="120">
                     <template #default="{ row }">
                       <div class="status-cell">
@@ -1660,6 +1666,10 @@
           <span class="label">申请状态：</span>
           <el-tag :type="getApplyStatusType(currentApplyDetail.status)" size="small">{{ currentApplyDetail.statusText }}</el-tag>
         </div>
+        <div class="detail-item" v-if="currentApplyDetail.status === 1">
+          <span class="label">笔名：</span>
+          <span class="value">{{ currentApplyDetail.penName || '未设置' }}</span>
+        </div>
         <div class="detail-item">
           <span class="label">申请时间：</span>
           <span class="value">{{ formatTime(currentApplyDetail.createTime) }}</span>
@@ -1686,6 +1696,10 @@
           <el-button @click="showApplyDetailDialog = false">取消</el-button>
           <el-button type="danger" @click="showRejectDialog(currentApplyDetail); showApplyDetailDialog = false">拒绝</el-button>
           <el-button type="primary" @click="handleApproveApply(currentApplyDetail, true)">通过</el-button>
+        </template>
+        <template v-else-if="currentApplyDetail?.status === 1">
+          <el-button type="primary" @click="viewAuthorNovels(currentApplyDetail.userId)">查看作品列表</el-button>
+          <el-button @click="showApplyDetailDialog = false">关闭</el-button>
         </template>
         <el-button v-else @click="showApplyDetailDialog = false">关闭</el-button>
       </template>
@@ -1724,6 +1738,26 @@
         <div class="detail-item" v-if="currentNovelDetail.status === 2 && currentNovelDetail.reviewReason">
           <span class="label">审核备注：</span>
           <p class="reason-content">{{ currentNovelDetail.reviewReason }}</p>
+        </div>
+        <div class="detail-section">
+          <h4>章节列表</h4>
+          <div v-loading="chaptersLoading" class="chapter-list-container">
+            <el-table :data="novelChapters" style="width: 100%" size="small">
+              <el-table-column prop="chapterOrder" label="序号" width="80" />
+              <el-table-column prop="title" label="章节标题" min-width="250" />
+              <el-table-column prop="createTime" label="发布时间" width="180" />
+              <el-table-column prop="status" label="状态" width="120">
+                <template #default="{ row }">
+                  <el-tag :type="getStatusType(row.status)" size="small">
+                    {{ getStatusText(row.status) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div v-if="novelChapters.length === 0" class="empty-chapters">
+              暂无章节
+            </div>
+          </div>
         </div>
         <div v-if="currentNovelDetail.status === 0" class="reject-section">
           <el-divider />
@@ -1877,6 +1911,10 @@
         <div class="detail-item">
           <span class="label">所属小说：</span>
           <span class="value">{{ currentChapterDetail.novelTitle }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">作者笔名：</span>
+          <span class="value">{{ currentChapterDetail.penName || currentChapterDetail.authorName || '未知' }}</span>
         </div>
         <div class="detail-item">
           <span class="label">章节标题：</span>
@@ -2262,6 +2300,7 @@ const showNovelDetailDialog = ref(false)
 const currentNovelDetail = ref(null)
 const novelRejectReason = ref('')
 const novelRejectLoading = ref(false)
+const novelChapters = ref([])
 const showCoverUploadDialog = ref(false)
 const tempCoverUrl = ref('')
 const coverUploadLoading = ref(false)
@@ -3345,6 +3384,24 @@ const viewNovel = (novel) => {
   currentNovelDetail.value = novel
   novelRejectReason.value = ''
   showNovelDetailDialog.value = true
+  loadNovelChapters(novel.id)
+}
+
+const loadNovelChapters = async (novelId) => {
+  chaptersLoading.value = true
+  try {
+    const res = await request.get('novels.chapters', { novelId })
+    if (res.data) {
+      novelChapters.value = res.data.map(chapter => ({
+        ...chapter,
+        createTime: formatTime(chapter.createTime)
+      }))
+    }
+  } catch (error) {
+    ElMessage.error('加载章节列表失败')
+  } finally {
+    chaptersLoading.value = false
+  }
 }
 
 const handleNovelSelectionChange = (selection) => {
@@ -3834,6 +3891,13 @@ const submitRejectApply = async () => {
 const showApplyDetail = (row) => {
   currentApplyDetail.value = row
   showApplyDetailDialog.value = true
+}
+
+const viewAuthorNovels = (userId) => {
+  showApplyDetailDialog.value = false
+  activeMenu.value = 'novelReview'
+  novelFilter.value = { status: null, category: null, keyword: '', page: 1, authorId: userId }
+  loadNovels(true)
 }
 
 const getApplyStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[status] || 'info')
