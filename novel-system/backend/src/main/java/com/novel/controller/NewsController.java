@@ -14,16 +14,15 @@ public class NewsController {
     @Autowired
     private NewsService newsService;
 
-    @GetMapping("/carousel")
-    public Result<PageResult<News>> getCarouselNews(
+    @GetMapping
+    public Result<PageResult<News>> getNewsList(
             @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "10") Integer size) {
-        return Result.success(newsService.getCarouselNews(page, size));
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) Integer isCarousel,
+            @RequestParam(required = false) String keyword) {
+        return Result.success(newsService.getNewsList(page, size, category, status, isCarousel, keyword));
     }
 
-    @GetMapping("/{id}")
-    public Result<News> getNewsById(@PathVariable Long id) {
-        newsService.incrementViewCount(id);
-        return Result.success(newsService.getNewsById(id));
-    }
 }
