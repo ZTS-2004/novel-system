@@ -34,4 +34,5 @@ public class NovelDetailVO {
     private Boolean isPurchased;
     private Boolean isSubscribed;
     private Integer subscribeCount;
+    private String reviewReason;
 }

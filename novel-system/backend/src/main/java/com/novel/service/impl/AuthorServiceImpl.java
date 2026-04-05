@@ -592,6 +592,9 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
             throw new BizException(4009, "该作品基础信息未通过审核，无法进行上架操作");
         }
+        if (novel.getStatus() == StatusEnum.NOVEL_ONLINE) {
+            throw new BizException(4009, "该作品已处于上架状态");
+        }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, novelId);
         long totalCount = chapterMapper.selectCount(chapterWrapper);
@@ -605,9 +608,27 @@ public class AuthorServiceImpl implements AuthorService {
         if (approvedCount == 0) {
             throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
         }
-        novel.setStatus(StatusEnum.NOVEL_APPROVED);
-        novel.setUpdateTime(LocalDateTime.now());
-        novelMapper.updateById(novel);
+        User user = userMapper.selectById(userId);
+        if (notificationService != null && user != null) {
+            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
+            List<User> admins = userMapper.selectList(adminWrapper);
+            for (User admin : admins) {
+                try {
+                    notificationService.sendNotification(
+                        admin.getId(),
+                        "REVIEW",
+                        "小说上架申请",
+                        "作者【" + user.getUsername() + "】申请上架小说《" + novel.getTitle() + "》，请审核。",
+                        novel.getId(),
+                        "NOVEL"
+                    );
+                } catch (Exception e) {
+                    logger.error("发送小说上架申请通知失败: novelId={}, adminId={}, error={}",
+                        novel.getId(), admin.getId(), e.getMessage());
+                }
+            }
+        }
     }
 
     @Override

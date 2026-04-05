@@ -8,6 +8,7 @@ public class StatusEnum {
     public static final int NOVEL_APPROVED = 1;
     public static final int NOVEL_REJECTED = 2;
     public static final int NOVEL_DOWN = 3;
+    public static final int NOVEL_ONLINE = 4;
 
     public static final int CHAPTER_PENDING = 0;
     public static final int CHAPTER_APPROVED = 1;

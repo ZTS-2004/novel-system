@@ -9,7 +9,8 @@ public enum NovelStatusEnum {
     NOVEL_PENDING(0, "待审核"),
     NOVEL_APPROVED(1, "已通过"),
     NOVEL_REJECTED(2, "已拒绝"),
-    NOVEL_DOWN(3, "已下架");
+    NOVEL_DOWN(3, "已下架"),
+    NOVEL_ONLINE(4, "已上架");
 
     private final Integer code;
     private final String description;

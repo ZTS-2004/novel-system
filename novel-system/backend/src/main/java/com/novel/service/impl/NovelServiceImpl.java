@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Constants;
 import com.novel.common.PageResult;
 import com.novel.common.enums.ErrorCode;
+import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
 import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
@@ -81,7 +82,16 @@ public class NovelServiceImpl implements NovelService {
         if (novel == null) {
             throw new BizException(4005, "小说不存在");
         }
-        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+        
+        boolean isAdmin = false;
+        if (userId != null) {
+            User user = userMapper.selectById(userId);
+            if (user != null && RoleEnum.ADMIN.getCode().equals(user.getRole())) {
+                isAdmin = true;
+            }
+        }
+        
+        if (!isAdmin && novel.getStatus() != StatusEnum.NOVEL_APPROVED && novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
             throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
@@ -92,7 +102,9 @@ public class NovelServiceImpl implements NovelService {
         try {
             LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
             chapterWrapper.eq(Chapter::getNovelId, id);
-            chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+            if (!isAdmin) {
+                chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
+            }
             chapterWrapper.orderByAsc(Chapter::getChapterOrder);
             chapters = chapterMapper.selectList(chapterWrapper);
         } catch (Exception e) {
@@ -140,6 +152,7 @@ public class NovelServiceImpl implements NovelService {
                 .isPurchased(isPurchased)
                 .isSubscribed(isSubscribed)
                 .subscribeCount((int) subscribeCount)
+                .reviewReason(novel.getReviewReason())
                 .build();
     }
 

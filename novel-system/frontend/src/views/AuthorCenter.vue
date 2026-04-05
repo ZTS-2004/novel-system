@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="author-center-container">
     <header class="header">
       <div class="header-inner">
@@ -200,16 +200,16 @@
             </div>
             <div class="novel-actions">
               <el-button
-                v-if="novel.status === 1"
+                v-if="novel.status === 1 || novel.status === 3"
                 type="success"
                 size="small"
                 @click="handleShelve(novel)"
               >
                 <el-icon><Top /></el-icon>
-                上架
+                申请上架
               </el-button>
               <el-button
-                v-else-if="novel.status === 3"
+                v-else-if="novel.status === 4"
                 type="warning"
                 size="small"
                 @click="handleUnshelve(novel)"
@@ -791,21 +791,13 @@ const deleteNovel = async (novel) => {
 
 const handleShelve = async (novel) => {
   try {
-    const res = await request({
-      method: 'GET',
-      url: API.novels.checkShelve(novel.id).path
+    await ElMessageBox.confirm('确定申请上架该小说吗？申请将提交给管理员审核', '确认操作', { type: 'warning' })
+    await request({
+      method: 'PUT',
+      url: API.author.shelveNovel(novel.id).path
     })
-    if (res.data.canShelve) {
-      await ElMessageBox.confirm('确定上架该小说吗？', '确认操作', { type: 'warning' })
-      await request({
-        method: 'PUT',
-        url: API.author.shelveNovel(novel.id).path
-      })
-      ElMessage.success('上架成功')
-      loadNovels()
-    } else {
-      await ElMessageBox.alert(res.data.reason, '无法上架', { type: 'warning' })
-    }
+    ElMessage.success('上架申请已提交，请等待管理员审核')
+    loadNovels()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '上架失败')
   }
@@ -978,7 +970,7 @@ const goToAdmin = () => {
 }
 
 const getStatusText = (status) => {
-  const texts = { 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已下架' }
+  const texts = { 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已下架', 4: '已上架' }
   return texts[status] || '未知'
 }
 
@@ -1286,6 +1278,7 @@ onMounted(() => {
 .status-badge.status-1 { background: var(--warning-color); }
 .status-badge.status-2 { background: var(--success-color); }
 .status-badge.status-3 { background: var(--danger-color); }
+.status-badge.status-4 { background: var(--primary-color); }
 
 .novel-info {
   flex: 1;

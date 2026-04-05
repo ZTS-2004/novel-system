@@ -29,6 +29,8 @@ import com.novel.vo.RechargeVO;
 import com.novel.vo.UserVO;
 import com.novel.vo.AdminCommentVO;
 import com.novel.utils.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +46,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AdminServiceImpl implements AdminService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AdminServiceImpl.class);
 
     @Autowired
     private UserMapper userMapper;
@@ -427,6 +431,9 @@ public class AdminServiceImpl implements AdminService {
         if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
             throw new BizException(4009, "小说审核未通过，无法上架");
         }
+        if (novel.getStatus() == StatusEnum.NOVEL_ONLINE) {
+            throw new BizException(4009, "小说已处于上架状态");
+        }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, id);
         long totalCount = chapterMapper.selectCount(chapterWrapper);
@@ -440,9 +447,24 @@ public class AdminServiceImpl implements AdminService {
         if (approvedCount == 0) {
             throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
         }
-        novel.setStatus(StatusEnum.NOVEL_APPROVED);
+        novel.setStatus(StatusEnum.NOVEL_ONLINE);
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
+        if (notificationService != null) {
+            try {
+                notificationService.sendNotification(
+                    novel.getAuthorId(),
+                    "SYSTEM",
+                    "作品上架成功",
+                    "您的作品《" + novel.getTitle() + "》已成功上架，现在可以在前台访问了。",
+                    novel.getId(),
+                    "NOVEL"
+                );
+            } catch (Exception e) {
+                logger.error("发送作品上架成功通知失败: novelId={}, authorId={}, error={}",
+                    novel.getId(), novel.getAuthorId(), e.getMessage());
+            }
+        }
     }
 
     @Override

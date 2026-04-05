@@ -997,20 +997,20 @@
                     查看详情
                   </el-button>
                   <el-button
-                    v-if="row.status === 1"
-                    type="warning"
-                    size="small"
-                    @click="handleOfflineNovel(row)"
-                  >
-                    下架
-                  </el-button>
-                  <el-button
-                    v-else-if="row.status === 3"
+                    v-if="row.status === 1 || row.status === 3"
                     type="success"
                     size="small"
                     @click="handleOnlineNovel(row)"
                   >
                     上架
+                  </el-button>
+                  <el-button
+                    v-else-if="row.status === 4"
+                    type="warning"
+                    size="small"
+                    @click="handleOfflineNovel(row)"
+                  >
+                    下架
                   </el-button>
                   <el-button
                     type="danger"
@@ -3567,18 +3567,7 @@
             通过
           </el-button>
         </template>
-        <template v-else-if="currentNovelDetail?.status === 1">
-          <el-button @click="showNovelDetailDialog = false">
-            关闭
-          </el-button>
-          <el-button
-            type="warning"
-            @click="offlineNovel(currentNovelDetail); showNovelDetailDialog = false"
-          >
-            下架
-          </el-button>
-        </template>
-        <template v-else-if="currentNovelDetail?.status === 3">
+        <template v-else-if="currentNovelDetail?.status === 1 || currentNovelDetail?.status === 3">
           <el-button @click="showNovelDetailDialog = false">
             关闭
           </el-button>
@@ -3587,6 +3576,17 @@
             @click="onlineNovel(currentNovelDetail); showNovelDetailDialog = false"
           >
             上架
+          </el-button>
+        </template>
+        <template v-else-if="currentNovelDetail?.status === 4">
+          <el-button @click="showNovelDetailDialog = false">
+            关闭
+          </el-button>
+          <el-button
+            type="warning"
+            @click="offlineNovel(currentNovelDetail); showNovelDetailDialog = false"
+          >
+            下架
           </el-button>
         </template>
         <el-button
@@ -6102,15 +6102,32 @@ const handleNotificationClick = async (item) => {
     activeMenu.value = 'authorApplies'
   } else if (relatedType === 'NOVEL' || item.type === 'NOVEL' || item.type === 'NOVEL_REVIEW') {
     activeMenu.value = 'novelReview'
+    if (item.relatedId) {
+      try {
+        const res = await request.get(`/novels/${item.relatedId}`)
+        if (res.data) {
+          currentNovelDetail.value = res.data
+          novelRejectReason.value = ''
+          showNovelDetailDialog.value = true
+          if (res.data.chapters) {
+            novelChapters.value = res.data.chapters.map(chapter => ({
+              ...chapter,
+              createTime: formatTime(chapter.createTime)
+            }))
+          }
+        }
+      } catch (error) {
+        console.error('加载小说详情失败', error)
+      }
+    }
   } else if (relatedType === 'CHAPTER' || item.type === 'CHAPTER' || item.type === 'CHAPTER_REVIEW' || item.type === 'REVIEW') {
     activeMenu.value = 'chapterReview'
   } else if (item.type === 'SYSTEM' || item.type === 'INCOME' || item.type === 'COMMENT') {
-    // 系统通知、收入通知、评论通知不需要切换菜单
   }
 }
 
-const getStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger', 3: 'info' }[status] || 'info')
-const getStatusText = (status) => ({ 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已下架' }[status] || '未知')
+const getStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger', 3: 'info', 4: 'primary' }[status] || 'info')
+const getStatusText = (status) => ({ 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已下架', 4: '已上架' }[status] || '未知')
 const getRoleType = (role) => ({ 'USER': 'primary', 'AUTHOR': 'warning', 'ADMIN': 'danger' }[role] || 'primary')
 const getRoleText = (role) => ({ 'USER': '普通用户', 'AUTHOR': '作者', 'ADMIN': '管理员' }[role] || '未知')
 
