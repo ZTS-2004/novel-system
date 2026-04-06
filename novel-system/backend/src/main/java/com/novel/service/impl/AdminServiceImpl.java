@@ -1102,7 +1102,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         recharge.setStatus(2);
-        recharge.setUpdateTime(LocalDateTime.now());
+        // recharge.setUpdateTime(LocalDateTime.now());
         rechargeMapper.updateById(recharge);
 
         if (notificationService != null) {

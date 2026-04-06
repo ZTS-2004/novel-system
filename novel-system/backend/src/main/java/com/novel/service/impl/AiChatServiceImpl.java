@@ -1,9 +1,13 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
+import com.novel.entity.Recharge;
 import com.novel.entity.User;
+import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
+import com.novel.mapper.RechargeMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
@@ -25,6 +29,12 @@ public class AiChatServiceImpl implements AiChatService {
 
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private ChapterMapper chapterMapper;
+
+    @Autowired
+    private RechargeMapper rechargeMapper;
 
     @Autowired
     private AiConfigService aiConfigService;
@@ -130,6 +140,12 @@ public class AiChatServiceImpl implements AiChatService {
             return handlePendingStats(vo);
         } else if (containsAny(lowerQuestion, "充值", "消费", "收入", "订单")) {
             return handleOrderStats(vo);
+        } else if (containsAny(lowerQuestion, "搜索", "找小说", "查找", "书名", "作者")) {
+            return handleNovelSearch(question, vo);
+        } else if (containsAny(lowerQuestion, "月票", "热门", "榜单", "排行")) {
+            return handleNovelRank(vo);
+        } else if (containsAny(lowerQuestion, "章节", "字数", "内容")) {
+            return handleChapterStats(vo);
         }
 
         return handleAiQuery(question, vo);
@@ -360,20 +376,157 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private ChatAskVO handlePendingStats(ChatAskVO vo) {
-        String answer = "📋 待审核内容统计：\n\n" +
-            "• 待审核小说、章节、评论\n" +
-            "• 待处理的用户反馈\n\n" +
-            "请登录管理员账号后在\"数据分析\"功能中查看详细数据。";
+        LambdaQueryWrapper<Novel> pendingNovelWrapper = new LambdaQueryWrapper<>();
+        pendingNovelWrapper.eq(Novel::getStatus, 0);
+        Long pendingNovels = novelMapper.selectCount(pendingNovelWrapper);
+
+        LambdaQueryWrapper<Chapter> pendingChapterWrapper = new LambdaQueryWrapper<>();
+        pendingChapterWrapper.eq(Chapter::getStatus, 0);
+        Long pendingChapters = chapterMapper.selectCount(pendingChapterWrapper);
+
+        String answer = String.format(
+            "📋 待审核内容统计：\n\n" +
+            "• 待审核小说：%d 本\n" +
+            "• 待审核章节：%d 章\n\n" +
+            "请登录管理员账号后在\"内容审核\"功能中处理。",
+            pendingNovels, pendingChapters
+        );
         vo.setAnswer(answer);
         return vo;
     }
 
     private ChatAskVO handleOrderStats(ChatAskVO vo) {
-        String answer = "💰 订单与财务数据：\n\n" +
-            "• 充值订单统计\n" +
-            "• 购买订单明细\n" +
-            "• 平台收入分成\n\n" +
-            "请登录管理员账号后在\"数据分析\"功能中查看完整报表。";
+        LambdaQueryWrapper<Recharge> todayRechargeWrapper = new LambdaQueryWrapper<>();
+        todayRechargeWrapper.ge(Recharge::getCreateTime, java.time.LocalDate.now().atStartOfDay());
+        todayRechargeWrapper.eq(Recharge::getStatus, 1);
+        Long todayRechargeCount = rechargeMapper.selectCount(todayRechargeWrapper);
+
+        List<Recharge> allRecharges = rechargeMapper.selectList(
+            new LambdaQueryWrapper<Recharge>().eq(Recharge::getStatus, 1)
+        );
+        java.math.BigDecimal totalIncome = allRecharges.stream()
+            .map(r -> r.getAmount() != null ? r.getAmount() : java.math.BigDecimal.ZERO)
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+        String answer = String.format(
+            "💰 订单与财务数据：\n\n" +
+            "• 今日充值订单：%d 笔\n" +
+            "• 平台累计收入：%.2f 元\n\n" +
+            "完整报表请登录管理员账号后在\"数据分析\"功能中查看。",
+            todayRechargeCount, totalIncome
+        );
+        vo.setAnswer(answer);
+        return vo;
+    }
+
+    private ChatAskVO handleNovelSearch(String question, ChatAskVO vo) {
+        String searchKeyword = extractSearchKeyword(question);
+        if (searchKeyword == null || searchKeyword.trim().isEmpty()) {
+            vo.setAnswer("请告诉我您要搜索的小说名称或作者名，例如：\"搜索斗破苍穹\" 或 \"找天蚕土豆的小说\"");
+            return vo;
+        }
+
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Novel::getStatus, 1);
+        wrapper.and(w -> w
+            .like(Novel::getTitle, searchKeyword)
+            .or()
+            .like(Novel::getAuthorName, searchKeyword)
+        );
+        wrapper.orderByDesc(Novel::getReadCount);
+        wrapper.last("LIMIT 10");
+
+        List<Novel> novels = novelMapper.selectList(wrapper);
+
+        if (novels.isEmpty()) {
+            vo.setAnswer("抱歉，未找到包含 \"" + searchKeyword + "\" 的小说。您可以尝试其他关键词，或告诉我您想看的小说类型，我来为您推荐！");
+        } else {
+            List<Map<String, Object>> novelList = novels.stream().limit(5).map(novel -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("id", novel.getId());
+                map.put("title", novel.getTitle());
+                map.put("category", novel.getCategory());
+                map.put("authorName", novel.getAuthorName());
+                map.put("intro", novel.getIntro() != null && novel.getIntro().length() > 80
+                    ? novel.getIntro().substring(0, 80) + "..." : novel.getIntro());
+                map.put("readCount", novel.getReadCount());
+                map.put("rating", novel.getRating());
+                return map;
+            }).collect(Collectors.toList());
+
+            vo.setAnswer("为您找到以下与 \"" + searchKeyword + "\" 相关的小说：");
+            vo.setNovels(novelList);
+        }
+        return vo;
+    }
+
+    private String extractSearchKeyword(String question) {
+        String lowerQuestion = question.toLowerCase();
+        String[] keywords = {"搜索", "找小说", "查找", "找", "书名", "作者"};
+        for (String keyword : keywords) {
+            if (lowerQuestion.contains(keyword)) {
+                int index = lowerQuestion.indexOf(keyword);
+                String result = question.substring(index + keyword.length()).trim();
+                if (!result.isEmpty()) {
+                    return result;
+                }
+            }
+        }
+        return null;
+    }
+
+    private ChatAskVO handleNovelRank(ChatAskVO vo) {
+        LambdaQueryWrapper<Novel> ticketWrapper = new LambdaQueryWrapper<>();
+        ticketWrapper.eq(Novel::getStatus, 1);
+        ticketWrapper.orderByDesc(Novel::getMonthlyTicketCount);
+        ticketWrapper.last("LIMIT 5");
+        List<Novel> ticketNovels = novelMapper.selectList(ticketWrapper);
+
+        LambdaQueryWrapper<Novel> readWrapper = new LambdaQueryWrapper<>();
+        readWrapper.eq(Novel::getStatus, 1);
+        readWrapper.orderByDesc(Novel::getReadCount);
+        readWrapper.last("LIMIT 5");
+        List<Novel> readNovels = novelMapper.selectList(readWrapper);
+
+        StringBuilder answer = new StringBuilder();
+        answer.append("🏆 热门榜单\n\n");
+        answer.append("【月票榜】\n");
+        for (int i = 0; i < ticketNovels.size(); i++) {
+            Novel n = ticketNovels.get(i);
+            answer.append(String.format("%d. 《%s》 - %s (月票: %d)\n",
+                i + 1, n.getTitle(), n.getAuthorName(), n.getMonthlyTicketCount()));
+        }
+
+        answer.append("\n【阅读榜】\n");
+        for (int i = 0; i < readNovels.size(); i++) {
+            Novel n = readNovels.get(i);
+            answer.append(String.format("%d. 《%s》 - %s (阅读: %d)\n",
+                i + 1, n.getTitle(), n.getAuthorName(), n.getReadCount()));
+        }
+
+        vo.setAnswer(answer.toString());
+        return vo;
+    }
+
+    private ChatAskVO handleChapterStats(ChatAskVO vo) {
+        Long totalChapters = chapterMapper.selectCount(null);
+        LambdaQueryWrapper<Chapter> onlineChapterWrapper = new LambdaQueryWrapper<>();
+        onlineChapterWrapper.eq(Chapter::getStatus, 1);
+        Long onlineChapters = chapterMapper.selectCount(onlineChapterWrapper);
+
+        List<Chapter> allChapters = chapterMapper.selectList(null);
+        int totalWords = allChapters.stream()
+            .mapToInt(c -> c.getWordCount() != null ? c.getWordCount() : 0)
+            .sum();
+
+        String answer = String.format(
+            "📄 章节统计：\n\n" +
+            "• 章节总数：%d 章\n" +
+            "• 在线章节：%d 章\n" +
+            "• 总字数：%d 万字\n\n" +
+            "丰富的章节内容，满足您的阅读需求！",
+            totalChapters, onlineChapters, totalWords / 10000
+        );
         vo.setAnswer(answer);
         return vo;
     }
@@ -382,9 +535,13 @@ public class AiChatServiceImpl implements AiChatService {
         String answer = "🤖 您好！我是智能小助手，我可以帮您：\n\n" +
             "1️⃣ 推荐小说 - 根据类型推荐热门小说\n" +
             "   示例：\"推荐玄幻小说\"\n\n" +
-            "2️⃣ 查询统计 - 了解网站用户、小说等数据\n" +
-            "   示例：\"网站有多少用户\"\n\n" +
-            "3️⃣ AI智能回答 - 回答各类问题\n" +
+            "2️⃣ 搜索小说 - 按书名或作者搜索\n" +
+            "   示例：\"搜索斗破苍穹\" 或 \"找天蚕土豆的小说\"\n\n" +
+            "3️⃣ 查看榜单 - 月票榜、阅读榜等热门排行\n" +
+            "   示例：\"热门榜单\" 或 \"月票排行\"\n\n" +
+            "4️⃣ 查询统计 - 了解网站用户、小说、章节等数据\n" +
+            "   示例：\"网站有多少用户\" 或 \"小说总数\"\n\n" +
+            "5️⃣ AI智能回答 - 回答各类问题\n" +
             "   示例：\"如何成为作者\"\n\n" +
             "请直接告诉我您的需求！";
         vo.setAnswer(answer);
