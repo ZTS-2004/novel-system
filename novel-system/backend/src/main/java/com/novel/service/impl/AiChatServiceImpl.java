@@ -252,20 +252,26 @@ public class AiChatServiceImpl implements AiChatService {
 
         if (category != null) {
             wrapper.eq(Novel::getCategory, category);
+        }
+
+        log.info("Executing query - category: {}, status: 1", category);
+        novels = novelMapper.selectList(wrapper);
+        log.info("Query result count: {}, category: {}",
+            novels != null ? novels.size() : 0,
+            category);
+        for (Novel n : novels) {
+            log.info("Novel in result - id: {}, title: {}, category: {}, status: {}, readCount: {}",
+                n.getId(), n.getTitle(), n.getCategory(), n.getStatus(), n.getReadCount());
+        }
+
+        if (category != null && novels.isEmpty()) {
+            categoryNotFound = true;
+            wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(Novel::getStatus, 1);
+            wrapper.orderByDesc(Novel::getReadCount);
+            wrapper.last("LIMIT 10");
             novels = novelMapper.selectList(wrapper);
-            log.info("Query with category {}, result count: {}", category, novels != null ? novels.size() : 0);
-            if (novels.isEmpty()) {
-                categoryNotFound = true;
-                wrapper = new LambdaQueryWrapper<>();
-                wrapper.eq(Novel::getStatus, 1);
-                wrapper.orderByDesc(Novel::getReadCount);
-                wrapper.last("LIMIT 10");
-                novels = novelMapper.selectList(wrapper);
-                log.info("Query without category, fallback result count: {}", novels != null ? novels.size() : 0);
-            }
-        } else {
-            novels = novelMapper.selectList(wrapper);
-            log.info("Query all novels, result count: {}", novels != null ? novels.size() : 0);
+            log.info("Fallback query (no category filter) result count: {}", novels != null ? novels.size() : 0);
         }
 
         List<Map<String, Object>> novelList = novels.stream().limit(5).map(novel -> {
