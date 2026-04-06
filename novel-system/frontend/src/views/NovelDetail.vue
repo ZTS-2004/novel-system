@@ -602,10 +602,14 @@ const confirmFullNovelPurchase = async () => {
     })
     ElMessage.success('购买成功')
     novel.value.isPurchased = true
-    await loadNovelDetail()
+    await loadPurchasedChapters()
     await loadUserBalance()
   } catch (error) {
     if (error !== 'cancel') {
+      if (error.message?.includes('已购买过该章节') || error.message?.includes('已购买过该小说')) {
+        novel.value.isPurchased = true
+        await loadPurchasedChapters()
+      }
       ElMessage.error(error.message || '购买失败')
     }
   } finally {
@@ -749,10 +753,19 @@ const confirmChapterPurchase = async () => {
     } else {
       purchasedChapterIds.value.add(selectedChapter.value.id)
     }
-    await loadNovelDetail()
+    await loadPurchasedChapters()
     await loadUserBalance()
   } catch (error) {
     if (error !== 'cancel') {
+      const isFull = purchaseType.value === 1
+      if (error.message?.includes('已购买过该章节') || error.message?.includes('已购买过该小说')) {
+        if (isFull) {
+          novel.value.isPurchased = true
+        } else {
+          purchasedChapterIds.value.add(selectedChapter.value.id)
+        }
+        await loadPurchasedChapters()
+      }
       ElMessage.error(error.message || '购买失败')
     }
   } finally {

@@ -59,12 +59,13 @@ public class ChapterServiceImpl implements ChapterService {
             throw new BizException(4005, "小说不存在");
         }
 
-        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+        if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
             throw new BizException(4008, "小说已下架");
         }
 
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
-        boolean isFree = chapterOrder <= 2;
+        boolean isNovelFree = novel.getPrice() == null || novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
+        boolean isFree = isNovelFree || chapterOrder <= 2;
 
         if (isFree) {
             return ChapterContentVO.builder()

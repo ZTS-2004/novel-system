@@ -338,6 +338,12 @@ const isTyping = ref(false)
 const unreadCount = ref(0)
 const activeTab = ref('chat')
 const messagesContainer = ref(null)
+const isSending = ref(false)
+let messageIdCounter = 0
+
+const generateMessageId = () => {
+  return `msg_${Date.now()}_${++messageIdCounter}`
+}
 
 const statsLoading = ref(false)
 const statsData = ref(null)
@@ -355,7 +361,19 @@ const statusText = computed(() => {
 })
 
 const canSend = computed(() => {
-  return inputMessage.value.trim() && !isTyping.value
+  return inputMessage.value.trim() && !isTyping.value && !isSending.value
+})
+
+watch(isExpanded, (newVal) => {
+  if (newVal) {
+    unreadCount.value = 0
+  }
+})
+
+watch(activeTab, (newVal) => {
+  if (newVal === 'chat') {
+    unreadCount.value = 0
+  }
 })
 
 const isDarkMode = computed(() => {
@@ -371,8 +389,11 @@ const sendMessage = async () => {
 
   const message = inputMessage.value.trim()
   inputMessage.value = ''
+  isSending.value = true
 
+  const userMsgId = generateMessageId()
   messages.value.push({
+    id: userMsgId,
     role: 'user',
     content: message,
     createdAt: new Date().toISOString()
@@ -402,12 +423,14 @@ const sendMessage = async () => {
       }
 
       messages.value.push({
+        id: generateMessageId(),
         role: 'assistant',
         content: content,
         createdAt: new Date().toISOString()
       })
     } else {
       messages.value.push({
+        id: generateMessageId(),
         role: 'assistant',
         content: res.message || '服务异常，请稍后再试。',
         createdAt: new Date().toISOString()
@@ -415,12 +438,14 @@ const sendMessage = async () => {
     }
   } catch (error) {
     messages.value.push({
+      id: generateMessageId(),
       role: 'assistant',
       content: '网络错误，请检查连接后重试。',
       createdAt: new Date().toISOString()
     })
   } finally {
     isTyping.value = false
+    isSending.value = false
     scrollToBottom()
   }
 }

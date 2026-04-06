@@ -52,7 +52,7 @@ public class NovelServiceImpl implements NovelService {
         size = size == null ? Constants.PAGE_SIZE : size;
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         if (category != null && !category.isEmpty()) {
             wrapper.eq(Novel::getCategory, category);
         }

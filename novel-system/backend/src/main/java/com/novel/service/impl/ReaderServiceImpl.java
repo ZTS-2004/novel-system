@@ -73,7 +73,7 @@ public class ReaderServiceImpl implements ReaderService {
             );
         }
 
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         wrapper.orderByDesc(Novel::getReadCount, Novel::getCreateTime);
 
         Page<Novel> novelPage = novelMapper.selectPage(pageParam, wrapper);
@@ -138,7 +138,7 @@ public class ReaderServiceImpl implements ReaderService {
         }
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         wrapper.orderByDesc(Novel::getReadCount);
         wrapper.last("LIMIT " + limit);
 
@@ -161,7 +161,7 @@ public class ReaderServiceImpl implements ReaderService {
         }
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         wrapper.orderByDesc(Novel::getCreateTime);
         wrapper.last("LIMIT " + limit);
 
@@ -183,7 +183,7 @@ public class ReaderServiceImpl implements ReaderService {
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.select(Novel::getCategory);
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         wrapper.groupBy(Novel::getCategory);
 
         List<String> result = novelMapper.selectList(wrapper).stream()
@@ -257,7 +257,7 @@ public class ReaderServiceImpl implements ReaderService {
         List<NovelVO> records = favResult.getRecords().stream()
                 .map(fav -> {
                     Novel novel = novelMapper.selectById(fav.getNovelId());
-                    if (novel == null || novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+                    if (novel == null || novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
                         return null;
                     }
                     return toNovelVO(novel);
@@ -329,7 +329,7 @@ public class ReaderServiceImpl implements ReaderService {
                 .map(history -> {
                     Novel novel = novelMapper.selectById(history.getNovelId());
                     Chapter chapter = chapterMapper.selectById(history.getChapterId());
-                    if (novel == null || novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+                    if (novel == null || novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
                         return null;
                     }
                     return ReadingHistoryVO.builder()
@@ -385,7 +385,7 @@ public class ReaderServiceImpl implements ReaderService {
         limit = limit == null ? 10 : limit;
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         wrapper.orderByDesc(Novel::getUpdateTime);
         wrapper.last("LIMIT " + limit);
 
@@ -454,7 +454,7 @@ public class ReaderServiceImpl implements ReaderService {
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.ne(!purchasedNovelIds.isEmpty(), Novel::getId, purchasedNovelIds);
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         wrapper.orderByDesc(Novel::getReadCount);
         wrapper.last("LIMIT " + limit);
         

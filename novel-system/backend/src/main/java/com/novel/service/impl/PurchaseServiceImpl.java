@@ -67,7 +67,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new BizException(4005, "小说不存在");
         }
 
-        if (novel.getStatus() != StatusEnum.NOVEL_APPROVED) {
+        if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
             throw new BizException(4008, "小说已下架");
         }
 

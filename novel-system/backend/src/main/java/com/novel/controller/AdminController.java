@@ -418,6 +418,17 @@ public class AdminController {
         return Result.noContent();
     }
 
+    @PostMapping("/recharges/{id}/refund")
+    public Result<Void> refundRecharge(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestParam String reason) {
+        checkAdmin(role);
+        adminService.refundRecharge(id, reason, adminId);
+        return Result.noContent();
+    }
+
     @GetMapping("/purchases/search")
     public Result<PageResult<PurchaseVO>> searchPurchases(
             @RequestAttribute("role") String role,

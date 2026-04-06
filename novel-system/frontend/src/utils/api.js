@@ -92,6 +92,7 @@ const API = {
     deleteAuthorApply: (id) => ({ method: 'DELETE', path: `/admin/author-applies/${id}` }),
     batchDeleteAuthorApplies: { method: 'DELETE', path: '/admin/author-applies' },
     recharges: { method: 'GET', path: '/admin/recharges' },
+    rechargeRefund: (id) => ({ method: 'POST', path: `/admin/recharges/${id}/refund` }),
     purchases: { method: 'GET', path: '/admin/purchases' },
     purchaseRefund: (id) => ({ method: 'POST', path: `/admin/purchases/${id}/refund` }),
     searchPurchases: { method: 'GET', path: '/admin/purchases/search' },

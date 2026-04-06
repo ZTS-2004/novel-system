@@ -555,7 +555,7 @@ public class AdminServiceImpl implements AdminService {
         Long totalNovels = novelMapper.selectCount(null);
 
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
-        onlineWrapper.eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED);
+        onlineWrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
         Long onlineNovels = novelMapper.selectCount(onlineWrapper);
 
         LambdaQueryWrapper<Novel> pendingWrapper = new LambdaQueryWrapper<>();
@@ -1081,6 +1081,43 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional
+    public void refundRecharge(Long rechargeId, String reason, Long adminId) {
+        Recharge recharge = rechargeMapper.selectById(rechargeId);
+        if (recharge == null) {
+            throw new BizException(404, "充值订单不存在");
+        }
+
+        if (recharge.getStatus() != null && recharge.getStatus() == 2) {
+            throw new BizException(400, "该充值订单已退款，请勿重复操作");
+        }
+
+        if (recharge.getStatus() != null && recharge.getStatus() == 0) {
+            throw new BizException(400, "该充值订单待处理，无法直接退款");
+        }
+
+        User user = userMapper.selectById(recharge.getUserId());
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+
+        recharge.setStatus(2);
+        recharge.setUpdateTime(LocalDateTime.now());
+        rechargeMapper.updateById(recharge);
+
+        if (notificationService != null) {
+            notificationService.sendNotification(
+                    recharge.getUserId(),
+                    "SYSTEM",
+                    "充值已退款",
+                    "您的充值订单（订单号：" + recharge.getOrderNo() + "）已退款，退款金额：" + recharge.getAmount() + "元。退款原因：" + reason,
+                    rechargeId,
+                    "RECHARGE"
+            );
+        }
+    }
+
+    @Override
     public PageResult<PurchaseVO> searchPurchases(Integer page, Integer size, String orderNo, String username, String novelTitle, String keyword,
                                                    String minAmount, String maxAmount, String startDate, String endDate, Integer status) {
         page = page == null ? 1 : page;
@@ -1259,7 +1296,7 @@ public class AdminServiceImpl implements AdminService {
         days = days == null ? 7 : days;
         List<Novel> novels = novelMapper.selectList(
             new LambdaQueryWrapper<Novel>()
-                .eq(Novel::getStatus, StatusEnum.NOVEL_APPROVED)
+                .eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE)
                 .orderByDesc(Novel::getReadCount)
                 .last("LIMIT 10")
         );

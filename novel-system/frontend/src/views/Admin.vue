@@ -997,7 +997,7 @@
                     查看详情
                   </el-button>
                   <el-button
-                    v-if="row.status === 1 || row.status === 3"
+                    v-if="row.status === 3"
                     type="success"
                     size="small"
                     @click="handleOnlineNovel(row)"
@@ -1013,6 +1013,7 @@
                     下架
                   </el-button>
                   <el-button
+                    v-if="row.status === 2 || row.status === 3"
                     type="danger"
                     size="small"
                     @click="handleDeleteNovel(row)"
@@ -2039,13 +2040,23 @@
                 fixed="right"
               >
                 <template #default="{ row }">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    @click="viewRechargeDetail(row)"
-                  >
-                    详情
-                  </el-button>
+                  <div class="action-buttons">
+                    <el-button
+                      type="primary"
+                      size="small"
+                      @click="viewRechargeDetail(row)"
+                    >
+                      详情
+                    </el-button>
+                    <el-button
+                      v-if="row.status === 1"
+                      type="warning"
+                      size="small"
+                      @click="handleRefundRecharge(row)"
+                    >
+                      退款
+                    </el-button>
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -5140,6 +5151,26 @@ const handleRechargeSizeChange = (size) => {
 const viewRechargeDetail = (recharge) => {
   currentRechargeDetail.value = recharge
   showRechargeDetailDialog.value = true
+}
+
+const handleRefundRecharge = async (recharge) => {
+  try {
+    const { value: reason } = await ElMessageBox.prompt('确定要退款该充值订单吗？请输入退款原因', '退款确认', {
+      confirmButtonText: '确认退款',
+      cancelButtonText: '取消',
+      inputPattern: /\S+/,
+      inputErrorMessage: '退款原因不能为空'
+    })
+    await request({
+      method: 'POST',
+      url: API.admin.rechargeRefund(recharge.id).path,
+      params: { reason }
+    })
+    ElMessage.success('退款成功')
+    loadRecharges()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
 }
 
 const getRechargeStatusType = (status) => {

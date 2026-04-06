@@ -761,24 +761,61 @@ const contentStyle = computed(() => {
 
 const formattedContent = computed(() => {
   if (!chapter.value?.content) return ''
-  
+
   let content = chapter.value.content
-  
-  // 处理图片
+
   content = content.replace(/\!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" class="chapter-image" />')
-  
-  // 处理音频
   content = content.replace(/\[audio\]\((.*?)\)/g, '<audio src="$1" controls class="chapter-audio"></audio>')
-  
-  // 处理视频
   content = content.replace(/\[video\]\((.*?)\)/g, '<video src="$1" controls class="chapter-video"></video>')
-  
-  return content
-    .split('\n')
-    .filter(p => p.trim())
-    .map(p => `<p>${p}</p>`)
-    .join('')
+
+  const segments = []
+
+  const titleRegex = /「([^」]+)」/g
+  let lastIndex = 0
+  let match
+
+  while ((match = titleRegex.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      const textBefore = content.slice(lastIndex, match.index).trim()
+      if (textBefore) {
+        splitAndPush(textBefore, segments)
+      }
+    }
+    segments.push(`<h3 class="section-heading">「${match[1]}」</h3>`)
+    lastIndex = match.index + match[0].length
+  }
+
+  if (lastIndex < content.length) {
+    const textAfter = content.slice(lastIndex).trim()
+    if (textAfter) {
+      splitAndPush(textAfter, segments)
+    }
+  }
+
+  if (segments.length === 0) {
+    splitAndPush(content, segments)
+  }
+
+  return segments.join('')
 })
+
+function splitAndPush(text, segments) {
+  const lines = text.split('\n').filter(l => l.trim())
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (!trimmed) continue
+
+    if (trimmed.startsWith('【') && trimmed.endsWith('】')) {
+      segments.push(`<h3 class="section-heading">${trimmed}</h3>`)
+    } else if (trimmed.startsWith('·') || /^[\d、．、]/.test(trimmed)) {
+      segments.push(`<li class="info-item">${trimmed}</li>`)
+    } else if (/^[\"\"''""''《》【】()（）]/.test(trimmed)) {
+      segments.push(`<p class="dialog-line">${trimmed}</p>`)
+    } else {
+      segments.push(`<p class="content-paragraph">${trimmed}</p>`)
+    }
+  }
+}
 
 const hasPrev = computed(() => {
   if (!chapters.value.length || !chapter.value) return false
@@ -1648,6 +1685,34 @@ watch(() => route.params.chapterId, async () => {
   display: block;
   margin: 1em auto;
   border-radius: 8px;
+}
+
+.chapter-content :deep(.section-heading) {
+  font-size: 1.1em;
+  font-weight: bold;
+  color: var(--theme-color, #d45a5a);
+  margin: 1.5em 0 0.8em;
+  padding: 0.3em 0;
+  border-left: 3px solid var(--theme-color, #d45a5a);
+  padding-left: 0.8em;
+}
+
+.chapter-content :deep(.info-item) {
+  margin: 0.3em 0;
+  padding-left: 1em;
+  line-height: inherit;
+}
+
+.chapter-content :deep(.dialog-line) {
+  margin: 0.8em 0;
+  padding: 0.3em 0;
+  line-height: inherit;
+}
+
+.chapter-content :deep(.content-paragraph) {
+  text-indent: 2em;
+  margin: 0 0 1em;
+  line-height: inherit;
 }
 
 .chapter-end {
