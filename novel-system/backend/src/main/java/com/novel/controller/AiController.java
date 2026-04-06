@@ -1,6 +1,8 @@
 package com.novel.controller;
 
 import com.novel.entity.AiConfig;
+import com.novel.entity.Novel;
+import com.novel.mapper.NovelMapper;
 import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
 import com.novel.common.Result;
@@ -8,7 +10,11 @@ import com.novel.vo.ChatAskVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 @RestController
 @RequestMapping("/ai")
@@ -19,6 +25,9 @@ public class AiController {
 
     @Autowired
     private AiChatService aiChatService;
+
+    @Autowired
+    private NovelMapper novelMapper;
 
     @GetMapping("/config")
     public Result<List<AiConfig>> listConfigs() {
@@ -80,5 +89,30 @@ public class AiController {
         } catch (Exception e) {
             return Result.error("处理失败: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/debug/novels")
+    public Result<Map<String, Object>> debugNovels(@RequestParam(required = false) String category) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(Novel::getStatus, 1);
+            if (category != null && !category.isEmpty()) {
+                wrapper.eq(Novel::getCategory, category);
+                result.put("queryCategory", category);
+            }
+            wrapper.orderByDesc(Novel::getReadCount);
+            wrapper.last("LIMIT 20");
+
+            List<Novel> novels = novelMapper.selectList(wrapper);
+
+            result.put("count", novels != null ? novels.size() : 0);
+            result.put("novels", novels);
+            result.put("success", true);
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("error", e.getMessage());
+        }
+        return Result.success(result);
     }
 }
