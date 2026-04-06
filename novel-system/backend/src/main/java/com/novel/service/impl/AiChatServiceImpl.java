@@ -8,6 +8,8 @@ import com.novel.mapper.UserMapper;
 import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
 import com.novel.vo.ChatAskVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class AiChatServiceImpl implements AiChatService {
+    private static final Logger log = LoggerFactory.getLogger(AiChatServiceImpl.class);
 
     @Autowired
     private NovelMapper novelMapper;
@@ -240,6 +243,8 @@ public class AiChatServiceImpl implements AiChatService {
         String answer;
         boolean categoryNotFound = false;
 
+        log.info("handleNovelRecommend - question: {}, extracted category: {}", question, category);
+
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, 1);
         wrapper.orderByDesc(Novel::getReadCount);
@@ -248,6 +253,7 @@ public class AiChatServiceImpl implements AiChatService {
         if (category != null) {
             wrapper.eq(Novel::getCategory, category);
             novels = novelMapper.selectList(wrapper);
+            log.info("Query with category {}, result count: {}", category, novels != null ? novels.size() : 0);
             if (novels.isEmpty()) {
                 categoryNotFound = true;
                 wrapper = new LambdaQueryWrapper<>();
@@ -255,9 +261,11 @@ public class AiChatServiceImpl implements AiChatService {
                 wrapper.orderByDesc(Novel::getReadCount);
                 wrapper.last("LIMIT 10");
                 novels = novelMapper.selectList(wrapper);
+                log.info("Query without category, fallback result count: {}", novels != null ? novels.size() : 0);
             }
         } else {
             novels = novelMapper.selectList(wrapper);
+            log.info("Query all novels, result count: {}", novels != null ? novels.size() : 0);
         }
 
         List<Map<String, Object>> novelList = novels.stream().limit(5).map(novel -> {
