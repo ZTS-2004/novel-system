@@ -200,24 +200,6 @@
             </div>
             <div class="novel-actions">
               <el-button
-                v-if="novel.status === 1 || novel.status === 3"
-                type="success"
-                size="small"
-                @click="handleShelve(novel)"
-              >
-                <el-icon><Top /></el-icon>
-                申请上架
-              </el-button>
-              <el-button
-                v-else-if="novel.status === 4"
-                type="warning"
-                size="small"
-                @click="handleUnshelve(novel)"
-              >
-                <el-icon><Bottom /></el-icon>
-                下架
-              </el-button>
-              <el-button
                 type="primary"
                 size="small"
                 @click="openChapterManager(novel)"
