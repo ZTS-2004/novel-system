@@ -32,16 +32,68 @@ public class AiChatServiceImpl implements AiChatService {
 
     private static final String[] AI_KEYWORDS = {"分析", "为什么", "如何", "怎么", "多少钱", "运营", "趋势", "报告", "建议", "优化", "帮忙", "写", "创作"};
 
+    private static final String[] GREETING_KEYWORDS = {"你好", "您好", "hi", "hello", "嗨", "在吗", "在不在", "在不"};
+
+    private static final String[] HELP_KEYWORDS = {"帮助", "功能", "你会什么", "能做什么", "干什么", "啥", "什么", "咋", "咋用", "怎么用"};
+
+    private static final String[] GENERAL_QUESTION_KEYWORDS = {"?", "？", "吗", "嘛", "呢"};
+
     @Override
     public ChatAskVO ask(String question) {
         ChatAskVO vo = new ChatAskVO();
-        String lowerQuestion = question.toLowerCase();
+        if (question == null || question.trim().isEmpty()) {
+            vo.setAnswer("请告诉我您的问题，我会尽力为您解答！您可以问我：\n• \"推荐玄幻小说\" - 获取热门小说推荐\n• \"网站有多少用户\" - 查看用户统计\n• \"如何成为作者\" - 了解作者申请流程");
+            return vo;
+        }
+
+        String lowerQuestion = question.toLowerCase().trim();
+
+        if (shouldHandleGreeting(lowerQuestion)) {
+            return handleGreeting(vo);
+        }
+
+        if (shouldHandleHelp(lowerQuestion)) {
+            return handleHelp(vo);
+        }
 
         if (shouldUseDatabase(lowerQuestion)) {
             return handleDatabaseQuery(question, lowerQuestion, vo);
-        } else {
+        }
+
+        if (shouldUseAi(lowerQuestion) || isGeneralQuestion(lowerQuestion)) {
             return handleAiQuery(question, vo);
         }
+
+        return handleDefault(vo);
+    }
+
+    private boolean shouldHandleGreeting(String lowerQuestion) {
+        for (String keyword : GREETING_KEYWORDS) {
+            if (lowerQuestion.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean shouldHandleHelp(String lowerQuestion) {
+        for (String keyword : HELP_KEYWORDS) {
+            if (lowerQuestion.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isGeneralQuestion(String lowerQuestion) {
+        if (lowerQuestion.length() < 10) {
+            for (String keyword : GENERAL_QUESTION_KEYWORDS) {
+                if (lowerQuestion.contains(keyword)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private boolean shouldUseDatabase(String lowerQuestion) {
@@ -75,23 +127,92 @@ public class AiChatServiceImpl implements AiChatService {
             return handlePendingStats(vo);
         } else if (containsAny(lowerQuestion, "充值", "消费", "收入", "订单")) {
             return handleOrderStats(vo);
-        } else if (containsAny(lowerQuestion, "帮助", "功能", "你会什么", "能做什么")) {
-            return handleHelp(vo);
-        } else if (containsAny(lowerQuestion, "你好", "您好", "hi", "hello")) {
-            return handleGreeting(vo);
         }
 
         return handleAiQuery(question, vo);
     }
 
     private ChatAskVO handleAiQuery(String question, ChatAskVO vo) {
+        String platformContext = buildPlatformContext();
+
         try {
-            String aiResponse = aiConfigService.callAi(question, 300, "智能助手");
+            String fullQuestion = platformContext + "\n\n用户问题：" + question;
+            String aiResponse = aiConfigService.callAi(fullQuestion, 300, "智能助手");
             vo.setAnswer(aiResponse);
         } catch (Exception e) {
-            vo.setAnswer("抱歉，AI服务暂时无法响应。请尝试询问具体问题，如\"推荐玄幻小说\"或\"网站有多少用户\"。\n\n错误信息：" + e.getMessage());
+            String errorMsg = e.getMessage();
+            if (errorMsg != null && (errorMsg.contains("api-key") || errorMsg.contains("API") || errorMsg.contains("key"))) {
+                vo.setAnswer(buildFallbackAnswer(question));
+            } else if (errorMsg != null && errorMsg.contains("超时")) {
+                vo.setAnswer("抱歉，AI服务响应超时。但我可以告诉您：\n" + platformContext + "\n\n您可以尝试询问更具体的问题，如\"推荐玄幻小说\"或\"网站有多少用户\"。");
+            } else {
+                vo.setAnswer("抱歉，AI服务暂时无法响应。但我可以帮您：\n" + platformContext + "\n\n请尝试询问：\n• \"推荐[类型]小说\"\n• \"网站有多少用户\"\n• \"如何成为作者\"");
+            }
         }
         return vo;
+    }
+
+    private String buildPlatformContext() {
+        StringBuilder context = new StringBuilder();
+        context.append("【平台基本信息】\n");
+
+        Long totalUsers = userMapper.selectCount(null);
+        LambdaQueryWrapper<User> todayWrapper = new LambdaQueryWrapper<>();
+        todayWrapper.ge(User::getCreateTime, java.time.LocalDate.now().atStartOfDay());
+        Long todayUsers = userMapper.selectCount(todayWrapper);
+        context.append("• 网站总用户数：").append(totalUsers).append("人\n");
+        context.append("• 今日新增用户：").append(todayUsers).append("人\n");
+
+        Long totalNovels = novelMapper.selectCount(null);
+        LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
+        onlineWrapper.eq(Novel::getStatus, 1);
+        Long onlineNovels = novelMapper.selectCount(onlineWrapper);
+        context.append("• 网站小说总数：").append(totalNovels).append("本\n");
+        context.append("• 在线小说数量：").append(onlineNovels).append("本\n");
+
+        context.append("• 支持的小说类型：玄幻、都市、武侠、仙侠、科幻、游戏、悬疑、军事、历史、言情、穿越、重生\n");
+
+        context.append("\n【主要功能】\n");
+        context.append("• 用户注册登录、书架收藏、阅读购买\n");
+        context.append("• 小说推荐、评论互动、充值打赏\n");
+        context.append("• 作者申请、作品发布、章节管理\n");
+        context.append("• 月票投票、会员福利、活动优惠\n");
+
+        return context.toString();
+    }
+
+    private String buildFallbackAnswer(String question) {
+        String lowerQuestion = question.toLowerCase();
+        StringBuilder answer = new StringBuilder();
+        answer.append("👋 您好！我是智能小助手，虽然AI服务暂时不可用，但我仍然可以为您提供帮助：\n\n");
+        answer.append("📚 小说推荐\n");
+        answer.append("   输入\"推荐玄幻小说\"等，我可以为您推荐热门作品\n\n");
+        answer.append("📊 网站数据查询\n");
+        answer.append("   输入\"网站有多少用户\"，可查看用户统计\n\n");
+        answer.append("❓ 常见问题\n");
+        answer.append("   • 如何成为作者\n");
+        answer.append("   • 怎么充值书币\n");
+        answer.append("   • 如何搜索小说\n");
+        answer.append("   • 会员有什么福利\n\n");
+        answer.append("请告诉我您的具体需求，我会尽力帮助您！");
+
+        if (containsAny(lowerQuestion, "作者", "写小说", "发布")) {
+            return "要成为作者，您需要：\n1. 登录网站账号\n2. 进入\"作者中心\"\n3. 点击\"申请成为作者\"\n4. 填写作者昵称和简介\n5. 提交审核后即可发布作品\n\n如有其他问题，请告诉我！";
+        }
+
+        if (containsAny(lowerQuestion, "充值", "钱", "购买", "书币")) {
+            return "充值书币的方法：\n1. 登录账号后点击\"充值中心\"\n2. 选择充值金额（6元=600书币，以此类推）\n3. 选择支付方式完成支付\n4. 书币到账后可购买小说章节\n\n具体比例以实际充值页面为准，如有疑问请告诉我！";
+        }
+
+        if (containsAny(lowerQuestion, "搜索", "找小说", "查找")) {
+            return "搜索小说的方法：\n1. 在首页搜索框输入小说名称或作者名\n2. 可以按分类浏览（玄幻、都市、仙侠等）\n3. 查看\"热门推荐\"和\"新书推荐\"榜单\n\n您想看什么类型的小说呢？试试说\"推荐玄幻小说\"！";
+        }
+
+        if (containsAny(lowerQuestion, "会员", "vip", "福利", "特权")) {
+            return "会员特权包括：\n• 免费阅读平台精选内容\n• 专属会员标识\n• 更多月票投票机会\n• 会员专属活动\n\n开通会员请前往\"个人中心-会员中心\"。更多问题请告诉我！";
+        }
+
+        return answer.toString();
     }
 
     private boolean containsAny(String text, String... keywords) {
