@@ -238,6 +238,7 @@ public class AiChatServiceImpl implements AiChatService {
         String category = extractCategory(question);
         List<Novel> novels;
         String answer;
+        boolean categoryNotFound = false;
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, 1);
@@ -248,18 +249,15 @@ public class AiChatServiceImpl implements AiChatService {
             wrapper.eq(Novel::getCategory, category);
             novels = novelMapper.selectList(wrapper);
             if (novels.isEmpty()) {
+                categoryNotFound = true;
                 wrapper = new LambdaQueryWrapper<>();
                 wrapper.eq(Novel::getStatus, 1);
                 wrapper.orderByDesc(Novel::getReadCount);
                 wrapper.last("LIMIT 10");
                 novels = novelMapper.selectList(wrapper);
-                answer = "抱歉，系统暂无[" + category + "]类小说，以下是网站的热门推荐：";
-            } else {
-                answer = "根据[" + category + "]类小说的阅读量，为您推荐以下热门作品：";
             }
         } else {
             novels = novelMapper.selectList(wrapper);
-            answer = "以下是网站的热门推荐小说：";
         }
 
         List<Map<String, Object>> novelList = novels.stream().limit(5).map(novel -> {
@@ -275,8 +273,24 @@ public class AiChatServiceImpl implements AiChatService {
             return map;
         }).collect(Collectors.toList());
 
-        vo.setAnswer(answer);
-        vo.setNovels(novelList);
+        if (categoryNotFound) {
+            vo.setAnswer("抱歉，系统暂无[" + category + "]类小说，以下是网站的热门推荐：");
+            vo.setNovels(novelList);
+            try {
+                String aiResponse = aiConfigService.callAi(
+                    "用户想要[" + category + "]类小说推荐，但平台暂无此类小说。请用友好的方式推荐一些热门小说类型，并鼓励用户尝试其他分类。回复要简洁，100字以内。",
+                    100, "智能助手"
+                );
+                vo.setAnswer(vo.getAnswer() + "\n\n💡 " + aiResponse);
+            } catch (Exception e) {
+                vo.setAnswer(vo.getAnswer() + "\n\n💡 您可以尝试搜索\"都市\"、\"仙侠\"、\"科幻\"等热门类型的小说，或者告诉我您感兴趣的剧情元素，我来帮您推荐！");
+            }
+        } else {
+            vo.setAnswer(category != null
+                ? "根据[" + category + "]类小说的阅读量，为您推荐以下热门作品："
+                : "以下是网站的热门推荐小说：");
+            vo.setNovels(novelList);
+        }
         return vo;
     }
 
