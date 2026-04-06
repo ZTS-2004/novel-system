@@ -486,6 +486,16 @@ public class AdminController {
         return Result.noContent();
     }
 
+    @PatchMapping("/chapters/{id}/offline")
+    public Result<Void> offlineChapter(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id,
+            @RequestBody OfflineChapterDTO dto) {
+        checkAdmin(role);
+        adminService.offlineChapter(id, dto.getReason(), dto.getOperatorId());
+        return Result.noContent();
+    }
+
     @DeleteMapping("/chapters")
     public Result<Void> batchDeleteChapters(
             @RequestAttribute("role") String role,

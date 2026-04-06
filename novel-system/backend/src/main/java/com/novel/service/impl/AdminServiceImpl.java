@@ -1231,6 +1231,23 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public void offlineChapter(Long id, String reason, Long operatorId) {
+        Chapter chapter = chapterMapper.selectById(id);
+        if (chapter == null) {
+            throw new BizException(404, "章节不存在");
+        }
+        if (chapter.getStatus() == 3) {
+            throw new BizException(400, "章节已下架");
+        }
+        chapter.setStatus(3);
+        chapter.setOfflineReason(reason);
+        chapter.setOfflineOperatorId(operatorId);
+        chapter.setOfflineTime(java.time.LocalDateTime.now());
+        chapter.setUpdateTime(java.time.LocalDateTime.now());
+        chapterMapper.updateById(chapter);
+    }
+
+    @Override
     public void batchDeleteChapters(List<Long> ids) {
         for (Long id : ids) {
             deleteChapter(id);
