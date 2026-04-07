@@ -98,6 +98,7 @@ const API = {
     hot: { method: 'GET', path: '/novels/hot' },
     new: { method: 'GET', path: '/novels/new' },
     recent: { method: 'GET', path: '/novels/recent' },
+    categories: { method: 'GET', path: '/novels/categories' },
     search: { method: 'GET', path: '/search' },
     saveHistory: { method: 'POST', path: '/users/me/history' },
     history: { method: 'GET', path: '/users/me/history' },
