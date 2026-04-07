@@ -72,7 +72,7 @@ public class AiController {
         try {
             String originalText = (String) params.get("originalText");
             Integer maxLength = params.get("maxLength") != null ? (Integer) params.get("maxLength") : 500;
-            String style = params.get("style"] != null ? (String) params.get("style") : "小说";
+            String style = params.get("style") != null ? (String) params.get("style") : "小说";
 
             String result = aiConfigService.callAi(originalText, maxLength, style);
             return Result.success(result);
