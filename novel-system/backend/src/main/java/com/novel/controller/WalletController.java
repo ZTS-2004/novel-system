@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/users/me/wallet")
@@ -28,6 +30,12 @@ public class WalletController {
     @GetMapping("/balance")
     public Result<BigDecimal> getBalance(@RequestAttribute("userId") Long userId) {
         return Result.success(walletService.getBalance(userId));
+    }
+
+    @GetMapping("/balance/detail")
+    public Result<Map<String, BigDecimal>> getBalanceDetail(@RequestAttribute("userId") Long userId) {
+        Map<String, BigDecimal> detail = walletService.getBalanceDetail(userId);
+        return Result.success(detail);
     }
 
     @GetMapping("/recharges")

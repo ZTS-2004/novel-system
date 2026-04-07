@@ -153,6 +153,19 @@ public class WalletServiceImpl implements WalletService {
         return getTotalBalance(user);
     }
 
+    @Override
+    public Map<String, BigDecimal> getBalanceDetail(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        Map<String, BigDecimal> detail = new java.util.HashMap<>();
+        detail.put("rechargeBalance", user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO);
+        detail.put("giftBalance", user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO);
+        detail.put("totalBalance", getTotalBalance(user));
+        return detail;
+    }
+
     private BigDecimal getTotalBalance(User user) {
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
