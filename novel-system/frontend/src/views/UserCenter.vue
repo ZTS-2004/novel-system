@@ -38,6 +38,7 @@
             <el-icon><Setting /></el-icon>
             管理后台
           </el-button>
+          <NotificationBell />
           <el-button
             text
             class="nav-btn logout-btn"
@@ -239,6 +240,19 @@
           >
             <el-icon><Warning /></el-icon>
             <span>意见反馈</span>
+          </div>
+          <div
+            :class="['tab-item', { active: activeTab === 'notifications' }]"
+            @click="activeTab = 'notifications'"
+          >
+            <el-icon><Bell /></el-icon>
+            <span>消息通知</span>
+            <el-badge
+              v-if="notificationUnreadCount > 0"
+              :value="notificationUnreadCount"
+              :max="99"
+              class="tab-badge"
+            />
           </div>
         </div>
 
@@ -728,6 +742,128 @@
               </div>
             </div>
           </div>
+
+          <div
+            v-show="activeTab === 'notifications'"
+            class="panel"
+          >
+            <div class="notifications-panel">
+              <div class="notifications-header">
+                <h3>消息通知</h3>
+                <div class="notifications-actions">
+                  <el-select
+                    v-model="notificationTypeFilter"
+                    placeholder="全部类型"
+                    clearable
+                    size="small"
+                    style="width: 140px"
+                    @change="loadNotifications"
+                  >
+                    <el-option label="全部类型" value="" />
+                    <el-option label="系统通知" value="SYSTEM" />
+                    <el-option label="审核通知" value="REVIEW" />
+                    <el-option label="购买通知" value="PURCHASE" />
+                    <el-option label="作者申请" value="AUTHOR_APPLY" />
+                    <el-option label="其他" value="OTHER" />
+                  </el-select>
+                  <el-button
+                    v-if="notificationUnreadCount > 0"
+                    type="primary"
+                    size="small"
+                    @click="markAllNotificationsRead"
+                  >
+                    全部已读
+                  </el-button>
+                </div>
+              </div>
+              <div
+                v-loading="notificationsLoading"
+                class="notifications-list-container"
+              >
+                <div
+                  v-if="notifications.length === 0 && !notificationsLoading"
+                  class="empty-state"
+                >
+                  <el-empty description="暂无通知消息">
+                    <el-button
+                      type="primary"
+                      @click="$router.push('/home')"
+                    >
+                      去逛逛
+                    </el-button>
+                  </el-empty>
+                </div>
+                <div
+                  v-else
+                  class="notifications-list"
+                >
+                  <div
+                    v-for="item in notifications"
+                    :key="item.id"
+                    :class="['notification-item', { unread: item.isRead === 0 }]"
+                    @click="handleNotificationClick(item)"
+                  >
+                    <div class="notification-item-icon">
+                      <el-icon :class="getNotificationTypeClass(item.type)">
+                        <component :is="getNotificationTypeIcon(item.type)" />
+                      </el-icon>
+                    </div>
+                    <div class="notification-item-content">
+                      <div class="notification-item-title">
+                        {{ item.title }}
+                        <el-tag
+                          v-if="item.isRead === 0"
+                          type="danger"
+                          size="small"
+                          effect="dark"
+                          round
+                        >
+                          未读
+                        </el-tag>
+                      </div>
+                      <div class="notification-item-text">
+                        {{ item.content }}
+                      </div>
+                      <div class="notification-item-time">
+                        {{ formatTime(item.createTime) }}
+                      </div>
+                    </div>
+                    <div class="notification-item-actions">
+                      <el-button
+                        v-if="item.isRead === 0"
+                        type="primary"
+                        link
+                        size="small"
+                        @click.stop="markNotificationRead(item)"
+                      >
+                        标记已读
+                      </el-button>
+                      <el-button
+                        type="danger"
+                        link
+                        size="small"
+                        @click.stop="deleteNotification(item)"
+                      >
+                        删除
+                      </el-button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                v-if="notificationsTotal > notificationPageSize"
+                class="pagination"
+              >
+                <el-pagination
+                  v-model:current-page="notificationPage"
+                  :page-size="notificationPageSize"
+                  :total="notificationsTotal"
+                  layout="prev, pager, next"
+                  @current-change="loadNotifications"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -1124,13 +1260,14 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
   Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Clock, Tickets,
-  User, Male, Female, Hide, Message, Warning
+  User, Male, Female, Hide, Message, Warning, Bell, Document, Wallet, Promotion
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
 import FeedbackDialog from '@/components/FeedbackDialog.vue'
+import NotificationBell from '@/components/NotificationBell.vue'
 import { emitAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
@@ -1194,6 +1331,14 @@ const showApplyResult = ref(false)
 const authorApplyLoading = ref(false)
 const authorApplyForm = reactive({ penName: '', reason: '' })
 const authorApplyStatus = ref(null)
+
+const notifications = ref([])
+const notificationsLoading = ref(false)
+const notificationUnreadCount = ref(0)
+const notificationTypeFilter = ref('')
+const notificationPage = ref(1)
+const notificationPageSize = ref(10)
+const notificationsTotal = ref(0)
 
 const showEditProfile = ref(false)
 const showAvatarCropper = ref(false)
@@ -1796,6 +1941,119 @@ const refreshUserInfo = async () => {
 
 const goNovelDetail = (id) => router.push(`/novel/${id}`)
 
+const loadNotifications = async () => {
+  notificationsLoading.value = true
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.notification.list.path,
+      params: {
+        page: notificationPage.value,
+        size: notificationPageSize.value,
+        type: notificationTypeFilter.value || undefined
+      }
+    })
+    notifications.value = res.data?.records || []
+    notificationsTotal.value = res.data?.total || 0
+  } catch (error) {
+    console.error('加载通知失败', error)
+  } finally {
+    notificationsLoading.value = false
+  }
+}
+
+const loadNotificationUnreadCount = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.notification.unreadCount.path
+    })
+    notificationUnreadCount.value = res.data?.unreadCount ?? res.data ?? 0
+  } catch (error) {
+    console.error('加载未读通知数失败', error)
+  }
+}
+
+const markNotificationRead = async (item) => {
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.notification.markRead(item.id).path
+    })
+    item.isRead = 1
+    notificationUnreadCount.value = Math.max(0, notificationUnreadCount.value - 1)
+    ElMessage.success('已标记为已读')
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const markAllNotificationsRead = async () => {
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.notification.markAllRead.path
+    })
+    notificationUnreadCount.value = 0
+    notifications.value.forEach(n => { n.isRead = 1 })
+    ElMessage.success('已全部标记为已读')
+  } catch (error) {
+    ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const deleteNotification = async (item) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这条通知吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    await request({
+      method: 'DELETE',
+      url: API.notification.delete(item.id).path
+    })
+    notifications.value = notifications.value.filter(n => n.id !== item.id)
+    if (item.isRead === 0) {
+      notificationUnreadCount.value = Math.max(0, notificationUnreadCount.value - 1)
+    }
+    notificationsTotal.value = Math.max(0, notificationsTotal.value - 1)
+    ElMessage.success('删除成功')
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.message || '删除失败')
+    }
+  }
+}
+
+const handleNotificationClick = async (item) => {
+  if (item.isRead === 0) {
+    await markNotificationRead(item)
+  }
+}
+
+const getNotificationTypeClass = (type) => {
+  const map = {
+    SYSTEM: 'type-system',
+    REVIEW: 'type-review',
+    PURCHASE: 'type-purchase',
+    AUTHOR_APPLY: 'type-author',
+    OTHER: 'type-other'
+  }
+  return map[type] || 'type-other'
+}
+
+const getNotificationTypeIcon = (type) => {
+  const map = {
+    SYSTEM: Document,
+    REVIEW: Promotion,
+    PURCHASE: Wallet,
+    AUTHOR_APPLY: Edit,
+    OTHER: Message
+  }
+  return map[type] || Message
+}
+
 onMounted(async () => {
   // 检查是否已登录
   const token = localStorage.getItem('token')
@@ -1829,6 +2087,10 @@ watch(activeTab, (newTab) => {
   }
   if (newTab === 'orders' && orders.value.length === 0) {
     loadOrders()
+  }
+  if (newTab === 'notifications') {
+    loadNotifications()
+    loadNotificationUnreadCount()
   }
 })
 </script>
@@ -2956,5 +3218,130 @@ watch(activeTab, (newTab) => {
   color: var(--text-primary);
   line-height: 1.5;
   white-space: pre-wrap;
+}
+
+.tab-badge {
+  margin-left: 4px;
+}
+
+.tab-badge :deep(.el-badge__content) {
+  font-size: 10px;
+  transform: scale(0.85);
+}
+
+.notifications-panel {
+  width: 100%;
+}
+
+.notifications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.notifications-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.notifications-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notifications-list-container {
+  min-height: 200px;
+}
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.notification-item:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.notification-item.unread {
+  background: linear-gradient(135deg, #fff7e6, #ffffff);
+  border-left: 3px solid var(--primary-color);
+}
+
+.notification-item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 18px;
+  background: #f0f2f5;
+  color: #909399;
+}
+
+.notification-item-icon.type-system { background: #e6f7ff; color: #1890ff; }
+.notification-item-icon.type-review { background: #f6ffed; color: #52c41a; }
+.notification-item-icon.type-purchase { background: #fff7e6; color: #fa8c16; }
+.notification-item-icon.type-author { background: #fff0f6; color: #eb2f96; }
+.notification-item-icon.type-other { background: #f0f2f5; color: #909399; }
+
+.notification-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.notification-item-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notification-item-time {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.notification-item-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
 }
 </style>
