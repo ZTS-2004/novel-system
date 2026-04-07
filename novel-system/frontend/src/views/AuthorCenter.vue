@@ -215,6 +215,24 @@
                 编辑
               </el-button>
               <el-button
+                v-if="novel.status === 1 || novel.status === 3"
+                type="success"
+                size="small"
+                @click="handleShelve(novel)"
+              >
+                <el-icon><Top /></el-icon>
+                申请上架
+              </el-button>
+              <el-button
+                v-if="novel.status === 4"
+                type="warning"
+                size="small"
+                @click="handleUnshelve(novel)"
+              >
+                <el-icon><Bottom /></el-icon>
+                下架
+              </el-button>
+              <el-button
                 type="danger"
                 size="small"
                 text
@@ -603,7 +621,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft } from '@element-plus/icons-vue'
+import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -652,7 +670,7 @@ const aiWritingDialogVisible = ref(false)
 const aiWritingForm = reactive({ 
   originalText: '', 
   maxLength: 500, 
-  style: '小说' 
+  style: '玄幻'
 })
 const aiWritingResult = ref('')
 const aiWritingLoading = ref(false)

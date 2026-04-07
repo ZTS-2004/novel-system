@@ -608,6 +608,9 @@ public class AuthorServiceImpl implements AuthorService {
         if (approvedCount == 0) {
             throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
         }
+        novel.setStatus(StatusEnum.NOVEL_PENDING);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
         User user = userMapper.selectById(userId);
         if (notificationService != null && user != null) {
             LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
