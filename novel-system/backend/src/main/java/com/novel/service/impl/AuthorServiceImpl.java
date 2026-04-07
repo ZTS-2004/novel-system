@@ -608,30 +608,10 @@ public class AuthorServiceImpl implements AuthorService {
         if (approvedCount == 0) {
             throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
         }
-        novel.setStatus(StatusEnum.NOVEL_PENDING);
+        novel.setStatus(StatusEnum.NOVEL_ONLINE);
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
-        User user = userMapper.selectById(userId);
-        if (notificationService != null && user != null) {
-            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
-            List<User> admins = userMapper.selectList(adminWrapper);
-            for (User admin : admins) {
-                try {
-                    notificationService.sendNotification(
-                        admin.getId(),
-                        "REVIEW",
-                        "小说上架申请",
-                        "作者【" + user.getUsername() + "】申请上架小说《" + novel.getTitle() + "》，请审核。",
-                        novel.getId(),
-                        "NOVEL"
-                    );
-                } catch (Exception e) {
-                    logger.error("发送小说上架申请通知失败: novelId={}, adminId={}, error={}",
-                        novel.getId(), admin.getId(), e.getMessage());
-                }
-            }
-        }
+        logger.info("作者[{}]成功上架小说[{}]《{}》", userId, novelId, novel.getTitle());
     }
 
     @Override

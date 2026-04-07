@@ -221,7 +221,7 @@
                 @click="handleShelve(novel)"
               >
                 <el-icon><Top /></el-icon>
-                申请上架
+                上架
               </el-button>
               <el-button
                 v-if="novel.status === 4"
@@ -791,12 +791,12 @@ const deleteNovel = async (novel) => {
 
 const handleShelve = async (novel) => {
   try {
-    await ElMessageBox.confirm('确定申请上架该小说吗？申请将提交给管理员审核', '确认操作', { type: 'warning' })
+    await ElMessageBox.confirm('确定上架该小说吗？满足条件后将立即生效', '确认操作', { type: 'warning' })
     await request({
       method: 'PUT',
       url: API.author.shelveNovel(novel.id).path
     })
-    ElMessage.success('上架申请已提交，请等待管理员审核')
+    ElMessage.success('上架成功，作品已在前台展示')
     loadNovels()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '上架失败')
