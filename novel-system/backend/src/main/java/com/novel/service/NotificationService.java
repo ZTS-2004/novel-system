@@ -7,7 +7,7 @@ import java.util.Map;
 
 public interface NotificationService {
     void sendNotification(Long userId, String type, String title, String content, Long relatedId, String relatedType);
-    Page<Notification> getUserNotifications(Long userId, int page, int size);
+    Page<Notification> getUserNotifications(Long userId, int page, int size, String type);
     int getUnreadCount(Long userId);
     void markAsRead(Long id, Long userId);
     void markAllAsRead(Long userId);

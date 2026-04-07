@@ -22,7 +22,8 @@ public class NotificationController {
     public Result<Map<String, Object>> getNotifications(
             @RequestAttribute(value = "userId", required = false) Long userId,
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String type) {
         if (userId == null) {
             Map<String, Object> result = new HashMap<>();
             result.put("records", Collections.emptyList());
@@ -30,7 +31,7 @@ public class NotificationController {
             result.put("unreadCount", 0);
             return Result.success(result);
         }
-        Page<Notification> pageResult = notificationService.getUserNotifications(userId, page, size);
+        Page<Notification> pageResult = notificationService.getUserNotifications(userId, page, size, type);
         Map<String, Object> result = new HashMap<>();
         result.put("records", pageResult.getRecords());
         result.put("total", pageResult.getTotal());

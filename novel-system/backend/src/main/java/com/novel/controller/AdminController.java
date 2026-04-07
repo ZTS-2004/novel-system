@@ -6,6 +6,7 @@ import com.novel.common.Result;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.dto.LoginDTO;
+import com.novel.dto.OfflineChapterDTO;
 import com.novel.dto.ReviewDTO;
 import com.novel.dto.UpdateNovelCoverDTO;
 import com.novel.entity.Notification;

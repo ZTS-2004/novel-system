@@ -101,11 +101,14 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public Page<Notification> getUserNotifications(Long userId, int page, int size) {
+    public Page<Notification> getUserNotifications(Long userId, int page, int size, String type) {
         Page<Notification> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<Notification> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Notification::getUserId, userId)
-                .orderByDesc(Notification::getCreateTime);
+        wrapper.eq(Notification::getUserId, userId);
+        if (type != null && !type.trim().isEmpty()) {
+            wrapper.eq(Notification::getType, type);
+        }
+        wrapper.orderByDesc(Notification::getCreateTime);
         return notificationMapper.selectPage(pageParam, wrapper);
     }
 
