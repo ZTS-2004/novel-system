@@ -163,6 +163,48 @@ public class PurchaseServiceImpl implements PurchaseService {
                     "NOVEL"
             );
         }
+
+        if (chapterId != null) {
+            checkAndTriggerAutoUnlock(userId, novel);
+        }
+    }
+
+    private void checkAndTriggerAutoUnlock(Long userId, Novel novel) {
+        BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
+        if (wholeBookPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return;
+        }
+
+        BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, novel.getId());
+        if (cumulativePaid.compareTo(wholeBookPrice) >= 0) {
+            if (!hasPurchased(userId, novel.getId())) {
+                triggerWholeBookUnlock(userId, novel);
+            }
+        }
+    }
+
+    private void triggerWholeBookUnlock(Long userId, Novel novel) {
+        Purchase unlockPurchase = new Purchase();
+        unlockPurchase.setUserId(userId);
+        unlockPurchase.setNovelId(novel.getId());
+        unlockPurchase.setChapterId(null);
+        unlockPurchase.setAmount(BigDecimal.ZERO);
+        unlockPurchase.setRechargeAmount(BigDecimal.ZERO);
+        unlockPurchase.setGiftAmount(BigDecimal.ZERO);
+        unlockPurchase.setStatus(StatusEnum.PURCHASE_PAID);
+        unlockPurchase.setCreateTime(LocalDateTime.now());
+        purchaseMapper.insert(unlockPurchase);
+
+        if (notificationService != null) {
+            notificationService.sendNotification(
+                    userId,
+                    "SYSTEM",
+                    "全本自动解锁",
+                    "恭喜！您已累计付费满" + novel.getPrice() + "书币，已自动解锁《" + novel.getTitle() + "》全本所有章节，后续新增章节可免费阅读",
+                    novel.getId(),
+                    "NOVEL"
+            );
+        }
     }
 
     private BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
