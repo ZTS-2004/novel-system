@@ -425,7 +425,20 @@ const router = useRouter()
 const hotNovels = ref([])
 const recentUpdates = ref([])
 const novels = ref([])
-const categories = ref(['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑'])
+const categories = ref([])
+
+const loadCategories = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.reader.categories.path
+    })
+    categories.value = res.data || []
+  } catch (error) {
+    console.error('加载分类失败', error)
+    categories.value = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑']
+  }
+}
 const selectedCategory = ref('')
 const page = ref(1)
 const size = ref(12)
@@ -541,6 +554,7 @@ const formatTimeAgo = (time) => {
 }
 
 onMounted(() => {
+  loadCategories()
   loadHotNovels()
   loadRecentUpdates()
   loadNovels()
