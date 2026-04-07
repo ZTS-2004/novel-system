@@ -23,6 +23,14 @@ Thumbs.db
 
 # Environment
 .env
+.env.local
+.env.production
+.env.*.local
+
+# Sensitive config files (contain secrets)
+backend/.env
+backend/.env.local
+backend/.env.production
 
 # Docker volumes (local)
 mysql_data/
