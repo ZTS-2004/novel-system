@@ -1,5 +1,7 @@
 package com.novel.dto;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import java.math.BigDecimal;
@@ -16,5 +18,7 @@ public class UpdateNovelDTO {
 
     private String intro;
 
+    @DecimalMin(value = "10", message = "整本定价最低10书币")
+    @DecimalMax(value = "500", message = "整本定价最高500书币")
     private BigDecimal price;
 }
