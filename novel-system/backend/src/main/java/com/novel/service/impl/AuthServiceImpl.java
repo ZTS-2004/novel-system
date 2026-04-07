@@ -54,7 +54,8 @@ public class AuthServiceImpl implements AuthService {
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setRole(RoleEnum.USER.getCode());
-        user.setBalance(BigDecimal.ZERO);
+        user.setRechargeBalance(BigDecimal.ZERO);
+        user.setGiftBalance(BigDecimal.ZERO);
         user.setStatus(StatusEnum.NORMAL);
         userMapper.insert(user);
 
@@ -162,11 +163,15 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private UserVO toUserVO(User user) {
+        BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
         return UserVO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
                 .role(user.getRole())
-                .balance(user.getBalance())
+                .balance(rechargeBalance.add(giftBalance))
+                .rechargeBalance(rechargeBalance)
+                .giftBalance(giftBalance)
                 .status(user.getStatus())
                 .gender(user.getGender())
                 .email(user.getEmail())

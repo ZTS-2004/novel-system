@@ -16,6 +16,8 @@ public class UserVO {
     private String username;
     private String role;
     private BigDecimal balance;
+    private BigDecimal rechargeBalance;
+    private BigDecimal giftBalance;
     private Integer status;
     private Integer gender;
     private String email;

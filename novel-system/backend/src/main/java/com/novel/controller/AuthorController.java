@@ -34,13 +34,17 @@ public class AuthorController {
         if (user == null) {
             throw new com.novel.exception.BizException(404, "用户不存在");
         }
+        java.math.BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : java.math.BigDecimal.ZERO;
+        java.math.BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : java.math.BigDecimal.ZERO;
         java.util.Map<String, Object> result = new java.util.HashMap<>();
         result.put("id", user.getId());
         result.put("username", user.getUsername());
         result.put("penName", user.getPenName());
         result.put("role", user.getRole());
         result.put("avatar", user.getAvatar());
-        result.put("balance", user.getBalance());
+        result.put("balance", rechargeBalance.add(giftBalance));
+        result.put("rechargeBalance", rechargeBalance);
+        result.put("giftBalance", giftBalance);
         return Result.success(result);
     }
 

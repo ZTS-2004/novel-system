@@ -50,43 +50,48 @@ public class WalletServiceImpl implements WalletService {
         }
 
         BigDecimal bonus = calculateBonus(dto.getAmount());
-        BigDecimal totalAmount = dto.getAmount().add(bonus);
+        BigDecimal rechargeAmount = dto.getAmount();
+        BigDecimal totalAmount = rechargeAmount.add(bonus);
 
         Recharge recharge = new Recharge();
         recharge.setUserId(userId);
-        recharge.setAmount(dto.getAmount());
+        recharge.setAmount(rechargeAmount);
         recharge.setBonus(bonus);
         recharge.setOrderNo(UUID.randomUUID().toString().replace("-", "").toUpperCase());
         recharge.setStatus(0);
         recharge.setCreateTime(LocalDateTime.now());
         rechargeMapper.insert(recharge);
 
-        BigDecimal newBalance = doRechargeWithRetry(userId, totalAmount);
+        doRechargeWithRetry(userId, rechargeAmount, bonus);
         recharge.setStatus(1);
         rechargeMapper.updateById(recharge);
 
         logger.info("用户[{}]充值成功：充值金额={}, 赠送金额={}, 到账总额={}, 订单号={}",
-                userId, dto.getAmount(), bonus, totalAmount, recharge.getOrderNo());
+                userId, rechargeAmount, bonus, totalAmount, recharge.getOrderNo());
 
-        return newBalance;
+        return totalAmount;
     }
 
-    private BigDecimal doRechargeWithRetry(Long userId, BigDecimal amount) {
+    private void doRechargeWithRetry(Long userId, BigDecimal rechargeAmount, BigDecimal giftAmount) {
         int retryCount = 0;
         while (retryCount < MAX_RETRY_TIMES) {
             User user = userMapper.selectById(userId);
             if (user == null) {
                 throw new BizException(404, "用户不存在");
             }
-            BigDecimal currentBalance = user.getBalance();
-            BigDecimal newBalance = currentBalance.add(amount);
+            BigDecimal currentRechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+            BigDecimal currentGiftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+            BigDecimal newRechargeBalance = currentRechargeBalance.add(rechargeAmount);
+            BigDecimal newGiftBalance = currentGiftBalance.add(giftAmount);
             LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
             updateWrapper.eq(User::getId, userId)
-                    .eq(User::getBalance, currentBalance)
-                    .set(User::getBalance, newBalance);
+                    .eq(User::getRechargeBalance, currentRechargeBalance)
+                    .eq(User::getGiftBalance, currentGiftBalance)
+                    .set(User::getRechargeBalance, newRechargeBalance)
+                    .set(User::getGiftBalance, newGiftBalance);
             int updated = userMapper.update(null, updateWrapper);
             if (updated > 0) {
-                return newBalance;
+                return;
             }
             retryCount++;
             if (retryCount < MAX_RETRY_TIMES) {
@@ -114,16 +119,16 @@ public class WalletServiceImpl implements WalletService {
         }
         if (recharge.getStatus() == 1) {
             User user = userMapper.selectById(userId);
-            return user.getBalance();
+            return getTotalBalance(user);
         }
         if (recharge.getStatus() == 2) {
             throw new BizException(400, "充值订单已失效");
         }
         BigDecimal totalAmount = recharge.getAmount().add(recharge.getBonus());
-        BigDecimal newBalance = doRechargeWithRetry(userId, totalAmount);
+        doRechargeWithRetry(userId, recharge.getAmount(), recharge.getBonus());
         recharge.setStatus(1);
         rechargeMapper.updateById(recharge);
-        return newBalance;
+        return totalAmount;
     }
 
     private BigDecimal calculateBonus(BigDecimal amount) {
@@ -145,7 +150,13 @@ public class WalletServiceImpl implements WalletService {
         if (user == null) {
             throw new BizException(404, "用户不存在");
         }
-        return user.getBalance();
+        return getTotalBalance(user);
+    }
+
+    private BigDecimal getTotalBalance(User user) {
+        BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+        return rechargeBalance.add(giftBalance);
     }
 
     @Override

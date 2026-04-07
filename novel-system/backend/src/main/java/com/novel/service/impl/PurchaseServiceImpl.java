@@ -84,29 +84,43 @@ public class PurchaseServiceImpl implements PurchaseService {
             if (!chapter.getNovelId().equals(dto.getNovelId())) {
                 throw new BizException(4005, "章节不属于该小说");
             }
-            if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 2) {
-                throw new BizException(4003, "前两章为免费章节，无需购买");
+            if (chapter.getStatus() == null || chapter.getStatus() != 1) {
+                throw new BizException(4009, "本章节暂未通过审核，无法购买，请稍后再试");
+            }
+            if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 3) {
+                throw new BizException(4003, "本章节为免费试读章节，无需购买，可直接阅读");
             }
             if (hasPurchasedChapter(userId, dto.getNovelId(), chapterId)) {
-                throw new BizException(4002, "已购买过该章节");
+                throw new BizException(4002, "您已购买本章节，可直接阅读");
             }
             price = calculateChapterPrice(novel, chapter);
         } else {
             if (hasPurchased(userId, dto.getNovelId())) {
-                throw new BizException(4002, "已购买过该小说");
+                throw new BizException(4002, "您已购买本作品全本，可直接阅读所有章节");
             }
             price = novel.getPrice();
         }
 
-        if (user.getBalance().compareTo(price) < 0) {
-            throw new BizException(4001, "余额不足");
+        BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+        BigDecimal totalBalance = rechargeBalance.add(giftBalance);
+
+        if (totalBalance.compareTo(price) < 0) {
+            throw new BizException(4001, "书币余额不足，请先充值");
         }
 
-        BigDecimal newBalance = user.getBalance().subtract(price);
+        BigDecimal giftDeduction = giftBalance.compareTo(price) >= 0 ? price : giftBalance;
+        BigDecimal rechargeDeduction = price.subtract(giftDeduction);
+
+        BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
+        BigDecimal newRechargeBalance = rechargeBalance.subtract(rechargeDeduction);
+
         LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(User::getId, userId)
-                .eq(User::getBalance, user.getBalance())
-                .set(User::getBalance, newBalance);
+                .eq(User::getRechargeBalance, rechargeBalance)
+                .eq(User::getGiftBalance, giftBalance)
+                .set(User::getRechargeBalance, newRechargeBalance)
+                .set(User::getGiftBalance, newGiftBalance);
         int updated = userMapper.update(null, updateWrapper);
         if (updated == 0) {
             throw new BizException(500, "余额更新失败，请重试");
@@ -117,12 +131,14 @@ public class PurchaseServiceImpl implements PurchaseService {
         purchase.setNovelId(dto.getNovelId());
         purchase.setChapterId(chapterId);
         purchase.setAmount(price);
+        purchase.setRechargeAmount(rechargeDeduction);
+        purchase.setGiftAmount(giftDeduction);
         purchase.setStatus(StatusEnum.PURCHASE_PAID);
         purchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(purchase);
 
         if (notificationService != null && novel.getAuthorId() != null && incomeService != null) {
-            BigDecimal authorIncome = price.multiply(new BigDecimal("0.7"));
+            BigDecimal authorIncome = rechargeDeduction.multiply(new BigDecimal("0.7"));
 
             incomeService.addIncome(
                 novel.getAuthorId(),

@@ -849,11 +849,15 @@ public class AdminServiceImpl implements AdminService {
     }
 
     private UserVO toUserVO(User user) {
+        BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
         return UserVO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
                 .role(user.getRole())
-                .balance(user.getBalance())
+                .balance(rechargeBalance.add(giftBalance))
+                .rechargeBalance(rechargeBalance)
+                .giftBalance(giftBalance)
                 .status(user.getStatus())
                 .gender(user.getGender())
                 .email(user.getEmail())
@@ -1059,7 +1063,15 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(404, "用户不存在");
         }
 
-        user.setBalance(user.getBalance().add(purchase.getAmount()));
+        BigDecimal refundAmount = purchase.getAmount();
+        BigDecimal currentRecharge = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal currentGift = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+        if (currentRecharge.compareTo(refundAmount) >= 0) {
+            user.setRechargeBalance(currentRecharge.subtract(refundAmount));
+        } else {
+            user.setRechargeBalance(BigDecimal.ZERO);
+            user.setGiftBalance(currentGift.subtract(refundAmount.subtract(currentRecharge)));
+        }
         userMapper.updateById(user);
 
         purchase.setStatus(StatusEnum.PURCHASE_REFUNDED);
