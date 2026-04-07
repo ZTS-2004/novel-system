@@ -141,6 +141,10 @@
                 <span class="balance-value">{{ balance }}</span>
                 <span class="balance-unit">书币</span>
               </div>
+              <div class="wallet-balance-detail">
+                <span class="balance-recharge">充值余额: {{ rechargeBalance }}</span>
+                <span class="balance-gift">赠送余额: {{ giftBalance }}</span>
+              </div>
             </div>
             <el-button
               type="primary"
@@ -1276,6 +1280,8 @@ const userStore = useUserStore()
 
 const activeTab = ref('favorites')
 const balance = ref(0)
+const rechargeBalance = ref(0)
+const giftBalance = ref(0)
 const favorites = ref([])
 const purchased = ref([])
 const recommendations = ref([])
@@ -1453,9 +1459,13 @@ const loadBalance = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.wallet.balance.path
+      url: API.wallet.balanceDetail.path
     })
-    balance.value = res.data
+    if (res.data) {
+      balance.value = res.data.totalBalance || 0
+      rechargeBalance.value = res.data.rechargeBalance || 0
+      giftBalance.value = res.data.giftBalance || 0
+    }
   } catch (error) {
     console.error('加载余额失败', error)
   }
@@ -2269,6 +2279,19 @@ watch(activeTab, (newTab) => {
 .balance-unit {
   font-size: 12px;
   opacity: 0.9;
+}
+
+.wallet-balance-detail {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.balance-recharge,
+.balance-gift {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .recharge-btn {
