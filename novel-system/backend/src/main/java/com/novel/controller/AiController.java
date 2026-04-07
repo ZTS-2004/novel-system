@@ -7,6 +7,8 @@ import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
 import com.novel.common.Result;
 import com.novel.vo.ChatAskVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +21,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 @RestController
 @RequestMapping("/ai")
 public class AiController {
+
+    private static final Logger log = LoggerFactory.getLogger(AiController.class);
 
     @Autowired
     private AiConfigService aiConfigService;
@@ -68,12 +72,13 @@ public class AiController {
         try {
             String originalText = (String) params.get("originalText");
             Integer maxLength = params.get("maxLength") != null ? (Integer) params.get("maxLength") : 500;
-            String style = params.get("style") != null ? (String) params.get("style") : "小说";
+            String style = params.get("style"] != null ? (String) params.get("style") : "小说";
 
             String result = aiConfigService.callAi(originalText, maxLength, style);
             return Result.success(result);
         } catch (Exception e) {
-            return Result.error(e.getMessage());
+            log.error("AI扩写服务调用失败", e);
+            return Result.error("AI服务暂时不可用，请稍后重试");
         }
     }
 
@@ -87,7 +92,8 @@ public class AiController {
             ChatAskVO result = aiChatService.ask(question.trim());
             return Result.success(result);
         } catch (Exception e) {
-            return Result.error("处理失败: " + e.getMessage());
+            log.error("AI对话服务调用失败", e);
+            return Result.error("AI对话服务暂时不可用，请稍后重试");
         }
     }
 
@@ -110,8 +116,9 @@ public class AiController {
             result.put("novels", novels);
             result.put("success", true);
         } catch (Exception e) {
+            log.error("调试接口查询小说列表失败", e);
             result.put("success", false);
-            result.put("error", e.getMessage());
+            result.put("error", "查询失败");
         }
         return Result.success(result);
     }

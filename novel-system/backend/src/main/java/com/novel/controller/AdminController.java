@@ -65,37 +65,37 @@ public class AdminController {
         try {
             unreadMap.put("novelAudit", adminService.getPendingNovelsCount());
         } catch (Exception e) {
-            System.err.println("getPendingNovelsCount error: " + e.getMessage());
+            log.error("获取待审核小说数量失败", e);
             unreadMap.put("novelAudit", 0);
         }
         try {
             unreadMap.put("chapterAudit", adminService.getPendingChaptersCount());
         } catch (Exception e) {
-            System.err.println("getPendingChaptersCount error: " + e.getMessage());
+            log.error("获取待审核章节数量失败", e);
             unreadMap.put("chapterAudit", 0);
         }
         try {
             unreadMap.put("commentManage", adminService.getPendingCommentsCount());
         } catch (Exception e) {
-            System.err.println("getPendingCommentsCount error: " + e.getMessage());
+            log.error("获取待处理评论数量失败", e);
             unreadMap.put("commentManage", 0);
         }
         try {
             unreadMap.put("authorApply", adminService.getPendingAuthorAppliesCount());
         } catch (Exception e) {
-            System.err.println("getPendingAuthorAppliesCount error: " + e.getMessage());
+            log.error("获取待处理作者申请数量失败", e);
             unreadMap.put("authorApply", 0);
         }
         try {
             unreadMap.put("orderManage", adminService.getPendingOrdersCount());
         } catch (Exception e) {
-            System.err.println("getPendingOrdersCount error: " + e.getMessage());
+            log.error("获取待处理订单数量失败", e);
             unreadMap.put("orderManage", 0);
         }
         try {
             unreadMap.put("feedbackManage", adminService.getPendingFeedbacksCount());
         } catch (Exception e) {
-            System.err.println("getPendingFeedbacksCount error: " + e.getMessage());
+            log.error("获取待处理反馈数量失败", e);
             unreadMap.put("feedbackManage", 0);
         }
         return Result.success(unreadMap);

@@ -4221,7 +4221,21 @@ import {
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
   Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion
 } from '@element-plus/icons-vue'
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { BarChart, LineChart, PieChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent
+} from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+echarts.use([
+  BarChart, LineChart, PieChart,
+  TitleComponent, TooltipComponent, LegendComponent, GridComponent,
+  CanvasRenderer
+])
 import request, { getFileUrl } from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'

@@ -22,14 +22,19 @@ import com.novel.vo.ChapterVO;
 import com.novel.vo.NovelDetailVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.ShelveCheckResultVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
 public class NovelServiceImpl implements NovelService {
+
+    private static final Logger log = LoggerFactory.getLogger(NovelServiceImpl.class);
 
     @Autowired
     private NovelMapper novelMapper;
@@ -46,10 +51,29 @@ public class NovelServiceImpl implements NovelService {
     @Autowired(required = false)
     private com.novel.mapper.SubscriptionMapper subscriptionMapper;
 
+    @Autowired(required = false)
+    private com.novel.utils.RedisCacheUtil redisCacheUtil;
+
     @Override
     public PageResult<NovelVO> getNovelList(Integer page, Integer size, String category, Long userId) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
+
+        String cacheKey = "novel:list:" + (category != null ? category : "all") + ":" + page + ":" + size;
+
+        if (page == 1 && redisCacheUtil != null) {
+            try {
+                java.util.List<NovelVO> cachedList = redisCacheUtil.getCacheList(cacheKey, NovelVO.class);
+                if (cachedList != null && !cachedList.isEmpty()) {
+                    Long totalCount = (Long) redisCacheUtil.get(cacheKey + ":total");
+                    if (totalCount != null) {
+                        return PageResult.of(cachedList, totalCount, page, size);
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("读取小说列表缓存失败", e);
+            }
+        }
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
@@ -63,6 +87,15 @@ public class NovelServiceImpl implements NovelService {
         List<NovelVO> records = pageResult.getRecords().stream()
                 .map(novel -> toNovelVO(novel, userId))
                 .collect(Collectors.toList());
+
+        if (page == 1 && redisCacheUtil != null) {
+            try {
+                redisCacheUtil.setCacheList(cacheKey, records, 5);
+                redisCacheUtil.set(cacheKey + ":total", pageResult.getTotal(), 5, TimeUnit.MINUTES);
+            } catch (Exception e) {
+                log.debug("写入小说列表缓存失败", e);
+            }
+        }
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
     }
@@ -108,7 +141,7 @@ public class NovelServiceImpl implements NovelService {
             chapterWrapper.orderByAsc(Chapter::getChapterOrder);
             chapters = chapterMapper.selectList(chapterWrapper);
         } catch (Exception e) {
-            System.err.println("查询章节失败：" + e.getMessage());
+            log.error("查询小说[{}]章节列表失败", id, e);
         }
 
         boolean isPurchased = novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0 ||
@@ -127,7 +160,9 @@ public class NovelServiceImpl implements NovelService {
                             .eq(com.novel.entity.Subscription::getNovelId, id);
                     isSubscribed = subscriptionMapper.selectCount(mySubWrapper) > 0;
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                log.warn("查询小说[{}]订阅信息失败，使用默认值", id, e);
+            }
         }
 
         return NovelDetailVO.builder()

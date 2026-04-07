@@ -23,11 +23,26 @@ public class RateLimitFilter implements Filter {
     @Autowired(required = false)
     private RedisCacheUtil redisCacheUtil;
 
-    @Value("${rate-limit.enabled:false}")
+    @Value("${rate-limit.enabled:true}")
     private boolean enabled;
 
-    @Value("${rate-limit.requests-per-minute:60}")
+    @Value("${rate-limit.requests-per-minute:120}")
     private int requestsPerMinute;
+
+    @Value("${rate-limit.login-requests-per-minute:5}")
+    private int loginRequestsPerMinute;
+
+    @Value("${rate-limit.sensitive-requests-per-minute:30}")
+    private int sensitiveRequestsPerMinute;
+
+    private static final List<String> LOGIN_PATHS = List.of(
+            "/users/login", "/admin/login", "/users/register"
+    );
+    private static final List<String> SENSITIVE_PATHS = List.of(
+            "/users/me/wallet", "/users/me/recharges",
+            "/purchases/", "/recharges/",
+            "/admin/"
+    );
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -44,7 +59,23 @@ public class RateLimitFilter implements Filter {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
         String clientIp = getClientIp(httpRequest);
-        String key = "rate_limit:" + clientIp;
+        String path = httpRequest.getRequestURI();
+
+        int limit;
+        String limitType;
+        
+        if (LOGIN_PATHS.stream().anyMatch(path::contains)) {
+            limit = loginRequestsPerMinute;
+            limitType = "login";
+        } else if (SENSITIVE_PATHS.stream().anyMatch(path::contains)) {
+            limit = sensitiveRequestsPerMinute;
+            limitType = "sensitive";
+        } else {
+            limit = requestsPerMinute;
+            limitType = "normal";
+        }
+        
+        String key = "rate_limit:" + limitType + ":" + clientIp;
 
         try {
             Object countObj = redisCacheUtil.get(key);
@@ -53,8 +84,9 @@ public class RateLimitFilter implements Filter {
                 count = ((Number) countObj).intValue();
             }
 
-            if (count >= requestsPerMinute) {
-                log.warn("请求频率超限，IP: {}, 当前请求数: {}", clientIp, count);
+            if (count >= limit) {
+                log.warn("请求频率超限 - IP: {}, 类型: {}, 限制: {}/min, 当前: {}", 
+                        clientIp, limitType, limit, count);
                 httpResponse.setStatus(429);
                 httpResponse.setContentType("application/json;charset=UTF-8");
                 Result<?> result = Result.error(429, "请求过于频繁，请稍后再试");

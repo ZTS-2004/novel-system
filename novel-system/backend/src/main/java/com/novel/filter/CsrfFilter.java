@@ -21,23 +21,8 @@ public class CsrfFilter extends OncePerRequestFilter {
     private static final List<String> EXCLUDED_PATHS = List.of(
             "/users/login",
             "/users/register",
-            "/users/password",
-            "/users/me/profile",
-            "/users/me/pen-name",
-            "/users/me/wallet",
-            "/users/me/favorites",
-            "/users/me/history",
-            "/users/me/purchases",
-            "/users/me/notifications",
-            "/users/me/recharges",
             "/admin/login",
-            "/admin/",
-            "/rating",
-            "/authors/apply",
-            "/authors/novels",
-            "/authors/chapters",
-            "/upload",
-            "/comments"
+            "/upload"
     );
 
     @Override

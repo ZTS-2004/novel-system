@@ -105,5 +105,7 @@ cors:
   max-age: 3600
 
 rate-limit:
-  enabled: ${RATE_LIMIT_ENABLED:false}
-  requests-per-minute: ${RATE_LIMIT_REQUESTS_PER_MINUTE:60}
+  enabled: ${RATE_LIMIT_ENABLED:true}
+  requests-per-minute: ${RATE_LIMIT_REQUESTS_PER_MINUTE:120}
+  login-requests-per-minute: ${RATE_LIMIT_LOGIN_PER_MINUTE:5}
+  sensitive-requests-per-minute: ${RATE_LIMIT_SENSITIVE_PER_MINUTE:30}
