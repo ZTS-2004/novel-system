@@ -98,7 +98,12 @@ public class PurchaseServiceImpl implements PurchaseService {
             if (hasPurchased(userId, dto.getNovelId())) {
                 throw new BizException(4002, "您已购买本作品全本，可直接阅读所有章节");
             }
-            price = novel.getPrice();
+            BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
+            BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, dto.getNovelId());
+            price = wholeBookPrice.subtract(cumulativePaid);
+            if (price.compareTo(BigDecimal.ZERO) < 0) {
+                price = BigDecimal.ZERO;
+            }
         }
 
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
@@ -169,6 +174,17 @@ public class PurchaseServiceImpl implements PurchaseService {
             basePrice = CHAPTER_PRICE_MAX;
         }
         return basePrice.setScale(0, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal calculateCumulativePaidAmount(Long userId, Long novelId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.eq(Purchase::getStatus, StatusEnum.PURCHASE_PAID);
+        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
+        return purchases.stream()
+                .map(p -> p.getRechargeAmount() != null ? p.getRechargeAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override
