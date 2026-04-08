@@ -107,6 +107,12 @@ const routes = [
     meta: { requiresAuth: true, role: 'ADMIN' }
   },
   {
+    path: '/admin/content-audit',
+    name: 'ContentAudit',
+    component: () => import('@/views/ContentAudit.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
     path: '/admin',
     redirect: '/admin/login'
   }
