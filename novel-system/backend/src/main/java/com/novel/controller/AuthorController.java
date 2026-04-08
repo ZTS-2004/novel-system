@@ -61,18 +61,6 @@ public class AuthorController {
         return Result.success(authorService.getApplyStatus(userId));
     }
 
-    @PutMapping("/pen-name")
-    public Result<Void> updatePenName(
-            @RequestAttribute("userId") Long userId,
-            @RequestBody java.util.Map<String, String> request) {
-        String penName = request.get("penName");
-        if (penName == null || penName.trim().isEmpty()) {
-            return com.novel.common.Result.badRequest("笔名不能为空");
-        }
-        authorService.updatePenName(userId, penName);
-        return Result.success(null);
-    }
-
     @PostMapping("/novels")
     public Result<NovelVO> createNovel(
             @RequestAttribute("userId") Long userId,

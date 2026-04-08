@@ -777,7 +777,17 @@ const handleSubmitNovel = async () => {
 
 const deleteNovel = async (novel) => {
   try {
-    await ElMessageBox.confirm('确定删除该小说吗？删除后无法恢复', '警告', { type: 'warning' })
+    await ElMessageBox.confirm(
+      `确定要删除《${novel.title}》吗？\n\n此操作将同时删除该小说的所有章节、评论和阅读记录，且不可恢复！`,
+      '⚠️ 危险操作',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning',
+        dangerouslyUseHTMLString: false
+      }
+    )
+    
     await request({
       method: 'DELETE',
       url: API.author.deleteNovel(novel.id).path
@@ -883,12 +893,20 @@ const handleSubmitChapter = async () => {
 
 const deleteChapter = async (chapter) => {
   try {
-    await ElMessageBox.confirm('确定删除该章节吗？', '提示', { type: 'warning' })
+    await ElMessageBox.confirm(
+      `确定要删除"第${chapter.chapterOrder}章 ${chapter.title}"吗？\n\n删除后该章节内容将无法恢复！`,
+      '确认删除',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
     await request({
       method: 'DELETE',
       url: API.author.deleteChapter(chapter.id).path
     })
-    ElMessage.success('删除成功')
+    ElMessage.success('章节删除成功')
     chapters.value = chapters.value.filter(c => c.id !== chapter.id)
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '删除失败')

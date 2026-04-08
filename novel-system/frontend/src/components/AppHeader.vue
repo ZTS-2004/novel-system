@@ -108,7 +108,7 @@
             v-if="showNotification"
             class="notification-btn"
           >
-            <NotificationBell />
+            <NotificationBell :unread-count="unreadCount" />
           </div>
 
           <el-dropdown
@@ -289,6 +289,8 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElIcon } from 'element-plus'
 import { Loading } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import request from '@/utils/request'
+import { API } from '@/utils/request'
 import AppLogo from './AppLogo.vue'
 import NotificationBell from './NotificationBell.vue'
 import { onAvatarUpdate } from '@/utils/eventBus'
@@ -317,7 +319,9 @@ const userStore = useUserStore()
 const searchKeyword = ref('')
 const avatarLoading = ref(false)
 const avatarError = ref(false)
+const unreadCount = ref(0)
 let unsubscribe = null
+let refreshUnreadTimer = null
 
 const roleLabel = computed(() => {
   if (userStore.isAdmin) return '管理员'
@@ -325,17 +329,39 @@ const roleLabel = computed(() => {
   return '读者'
 })
 
+const loadUnreadCount = async () => {
+  if (!userStore.isLoggedIn) return
+  
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.notification.unreadCount.path
+    })
+    unreadCount.value = res.data || 0
+  } catch (error) {
+    console.error('获取未读消息数失败', error)
+  }
+}
+
 onMounted(() => {
   unsubscribe = onAvatarUpdate((data) => {
     if (data?.avatar) {
       handleAvatarUpdate(data.avatar)
     }
   })
+  
+  if (userStore.isLoggedIn && props.showNotification) {
+    loadUnreadCount()
+    refreshUnreadTimer = setInterval(loadUnreadCount, 60000)
+  }
 })
 
 onUnmounted(() => {
   if (unsubscribe) {
     unsubscribe()
+  }
+  if (refreshUnreadTimer) {
+    clearInterval(refreshUnreadTimer)
   }
 })
 

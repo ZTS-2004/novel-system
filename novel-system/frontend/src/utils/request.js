@@ -301,7 +301,7 @@ request.interceptors.response.use(
       }
       return Promise.reject(new Error(res.message || '登录已过期'))
     }
-    if (res.code !== 200 && res.code !== 0 && res.code !== 201 && res.code !== 204) {
+    if (res.code !== 200 && res.code !== 201 && res.code !== 204) {
       if (!isGetRequest || !SILENT_ERROR_CODES.includes(res.code)) {
         ElMessage.error(res.message || '请求失败')
       }

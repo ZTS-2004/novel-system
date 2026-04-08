@@ -156,8 +156,12 @@ public class AdminController {
     public Result<Void> updateUserStatus(
             @RequestAttribute("role") String role,
             @PathVariable Long id,
-            @RequestParam Integer status) {
+            @RequestBody java.util.Map<String, Integer> body) {
         checkAdmin(role);
+        Integer status = body.get("status");
+        if (status == null) {
+            return com.novel.common.Result.badRequest("状态参数不能为空");
+        }
         adminService.updateUserStatus(id, status);
         return Result.noContent();
     }
@@ -355,9 +359,10 @@ public class AdminController {
             @RequestAttribute("role") String role,
             @RequestAttribute("userId") Long adminId,
             @PathVariable Long id,
-            @RequestParam boolean approved,
-            @RequestParam(required = false) String rejectReason) {
+            @RequestBody java.util.Map<String, Object> body) {
         checkAdmin(role);
+        Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
+        String rejectReason = body.get("rejectReason") != null ? (String) body.get("rejectReason") : null;
         String newToken = adminService.reviewAuthorApply(id, approved, rejectReason, adminId);
         return Result.success("审核完成", newToken);
     }
@@ -401,9 +406,10 @@ public class AdminController {
     public Result<Void> approveWithdrawal(
             @RequestAttribute("role") String role,
             @PathVariable Long id,
-            @RequestParam boolean approved,
-            @RequestParam(required = false) String reason) {
+            @RequestBody java.util.Map<String, Object> body) {
         checkAdmin(role);
+        Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
+        String reason = body.get("reason") != null ? (String) body.get("reason") : null;
         adminService.approveWithdrawal(id, approved, reason);
         return Result.noContent();
     }
@@ -413,8 +419,12 @@ public class AdminController {
             @RequestAttribute("role") String role,
             @RequestAttribute("userId") Long adminId,
             @PathVariable Long id,
-            @RequestParam String reason) {
+            @RequestBody java.util.Map<String, String> body) {
         checkAdmin(role);
+        String reason = body.get("reason");
+        if (reason == null || reason.trim().isEmpty()) {
+            return com.novel.common.Result.badRequest("退款原因不能为空");
+        }
         adminService.refundPurchase(id, reason, adminId);
         return Result.noContent();
     }

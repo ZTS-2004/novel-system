@@ -339,6 +339,25 @@ public class CommentServiceImpl implements CommentService {
         return convertToVO(comment, user, false);
     }
 
+    @Override
+    public List<CommentVO> getRepliesByParentId(Long parentId, Integer page, Integer size) {
+        page = page == null ? 1 : page;
+        size = size == null ? 20 : size;
+
+        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Comment::getParentId, parentId)
+               .eq(Comment::getStatus, 1)
+               .orderByAsc(Comment::getCreateTime);
+
+        Page<Comment> replyPage = commentMapper.selectPage(new Page<>(page, size), wrapper);
+        List<Comment> replies = replyPage.getRecords();
+
+        return replies.stream().map(reply -> {
+            User user = userMapper.selectById(reply.getUserId());
+            return convertToVO(reply, user, false);
+        }).collect(Collectors.toList());
+    }
+
     private CommentVO convertToVO(Comment comment, User user, boolean isLiked) {
         return CommentVO.builder()
                 .id(comment.getId())

@@ -84,6 +84,15 @@ public class CommentController {
         return Result.success(commentService.getCommentById(commentId));
     }
 
+    @GetMapping("/{commentId}/replies")
+    public Result<java.util.List<CommentVO>> getCommentReplies(
+            @PathVariable Long novelId,
+            @PathVariable Long commentId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size) {
+        return Result.success(commentService.getRepliesByParentId(commentId, page, size));
+    }
+
     public static class AddCommentRequest {
         @jakarta.validation.constraints.NotBlank(message = "评论内容不能为空")
         @jakarta.validation.constraints.Size(max = 1000, message = "评论内容不能超过1000字")

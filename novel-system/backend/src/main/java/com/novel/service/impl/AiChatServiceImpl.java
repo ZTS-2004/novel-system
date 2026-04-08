@@ -52,29 +52,29 @@ public class AiChatServiceImpl implements AiChatService {
     private static final String[] GENERAL_QUESTION_KEYWORDS = {"?", "？", "吗", "嘛", "呢"};
 
     @Override
-    public ChatAskVO ask(String question) {
+    public ChatAskVO ask(String message, String sessionId) {
         ChatAskVO vo = new ChatAskVO();
-        if (question == null || question.trim().isEmpty()) {
+        if (message == null || message.trim().isEmpty()) {
             vo.setAnswer("请告诉我您的问题，我会尽力为您解答！您可以问我：\n• \"推荐玄幻小说\" - 获取热门小说推荐\n• \"网站有多少用户\" - 查看用户统计\n• \"如何成为作者\" - 了解作者申请流程");
             return vo;
         }
 
-        String lowerQuestion = question.toLowerCase().trim();
+        String lowerMessage = message.toLowerCase().trim();
 
-        if (shouldHandleGreeting(lowerQuestion)) {
+        if (shouldHandleGreeting(lowerMessage)) {
             return handleGreeting(vo);
         }
 
-        if (shouldHandleHelp(lowerQuestion)) {
+        if (shouldHandleHelp(lowerMessage)) {
             return handleHelp(vo);
         }
 
-        if (shouldUseDatabase(lowerQuestion)) {
-            return handleDatabaseQuery(question, lowerQuestion, vo);
+        if (shouldUseDatabase(lowerMessage)) {
+            return handleDatabaseQuery(message, lowerMessage, vo);
         }
 
-        if (shouldUseAi(lowerQuestion) || isGeneralQuestion(lowerQuestion)) {
-            return handleAiQuery(question, vo);
+        if (shouldUseAi(lowerMessage) || isGeneralQuestion(lowerMessage)) {
+            return handleAiQuery(message, vo);
         }
 
         return handleDefault(vo);

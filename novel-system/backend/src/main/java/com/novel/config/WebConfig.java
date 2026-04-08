@@ -34,7 +34,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(optionalJwtInterceptor)
-                .addPathPatterns("/upload/**", "/novels/**", "/novels/*/chapters/**", "/monthly-tickets/**");
+                .addPathPatterns("/upload/**", "/novels/**", "/novels/*/chapters/**");
 
         registry.addInterceptor(jwtInterceptor)
                 .addPathPatterns("/**")
@@ -43,7 +43,6 @@ public class WebConfig implements WebMvcConfigurer {
                         "/users/register",
                         "/admin/login",
                         "/novels/**",
-                        "/monthly-tickets/novels/**",
                         "/search",
                         "/categories",
                         "/news/**",

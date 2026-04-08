@@ -18,7 +18,6 @@ public enum NotificationTemplateEnum {
     WITHDRAWAL_SUCCESS("WITHDRAWAL", "提现成功", "【提现成功】您申请的{amount}元已到账，请注意查收。", Map.of("amount", "提现金额")),
     WITHDRAWAL_FAILED("WITHDRAWAL", "提现失败", "【提现失败】您申请的提现失败了，原因：{reason}", Map.of("reason", "失败原因")),
     INCOME_SUBSCRIBE("INCOME", "订阅收益", "【订阅收益】作品《{novelName}》获得{amount}元订阅收益！", Map.of("novelName", "小说名称", "amount", "收益金额")),
-    INCOME_MONTHLY_TICKET("INCOME", "月票收益", "【月票收益】作品《{novelName}》获得{count}张月票，收益{amount}元！", Map.of("novelName", "小说名称", "count", "月票数量", "amount", "收益金额")),
     INCOME_REWARD("INCOME", "打赏收益", "【打赏收益】读者对作品《{novelName}》打赏了{amount}元！", Map.of("novelName", "小说名称", "amount", "打赏金额")),
     CHAPTER_UPDATE("CHAPTER_UPDATE", "章节更新", "【章节更新】作品《{novelName}》更新了第{chapterNum}章：{chapterTitle}", Map.of("novelName", "小说名称", "chapterNum", "章节号", "chapterTitle", "章节标题")),
     RATING("RATING", "作品评分", "【作品评分】读者对作品《{novelName}》打出了{score}分！", Map.of("novelName", "小说名称", "score", "评分")),
