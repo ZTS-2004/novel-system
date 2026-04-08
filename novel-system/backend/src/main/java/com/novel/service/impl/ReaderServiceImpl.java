@@ -61,15 +61,15 @@ public class ReaderServiceImpl implements ReaderService {
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
 
         if (keyword != null && !keyword.isEmpty()) {
-            String searchPattern = "%" + keyword + "%";
+            String escapedKeyword = escapeLikeSpecialChars(keyword);
             wrapper.and(w -> w
-                    .like(Novel::getTitle, keyword)
+                    .like(Novel::getTitle, escapedKeyword)
                     .or()
-                    .like(Novel::getAuthorName, keyword)
+                    .like(Novel::getAuthorName, escapedKeyword)
                     .or()
-                    .like(Novel::getIntro, searchPattern)
+                    .like(Novel::getIntro, escapedKeyword)
                     .or()
-                    .like(Novel::getCategory, keyword)
+                    .like(Novel::getCategory, escapedKeyword)
             );
         }
 
@@ -525,5 +525,14 @@ public class ReaderServiceImpl implements ReaderService {
         stats.put("favoriteCount", favoriteCount);
         
         return stats;
+    }
+
+    private String escapeLikeSpecialChars(String keyword) {
+        if (keyword == null) {
+            return null;
+        }
+        return keyword.replaceAll("\\\\", "\\\\\\\\")
+                      .replaceAll("%", "\\\\%")
+                      .replaceAll("_", "\\\\_");
     }
 }
