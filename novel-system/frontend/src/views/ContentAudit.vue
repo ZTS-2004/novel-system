@@ -542,12 +542,26 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- 自定义确认对话框 -->
+    <ConfirmDialog
+      v-model="confirmDialog.visible"
+      :title="confirmDialog.title"
+      :type="confirmDialog.type"
+      :confirm-button-text="confirmDialog.confirmText"
+      :cancel-button-text="confirmDialog.cancelText"
+      :loading="confirmDialog.loading"
+      @confirm="handleConfirmDialog"
+      @cancel="handleCancelDialog"
+    >
+      {{ confirmDialog.message }}
+    </ConfirmDialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import {
   Clock, Calendar, DataLine, TrendCharts,
   Search, Select, CloseBold
@@ -555,8 +569,55 @@ import {
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useMenuStore } from '@/stores/menu'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
 const menuStore = useMenuStore()
+
+// ==================== 确认对话框状态 ====================
+const confirmDialog = ref({
+  visible: false,
+  title: '确认操作',
+  message: '',
+  type: 'warning',
+  confirmText: '确认',
+  cancelText: '取消',
+  loading: false,
+  callback: null
+})
+
+/** 显示确认对话框 */
+const showConfirm = (options) => {
+  confirmDialog.value = {
+    visible: true,
+    title: options.title || '确认操作',
+    message: options.message || '',
+    type: options.type || 'warning',
+    confirmText: options.confirmText || '确认',
+    cancelText: options.cancelText || '取消',
+    loading: false,
+    callback: options.callback || null
+  }
+}
+
+/** 确认对话框确认回调 */
+const handleConfirmDialog = async () => {
+  if (confirmDialog.value.callback) {
+    confirmDialog.value.loading = true
+    try {
+      await confirmDialog.value.callback()
+      confirmDialog.value.visible = false
+    } finally {
+      confirmDialog.value.loading = false
+    }
+  } else {
+    confirmDialog.value.visible = false
+  }
+}
+
+/** 确认对话框取消回调 */
+const handleCancelDialog = () => {
+  confirmDialog.value.visible = false
+}
 
 // ==================== Tab 切换 ====================
 const activeTab = ref('novels')
@@ -735,43 +796,34 @@ const viewChapterDetail = async (row) => {
  * @param {Object} item 待审核项
  */
 const handlePass = async (type, item) => {
-  try {
-    await ElMessageBox.confirm(
-      `确认通过该${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」的审核？`,
-      '确认通过',
-      {
-        confirmButtonText: '确认通过',
-        cancelButtonText: '取消',
-        type: 'success'
+  showConfirm({
+    title: '确认通过',
+    message: `确认通过该${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」的审核？`,
+    type: 'success',
+    confirmText: '确认通过',
+    cancelText: '取消',
+    callback: async () => {
+      const apiConfig = type === 'novel'
+        ? API.admin.reviewNovel(item.id)
+        : API.admin.reviewChapter(item.id)
+
+      const res = await request({
+        method: apiConfig.method,
+        url: apiConfig.path,
+        data: { action: 'approve' }
+      })
+
+      if (res.code === 200 || res.code === 204) {
+        ElMessage.success(`${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」已通过审核`)
+        if (type === 'novel') {
+          loadNovelList(false)
+        } else {
+          loadChapterList(false)
+        }
+        loadAuditStats()
       }
-    )
-
-    const apiConfig = type === 'novel'
-      ? API.admin.reviewNovel(item.id)
-      : API.admin.reviewChapter(item.id)
-
-    const res = await request({
-      method: apiConfig.method,
-      url: apiConfig.path,
-      data: { action: 'approve' }
-    })
-
-    if (res.code === 200 || res.code === 204) {
-      ElMessage.success(`${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」已通过审核`)
-      // 刷新对应列表
-      if (type === 'novel') {
-        loadNovelList(false)
-      } else {
-        loadChapterList(false)
-      }
-      // 刷新统计
-      loadAuditStats()
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('审核通过失败:', error)
-    }
-  }
+  })
 }
 
 // ==================== 驳回操作 ====================
