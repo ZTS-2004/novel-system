@@ -619,7 +619,8 @@ const getUserAvatar = (avatar) => {
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
   if (avatar.startsWith('/upload')) return `/api${avatar}`
-  return `/api/upload/${avatar}`
+  const normalizedPath = avatar.startsWith('/') ? avatar.slice(1) : avatar
+  return `/api/upload/${normalizedPath}`
 }
 
 /**

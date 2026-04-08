@@ -76,7 +76,7 @@ jwt:
   header: Authorization
 
 upload:
-  path: C:\upload
+  path: d:\code\novel-system\backend\uploads
 
 springdoc:
   api-docs:

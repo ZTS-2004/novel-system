@@ -424,7 +424,8 @@ export const getFileUrl = (path) => {
   if (path.startsWith('http')) return path
   if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
   if (path.startsWith('/upload')) return `/api${path}`
-  return `/api/upload/${path}`
+  const normalizedPath = path.startsWith('/') ? path.slice(1) : path
+  return `/api/upload/${normalizedPath}`
 }
 
 export default request

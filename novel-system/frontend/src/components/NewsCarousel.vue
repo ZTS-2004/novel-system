@@ -136,7 +136,8 @@ const getFileUrl = (url) => {
   if (url.startsWith('http')) return url
   if (url.startsWith('/uploads')) return url.replace('/uploads', '/api/upload')
   if (url.startsWith('/upload')) return `/api${url}`
-  return `/api/upload/${url}`
+  const normalizedPath = url.startsWith('/') ? url.slice(1) : url
+  return `/api/upload/${normalizedPath}`
 }
 
 const loadNews = async () => {

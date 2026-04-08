@@ -605,7 +605,8 @@ const getUserAvatar = (avatar) => {
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
   if (avatar.startsWith('/upload')) return `/api${avatar}`
-  return `/api/upload/${avatar}`
+  const normalizedPath = avatar.startsWith('/') ? avatar.slice(1) : avatar
+  return `/api/upload/${normalizedPath}`
 }
 
 /**
@@ -615,7 +616,8 @@ const getImageUrl = (imagePath) => {
   if (!imagePath) return ''
   if (imagePath.startsWith('http')) return imagePath
   if (imagePath.startsWith('/upload')) return `/api${imagePath}`
-  return `/api/upload/${imagePath}`
+  const normalizedPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath
+  return `/api/upload/${normalizedPath}`
 }
 
 /**

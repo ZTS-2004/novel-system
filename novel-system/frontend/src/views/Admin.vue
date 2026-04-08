@@ -6333,7 +6333,8 @@ const getCoverUrl = (cover) => {
   if (!cover) return '/default-cover.svg'
   if (cover.startsWith('http')) return cover
   if (cover.startsWith('/upload')) return `/api${cover}`
-  return `/api/upload/${cover}`
+  const normalizedPath = cover.startsWith('/') ? cover.slice(1) : cover
+  return `/api/upload/${normalizedPath}`
 }
 
 const handleImageErrorFallback = (e) => { e.target.src = '/default-cover.svg' }
