@@ -102,7 +102,7 @@ CREATE TABLE `novel` (
     KEY `idx_last_update_time` (`last_update_time` DESC),
     KEY `idx_create_time` (`create_time` DESC),
     FULLTEXT KEY `ft_title` (`title`) WITH PARSER ngram,
-    CONSTRAINT `fk_novel_author` FOREIGN KEY (`author_id`) REFERENCES `user` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_novel_author` FOREIGN KEY (`author_id`) REFERENCES `user` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='小说表';
 
 -- =====================================================
@@ -137,7 +137,7 @@ CREATE TABLE `chapter` (
     KEY `idx_status` (`status`),
     KEY `idx_publish_time` (`publish_time` DESC),
     KEY `idx_create_time` (`create_time`),
-    CONSTRAINT `fk_chapter_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_chapter_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='章节表';
 
 -- =====================================================
@@ -176,8 +176,8 @@ CREATE TABLE `purchase` (
     KEY `idx_payment_method` (`payment_method`),
     KEY `idx_create_time` (`create_time` DESC),
     KEY `idx_payment_time` (`payment_time` DESC),
-    CONSTRAINT `fk_purchase_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_purchase_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_purchase_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_purchase_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='购买记录表';
 
 -- =====================================================
@@ -214,7 +214,7 @@ CREATE TABLE `recharge` (
     KEY `idx_payment_method` (`payment_method`),
     KEY `idx_create_time` (`create_time` DESC),
     KEY `idx_payment_time` (`payment_time` DESC),
-    CONSTRAINT `fk_recharge_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_recharge_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='充值记录表';
 
 -- =====================================================
@@ -255,8 +255,8 @@ CREATE TABLE `comment` (
     KEY `idx_status` (`status`),
     KEY `idx_create_time` (`create_time` DESC),
     KEY `idx_comment_type` (`comment_type`),
-    CONSTRAINT `fk_comment_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_comment_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_comment_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_comment_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='评论表';
 
 -- =====================================================
@@ -478,8 +478,8 @@ CREATE TABLE `author_income` (
     KEY `idx_type` (`type`),
     KEY `idx_settlement_period` (`settlement_period`),
     KEY `idx_create_time` (`create_time` DESC),
-    CONSTRAINT `fk_income_author` FOREIGN KEY (`author_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_income_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_income_author` FOREIGN KEY (`author_id`) REFERENCES `user` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_income_novel` FOREIGN KEY (`novel_id`) REFERENCES `novel` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='作者收入表';
 
 -- =====================================================
@@ -545,7 +545,7 @@ CREATE TABLE `withdrawal` (
     KEY `idx_user_id` (`user_id`),
     KEY `idx_status` (`status`),
     KEY `idx_create_time` (`create_time` DESC),
-    CONSTRAINT `fk_withdrawal_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_withdrawal_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='提现表';
 
 -- =====================================================

@@ -150,7 +150,7 @@ public class WalletServiceImpl implements WalletService {
     public BigDecimal getBalance(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         return getTotalBalance(user);
     }
@@ -159,7 +159,7 @@ public class WalletServiceImpl implements WalletService {
     public Map<String, BigDecimal> getBalanceDetail(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         Map<String, BigDecimal> detail = new java.util.HashMap<>();
         detail.put("rechargeBalance", user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO);

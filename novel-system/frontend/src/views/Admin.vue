@@ -6841,6 +6841,28 @@ onUnmounted(() => {
   box-shadow: var(--shadow-glow);
 }
 
+.sidebar.collapsed .nav-item.active {
+  position: relative;
+}
+
+.sidebar.collapsed .nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background: var(--primary-color);
+  border-radius: 0 2px 2px 0;
+}
+
+.sidebar.collapsed .nav-item.active .nav-item-icon {
+  background: rgba(64, 158, 255, 0.1);
+  color: #409eff;
+  border-radius: 8px;
+}
+
 .nav-item.active::before {
   content: '';
   position: absolute;

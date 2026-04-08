@@ -1310,18 +1310,44 @@ watch([fontSize, lineHeight, readerTheme, pageWidth, zoom], () => {
 let saveInterval = null
 let hideControlsTimeout = null
 
+const handleBeforeUnload = () => {
+  if (currentProgress.value > 0 && userStore.isLoggedIn) {
+    const currentIndex = chapters.value.findIndex(c => c.id === chapter.value?.id)
+    const data = JSON.stringify({
+      novelId: chapter.value?.novelId,
+      chapterId: chapter.value?.id,
+      chapterOrder: (currentIndex + 1) || chapter.value?.chapterOrder || 0,
+      progress: Math.round(currentProgress.value)
+    })
+    
+    navigator.sendBeacon(
+      `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8088'}${API.reader.saveHistory.path}`,
+      new Blob([JSON.stringify({ ...JSON.parse(data), _beacon: true })], { type: 'application/json' })
+    )
+  }
+}
+
+const handleVisibilityChange = () => {
+  if (document.hidden && currentProgress.value > 0) {
+    saveProgress(currentProgress.value)
+  }
+}
+
 onMounted(async () => {
   loadSettings()
   await nextTick()
   loadChapterContent()
+  
   saveInterval = setInterval(() => {
     if (currentProgress.value > 0) {
       saveProgress(currentProgress.value)
     }
-  }, 10000)
+  }, 30000)
   
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleResize)
+  window.addEventListener('beforeunload', handleBeforeUnload)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
 })
 
 const bindScrollEvent = () => {
@@ -1368,11 +1394,14 @@ onUnmounted(() => {
   if (hideControlsTimeout) clearTimeout(hideControlsTimeout)
   if (saveProgressTimeout) clearTimeout(saveProgressTimeout)
   if (progressAnimationFrame) cancelAnimationFrame(progressAnimationFrame)
+  
   saveProgress(currentProgress.value)
 
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('resize', handleResize)
   window.removeEventListener('scroll', handleWindowScroll)
+  window.removeEventListener('beforeunload', handleBeforeUnload)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
 
   if (contentRef.value) {
     contentRef.value.removeEventListener('scroll', handleScroll)

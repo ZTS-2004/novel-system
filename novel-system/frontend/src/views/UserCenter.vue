@@ -62,6 +62,7 @@
                 :headers="uploadHeaders"
                 :show-file-list="false"
                 :on-success="handleAvatarSuccess"
+                :on-error="handleAvatarError"
                 :before-upload="beforeAvatarUpload"
               >
                 <el-avatar
@@ -1668,29 +1669,48 @@ const goToAdmin = () => {
   router.push('/admin/dashboard')
 }
 
-const beforeAvatarUpload = (file) => {
-  const isImage = ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)
-  const isLt2M = file.size / 1024 / 1024 < 2
+const beforeAvatarUpload = (rawFile) => {
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg']
+  const isImage = allowedTypes.includes(rawFile.type)
+  const isLt2M = rawFile.size / 1024 / 1024 < 2
+  const isLtMinSize = rawFile.size > 0
 
+  if (!isLtMinSize) {
+    ElMessage.error('不能上传空文件!')
+    return false
+  }
+  
   if (!isImage) {
-    ElMessage.error('头像只能是 JPG/PNG 格式!')
+    ElMessage.error('只能上传 JPG/PNG/GIF/WEBP 格式的图片!')
     return false
   }
+  
   if (!isLt2M) {
-    ElMessage.error('头像大小不能超过 2MB!')
+    ElMessage.error('图片大小不能超过 2MB!')
     return false
   }
+
+  const fileName = rawFile.name.toLowerCase()
+  if (!fileName.match(/\.(jpg|jpeg|png|gif|webp)$/)) {
+    ElMessage.error('文件扩展名不正确，仅支持 jpg/png/gif/webp 格式!')
+    return false
+  }
+  
   return true
 }
 
 const handleAvatarSuccess = (response) => {
-  if (response.code === 200) {
+  if (response.code === 200 && response.data) {
     userStore.updateUser({ ...userStore.user, avatar: response.data })
     emitAvatarUpdate(response.data)
     ElMessage.success('头像更新成功')
   } else {
     ElMessage.error(response.message || '头像上传失败')
   }
+}
+
+const handleAvatarError = () => {
+  ElMessage.error('头像上传失败，请检查网络后重试')
 }
 
 const openEditProfile = () => {

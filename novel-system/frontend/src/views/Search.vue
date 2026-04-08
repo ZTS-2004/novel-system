@@ -154,6 +154,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, HomeFilled, Back, User, View, Loading } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import AppLogo from '@/components/AppLogo.vue'
@@ -169,19 +170,33 @@ const total = ref(0)
 const loading = ref(false)
 
 const handleSearch = async () => {
-  if (!keyword.value.trim()) return
+  const trimmedKeyword = keyword.value.trim()
+  
+  if (!trimmedKeyword) {
+    ElMessage.warning('请输入搜索关键词')
+    return
+  }
+  
   page.value = 1
-  router.push({ path: '/search', query: { keyword: keyword.value } })
+  router.push({ path: '/search', query: { keyword: trimmedKeyword } })
   loadSearchResult()
 }
 
 const loadSearchResult = async () => {
+  const currentKeyword = keyword.value.trim()
+  
+  if (!currentKeyword) {
+    novels.value = []
+    total.value = 0
+    return
+  }
+  
   loading.value = true
   try {
     const res = await request({
       method: 'GET',
       url: API.reader.search.path,
-      params: { keyword: keyword.value, page: page.value, size: size.value }
+      params: { keyword: currentKeyword, page: page.value, size: size.value }
     })
     novels.value = res.data.records || []
     total.value = res.data.total || 0
@@ -210,9 +225,12 @@ const formatNumber = (num) => {
 }
 
 watch(() => route.query.keyword, (newKeyword) => {
-  if (newKeyword) {
-    keyword.value = newKeyword
+  if (newKeyword && newKeyword.trim()) {
+    keyword.value = newKeyword.trim()
     loadSearchResult()
+  } else {
+    novels.value = []
+    total.value = 0
   }
 }, { immediate: true })
 

@@ -132,7 +132,7 @@
             class="loading-grid"
           >
             <div
-              v-for="i in 6"
+              v-for="i in (hotNovels.length || 6)"
               :key="i"
               class="skeleton-card"
             >
@@ -257,7 +257,7 @@
             class="loading-grid"
           >
             <div
-              v-for="i in 8"
+              v-for="i in (novels.length || 8)"
               :key="i"
               class="skeleton-card"
             >
