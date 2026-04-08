@@ -113,17 +113,6 @@
                     <el-button
                       size="large"
                       class="text-btn"
-                      @click="handleVote"
-                    >
-                      <el-icon><Tickets /></el-icon>
-                      投月票 <span
-                        v-if="ticketInfo?.totalTickets"
-                        class="ticket-count"
-                      >({{ ticketInfo.totalTickets }})</span>
-                    </el-button>
-                    <el-button
-                      size="large"
-                      class="text-btn"
                       type="warning"
                       @click="openFeedbackDialog"
                     >
@@ -243,51 +232,6 @@
         </div>
       </template>
 
-      <el-dialog
-        v-model="showVoteDialog"
-        title="投月票"
-        width="400px"
-        :close-on-click-modal="false"
-      >
-        <div class="vote-dialog-content">
-          <div class="vote-info">
-            <p class="vote-novel-title">
-              《{{ novel?.title }}》
-            </p>
-            <p class="vote-current-tickets">
-              当前月票：<span class="highlight">{{ ticketInfo?.totalTickets || 0 }}</span> 票
-            </p>
-            <p class="vote-remaining">
-              本月剩余月票：<span class="highlight">{{ ticketInfo?.userRemainingTickets || 0 }}</span> 票
-            </p>
-          </div>
-          <div class="vote-count-selector">
-            <span>投票数量：</span>
-            <el-input-number
-              v-model="voteCount"
-              :min="1"
-              :max="ticketInfo?.userRemainingTickets || 1"
-              size="large"
-            />
-          </div>
-          <p class="vote-tip">
-            每月每用户最多可投 5 票给同一小说
-          </p>
-        </div>
-        <template #footer>
-          <el-button @click="showVoteDialog = false">
-            取消
-          </el-button>
-          <el-button
-            type="primary"
-            :loading="voteLoading"
-            @click="confirmVote"
-          >
-            确认投票
-          </el-button>
-        </template>
-      </el-dialog>
-
       <FeedbackDialog ref="feedbackDialogRef" />
 
       <el-dialog
@@ -366,7 +310,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, ShoppingCart, Reading, Star, Edit, Tickets, Warning, Lock } from '@element-plus/icons-vue'
+import { User, ShoppingCart, Reading, Star, Edit, Warning, Lock } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -388,10 +332,6 @@ const novelId = computed(() => {
 const novel = ref(null)
 const loading = ref(true)
 const isFavorite = ref(false)
-const ticketInfo = ref(null)
-const voteLoading = ref(false)
-const voteCount = ref(1)
-const showVoteDialog = ref(false)
 const feedbackDialogRef = ref(null)
 const showChapterPurchaseDialog = ref(false)
 const selectedChapter = ref(null)
@@ -761,58 +701,8 @@ const confirmChapterPurchase = async () => {
   }
 }
 
-const loadTicketInfo = async () => {
-  if (!novelId.value) return
-  try {
-    const res = await request({
-      method: API.monthlyTicket.info(novelId.value).method,
-      url: API.monthlyTicket.info(novelId.value).path
-    })
-    ticketInfo.value = res.data
-  } catch (error) {
-    console.error('加载月票信息失败', error)
-  }
-}
-
-const handleVote = async () => {
-  if (!userStore.isLoggedIn) {
-    ElMessage.warning('请先登录')
-    router.push('/login')
-    return
-  }
-  showVoteDialog.value = true
-}
-
-const confirmVote = async () => {
-  if (!ticketInfo.value?.userRemainingTickets || ticketInfo.value.userRemainingTickets <= 0) {
-    ElMessage.warning('本月月票已用完')
-    return
-  }
-  voteLoading.value = true
-  try {
-    await request({
-      method: 'POST',
-      url: '/monthly-tickets/vote',
-      data: {
-        novelId: novelId.value,
-        ticketCount: voteCount.value
-      }
-    })
-    ElMessage.success('投票成功，感谢您的支持！')
-    showVoteDialog.value = false
-    voteCount.value = 1
-    await loadTicketInfo()
-    await loadNovelDetail()
-  } catch (error) {
-    ElMessage.error(error.message || '投票失败')
-  } finally {
-    voteLoading.value = false
-  }
-}
-
 onMounted(() => {
   loadNovelDetail()
-  loadTicketInfo()
   if (userStore.isLoggedIn) {
     loadUserBalance()
     loadPurchasedChapters()

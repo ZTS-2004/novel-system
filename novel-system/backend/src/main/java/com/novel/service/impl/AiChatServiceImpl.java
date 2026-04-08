@@ -142,7 +142,7 @@ public class AiChatServiceImpl implements AiChatService {
             return handleOrderStats(vo);
         } else if (containsAny(lowerQuestion, "搜索", "找小说", "查找", "书名", "作者")) {
             return handleNovelSearch(question, vo);
-        } else if (containsAny(lowerQuestion, "月票", "热门", "榜单", "排行")) {
+        } else if (containsAny(lowerQuestion, "热门", "榜单", "排行")) {
             return handleNovelRank(vo);
         } else if (containsAny(lowerQuestion, "章节", "字数", "内容")) {
             return handleChapterStats(vo);
@@ -195,7 +195,6 @@ public class AiChatServiceImpl implements AiChatService {
         context.append("• 用户注册登录、书架收藏、阅读购买\n");
         context.append("• 小说推荐、评论互动、充值打赏\n");
         context.append("• 作者申请、作品发布、章节管理\n");
-        context.append("• 月票投票、会员福利、活动优惠\n");
 
         return context.toString();
     }
@@ -228,7 +227,7 @@ public class AiChatServiceImpl implements AiChatService {
         }
 
         if (containsAny(lowerQuestion, "会员", "vip", "福利", "特权")) {
-            return "会员特权包括：\n• 免费阅读平台精选内容\n• 专属会员标识\n• 更多月票投票机会\n• 会员专属活动\n\n开通会员请前往\"个人中心-会员中心\"。更多问题请告诉我！";
+            return "会员特权包括：\n• 免费阅读平台精选内容\n• 专属会员标识\n• 会员专属活动\n\n开通会员请前往\"个人中心-会员中心\"。更多问题请告诉我！";
         }
 
         return answer.toString();
@@ -476,28 +475,15 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private ChatAskVO handleNovelRank(ChatAskVO vo) {
-        LambdaQueryWrapper<Novel> ticketWrapper = new LambdaQueryWrapper<>();
-        ticketWrapper.eq(Novel::getStatus, 1);
-        ticketWrapper.orderByDesc(Novel::getMonthlyTicketCount);
-        ticketWrapper.last("LIMIT 5");
-        List<Novel> ticketNovels = novelMapper.selectList(ticketWrapper);
-
         LambdaQueryWrapper<Novel> readWrapper = new LambdaQueryWrapper<>();
         readWrapper.eq(Novel::getStatus, 1);
         readWrapper.orderByDesc(Novel::getReadCount);
-        readWrapper.last("LIMIT 5");
+        readWrapper.last("LIMIT 10");
         List<Novel> readNovels = novelMapper.selectList(readWrapper);
 
         StringBuilder answer = new StringBuilder();
         answer.append("🏆 热门榜单\n\n");
-        answer.append("【月票榜】\n");
-        for (int i = 0; i < ticketNovels.size(); i++) {
-            Novel n = ticketNovels.get(i);
-            answer.append(String.format("%d. 《%s》 - %s (月票: %d)\n",
-                i + 1, n.getTitle(), n.getAuthorName(), n.getMonthlyTicketCount()));
-        }
-
-        answer.append("\n【阅读榜】\n");
+        answer.append("【阅读榜 TOP 10】\n");
         for (int i = 0; i < readNovels.size(); i++) {
             Novel n = readNovels.get(i);
             answer.append(String.format("%d. 《%s》 - %s (阅读: %d)\n",
@@ -537,8 +523,8 @@ public class AiChatServiceImpl implements AiChatService {
             "   示例：\"推荐玄幻小说\"\n\n" +
             "2️⃣ 搜索小说 - 按书名或作者搜索\n" +
             "   示例：\"搜索斗破苍穹\" 或 \"找天蚕土豆的小说\"\n\n" +
-            "3️⃣ 查看榜单 - 月票榜、阅读榜等热门排行\n" +
-            "   示例：\"热门榜单\" 或 \"月票排行\"\n\n" +
+            "3️⃣ 查看榜单 - 阅读榜等热门排行\n" +
+            "   示例：\"热门榜单\" 或 \"阅读排行\"\n\n" +
             "4️⃣ 查询统计 - 了解网站用户、小说、章节等数据\n" +
             "   示例：\"网站有多少用户\" 或 \"小说总数\"\n\n" +
             "5️⃣ AI智能回答 - 回答各类问题\n" +

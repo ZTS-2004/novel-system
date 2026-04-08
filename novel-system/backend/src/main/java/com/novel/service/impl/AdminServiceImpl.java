@@ -1336,7 +1336,7 @@ public class AdminServiceImpl implements AdminService {
                     .novelTitle(novel.getTitle())
                     .author(authorName)
                     .viewCount(novel.getReadCount() != null ? Long.valueOf(novel.getReadCount()) : 0L)
-                    .likeCount(novel.getMonthlyTicketCount() != null ? Long.valueOf(novel.getMonthlyTicketCount()) : 0L)
+                    .likeCount(0L)
                     .favoriteCount(0L)
                     .chapterCount(novel.getWordCount() != null ? Long.valueOf(novel.getWordCount()) : 0L)
                     .build();

@@ -120,7 +120,7 @@ public class CustomerServiceImpl implements CustomerService {
                 "💰 充值支付（书币充值、退款）\n" +
                 "📖 小说阅读（搜索、购买、书架）\n" +
                 "✍️ 作者相关（申请成为作者、发布作品）\n" +
-                "🎁 活动规则（月票、会员优惠）\n\n" +
+                "🎁 活动规则（会员优惠）\n\n" +
                 "请输入您的问题，我会尽快为您解答。如需人工客服，请输入\"转人工\"。";
 
         saveMessage(conversation.getId(), "AI", welcome, "TEXT", null);
@@ -343,7 +343,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         } catch (Exception e) {
             log.error("智能回复异常: {}", e.getMessage(), e);
-            return "抱歉，服务暂时繁忙，请稍后再试。或者您可以尝试咨询：\n• 如何注册账号\n• 如何充值书币\n• 如何成为作者\n• 月票怎么获得";
+            return "抱歉，服务暂时繁忙，请稍后再试。或者您可以尝试咨询：\n• 如何注册账号\n• 如何充值书币\n• 如何成为作者";
         }
     }
 
@@ -360,7 +360,7 @@ public class CustomerServiceImpl implements CustomerService {
                    "💰 充值支付（书币充值、退款）\n" +
                    "📖 小说阅读（搜索、购买、书架）\n" +
                    "✍️ 作者相关（申请成为作者、发布作品）\n" +
-                   "🎁 活动规则（月票、会员优惠）\n\n" +
+                   "🎁 活动规则（会员优惠）\n\n" +
                    "请直接输入您想了解的问题，我会尽力为您解答！";
         }
 
@@ -410,25 +410,13 @@ public class CustomerServiceImpl implements CustomerService {
                    "期待您的精彩作品！还有其他问题吗？";
         }
 
-        if (containsAny(lowerMsg, "月票", "如何获得月票", "月票怎么用", "投票")) {
-            return "🎫 关于月票：\n\n" +
-                   "月票是读者支持作者的重要方式！\n\n" +
-                   "如何获得：\n" +
-                   "• 每月可免费获得1张月票\n" +
-                   "• 开通会员每月可额外获得月票\n\n" +
-                   "如何使用：\n" +
-                   "• 给喜欢的作品投月票\n" +
-                   "• 月票是作者的重要收入来源\n\n" +
-                   "感谢您对作者的支持！还有其他问题吗？";
-        }
-
         if (containsAny(lowerMsg, "会员", "VIP", "会员优惠", "会员价格", "打折")) {
             return "👑 关于会员特权：\n\n" +
                    "会员专享优惠：\n" +
                    "• 购书8折优惠\n" +
                    "• 书架容量更大\n" +
                    "• 优先阅读最新章节\n" +
-                   "• 会员日双倍月票\n\n" +
+                   "• 会员专属活动\n\n" +
                    "开通会员后立即生效！\n\n" +
                    "还有其他问题吗？";
         }
@@ -743,8 +731,7 @@ public class CustomerServiceImpl implements CustomerService {
         response.append("或者您可以咨询以下热门问题：\n");
         response.append("• 如何注册账号\n");
         response.append("• 如何充值书币\n");
-        response.append("• 如何成为作者\n");
-        response.append("• 月票怎么获得");
+        response.append("• 如何成为作者");
 
         return response.toString();
     }
