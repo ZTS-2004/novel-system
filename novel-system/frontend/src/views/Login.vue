@@ -757,6 +757,33 @@ const handleSubmit = async () => {
   border-top: 1px solid var(--color-border-light);
 }
 
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .login-container {
+    padding: var(--spacing-4);
+  }
+
+  .login-card {
+    max-width: 100%;
+    padding: var(--spacing-6);
+  }
+
+  .card-header h2 {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: var(--spacing-5);
+    border-radius: var(--radius-lg);
+  }
+
+  .card-header h2 {
+    font-size: var(--font-size-xl);
+  }
+}
+
 .footer-text {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);

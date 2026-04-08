@@ -144,6 +144,7 @@
                     <img
                       :src="getCoverUrl(row.cover)"
                       class="novel-cover"
+                      loading="lazy"
                       @error="handleImageError"
                     >
                     <div class="novel-info">
@@ -593,6 +594,7 @@ const loadAuditStats = async () => {
     }
   } catch (error) {
     console.error('加载审核统计失败:', error)
+    ElMessage.error('加载审核统计数据失败，请刷新重试')
   }
 }
 
@@ -637,6 +639,7 @@ const loadNovelList = async (resetPage = false) => {
     }
   } catch (error) {
     console.error('加载小说审核列表失败:', error)
+    ElMessage.error('加载小说审核列表失败，请刷新重试')
   } finally {
     novelLoading.value = false
   }
@@ -688,6 +691,7 @@ const loadChapterList = async (resetPage = false) => {
     }
   } catch (error) {
     console.error('加载章节审核列表失败:', error)
+    ElMessage.error('加载章节审核列表失败，请刷新重试')
   } finally {
     chapterLoading.value = false
   }

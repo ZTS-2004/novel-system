@@ -592,6 +592,7 @@
                     <el-avatar
                       :size="48"
                       :src="getFileUrl(userStore.user?.avatar)"
+                      @error="(e) => { e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIyNCIgZmlsbD0iIzQwOUVmZiIvPjx0ZXh0IHg9IjI0IiB5PSIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCI+e3t1c2VyU3RvcmUudXNlcj8udXNlcm5hbWU/LmNoYXJBdCgwKT8udG9VcHBlckNhc2UoKSB8fCAnUSf9fTwvdGV4dD48L3N2Zz4='; }"
                     >
                       <template v-if="!userStore.user?.avatar">
                         {{ userStore.user?.username?.charAt(0)?.toUpperCase() || '用户' }}

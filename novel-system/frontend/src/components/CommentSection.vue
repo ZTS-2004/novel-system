@@ -145,7 +145,15 @@
               v-else
               :src="getFileUrl(comment.avatar)"
               :size="40"
+              @error="(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }"
             />
+            <div
+              v-if="comment.avatar"
+              class="avatar-placeholder"
+              :style="{ background: getAvatarColor(comment.username), display: 'none' }"
+            >
+              <span>{{ comment.penName?.charAt(0) || comment.username?.charAt(0) || '游' }}</span>
+            </div>
           </div>
 
           <div class="comment-body">

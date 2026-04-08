@@ -207,10 +207,19 @@
                   v-if="novel.authorAvatar"
                   :size="80"
                   :src="getFileUrl(novel.authorAvatar)"
+                  @error="(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'flex'; }"
                 />
                 <div
                   v-else
                   class="avatar-placeholder"
+                  style="display: flex;"
+                >
+                  <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
+                </div>
+                <div
+                  v-if="novel.authorAvatar"
+                  class="avatar-placeholder"
+                  style="display: none;"
                 >
                   <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
                 </div>

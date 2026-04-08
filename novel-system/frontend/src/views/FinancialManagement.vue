@@ -729,6 +729,7 @@ const loadFinanceStats = async () => {
     }
   } catch (error) {
     console.error('加载财务统计失败:', error)
+    ElMessage.error('加载财务统计数据失败')
   }
 }
 

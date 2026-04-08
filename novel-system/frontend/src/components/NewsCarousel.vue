@@ -159,6 +159,7 @@ const loadNews = async () => {
     }
   } catch (error) {
     console.error('加载轮播新闻失败', error)
+    ElMessage.error('加载新闻数据失败，请稍后重试')
   }
 }
 

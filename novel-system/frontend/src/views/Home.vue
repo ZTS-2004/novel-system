@@ -1069,6 +1069,80 @@ onMounted(() => {
   margin-top: var(--spacing-8);
 }
 
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .hero-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-text {
+    max-width: 100%;
+  }
+
+  .hero-visual {
+    max-width: 100%;
+    margin-top: var(--spacing-6);
+  }
+
+  .featured-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .novel-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: var(--spacing-6) 0;
+  }
+
+  .hero-title {
+    font-size: var(--font-size-3xl);
+  }
+
+  .hero-desc {
+    font-size: var(--font-size-base);
+  }
+
+  .category-inner {
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+
+  .featured-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .novel-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-4);
+  }
+
+  .recent-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+  }
+
+  .recent-center,
+  .recent-right {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .novel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-title {
+    font-size: var(--font-size-2xl);
+  }
+}
+
 .load-more-btn {
   padding: var(--spacing-3) var(--spacing-8);
   font-size: var(--font-size-sm);

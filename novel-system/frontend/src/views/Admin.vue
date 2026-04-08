@@ -1230,6 +1230,7 @@
                     <img
                       :src="getCoverUrl(row.cover)"
                       class="novel-cover"
+                      loading="lazy"
                       @error="handleImageError"
                     >
                     <div class="novel-info">
