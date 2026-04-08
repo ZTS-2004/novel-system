@@ -791,7 +791,7 @@
                     </div>
                     <el-avatar
                       :size="36"
-                      :src="user.avatar"
+                      :src="getFileUrl(user.avatar)"
                       class="item-avatar"
                     >
                       {{ user.username?.charAt(0)?.toUpperCase() }}
@@ -2310,7 +2310,7 @@
                     <el-avatar
                       :size="28"
                       class="user-avatar-mini"
-                      :src="row.avatar"
+                      :src="getFileUrl(row.avatar)"
                     >
                       {{ row.username?.charAt(0)?.toUpperCase() }}
                     </el-avatar>

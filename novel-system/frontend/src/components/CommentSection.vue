@@ -29,7 +29,7 @@
         </div>
         <el-avatar
           v-else
-          :src="userStore.userInfo.avatar"
+          :src="getFileUrl(userStore.userInfo.avatar)"
           :size="40"
         />
       </div>
@@ -143,7 +143,7 @@
             </div>
             <el-avatar
               v-else
-              :src="comment.avatar"
+              :src="getFileUrl(comment.avatar)"
               :size="40"
             />
           </div>
@@ -254,7 +254,7 @@
                       </div>
                       <el-avatar
                         v-else
-                        :src="reply.avatar"
+                        :src="getFileUrl(reply.avatar)"
                         :size="32"
                       />
                     </div>
@@ -388,8 +388,7 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ChatDotRound, Delete, Warning, Close, ArrowDown, EditPen, Loading } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
-import { formatTime } from '@/utils/request'
-import request from '@/utils/request'
+import request, { getFileUrl, formatTime } from '@/utils/request'
 import FeedbackDialog from '@/components/FeedbackDialog.vue'
 
 const props = defineProps({

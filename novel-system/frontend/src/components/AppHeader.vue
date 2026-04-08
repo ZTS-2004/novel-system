@@ -123,7 +123,7 @@
               >
                 <img
                   v-if="userStore.user?.avatar && !avatarError"
-                  :src="userStore.user.avatar"
+                  :src="getFileUrl(userStore.user.avatar)"
                   alt="avatar"
                   @error="avatarError = true"
                 >
@@ -289,7 +289,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElIcon } from 'element-plus'
 import { Loading } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
-import request from '@/utils/request'
+import request, { getFileUrl } from '@/utils/request'
 import { API } from '@/utils/request'
 import AppLogo from './AppLogo.vue'
 import NotificationBell from './NotificationBell.vue'
