@@ -366,8 +366,118 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .el-message-box {
+  display: inline-block;
+  position: relative;
   border-radius: var(--radius-xl);
-  padding: var(--spacing-6);
+  padding: var(--spacing-5);
+  background: var(--color-bg-elevated, #FFFFFF);
+  box-shadow: 0 8px 32px rgba(27, 42, 31, 0.15);
+  max-width: 420px;
+  width: 90%;
+  vertical-align: middle;
+}
+
+.el-message-box__header {
+  position: relative;
+  padding-bottom: var(--spacing-3);
+  padding-right: var(--spacing-6);
+  text-align: center;
+}
+
+.el-message-box__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+}
+
+.el-message-box__headerbtn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: color 0.2s;
+  font-size: 14px;
+}
+
+.el-message-box__headerbtn:hover {
+  color: var(--color-text-primary);
+}
+
+.el-message-box__content {
+  padding: var(--spacing-3) 0;
+  text-align: center;
+}
+
+.el-message-box__message {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.el-message-box__message p {
+  margin: 0;
+}
+
+.el-message-box__btns {
+  padding-top: var(--spacing-3);
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-3);
+}
+
+.el-message-box__status {
+  display: none !important;
+}
+
+.el-message-box__container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+}
+
+.el-overlay-message-box {
+  text-align: center;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 16px;
+  overflow: auto;
+}
+
+.el-overlay-message-box::after {
+  content: '';
+  display: inline-block;
+  height: 100%;
+  width: 0;
+  vertical-align: middle;
+}
+
+.el-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(26, 26, 26, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 1999;
+}
+
+.el-message-box__wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
 }
 
 .el-skeleton__item {
