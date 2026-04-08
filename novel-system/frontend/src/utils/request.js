@@ -162,7 +162,13 @@ const API = {
     updateChapter: (id) => ({ method: 'PUT', path: `/authors/chapters/${id}` }),
     deleteChapter: (id) => ({ method: 'DELETE', path: `/authors/chapters/${id}` }),
     chapterOrder: (novelId) => ({ method: 'PUT', path: `/authors/novels/${novelId}/chapters/order` }),
-    stats: { method: 'GET', path: '/authors/stats' }
+    stats: { method: 'GET', path: '/authors/stats' },
+    income: {
+      stats: { method: 'GET', path: '/authors/income/stats' },
+      records: { method: 'GET', path: '/authors/income/records' },
+      withdrawals: { method: 'GET', path: '/authors/income/withdrawals' },
+      withdraw: { method: 'POST', path: '/authors/income/withdraw' }
+    }
   },
   admin: {
     login: { method: 'POST', path: '/admin/login' },

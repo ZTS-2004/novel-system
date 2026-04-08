@@ -60,9 +60,27 @@ const routes = [
     meta: { requiresAuth: true, role: 'AUTHOR' }
   },
   {
+    path: '/author/stats',
+    name: 'AuthorStats',
+    component: () => import('@/views/AuthorStats.vue'),
+    meta: { requiresAuth: true, role: 'AUTHOR' }
+  },
+  {
+    path: '/author/income',
+    name: 'AuthorIncome',
+    component: () => import('@/views/AuthorIncome.vue'),
+    meta: { requiresAuth: true, role: 'AUTHOR' }
+  },
+  {
     path: '/user',
     name: 'UserCenter',
     component: () => import('@/views/UserCenter.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/user/recharge',
+    name: 'Recharge',
+    component: () => import('@/views/Recharge.vue'),
     meta: { requiresAuth: true }
   },
   {
