@@ -57,7 +57,7 @@
                   </h1>
 
                   <div class="novel-tags">
-                    <span class="tag status-tag">{{ novel.status === 1 ? '连载中' : '已完结' }}</span>
+                    <span class="tag status-tag">{{ novel.isCompleted === 1 ? '已完结' : '连载中' }}</span>
                     <span class="tag category-tag">{{ novel.category }}</span>
                   </div>
 
