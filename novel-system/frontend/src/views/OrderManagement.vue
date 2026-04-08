@@ -534,7 +534,10 @@ const getPaymentMethodLabel = (method) => {
 const getUserAvatar = (avatar) => {
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
-  return `/upload${avatar.startsWith('/') ? '' : '/'}${avatar}`
+  if (avatar.startsWith('/uploads')) return avatar.replace('/uploads', '/api/upload')
+  if (avatar.startsWith('/upload')) return `/api${avatar}`
+  const normalizedPath = avatar.startsWith('/') ? avatar.slice(1) : avatar
+  return `/api/upload/${normalizedPath}`
 }
 
 // 格式化日期时间
