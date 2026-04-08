@@ -208,6 +208,10 @@ public class ReaderServiceImpl implements ReaderService {
             throw new BizException(4005, "小说不存在");
         }
 
+        if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
+            throw new BizException(ErrorCode.NOVEL_OFFLINE);
+        }
+
         LambdaQueryWrapper<Favorite> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Favorite::getUserId, userId);
         wrapper.eq(Favorite::getNovelId, novelId);
