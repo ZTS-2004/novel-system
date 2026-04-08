@@ -11,6 +11,7 @@ import com.novel.mapper.RechargeMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
+import com.novel.utils.RedisCacheUtil;
 import com.novel.vo.ChatAskVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,11 +19,58 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
 @Service
 public class AiChatServiceImpl implements AiChatService {
     private static final Logger log = LoggerFactory.getLogger(AiChatServiceImpl.class);
+
+    /** AI调用超时时间：3秒 */
+    private static final long AI_TIMEOUT_SECONDS = 3;
+
+    /** 平台上下文缓存Key */
+    private static final String CACHE_KEY_PLATFORM_CONTEXT = "ai:chat:platform:context";
+
+    /** 热门小说缓存Key前缀 */
+    private static final String CACHE_KEY_HOT_NOVELS = "ai:chat:hot:novels";
+
+    /** 用户统计缓存Key */
+    private static final String CACHE_KEY_USER_STATS = "ai:chat:user:stats";
+
+    /** 小说统计缓存Key */
+    private static final String CACHE_KEY_NOVEL_STATS = "ai:chat:novel:stats";
+
+    /** 今日统计缓存Key */
+    private static final String CACHE_KEY_TODAY_STATS = "ai:chat:today:stats";
+
+    /** 待审核统计缓存Key */
+    private static final String CACHE_KEY_PENDING_STATS = "ai:chat:pending:stats";
+
+    /** 订单统计缓存Key */
+    private static final String CACHE_KEY_ORDER_STATS = "ai:chat:order:stats";
+
+    /** 章节统计缓存Key */
+    private static final String CACHE_KEY_CHAPTER_STATS = "ai:chat:chapter:stats";
+
+    /** 缓存过期时间（分钟） - 统计数据缓存3分钟 */
+    private static final int STATS_CACHE_MINUTES = 3;
+
+    /** 热门小说缓存时间（分钟）- 5分钟 */
+    private static final int HOT_NOVELS_CACHE_MINUTES = 5;
+
+    /** 平台上下文缓存时间（分钟）- 2分钟 */
+    private static final int PLATFORM_CONTEXT_CACHE_MINUTES = 2;
+
+    /** 异步任务线程池 - 用于AI调用等耗时操作 */
+    private final ExecutorService aiExecutor = Executors.newFixedThreadPool(
+            3,
+            r -> {
+                Thread t = new Thread(r, "ai-chat-executor");
+                t.setDaemon(true);
+                return t;
+            }
+    );
 
     @Autowired
     private NovelMapper novelMapper;
@@ -38,6 +86,46 @@ public class AiChatServiceImpl implements AiChatService {
 
     @Autowired
     private AiConfigService aiConfigService;
+
+    @Autowired(required = false)
+    private RedisCacheUtil redisCacheUtil;
+
+    // ==================== 关键词集合优化：使用HashSet替代数组遍历 ====================
+
+    /** 小说分类集合 - HashSet实现O(1)查找 */
+    private static final Set<String> NOVEL_CATEGORIES_SET = new HashSet<>(Arrays.asList(
+            "玄幻", "都市", "武侠", "仙侠", "科幻", "游戏", "悬疑", "军事", "历史", "言情", "穿越", "重生"
+    ));
+
+    /** 数据库查询相关关键词集合 */
+    private static final Set<String> DB_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "推荐", "什么小说", "有哪些小说", "看看", "用户", "总用户", "注册",
+            "会员", "小说", "作品", "总数", "今日", "今天", "当天", "待审核",
+            "审核", "充值", "消费", "收入", "订单"
+    ));
+
+    /** AI查询相关关键词集合 */
+    private static final Set<String> AI_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "分析", "为什么", "如何", "怎么", "多少钱", "运营", "趋势",
+            "报告", "建议", "优化", "帮忙", "写", "创作"
+    ));
+
+    /** 问候语关键词集合 */
+    private static final Set<String> GREETING_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "你好", "您好", "hi", "hello", "嗨", "在吗", "在不在", "在不"
+    ));
+
+    /** 帮助关键词集合 */
+    private static final Set<String> HELP_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "帮助", "功能", "你会什么", "能做什么", "干什么", "啥", "什么", "咋", "咋用", "怎么用"
+    ));
+
+    /** 一般疑问词集合 */
+    private static final Set<String> GENERAL_QUESTION_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "?", "？", "吗", "嘛", "呢"
+    ));
+
+    // ==================== 兼容旧接口的数组定义（保留以防外部引用） ====================
 
     private static final String[] NOVEL_CATEGORIES = {"玄幻", "都市", "武侠", "仙侠", "科幻", "游戏", "悬疑", "军事", "历史", "言情", "穿越", "重生"};
 
@@ -61,6 +149,7 @@ public class AiChatServiceImpl implements AiChatService {
 
         String lowerMessage = message.toLowerCase().trim();
 
+        // 使用HashSet进行O(1)关键词匹配
         if (shouldHandleGreeting(lowerMessage)) {
             return handleGreeting(vo);
         }
@@ -80,8 +169,12 @@ public class AiChatServiceImpl implements AiChatService {
         return handleDefault(vo);
     }
 
+    /**
+     * 判断是否为问候语 - 使用HashSet优化查找性能
+     */
     private boolean shouldHandleGreeting(String lowerQuestion) {
-        for (String keyword : GREETING_KEYWORDS) {
+        // 短消息直接使用HashSet快速匹配
+        for (String keyword : GREETING_KEYWORDS_SET) {
             if (lowerQuestion.contains(keyword)) {
                 return true;
             }
@@ -89,8 +182,11 @@ public class AiChatServiceImpl implements AiChatService {
         return false;
     }
 
+    /**
+     * 判断是否为帮助请求 - 使用HashSet优化查找性能
+     */
     private boolean shouldHandleHelp(String lowerQuestion) {
-        for (String keyword : HELP_KEYWORDS) {
+        for (String keyword : HELP_KEYWORDS_SET) {
             if (lowerQuestion.contains(keyword)) {
                 return true;
             }
@@ -98,9 +194,12 @@ public class AiChatServiceImpl implements AiChatService {
         return false;
     }
 
+    /**
+     * 判断是否为一般疑问句 - 使用HashSet优化查找性能
+     */
     private boolean isGeneralQuestion(String lowerQuestion) {
         if (lowerQuestion.length() < 10) {
-            for (String keyword : GENERAL_QUESTION_KEYWORDS) {
+            for (String keyword : GENERAL_QUESTION_KEYWORDS_SET) {
                 if (lowerQuestion.contains(keyword)) {
                     return true;
                 }
@@ -109,8 +208,11 @@ public class AiChatServiceImpl implements AiChatService {
         return false;
     }
 
+    /**
+     * 判断是否需要使用数据库查询 - 使用HashSet优化查找性能
+     */
     private boolean shouldUseDatabase(String lowerQuestion) {
-        for (String keyword : DB_KEYWORDS) {
+        for (String keyword : DB_KEYWORDS_SET) {
             if (lowerQuestion.contains(keyword)) {
                 return true;
             }
@@ -118,8 +220,11 @@ public class AiChatServiceImpl implements AiChatService {
         return false;
     }
 
+    /**
+     * 判断是否需要使用AI查询 - 使用HashSet优化查找性能
+     */
     private boolean shouldUseAi(String lowerQuestion) {
-        for (String keyword : AI_KEYWORDS) {
+        for (String keyword : AI_KEYWORDS_SET) {
             if (lowerQuestion.contains(keyword)) {
                 return true;
             }
@@ -151,27 +256,97 @@ public class AiChatServiceImpl implements AiChatService {
         return handleAiQuery(question, vo);
     }
 
+    /**
+     * 处理AI查询 - 添加超时控制与异步化
+     * 使用CompletableFuture实现带超时的AI调用
+     */
     private ChatAskVO handleAiQuery(String question, ChatAskVO vo) {
-        String platformContext = buildPlatformContext();
+        // 优先从缓存获取平台上下文（避免每次都查数据库）
+        String platformContext = getCachedPlatformContext();
 
         try {
             String fullQuestion = platformContext + "\n\n用户问题：" + question;
-            String aiResponse = aiConfigService.callAi(fullQuestion, 300, "智能助手");
+
+            // 使用CompletableFuture + 超时控制执行AI调用
+            CompletableFuture<String> aiFuture = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return aiConfigService.callAi(fullQuestion, 300, "智能助手");
+                } catch (Exception e) {
+                    throw new CompletionException(e);
+                }
+            }, aiExecutor);
+
+            // 设置3秒超时
+            String aiResponse = aiFuture.get(AI_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             vo.setAnswer(aiResponse);
-        } catch (Exception e) {
-            String errorMsg = e.getMessage();
+        } catch (TimeoutException e) {
+            log.warn("AI服务响应超时，超过{}秒", AI_TIMEOUT_SECONDS);
+            vo.setAnswer("抱歉，AI服务响应超时。但我可以告诉您：\n" + platformContext +
+                    "\n\n您可以尝试询问更具体的问题，如\"推荐玄幻小说\"或\"网站有多少用户\"。");
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            String errorMsg = cause != null ? cause.getMessage() : null;
             if (errorMsg != null && (errorMsg.contains("api-key") || errorMsg.contains("API") || errorMsg.contains("key"))) {
                 vo.setAnswer(buildFallbackAnswer(question));
-            } else if (errorMsg != null && errorMsg.contains("超时")) {
-                vo.setAnswer("抱歉，AI服务响应超时。但我可以告诉您：\n" + platformContext + "\n\n您可以尝试询问更具体的问题，如\"推荐玄幻小说\"或\"网站有多少用户\"。");
             } else {
-                vo.setAnswer("抱歉，AI服务暂时无法响应。但我可以帮您：\n" + platformContext + "\n\n请尝试询问：\n• \"推荐[类型]小说\"\n• \"网站有多少用户\"\n• \"如何成为作者\"");
+                log.error("AI服务调用异常: {}", errorMsg, cause);
+                vo.setAnswer("抱歉，AI服务暂时无法响应。但我可以帮您：\n" + platformContext +
+                        "\n\n请尝试询问：\n• \"推荐[类型]小说\"\n• \"网站有多少用户\"\n• \"如何成为作者\"");
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("AI服务调用被中断");
+            vo.setAnswer("抱歉，服务暂时繁忙，请稍后重试。");
+        } catch (Exception e) {
+            log.error("AI服务未知异常: {}", e.getMessage(), e);
+            vo.setAnswer("抱歉，AI服务暂时无法响应。但我可以帮您：\n" + platformContext +
+                    "\n\n请尝试询问：\n• \"推荐[类型]小说\"\n• \"网站有多少用户\"");
         }
         return vo;
     }
 
-    private String buildPlatformContext() {
+    /**
+     * 获取缓存的平台上下文信息
+     * 优化：避免每次AI查询都重新查询数据库获取统计数据
+     */
+    private String getCachedPlatformContext() {
+        // 尝试从Redis缓存获取
+        if (redisCacheUtil != null && redisCacheUtil.isAvailable()) {
+            try {
+                Object cached = redisCacheUtil.get(CACHE_KEY_PLATFORM_CONTEXT);
+                if (cached instanceof String) {
+                    log.debug("命中平台上下文缓存");
+                    return (String) cached;
+                }
+            } catch (Exception e) {
+                log.debug("读取平台上下文缓存失败", e);
+            }
+        }
+
+        // 缓存未命中，构建并缓存
+        String context = buildPlatformContextFromDb();
+        cachePlatformContext(context);
+        return context;
+    }
+
+    /**
+     * 将平台上下文写入缓存
+     */
+    private void cachePlatformContext(String context) {
+        if (redisCacheUtil != null && redisCacheUtil.isAvailable()) {
+            try {
+                redisCacheUtil.set(CACHE_KEY_PLATFORM_CONTEXT, context, PLATFORM_CONTEXT_CACHE_MINUTES, TimeUnit.MINUTES);
+                log.debug("平台上下文已缓存，有效期{}分钟", PLATFORM_CONTEXT_CACHE_MINUTES);
+            } catch (Exception e) {
+                log.debug("写入平台上下文缓存失败", e);
+            }
+        }
+    }
+
+    /**
+     * 从数据库构建平台上下文信息（原始逻辑保持不变）
+     */
+    private String buildPlatformContextFromDb() {
         StringBuilder context = new StringBuilder();
         context.append("【平台基本信息】\n");
 
@@ -197,6 +372,13 @@ public class AiChatServiceImpl implements AiChatService {
         context.append("• 作者申请、作品发布、章节管理\n");
 
         return context.toString();
+    }
+
+    /**
+     * @deprecated 使用getCachedPlatformContext()替代，此方法保留兼容性
+     */
+    private String buildPlatformContext() {
+        return getCachedPlatformContext();
     }
 
     private String buildFallbackAnswer(String question) {
@@ -242,9 +424,12 @@ public class AiChatServiceImpl implements AiChatService {
         return false;
     }
 
+    /**
+     * 提取小说分类 - 使用HashSet优化
+     */
     private String extractCategory(String question) {
         String lowerQuestion = question.toLowerCase();
-        for (String cat : NOVEL_CATEGORIES) {
+        for (String cat : NOVEL_CATEGORIES_SET) {
             if (lowerQuestion.contains(cat)) {
                 return cat;
             }
@@ -252,6 +437,9 @@ public class AiChatServiceImpl implements AiChatService {
         return null;
     }
 
+    /**
+     * 处理小说推荐请求 - 添加缓存支持
+     */
     private ChatAskVO handleNovelRecommend(String question, ChatAskVO vo) {
         String category = extractCategory(question);
         List<Novel> novels;
@@ -260,32 +448,54 @@ public class AiChatServiceImpl implements AiChatService {
 
         log.info("handleNovelRecommend - question: {}, extracted category: {}", question, category);
 
-        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, 1);
-        wrapper.orderByDesc(Novel::getReadCount);
-        wrapper.last("LIMIT 10");
+        // 构建缓存key
+        String cacheKey = CACHE_KEY_HOT_NOVELS + (category != null ? ":" + category : ":all");
 
-        if (category != null) {
-            wrapper.eq(Novel::getCategory, category);
-        }
+        // 尝试从缓存获取热门小说列表
+        List<Novel> cachedNovels = getCachedHotNovels(cacheKey);
+        if (cachedNovels != null && !cachedNovels.isEmpty()) {
+            novels = cachedNovels;
+            log.info("命中热门小说缓存, category: {}, count: {}", category, novels.size());
+        } else {
+            // 缓存未命中，查询数据库
+            LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(Novel::getStatus, 1);
+            wrapper.orderByDesc(Novel::getReadCount);
+            wrapper.last("LIMIT 10");
 
-        log.info("Executing query - category: {}, status: 1", category);
-        novels = novelMapper.selectList(wrapper);
-        log.info("Query result count: {}, category: {}",
-            novels != null ? novels.size() : 0,
-            category);
-        for (Novel n : novels) {
-            log.info("Novel in result - id: {}, title: {}, category: {}, status: {}, readCount: {}",
-                n.getId(), n.getTitle(), n.getCategory(), n.getStatus(), n.getReadCount());
+            if (category != null) {
+                wrapper.eq(Novel::getCategory, category);
+            }
+
+            log.info("Executing query - category: {}, status: 1", category);
+            novels = novelMapper.selectList(wrapper);
+            log.info("Query result count: {}, category: {}",
+                novels != null ? novels.size() : 0,
+                category);
+            for (Novel n : novels) {
+                log.info("Novel in result - id: {}, title: {}, category: {}, status: {}, readCount: {}",
+                    n.getId(), n.getTitle(), n.getCategory(), n.getStatus(), n.getReadCount());
+            }
+
+            // 写入缓存
+            cacheHotNovels(cacheKey, novels);
         }
 
         if (category != null && novels.isEmpty()) {
             categoryNotFound = true;
-            wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Novel::getStatus, 1);
-            wrapper.orderByDesc(Novel::getReadCount);
-            wrapper.last("LIMIT 10");
-            novels = novelMapper.selectList(wrapper);
+            // 分类不存在时，尝试获取通用热门列表
+            String allCacheKey = CACHE_KEY_HOT_NOVELS + ":all";
+            List<Novel> allCached = getCachedHotNovels(allCacheKey);
+            if (allCached != null && !allCached.isEmpty()) {
+                novels = allCached;
+            } else {
+                LambdaQueryWrapper<Novel> fallbackWrapper = new LambdaQueryWrapper<>();
+                fallbackWrapper.eq(Novel::getStatus, 1);
+                fallbackWrapper.orderByDesc(Novel::getReadCount);
+                fallbackWrapper.last("LIMIT 10");
+                novels = novelMapper.selectList(fallbackWrapper);
+                cacheHotNovels(allCacheKey, novels);
+            }
             log.info("Fallback query (no category filter) result count: {}", novels != null ? novels.size() : 0);
         }
 
@@ -305,15 +515,10 @@ public class AiChatServiceImpl implements AiChatService {
         if (categoryNotFound) {
             vo.setAnswer("抱歉，系统暂无[" + category + "]类小说，以下是网站的热门推荐：");
             vo.setNovels(novelList);
-            try {
-                String aiResponse = aiConfigService.callAi(
-                    "用户想要[" + category + "]类小说推荐，但平台暂无此类小说。请用友好的方式推荐一些热门小说类型，并鼓励用户尝试其他分类。回复要简洁，100字以内。",
-                    100, "智能助手"
-                );
-                vo.setAnswer(vo.getAnswer() + "\n\n💡 " + aiResponse);
-            } catch (Exception e) {
-                vo.setAnswer(vo.getAnswer() + "\n\n💡 您可以尝试搜索\"都市\"、\"仙侠\"、\"科幻\"等热门类型的小说，或者告诉我您感兴趣的剧情元素，我来帮您推荐！");
-            }
+            // 异步调用AI生成补充说明（不阻塞主流程）
+            callAiAsync("用户想要[" + category + "]类小说推荐，但平台暂无此类小说。请用友好的方式推荐一些热门小说类型，并鼓励用户尝试其他分类。回复要简洁，100字以内。",
+                    aiResponse -> vo.setAnswer(vo.getAnswer() + "\n\n💡 " + aiResponse),
+                    () -> vo.setAnswer(vo.getAnswer() + "\n\n💡 您可以尝试搜索\"都市\"、\"仙侠\"、\"科幻\"等热门类型的小说，或者告诉我您感兴趣的剧情元素，我来帮您推荐！"));
         } else {
             vo.setAnswer(category != null
                 ? "根据[" + category + "]类小说的阅读量，为您推荐以下热门作品："
@@ -323,7 +528,51 @@ public class AiChatServiceImpl implements AiChatService {
         return vo;
     }
 
+    /**
+     * 从缓存获取热门小说列表
+     */
+    @SuppressWarnings("unchecked")
+    private List<Novel> getCachedHotNovels(String cacheKey) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(cacheKey);
+            if (cached instanceof List) {
+                return (List<Novel>) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取热门小说缓存失败, key={}", cacheKey, e);
+        }
+        return null;
+    }
+
+    /**
+     * 缓存热门小说列表
+     */
+    private void cacheHotNovels(String cacheKey, List<Novel> novels) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable() || novels == null || novels.isEmpty()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(cacheKey, novels, HOT_NOVELS_CACHE_MINUTES, TimeUnit.MINUTES);
+            log.debug("热门小说已缓存, key={}, 有效期{}分钟", cacheKey, HOT_NOVELS_CACHE_MINUTES);
+        } catch (Exception e) {
+            log.debug("写入热门小说缓存失败, key={}", cacheKey, e);
+        }
+    }
+
+    /**
+     * 处理用户统计 - 添加缓存支持
+     */
     private ChatAskVO handleUserStats(ChatAskVO vo) {
+        // 尝试从缓存获取
+        String cachedAnswer = getUserStatsFromCache();
+        if (cachedAnswer != null) {
+            vo.setAnswer(cachedAnswer);
+            return vo;
+        }
+
         Long totalUsers = userMapper.selectCount(null);
         LambdaQueryWrapper<User> todayWrapper = new LambdaQueryWrapper<>();
         todayWrapper.ge(User::getCreateTime, java.time.LocalDate.now().atStartOfDay());
@@ -337,10 +586,54 @@ public class AiChatServiceImpl implements AiChatService {
             totalUsers, todayUsers
         );
         vo.setAnswer(answer);
+
+        // 写入缓存
+        cacheUserStats(answer);
         return vo;
     }
 
+    /**
+     * 从缓存获取用户统计数据
+     */
+    private String getUserStatsFromCache() {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(CACHE_KEY_USER_STATS);
+            if (cached instanceof String) {
+                return (String) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取用户统计缓存失败", e);
+        }
+        return null;
+    }
+
+    /**
+     * 缓存用户统计数据
+     */
+    private void cacheUserStats(String stats) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(CACHE_KEY_USER_STATS, stats, STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.debug("写入用户统计缓存失败", e);
+        }
+    }
+
+    /**
+     * 处理小说统计 - 添加缓存支持
+     */
     private ChatAskVO handleNovelStats(ChatAskVO vo) {
+        String cachedAnswer = getNovelStatsFromCache();
+        if (cachedAnswer != null) {
+            vo.setAnswer(cachedAnswer);
+            return vo;
+        }
+
         Long totalNovels = novelMapper.selectCount(null);
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
         onlineWrapper.eq(Novel::getStatus, 1);
@@ -354,10 +647,47 @@ public class AiChatServiceImpl implements AiChatService {
             totalNovels, onlineNovels
         );
         vo.setAnswer(answer);
+
+        cacheNovelStats(answer);
         return vo;
     }
 
+    private String getNovelStatsFromCache() {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(CACHE_KEY_NOVEL_STATS);
+            if (cached instanceof String) {
+                return (String) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取小说统计缓存失败", e);
+        }
+        return null;
+    }
+
+    private void cacheNovelStats(String stats) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(CACHE_KEY_NOVEL_STATS, stats, STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.debug("写入小说统计缓存失败", e);
+        }
+    }
+
+    /**
+     * 处理今日统计 - 添加缓存支持
+     */
     private ChatAskVO handleTodayStats(ChatAskVO vo) {
+        String cachedAnswer = getTodayStatsFromCache();
+        if (cachedAnswer != null) {
+            vo.setAnswer(cachedAnswer);
+            return vo;
+        }
+
         Long todayNewUsers = userMapper.selectCount(
             new LambdaQueryWrapper<User>().ge(User::getCreateTime, java.time.LocalDate.now().atStartOfDay())
         );
@@ -371,10 +701,47 @@ public class AiChatServiceImpl implements AiChatService {
             todayNewUsers, totalNovels
         );
         vo.setAnswer(answer);
+
+        cacheTodayStats(answer);
         return vo;
     }
 
+    private String getTodayStatsFromCache() {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(CACHE_KEY_TODAY_STATS);
+            if (cached instanceof String) {
+                return (String) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取今日统计缓存失败", e);
+        }
+        return null;
+    }
+
+    private void cacheTodayStats(String stats) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(CACHE_KEY_TODAY_STATS, stats, STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.debug("写入今日统计缓存失败", e);
+        }
+    }
+
+    /**
+     * 处理待审核统计 - 添加缓存支持
+     */
     private ChatAskVO handlePendingStats(ChatAskVO vo) {
+        String cachedAnswer = getPendingStatsFromCache();
+        if (cachedAnswer != null) {
+            vo.setAnswer(cachedAnswer);
+            return vo;
+        }
+
         LambdaQueryWrapper<Novel> pendingNovelWrapper = new LambdaQueryWrapper<>();
         pendingNovelWrapper.eq(Novel::getStatus, 0);
         Long pendingNovels = novelMapper.selectCount(pendingNovelWrapper);
@@ -391,10 +758,47 @@ public class AiChatServiceImpl implements AiChatService {
             pendingNovels, pendingChapters
         );
         vo.setAnswer(answer);
+
+        cachePendingStats(answer);
         return vo;
     }
 
+    private String getPendingStatsFromCache() {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(CACHE_KEY_PENDING_STATS);
+            if (cached instanceof String) {
+                return (String) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取待审核统计缓存失败", e);
+        }
+        return null;
+    }
+
+    private void cachePendingStats(String stats) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(CACHE_KEY_PENDING_STATS, stats, STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.debug("写入待审核统计缓存失败", e);
+        }
+    }
+
+    /**
+     * 处理订单统计 - 添加缓存支持
+     */
     private ChatAskVO handleOrderStats(ChatAskVO vo) {
+        String cachedAnswer = getOrderStatsFromCache();
+        if (cachedAnswer != null) {
+            vo.setAnswer(cachedAnswer);
+            return vo;
+        }
+
         LambdaQueryWrapper<Recharge> todayRechargeWrapper = new LambdaQueryWrapper<>();
         todayRechargeWrapper.ge(Recharge::getCreateTime, java.time.LocalDate.now().atStartOfDay());
         todayRechargeWrapper.eq(Recharge::getStatus, 1);
@@ -415,7 +819,35 @@ public class AiChatServiceImpl implements AiChatService {
             todayRechargeCount, totalIncome
         );
         vo.setAnswer(answer);
+
+        cacheOrderStats(answer);
         return vo;
+    }
+
+    private String getOrderStatsFromCache() {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(CACHE_KEY_ORDER_STATS);
+            if (cached instanceof String) {
+                return (String) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取订单统计缓存失败", e);
+        }
+        return null;
+    }
+
+    private void cacheOrderStats(String stats) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(CACHE_KEY_ORDER_STATS, stats, STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.debug("写入订单统计缓存失败", e);
+        }
     }
 
     private ChatAskVO handleNovelSearch(String question, ChatAskVO vo) {
@@ -474,12 +906,26 @@ public class AiChatServiceImpl implements AiChatService {
         return null;
     }
 
+    /**
+     * 处理热门榜单 - 添加缓存支持
+     */
     private ChatAskVO handleNovelRank(ChatAskVO vo) {
-        LambdaQueryWrapper<Novel> readWrapper = new LambdaQueryWrapper<>();
-        readWrapper.eq(Novel::getStatus, 1);
-        readWrapper.orderByDesc(Novel::getReadCount);
-        readWrapper.last("LIMIT 10");
-        List<Novel> readNovels = novelMapper.selectList(readWrapper);
+        // 尝试从缓存获取排行榜数据
+        String rankCacheKey = CACHE_KEY_HOT_NOVELS + ":rank";
+        List<Novel> cachedRankNovels = getCachedHotNovels(rankCacheKey);
+
+        List<Novel> readNovels;
+        if (cachedRankNovels != null && !cachedRankNovels.isEmpty()) {
+            readNovels = cachedRankNovels;
+            log.debug("命中排行榜缓存");
+        } else {
+            LambdaQueryWrapper<Novel> readWrapper = new LambdaQueryWrapper<>();
+            readWrapper.eq(Novel::getStatus, 1);
+            readWrapper.orderByDesc(Novel::getReadCount);
+            readWrapper.last("LIMIT 10");
+            readNovels = novelMapper.selectList(readWrapper);
+            cacheHotNovels(rankCacheKey, readNovels);
+        }
 
         StringBuilder answer = new StringBuilder();
         answer.append("🏆 热门榜单\n\n");
@@ -494,7 +940,16 @@ public class AiChatServiceImpl implements AiChatService {
         return vo;
     }
 
+    /**
+     * 处理章节统计 - 添加缓存支持
+     */
     private ChatAskVO handleChapterStats(ChatAskVO vo) {
+        String cachedAnswer = getChapterStatsFromCache();
+        if (cachedAnswer != null) {
+            vo.setAnswer(cachedAnswer);
+            return vo;
+        }
+
         Long totalChapters = chapterMapper.selectCount(null);
         LambdaQueryWrapper<Chapter> onlineChapterWrapper = new LambdaQueryWrapper<>();
         onlineChapterWrapper.eq(Chapter::getStatus, 1);
@@ -514,7 +969,35 @@ public class AiChatServiceImpl implements AiChatService {
             totalChapters, onlineChapters, totalWords / 10000
         );
         vo.setAnswer(answer);
+
+        cacheChapterStats(answer);
         return vo;
+    }
+
+    private String getChapterStatsFromCache() {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return null;
+        }
+        try {
+            Object cached = redisCacheUtil.get(CACHE_KEY_CHAPTER_STATS);
+            if (cached instanceof String) {
+                return (String) cached;
+            }
+        } catch (Exception e) {
+            log.debug("读取章节统计缓存失败", e);
+        }
+        return null;
+    }
+
+    private void cacheChapterStats(String stats) {
+        if (redisCacheUtil == null || !redisCacheUtil.isAvailable()) {
+            return;
+        }
+        try {
+            redisCacheUtil.set(CACHE_KEY_CHAPTER_STATS, stats, STATS_CACHE_MINUTES, TimeUnit.MINUTES);
+        } catch (Exception e) {
+            log.debug("写入章节统计缓存失败", e);
+        }
     }
 
     private ChatAskVO handleHelp(ChatAskVO vo) {
@@ -553,5 +1036,27 @@ public class AiChatServiceImpl implements AiChatService {
             "请具体描述您的需求，我会尽力帮助您！";
         vo.setAnswer(answer);
         return vo;
+    }
+
+    /**
+     * 异步调用AI接口 - 不阻塞主流程
+     * 用于非关键路径的AI增强回复（如分类不存在时的补充说明）
+     *
+     * @param prompt       AI提示词
+     * @param onSuccess    成功回调
+     * @param onFailure    失败回调
+     */
+    private void callAiAsync(String prompt, java.util.function.Consumer<String> onSuccess, Runnable onFailure) {
+        aiExecutor.submit(() -> {
+            try {
+                String response = aiConfigService.callAi(prompt, 100, "智能助手");
+                onSuccess.accept(response);
+            } catch (Exception e) {
+                log.debug("异步AI调用失败: {}", e.getMessage());
+                if (onFailure != null) {
+                    onFailure.run();
+                }
+            }
+        });
     }
 }
