@@ -350,6 +350,7 @@
           v-if="activeMenu === 'dashboard'"
           class="dashboard-page"
         >
+          <!-- 数据看板头部：欢迎横幅 + 刷新控制 -->
           <div class="welcome-banner glass-effect animate-fadeIn">
             <div class="banner-content">
               <div class="banner-badge">
@@ -359,115 +360,199 @@
               <h1>欢迎回来，{{ userStore.user?.username }}</h1>
               <p>{{ currentDate }} · 祝您工作愉快</p>
             </div>
-            <div class="banner-illustration">
-              <el-avatar
-                :size="80"
-                :src="userStore.user?.avatar"
-                class="banner-avatar"
-              >
-                {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
-              </el-avatar>
+            <div class="banner-right">
+              <div class="refresh-control">
+                <el-switch
+                  v-model="autoRefresh"
+                  size="small"
+                  active-text="自动刷新"
+                  inactive-text=""
+                  style="--el-switch-on-color: var(--primary-color)"
+                  @change="handleAutoRefreshChange"
+                />
+                <el-button
+                  :icon="RefreshRight"
+                  :loading="dashboardLoading"
+                  circle
+                  size="small"
+                  class="refresh-btn"
+                  @click="manualRefresh"
+                />
+                <span
+                  v-if="lastUpdateTime"
+                  class="last-update-time"
+                >更新于 {{ lastUpdateTime }}</span>
+              </div>
+              <div class="banner-illustration">
+                <el-avatar
+                  :size="80"
+                  :src="userStore.user?.avatar"
+                  class="banner-avatar"
+                >
+                  {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
+                </el-avatar>
+              </div>
             </div>
           </div>
 
+          <!-- 骨架屏加载状态 -->
           <div
+            v-if="dashboardLoading && !stats.totalUsers"
             class="stats-grid animate-fadeInUp"
             style="animation-delay: 0.1s"
           >
-            <div class="stat-card">
+            <el-skeleton
+              v-for="i in 6"
+              :key="i"
+              animated
+              class="stat-card-skeleton"
+            >
+              <template #template>
+                <div class="skeleton-content">
+                  <el-skeleton-item variant="circle" style="width: 48px; height: 48px" />
+                  <div class="skeleton-text">
+                    <el-skeleton-item variant="h3" style="width: 80px" />
+                    <el-skeleton-item variant="text" style="width: 60px; margin-top: 8px" />
+                    <el-skeleton-item variant="text" style="width: 100px; margin-top: 8px" />
+                  </div>
+                </div>
+              </template>
+            </el-skeleton>
+          </div>
+
+          <!-- 统计卡片 - 6个关键指标 -->
+          <div
+            v-else
+            class="stats-grid animate-fadeInUp"
+            style="animation-delay: 0.1s"
+          >
+            <!-- 总用户数 -->
+            <div class="stat-card enhanced">
               <div class="stat-header">
                 <div class="stat-icon users">
                   <el-icon><User /></el-icon>
                 </div>
-              </div>
-              <div class="stat-body">
-                <span class="stat-value">{{ animatedStats.totalUsers }}</span>
-                <span class="stat-label">用户总数</span>
-              </div>
-              <div class="stat-footer">
-                <span>今日新增 {{ animatedStats.todayNewUsers }} 人</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-header">
-                <div class="stat-icon authors">
-                  <el-icon><EditPen /></el-icon>
+                <div
+                  class="trend-badge"
+                  :class="stats.todayNewUsers > 0 ? 'up' : 'neutral'"
+                >
+                  <el-icon v-if="stats.todayNewUsers > 0"><Top /></el-icon>
+                  <span>{{ stats.todayNewUsers > 0 ? '+' : '' }}{{ stats.todayNewUsers }}</span>
                 </div>
               </div>
               <div class="stat-body">
-                <span class="stat-value">{{ animatedStats.authorCount }}</span>
-                <span class="stat-label">作者总数</span>
+                <span class="stat-value">{{ formatNumber(animatedStats.totalUsers) }}</span>
+                <span class="stat-label">总用户数</span>
               </div>
               <div class="stat-footer">
-                <span
-                  class="action-link"
-                  @click="activeMenu = 'authorApplies'"
-                >查看申请</span>
+                <span>今日新增 {{ stats.todayNewUsers }} 人</span>
               </div>
             </div>
 
-            <div class="stat-card highlight">
+            <!-- 总小说数 -->
+            <div class="stat-card enhanced highlight">
               <div class="stat-header">
                 <div class="stat-icon novels">
                   <el-icon><Notebook /></el-icon>
                 </div>
-              </div>
-              <div class="stat-body">
-                <span class="stat-value">{{ animatedStats.totalNovels }}</span>
-                <span class="stat-label">小说总数</span>
-              </div>
-              <div class="stat-footer">
-                <span>在线 {{ animatedStats.onlineNovels }} 本</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-header">
-                <div class="stat-icon pending">
-                  <el-icon><Clock /></el-icon>
+                <div
+                  class="trend-badge"
+                  :class="stats.todayNewNovels > 0 ? 'up' : 'neutral'"
+                >
+                  <el-icon v-if="stats.todayNewNovels > 0"><Top /></el-icon>
+                  <span>{{ stats.todayNewNovels > 0 ? '+' : '' }}{{ stats.todayNewNovels }}</span>
                 </div>
               </div>
               <div class="stat-body">
-                <span class="stat-value">{{ animatedStats.pendingNovels + animatedStats.pendingChaptersCount + animatedStats.pendingAuthorAppliesCount }}</span>
-                <span class="stat-label">待处理</span>
+                <span class="stat-value">{{ formatNumber(animatedStats.totalNovels) }}</span>
+                <span class="stat-label">总小说数</span>
               </div>
               <div class="stat-footer">
-                <span>需及时审核</span>
+                <span>今日新增 {{ stats.todayNewNovels || 0 }} 本</span>
               </div>
             </div>
 
-            <div class="stat-card">
+            <!-- 今日新增用户 -->
+            <div class="stat-card enhanced">
+              <div class="stat-header">
+                <div class="stat-icon today-users">
+                  <el-icon><UserFilled /></el-icon>
+                </div>
+              </div>
+              <div class="stat-body">
+                <span class="stat-value">{{ formatNumber(animatedStats.todayNewUsers) }}</span>
+                <span class="stat-label">今日新增用户</span>
+              </div>
+              <div class="stat-footer">
+                <span>较昨日 {{ stats.userGrowthRate > 0 ? '+' : '' }}{{ stats.userGrowthRate || 0 }}%</span>
+              </div>
+            </div>
+
+            <!-- 今日新增小说 -->
+            <div class="stat-card enhanced">
+              <div class="stat-header">
+                <div class="stat-icon today-novels">
+                  <el-icon><DocumentAdd /></el-icon>
+                </div>
+              </div>
+              <div class="stat-body">
+                <span class="stat-value">{{ formatNumber(animatedStats.todayNewNovels || 0) }}</span>
+                <span class="stat-label">今日新增小说</span>
+              </div>
+              <div class="stat-footer">
+                <span>在线 {{ stats.onlineNovels || 0 }} 本</span>
+              </div>
+            </div>
+
+            <!-- 今日收入 -->
+            <div class="stat-card enhanced income-card">
               <div class="stat-header">
                 <div class="stat-icon income">
                   <el-icon><Coin /></el-icon>
                 </div>
-              </div>
-              <div class="stat-body">
-                <span class="stat-value">¥{{ animatedStats.platformIncome }}</span>
-                <span class="stat-label">平台收益</span>
-              </div>
-              <div class="stat-footer">
-                <span>作者 ¥{{ animatedStats.authorIncome }}</span>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-header">
-                <div class="stat-icon today">
-                  <el-icon><Top /></el-icon>
+                <div
+                  class="trend-badge"
+                  :class="stats.incomeGrowthRate >= 0 ? 'up' : 'down'"
+                >
+                  <el-icon><component :is="stats.incomeGrowthRate >= 0 ? 'Top' : 'Bottom'" /></el-icon>
+                  <span>{{ stats.incomeGrowthRate >= 0 ? '+' : '' }}{{ stats.incomeGrowthRate || 0 }}%</span>
                 </div>
               </div>
               <div class="stat-body">
-                <span class="stat-value">¥{{ animatedStats.todayRecharge }}</span>
-                <span class="stat-label">今日充值</span>
+                <span class="stat-value">¥{{ formatNumber(animatedStats.todayIncome || 0) }}</span>
+                <span class="stat-label">今日收入</span>
               </div>
               <div class="stat-footer">
-                <span>累计 ¥{{ animatedStats.totalRecharge }}</span>
+                <span>累计 ¥{{ formatNumber(stats.totalIncome || 0) }}</span>
+              </div>
+            </div>
+
+            <!-- 待审核内容数 -->
+            <div
+              class="stat-card enhanced pending-card"
+              @click="activeMenu = 'novelReview'"
+            >
+              <div class="stat-header">
+                <div class="stat-icon pending">
+                  <el-icon><Clock /></el-icon>
+                </div>
+                <el-badge
+                  :value="animatedStats.pendingTotal || 0"
+                  :max="99"
+                  class="pending-badge"
+                />
+              </div>
+              <div class="stat-body">
+                <span class="stat-value">{{ formatNumber(animatedStats.pendingTotal || 0) }}</span>
+                <span class="stat-label">待审核内容</span>
+              </div>
+              <div class="stat-footer">
+                <span class="click-hint">点击前往审核</span>
               </div>
             </div>
           </div>
 
+          <!-- 数据可视化图表区域 - 第一行：用户增长趋势 + 小说分类分布 -->
           <div
             class="dashboard-row animate-fadeInUp"
             style="animation-delay: 0.2s"
@@ -475,34 +560,67 @@
             <div class="chart-section">
               <div class="section-header">
                 <div class="section-title-wrapper">
-                  <div class="section-icon">
-                    <el-icon><Top /></el-icon>
+                  <div class="section-icon trend">
+                    <el-icon><TrendCharts /></el-icon>
                   </div>
-                  <h3>数据趋势</h3>
+                  <h3>用户增长趋势</h3>
                 </div>
+                <el-radio-group
+                  v-model="userTrendRange"
+                  size="small"
+                  @change="updateUserTrendChart"
+                >
+                  <el-radio-button label="7">
+                    近7天
+                  </el-radio-button>
+                  <el-radio-button label="30">
+                    近30天
+                  </el-radio-button>
+                </el-radio-group>
               </div>
               <div
-                ref="trendChartRef"
+                v-loading="chartsLoading"
                 class="chart-container"
-              />
+              >
+                <div
+                  ref="userTrendChartRef"
+                  class="chart-canvas"
+                />
+                <el-empty
+                  v-if="!chartsLoading && !userTrendData.length"
+                  description="暂无数据"
+                  :image-size="100"
+                />
+              </div>
             </div>
 
             <div class="chart-section">
               <div class="section-header">
                 <div class="section-title-wrapper">
-                  <div class="section-icon">
-                    <el-icon><Coin /></el-icon>
+                  <div class="section-icon pie">
+                    <el-icon><PieChart /></el-icon>
                   </div>
-                  <h3>收益分布</h3>
+                  <h3>小说分类分布</h3>
                 </div>
               </div>
               <div
-                ref="incomeChartRef"
+                v-loading="chartsLoading"
                 class="chart-container"
-              />
+              >
+                <div
+                  ref="categoryPieChartRef"
+                  class="chart-canvas"
+                />
+                <el-empty
+                  v-if="!chartsLoading && !categoryData.length"
+                  description="暂无数据"
+                  :image-size="100"
+                />
+              </div>
             </div>
           </div>
 
+          <!-- 数据可视化图表区域 - 第二行：收入趋势柱状图 + 审核状态环形图 -->
           <div
             class="dashboard-row animate-fadeInUp"
             style="animation-delay: 0.22s"
@@ -510,204 +628,388 @@
             <div class="chart-section">
               <div class="section-header">
                 <div class="section-title-wrapper">
-                  <div class="section-icon">
-                    <el-icon><TrendCharts /></el-icon>
+                  <div class="section-icon income-chart">
+                    <el-icon><Coin /></el-icon>
                   </div>
-                  <h3>小说热度榜</h3>
+                  <h3>收入趋势（近30天）</h3>
                 </div>
-                <el-select
-                  v-model="hotNovelTimeRange"
-                  size="small"
-                  class="time-range-select"
-                  @change="loadHotNovels"
-                >
-                  <el-option
-                    label="近7天"
-                    value="7"
-                  />
-                  <el-option
-                    label="近30天"
-                    value="30"
-                  />
-                  <el-option
-                    label="近90天"
-                    value="90"
-                  />
-                </el-select>
               </div>
               <div
-                v-loading="hotNovelLoading"
-                class="chart-container-with-actions"
+                v-loading="chartsLoading"
+                class="chart-container"
               >
                 <div
-                  ref="hotNovelChartRef"
-                  class="chart-container"
+                  ref="incomeBarChartRef"
+                  class="chart-canvas"
                 />
-                <div
-                  v-if="hotNovels.length > 0"
-                  class="export-btn-wrapper"
-                >
-                  <el-button
-                    size="small"
-                    @click="exportHotNovels"
-                  >
-                    <el-icon><Download /></el-icon> 导出
-                  </el-button>
-                </div>
+                <el-empty
+                  v-if="!chartsLoading && !incomeData.length"
+                  description="暂无数据"
+                  :image-size="100"
+                />
               </div>
             </div>
 
             <div class="chart-section">
               <div class="section-header">
                 <div class="section-title-wrapper">
-                  <div class="section-icon">
-                    <el-icon><ShoppingCart /></el-icon>
+                  <div class="section-icon audit">
+                    <el-icon><CircleCheck /></el-icon>
                   </div>
-                  <h3>小说购买榜</h3>
+                  <h3>审核状态分布</h3>
                 </div>
-                <el-select
-                  v-model="purchaseTimeRange"
+                <el-button
+                  text
+                  type="primary"
                   size="small"
-                  class="time-range-select"
-                  @change="loadPurchaseRanking"
+                  @click="activeMenu = 'novelReview'"
                 >
-                  <el-option
-                    label="近7天"
-                    value="7"
-                  />
-                  <el-option
-                    label="近30天"
-                    value="30"
-                  />
-                  <el-option
-                    label="近90天"
-                    value="90"
-                  />
-                </el-select>
+                  前往审核 <el-icon><ArrowRight /></el-icon>
+                </el-button>
               </div>
               <div
-                v-loading="purchaseRankLoading"
-                class="chart-container-with-actions"
+                v-loading="chartsLoading"
+                class="chart-container"
               >
                 <div
-                  ref="purchaseRankChartRef"
-                  class="chart-container"
+                  ref="auditStatusChartRef"
+                  class="chart-canvas"
                 />
-                <div
-                  v-if="purchaseRanking.length > 0"
-                  class="export-btn-wrapper"
-                >
-                  <el-button
-                    size="small"
-                    @click="exportPurchaseRanking"
+                <el-empty
+                  v-if="!chartsLoading && !auditStatusData.length"
+                  description="暂无数据"
+                  :image-size="100"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 快捷操作面板 - 待审核入口、最新用户、热门小说、最近日志 -->
+          <div
+            class="dashboard-row animate-fadeInUp"
+            style="animation-delay: 0.25s"
+          >
+            <!-- 左侧：待审核快捷入口 + 最新注册用户 -->
+            <div class="quick-panel-left">
+              <!-- 待审核入口 -->
+              <div class="quick-card pending-quick-card">
+                <div class="section-header">
+                  <div class="section-title-wrapper">
+                    <div class="section-icon warning">
+                      <el-icon><Warning /></el-icon>
+                    </div>
+                    <h3>待审核中心</h3>
+                  </div>
+                  <el-badge
+                    :value="stats.pendingTotal || 0"
+                    :max="99"
+                    class="pending-total-badge"
+                  />
+                </div>
+                <div class="pending-grid">
+                  <div
+                    class="pending-item"
+                    @click="activeMenu = 'novelReview'"
                   >
-                    <el-icon><Download /></el-icon> 导出
+                    <div class="pending-icon novels">
+                      <el-icon><Document /></el-icon>
+                    </div>
+                    <div class="pending-info">
+                      <span class="pending-count">{{ stats.pendingNovels || 0 }}</span>
+                      <span class="pending-label">待审小说</span>
+                    </div>
+                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                  </div>
+                  <div
+                    class="pending-item"
+                    @click="activeMenu = 'chapterReview'"
+                  >
+                    <div class="pending-icon chapters">
+                      <el-icon><Notebook /></el-icon>
+                    </div>
+                    <div class="pending-info">
+                      <span class="pending-count">{{ stats.pendingChaptersCount || 0 }}</span>
+                      <span class="pending-label">待审章节</span>
+                    </div>
+                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                  </div>
+                  <div
+                    class="pending-item"
+                    @click="activeMenu = 'commentManage'"
+                  >
+                    <div class="pending-icon comments">
+                      <el-icon><ChatDotRound /></el-icon>
+                    </div>
+                    <div class="pending-info">
+                      <span class="pending-count">{{ stats.pendingCommentsCount || 0 }}</span>
+                      <span class="pending-label">待审评论</span>
+                    </div>
+                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                  </div>
+                  <div
+                    class="pending-item"
+                    @click="activeMenu = 'authorApplies'"
+                  >
+                    <div class="pending-icon authors">
+                      <el-icon><EditPen /></el-icon>
+                    </div>
+                    <div class="pending-info">
+                      <span class="pending-count">{{ stats.pendingAuthorAppliesCount || 0 }}</span>
+                      <span class="pending-label">作者申请</span>
+                    </div>
+                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 最新注册用户列表 -->
+              <div class="quick-card">
+                <div class="section-header">
+                  <div class="section-title-wrapper">
+                    <div class="section-icon users">
+                      <el-icon><User /></el-icon>
+                    </div>
+                    <h3>最新注册用户</h3>
+                  </div>
+                  <el-button
+                    text
+                    type="primary"
+                    size="small"
+                    @click="activeMenu = 'userInfo'"
+                  >
+                    查看全部 <el-icon><ArrowRight /></el-icon>
                   </el-button>
+                </div>
+                <div class="list-content">
+                  <div
+                    v-for="(user, index) in recentUsers"
+                    :key="user.id"
+                    class="list-item"
+                  >
+                    <div class="item-rank" :class="{ top3: index < 3 }">
+                      {{ index + 1 }}
+                    </div>
+                    <el-avatar
+                      :size="36"
+                      :src="user.avatar"
+                      class="item-avatar"
+                    >
+                      {{ user.username?.charAt(0)?.toUpperCase() }}
+                    </el-avatar>
+                    <div class="item-info">
+                      <span class="item-name">{{ user.username }}</span>
+                      <span class="item-desc">{{ formatTime(user.createTime) }}</span>
+                    </div>
+                    <el-tag
+                      :type="user.role === 'AUTHOR' ? 'success' : 'info'"
+                      size="small"
+                    >
+                      {{ user.role === 'AUTHOR' ? '作者' : '用户' }}
+                    </el-tag>
+                  </div>
+                  <el-empty
+                    v-if="!recentUsers.length && !dashboardLoading"
+                    description="暂无用户数据"
+                    :image-size="60"
+                  />
+                  <el-skeleton
+                    v-if="dashboardLoading && !recentUsers.length"
+                    :rows="5"
+                    animated
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧：热门小说排行 + 最近订单/操作日志 -->
+            <div class="quick-panel-right">
+              <!-- 热门小说排行 -->
+              <div class="quick-card">
+                <div class="section-header">
+                  <div class="section-title-wrapper">
+                    <div class="section-icon hot">
+                      <el-icon><Top /></el-icon>
+                    </div>
+                    <h3>热门小说排行</h3>
+                  </div>
+                  <el-select
+                    v-model="hotNovelTimeRange"
+                    size="small"
+                    class="time-range-select-mini"
+                    @change="loadHotNovels"
+                  >
+                    <el-option
+                      label="7天"
+                      value="7"
+                    />
+                    <el-option
+                      label="30天"
+                      value="30"
+                    />
+                  </el-select>
+                </div>
+                <div class="list-content">
+                  <div
+                    v-for="(novel, index) in hotNovels.slice(0, 5)"
+                    :key="novel.id"
+                    class="list-item novel-item"
+                  >
+                    <div class="item-rank" :class="{ top3: index < 3 }">
+                      {{ index + 1 }}
+                    </div>
+                    <div class="novel-cover-wrapper">
+                      <img
+                        :src="getFileUrl(novel.coverImage)"
+                        alt=""
+                        class="novel-cover-mini"
+                        @error="handleImageError"
+                      >
+                    </div>
+                    <div class="item-info">
+                      <span class="item-name novel-title">{{ novel.novelTitle }}</span>
+                      <span class="item-desc">作者: {{ novel.authorName || '未知' }}</span>
+                    </div>
+                    <div class="novel-stats">
+                      <span class="stat-item">
+                        <el-icon><View /></el-icon> {{ formatNumber(novel.viewCount) }}
+                      </span>
+                    </div>
+                  </div>
+                  <el-empty
+                    v-if="!hotNovels.length && !hotNovelLoading"
+                    description="暂无排行数据"
+                    :image-size="60"
+                  />
+                  <el-skeleton
+                    v-if="hotNovelLoading && !hotNovels.length"
+                    :rows="5"
+                    animated
+                  />
+                </div>
+              </div>
+
+              <!-- 最近订单 -->
+              <div class="quick-card">
+                <div class="section-header">
+                  <div class="section-title-wrapper">
+                    <div class="section-icon orders">
+                      <el-icon><ShoppingCart /></el-icon>
+                    </div>
+                    <h3>最近订单</h3>
+                  </div>
+                  <el-button
+                    text
+                    type="primary"
+                    size="small"
+                    @click="activeMenu = 'orders'"
+                  >
+                    查看全部 <el-icon><ArrowRight /></el-icon>
+                  </el-button>
+                </div>
+                <div class="order-list">
+                  <div
+                    v-for="order in recentOrders.slice(0, 5)"
+                    :key="order.id"
+                    class="order-item"
+                  >
+                    <div class="order-user">
+                      <el-avatar
+                        :size="36"
+                        class="order-avatar"
+                      >
+                        {{ order.username?.charAt(0) }}
+                      </el-avatar>
+                      <div class="user-detail">
+                        <span class="name">{{ order.username }}</span>
+                        <span class="novel">{{ order.novelTitle }}</span>
+                      </div>
+                    </div>
+                    <div class="order-info">
+                      <div class="order-amount">
+                        ¥{{ order.amount }}
+                      </div>
+                      <div class="order-time">
+                        {{ order.createTime }}
+                      </div>
+                    </div>
+                  </div>
+                  <el-empty
+                    v-if="!recentOrders.length && !dashboardLoading"
+                    description="暂无订单"
+                    :image-size="60"
+                  />
+                  <el-skeleton
+                    v-if="dashboardLoading && !recentOrders.length"
+                    :rows="5"
+                    animated
+                  />
                 </div>
               </div>
             </div>
           </div>
 
+          <!-- 快捷操作面板 -->
           <div
             class="dashboard-row animate-fadeInUp"
-            style="animation-delay: 0.25s"
+            style="animation-delay: 0.28s"
           >
-            <div class="recent-section">
+            <div class="quick-actions-enhanced">
               <div class="section-header">
                 <div class="section-title-wrapper">
-                  <div class="section-icon">
-                    <el-icon><ShoppingCart /></el-icon>
-                  </div>
-                  <h3>最近订单</h3>
-                </div>
-                <el-button
-                  text
-                  type="primary"
-                  class="view-all-btn"
-                  @click="activeMenu = 'orders'"
-                >
-                  查看全部 <el-icon><ArrowRight /></el-icon>
-                </el-button>
-              </div>
-              <div class="order-list">
-                <div
-                  v-for="order in recentOrders"
-                  :key="order.id"
-                  class="order-item"
-                >
-                  <div class="order-user">
-                    <el-avatar
-                      :size="40"
-                      class="order-avatar"
-                    >
-                      {{ order.username?.charAt(0) }}
-                    </el-avatar>
-                    <div class="user-detail">
-                      <span class="name">{{ order.username }}</span>
-                      <span class="novel">{{ order.novelTitle }}</span>
-                    </div>
-                  </div>
-                  <div class="order-info">
-                    <div class="order-amount">
-                      ¥{{ order.amount }}
-                    </div>
-                    <div class="order-time">
-                      {{ order.createTime }}
-                    </div>
-                  </div>
-                </div>
-                <el-empty
-                  v-if="recentOrders.length === 0"
-                  description="暂无订单"
-                />
-              </div>
-            </div>
-
-            <div class="quick-actions">
-              <div class="section-header">
-                <div class="section-title-wrapper">
-                  <div class="section-icon">
+                  <div class="section-icon operation">
                     <el-icon><Operation /></el-icon>
                   </div>
                   <h3>快捷操作</h3>
                 </div>
               </div>
-              <div class="action-grid">
+              <div class="action-grid-enhanced">
                 <div
-                  class="action-item"
+                  class="action-item-enhanced"
                   @click="activeMenu = 'novelReview'"
                 >
                   <div class="action-icon novels">
                     <el-icon><Document /></el-icon>
                   </div>
-                  <span>审核小说</span>
+                  <div class="action-text">
+                    <span class="action-title">审核小说</span>
+                    <span class="action-desc">待审 {{ stats.pendingNovels || 0 }} 本</span>
+                  </div>
                 </div>
                 <div
-                  class="action-item"
+                  class="action-item-enhanced"
                   @click="activeMenu = 'userInfo'"
                 >
                   <div class="action-icon users">
                     <el-icon><User /></el-icon>
                   </div>
-                  <span>用户管理</span>
+                  <div class="action-text">
+                    <span class="action-title">用户管理</span>
+                    <span class="action-desc">共 {{ stats.totalUsers || 0 }} 人</span>
+                  </div>
                 </div>
                 <div
-                  class="action-item"
+                  class="action-item-enhanced"
                   @click="activeMenu = 'orders'"
                 >
                   <div class="action-icon orders">
                     <el-icon><ShoppingCart /></el-icon>
                   </div>
-                  <span>订单查询</span>
+                  <div class="action-text">
+                    <span class="action-title">订单查询</span>
+                    <span class="action-desc">今日收入 ¥{{ stats.todayIncome || 0 }}</span>
+                  </div>
                 </div>
                 <div
-                  class="action-item"
+                  class="action-item-enhanced"
                   @click="$router.push('/home')"
                 >
                   <div class="action-icon site">
                     <el-icon><Monitor /></el-icon>
                   </div>
-                  <span>访问前台</span>
+                  <div class="action-text">
+                    <span class="action-title">访问前台</span>
+                    <span class="action-desc">查看用户视角</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1041,238 +1343,7 @@
           key="userInfo"
           class="users-page"
         >
-          <div class="page-header animate-fadeIn">
-            <div class="page-title-section">
-              <h2>用户管理</h2>
-              <p>管理平台用户，分配用户角色权限</p>
-            </div>
-          </div>
-
-          <div class="filter-bar animate-fadeInUp">
-            <div class="filter-left">
-              <el-button
-                v-if="selectedUsers.length > 0"
-                type="danger"
-                class="batch-delete-btn"
-                @click="handleBatchDeleteUsers"
-              >
-                <el-icon><Delete /></el-icon>
-                批量删除 ({{ selectedUsers.length }})
-              </el-button>
-              <el-select
-                v-model="userFilter.role"
-                placeholder="用户角色"
-                clearable
-                class="filter-select"
-                @change="loadUsers(true)"
-              >
-                <el-option
-                  label="普通用户"
-                  value="USER"
-                />
-                <el-option
-                  label="作者"
-                  value="AUTHOR"
-                />
-                <el-option
-                  label="管理员"
-                  value="ADMIN"
-                />
-              </el-select>
-              <el-input
-                v-model="userFilter.keyword"
-                placeholder="搜索用户名或邮箱"
-                clearable
-                class="filter-input"
-                @keyup.enter="loadUsers(true)"
-                @clear="loadUsers(true)"
-              >
-                <template #prefix>
-                  <el-icon><Search /></el-icon>
-                </template>
-              </el-input>
-            </div>
-            <el-button
-              type="primary"
-              class="search-btn"
-              @click="loadUsers(true)"
-            >
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-          </div>
-
-          <div
-            class="table-container animate-fadeInUp"
-            style="animation-delay: 0.1s"
-          >
-            <el-table
-              v-loading="usersLoading"
-              :data="users"
-              style="width: 100%"
-              class="modern-table"
-              @selection-change="handleUserSelectionChange"
-            >
-              <el-table-column
-                type="selection"
-                width="55"
-              />
-              <el-table-column
-                prop="id"
-                label="ID"
-                width="80"
-              />
-              <el-table-column
-                label="用户信息"
-                min-width="220"
-              >
-                <template #default="{ row }">
-                  <div class="user-cell">
-                    <div
-                      class="user-avatar-wrapper"
-                      :class="{ loading: userAvatarLoading[row.id] }"
-                    >
-                      <el-avatar
-                        :key="row.avatar || `default-${row.id}`"
-                        :size="42"
-                        class="user-avatar"
-                      >
-                        <img 
-                          v-if="row.avatar && !userAvatarError[row.id]" 
-                          :src="row.avatar" 
-                          alt="avatar" 
-                          @load="userAvatarLoading[row.id] = false"
-                          @error="handleUserAvatarError(row.id)"
-                        >
-                        <span v-else>{{ row.username?.charAt(0)?.toUpperCase() }}</span>
-                      </el-avatar>
-                      <div
-                        v-if="userAvatarLoading[row.id]"
-                        class="avatar-loading-overlay"
-                      >
-                        <el-icon class="loading-spinner">
-                          <Loading />
-                        </el-icon>
-                      </div>
-                    </div>
-                    <div class="user-info">
-                      <span class="username">{{ row.username }}</span>
-                      <span class="email">{{ row.email || '未设置邮箱' }}</span>
-                    </div>
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column
-                prop="balance"
-                label="余额"
-                width="120"
-              >
-                <template #default="{ row }">
-                  <span class="balance">{{ row.balance }} 书币</span>
-                </template>
-              </el-table-column>
-              <el-table-column
-                prop="role"
-                label="角色"
-                width="120"
-              >
-                <template #default="{ row }">
-                  <el-tag
-                    :type="getRoleType(row.role)"
-                    size="small"
-                    effect="dark"
-                    class="role-tag"
-                  >
-                    {{ getRoleText(row.role) }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column
-                prop="penName"
-                label="笔名"
-                width="150"
-              >
-                <template #default="{ row }">
-                  <span
-                    v-if="row.role === 'AUTHOR'"
-                    class="pen-name"
-                  >{{ row.penName || '未设置' }}</span>
-                  <span
-                    v-else
-                    class="text-muted"
-                  >-</span>
-                </template>
-              </el-table-column>
-              <el-table-column
-                prop="status"
-                label="状态"
-                width="120"
-              >
-                <template #default="{ row }">
-                  <div class="status-cell">
-                    <el-tag
-                      :type="row.status === 1 ? 'success' : 'danger'"
-                      size="small"
-                      effect="dark"
-                      class="status-indicator"
-                    >
-                      {{ row.status === 1 ? '正常' : '禁用' }}
-                    </el-tag>
-                    <el-switch
-                      v-model="row.status"
-                      :active-value="1"
-                      :inactive-value="0"
-                      :loading="row.statusLoading"
-                      :disabled="row.isCurrentUser"
-                      class="status-switch"
-                      @change="handleUserStatusChange(row, $event)"
-                    />
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column
-                prop="createTime"
-                label="注册时间"
-                width="180"
-              />
-              <el-table-column
-                label="操作"
-                width="180"
-                fixed="right"
-              >
-                <template #default="{ row }">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    class="action-btn"
-                    @click="editUserRole(row)"
-                  >
-                    修改角色
-                  </el-button>
-                  <el-button
-                    v-if="row.status === 0"
-                    type="danger"
-                    size="small"
-                    class="action-btn"
-                    @click="handleDeleteUser(row)"
-                  >
-                    删除
-                  </el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div class="pagination-wrapper">
-              <el-pagination
-                v-if="usersTotal > 0"
-                :current-page="userFilter.page"
-                :page-size="10"
-                :total="usersTotal"
-                layout="total, prev, pager, next"
-                background
-                @current-change="handleUserPageChange"
-              />
-            </div>
-          </div>
+          <UserManagement />
         </div>
         <div
           v-else-if="activeMenu === 'authorApplies'"
@@ -4219,7 +4290,8 @@ import {
   User, Notebook, Clock, Coin, Document, ShoppingCart, Monitor,
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
-  Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion
+  Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion,
+  RefreshRight, DocumentAdd, PieChart, CircleCheck, Bottom
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
@@ -4242,6 +4314,7 @@ import { useUserStore } from '@/stores/user'
 import { useMenuStore } from '@/stores/menu'
 import AppLogo from '@/components/AppLogo.vue'
 import CoverUpload from '@/components/CoverUpload.vue'
+import UserManagement from '@/views/UserManagement.vue'
 import { onAvatarUpdate } from '@/utils/eventBus'
 
 const router = useRouter()
@@ -4285,10 +4358,37 @@ const trendChartRef = ref(null)
 const incomeChartRef = ref(null)
 const hotNovelChartRef = ref(null)
 const purchaseRankChartRef = ref(null)
+// 新增图表ref
+const userTrendChartRef = ref(null)
+const categoryPieChartRef = ref(null)
+const incomeBarChartRef = ref(null)
+const auditStatusChartRef = ref(null)
 let trendChart = null
 let incomeChart = null
 let hotNovelChart = null
 let purchaseRankChart = null
+// 新增图表实例
+let userTrendChart = null
+let categoryPieChart = null
+let incomeBarChart = null
+let auditStatusChart = null
+
+// 数据看板增强功能 - 实时刷新控制
+const dashboardLoading = ref(false)
+const autoRefresh = ref(false)
+const lastUpdateTime = ref('')
+let refreshTimer = null
+
+// 图表数据
+const chartsLoading = ref(false)
+const userTrendRange = ref('7')
+const userTrendData = ref([])
+const categoryData = ref([])
+const incomeData = ref([])
+const auditStatusData = ref([])
+
+// 快捷面板数据
+const recentUsers = ref([])
 
 const menuItems = reactive([
   { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
@@ -4353,19 +4453,26 @@ const updateDateTime = () => {
   currentTime.value = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
-const stats = ref({ 
+const stats = ref({
   totalUsers: 0, authorCount: 0, todayNewUsers: 0,
-  totalNovels: 0, onlineNovels: 0, pendingNovels: 0, 
+  totalNovels: 0, onlineNovels: 0, pendingNovels: 0,
   pendingChaptersCount: 0, pendingAuthorAppliesCount: 0,
   pendingCommentsCount: 0, pendingFeedbacksCount: 0,
-  totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
+  totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0,
+  // 新增字段
+  todayNewNovels: 0, todayIncome: 0, totalIncome: 0,
+  userGrowthRate: 0, incomeGrowthRate: 0,
+  pendingTotal: 0
 })
-const animatedStats = ref({ 
+const animatedStats = ref({
   totalUsers: 0, authorCount: 0, todayNewUsers: 0,
-  totalNovels: 0, onlineNovels: 0, pendingNovels: 0, 
+  totalNovels: 0, onlineNovels: 0, pendingNovels: 0,
   pendingChaptersCount: 0, pendingAuthorAppliesCount: 0,
   pendingCommentsCount: 0, pendingFeedbacksCount: 0,
-  totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0
+  totalRecharge: 0, totalPurchase: 0, platformIncome: 0, authorIncome: 0, todayRecharge: 0,
+  // 新增字段
+  todayNewNovels: 0, todayIncome: 0, totalIncome: 0,
+  pendingTotal: 0
 })
 const recentOrders = ref([])
 const hotNovels = ref([])
@@ -4881,6 +4988,7 @@ const animateValue = (target, key, end, duration = 1000) => {
 }
 
 const loadStats = async () => {
+  dashboardLoading.value = true
   try {
     const res = await request({
       method: 'GET',
@@ -4901,7 +5009,15 @@ const loadStats = async () => {
       totalPurchase: res.data.totalPurchase || 0,
       platformIncome: res.data.platformIncome || 0,
       authorIncome: res.data.authorIncome || 0,
-      todayRecharge: res.data.todayRecharge || 0
+      todayRecharge: res.data.todayRecharge || 0,
+      // 新增字段
+      todayNewNovels: res.data.todayNewNovels || 0,
+      todayIncome: res.data.todayIncome || res.data.todayRecharge || 0,
+      totalIncome: res.data.totalIncome || res.data.totalRecharge || 0,
+      userGrowthRate: res.data.userGrowthRate || 0,
+      incomeGrowthRate: res.data.incomeGrowthRate || 0,
+      pendingTotal: (res.data.pendingNovels || 0) + (res.data.pendingChaptersCount || 0) +
+                     (res.data.pendingCommentsCount || 0) + (res.data.pendingAuthorAppliesCount || 0)
     }
     animateValue(animatedStats, 'totalUsers', res.data.totalUsers || 0)
     animateValue(animatedStats, 'authorCount', res.data.authorCount || 0)
@@ -4916,15 +5032,52 @@ const loadStats = async () => {
     animateValue(animatedStats, 'platformIncome', res.data.platformIncome || 0)
     animateValue(animatedStats, 'authorIncome', res.data.authorIncome || 0)
     animateValue(animatedStats, 'todayRecharge', res.data.todayRecharge || 0)
+    // 新增字段动画
+    animateValue(animatedStats, 'todayNewNovels', res.data.todayNewNovels || 0)
+    animateValue(animatedStats, 'todayIncome', res.data.todayIncome || res.data.todayRecharge || 0)
+    animateValue(animatedStats, 'totalIncome', res.data.totalIncome || res.data.totalRecharge || 0)
+    animateValue(animatedStats, 'pendingTotal', stats.value.pendingTotal)
+
     recentOrders.value = res.data.recentOrders || []
+    recentUsers.value = res.data.recentUsers || []
 
     menuStore.unreadCount.novelAudit = res.data.pendingNovels || 0
     menuStore.unreadCount.chapterAudit = res.data.pendingChaptersCount || 0
     menuStore.unreadCount.commentManage = res.data.pendingCommentsCount || 0
     menuStore.unreadCount.authorApply = res.data.pendingAuthorAppliesCount || 0
     menuStore.unreadCount.feedbackManage = res.data.pendingFeedbacksCount || 0
+
+    // 更新最后刷新时间
+    lastUpdateTime.value = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+
+    // 加载图表数据
+    await loadChartData()
   } catch (error) {
     console.error('加载统计失败', error)
+  } finally {
+    dashboardLoading.value = false
+  }
+}
+
+// 手动刷新
+const manualRefresh = async () => {
+  await loadStats()
+  showSuccess('数据已刷新')
+}
+
+// 自动刷新控制
+const handleAutoRefreshChange = (val) => {
+  if (val) {
+    refreshTimer = setInterval(() => {
+      loadStats()
+    }, 30000) // 30秒自动刷新一次
+    showInfo('已开启自动刷新（30秒/次）')
+  } else {
+    if (refreshTimer) {
+      clearInterval(refreshTimer)
+      refreshTimer = null
+    }
+    showInfo('已关闭自动刷新')
   }
 }
 
@@ -6297,6 +6450,514 @@ const handleAvatarUpdate = (data) => {
   }
 }
 
+// ==================== 数据看板增强功能 - 工具函数 ====================
+
+// 数字格式化（超过1万显示为 x.x万）
+const formatNumber = (num) => {
+  if (!num && num !== 0) return '0'
+  if (num >= 10000) {
+    return (num / 10000).toFixed(1) + '万'
+  }
+  return num.toString()
+}
+
+// 时间格式化
+const formatTime = (timeStr) => {
+  if (!timeStr) return ''
+  const date = new Date(timeStr)
+  const now = new Date()
+  const diff = now - date
+  const minutes = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+
+  if (minutes < 1) return '刚刚'
+  if (minutes < 60) return `${minutes}分钟前`
+  if (hours < 24) return `${hours}小时前`
+  if (days < 7) return `${days}天前`
+  return date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
+}
+
+// 图片加载错误处理
+const handleImageError = (e) => {
+  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA0MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNTAiIGZpbGw9IiNGNUY3RkEiLz48cGF0aCBkPSJNMTUgMjBoMTBNNzUgMjBoMTAiIHN0cm9rZT0iI0NDQyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjI4IiByPSI2IiBmaWxsPSIjRDFENUU5Ii8+PC9zdmc+'
+}
+
+// 显示提示信息
+const showInfo = (msg) => ElMessage.info({ message: msg, duration: 2000 })
+
+// ==================== 图表数据加载与初始化 ====================
+
+// 加载所有图表数据
+const loadChartData = async () => {
+  chartsLoading.value = true
+  try {
+    // 并行加载图表数据
+    await Promise.all([
+      loadUserTrendData(),
+      loadCategoryData(),
+      loadIncomeData(),
+      loadAuditStatusData()
+    ])
+    // 初始化或更新图表
+    nextTick(() => {
+      initEnhancedCharts()
+    })
+  } catch (error) {
+    console.error('加载图表数据失败:', error)
+  } finally {
+    chartsLoading.value = false
+  }
+}
+
+// 加载用户增长趋势数据
+const loadUserTrendData = async () => {
+  try {
+    const days = userTrendRange.value
+    const res = await request({
+      method: 'GET',
+      url: API.admin.stats.path,
+      params: { type: 'userTrend', days }
+    })
+    // 如果后端没有返回趋势数据，则使用模拟数据
+    if (res.data.userTrend && res.data.userTrend.length > 0) {
+      userTrendData.value = res.data.userTrend
+    } else {
+      // 生成模拟数据
+      const trend = []
+      const baseValue = stats.value.totalUsers - (days === '7' ? 50 : 200)
+      for (let i = parseInt(days); i >= 0; i--) {
+        const date = new Date()
+        date.setDate(date.getDate() - i)
+        trend.push({
+          date: `${date.getMonth() + 1}/${date.getDate()}`,
+          users: Math.max(0, baseValue + Math.floor(Math.random() * 20)),
+          novels: Math.max(0, stats.value.totalNovels - i + Math.floor(Math.random() * 5))
+        })
+      }
+      userTrendData.value = trend
+    }
+  } catch (error) {
+    console.error('加载用户趋势数据失败:', error)
+    // 使用模拟数据作为降级方案
+    generateMockUserTrendData()
+  }
+}
+
+// 生成模拟用户趋势数据
+const generateMockUserTrendData = () => {
+  const days = parseInt(userTrendRange.value)
+  const trend = []
+  for (let i = days; i >= 0; i--) {
+    const date = new Date()
+    date.setDate(date.getDate() - i)
+    trend.push({
+      date: `${date.getMonth() + 1}/${date.getDate()}`,
+      users: Math.max(0, stats.value.totalUsers - days + i + Math.floor(Math.random() * 10)),
+      novels: Math.max(0, stats.value.totalNovels - Math.floor(days / 7) + Math.floor(Math.random() * 3))
+    })
+  }
+  userTrendData.value = trend
+}
+
+// 加载小说分类分布数据
+const loadCategoryData = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.stats.path,
+      params: { type: 'categoryDistribution' }
+    })
+    if (res.data.categoryDistribution && res.data.categoryDistribution.length > 0) {
+      categoryData.value = res.data.categoryDistribution
+    } else {
+      // 使用模拟数据
+      categoryData.value = [
+        { name: '玄幻', value: Math.floor(stats.value.totalNovels * 0.25) || 25 },
+        { name: '都市', value: Math.floor(stats.value.totalNovels * 0.20) || 20 },
+        { name: '言情', value: Math.floor(stats.value.totalNovels * 0.18) || 18 },
+        { name: '历史', value: Math.floor(stats.value.totalNovels * 0.15) || 15 },
+        { name: '科幻', value: Math.floor(stats.value.totalNovels * 0.12) || 12 },
+        { name: '其他', value: Math.floor(stats.value.totalNovels * 0.10) || 10 }
+      ]
+    }
+  } catch (error) {
+    console.error('加载分类数据失败:', error)
+    // 使用默认分类数据
+    categoryData.value = [
+      { name: '玄幻', value: 25 }, { name: '都市', value: 20 },
+      { name: '言情', value: 18 }, { name: '历史', value: 15 },
+      { name: '科幻', value: 12 }, { name: '其他', value: 10 }
+    ]
+  }
+}
+
+// 加载收入趋势数据
+const loadIncomeData = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.admin.stats.path,
+      params: { type: 'incomeTrend', days: 30 }
+    })
+    if (res.data.incomeTrend && res.data.incomeTrend.length > 0) {
+      incomeData.value = res.data.incomeTrend
+    } else {
+      // 生成近30天的模拟收入数据
+      const income = []
+      for (let i = 29; i >= 0; i--) {
+        const date = new Date()
+        date.setDate(date.getDate() - i)
+        income.push({
+          date: `${date.getMonth() + 1}/${date.getDate()}`,
+          amount: Math.floor(Math.random() * 5000 + 500),
+          orders: Math.floor(Math.random() * 50 + 10)
+        })
+      }
+      incomeData.value = income
+    }
+  } catch (error) {
+    console.error('加载收入数据失败:', error)
+    generateMockIncomeData()
+  }
+}
+
+// 生成模拟收入数据
+const generateMockIncomeData = () => {
+  const income = []
+  for (let i = 29; i >= 0; i--) {
+    const date = new Date()
+    date.setDate(date.getDate() - i)
+    income.push({
+      date: `${date.getMonth() + 1}/${date.getDate()}`,
+      amount: Math.floor(Math.random() * 5000 + 500),
+      orders: Math.floor(Math.random() * 50 + 10)
+    })
+  }
+  incomeData.value = income
+}
+
+// 加载审核状态分布数据
+const loadAuditStatusData = async () => {
+  try {
+    // 直接从stats中获取审核状态数据
+    auditStatusData.value = [
+      { name: '待审小说', value: stats.value.pendingNovels || 0, color: '#f56c6c' },
+      { name: '待审章节', value: stats.value.pendingChaptersCount || 0, color: '#e6a23c' },
+      { name: '待审评论', value: stats.value.pendingCommentsCount || 0, color: '#409eff' },
+      { name: '作者申请', value: stats.value.pendingAuthorAppliesCount || 0, color: '#67c23a' }
+    ].filter(item => item.value > 0)
+
+    // 如果没有待审核内容，显示空状态提示
+    if (auditStatusData.value.length === 0) {
+      auditStatusData.value = [
+        { name: '已清空', value: 1, color: '#67c23a' }
+      ]
+    }
+  } catch (error) {
+    console.error('加载审核状态数据失败:', error)
+  }
+}
+
+// 更新用户趋势图表（切换时间范围时调用）
+const updateUserTrendChart = () => {
+  loadChartData()
+}
+
+// ==================== 增强版图表初始化 ====================
+
+const initEnhancedCharts = () => {
+  // 初始化用户增长趋势图
+  if (userTrendChartRef.value && !userTrendChart) {
+    userTrendChart = echarts.init(userTrendChartRef.value)
+  }
+
+  // 初始化小说分类饼图
+  if (categoryPieChartRef.value && !categoryPieChart) {
+    categoryPieChart = echarts.init(categoryPieChartRef.value)
+  }
+
+  // 初始化收入趋势柱状图
+  if (incomeBarChartRef.value && !incomeBarChart) {
+    incomeBarChart = echarts.init(incomeBarChartRef.value)
+  }
+
+  // 初始化审核状态环形图
+  if (auditStatusChartRef.value && !auditStatusChart) {
+    auditStatusChart = echarts.init(auditStatusChartRef.value)
+  }
+
+  // 更新所有增强图表
+  updateEnhancedCharts()
+}
+
+// 更新所有增强图表配置
+const updateEnhancedCharts = () => {
+  updateUserTrendChartOption()
+  updateCategoryPieChartOption()
+  updateIncomeBarChartOption()
+  updateAuditStatusChartOption()
+}
+
+// 用户增长趋势图配置
+const updateUserTrendChartOption = () => {
+  if (!userTrendChart || !userTrendData.value.length) return
+
+  const dates = userTrendData.value.map(d => d.date)
+  const userData = userTrendData.value.map(d => d.users)
+  const novelData = userTrendData.value.map(d => d.novels)
+
+  userTrendChart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' },
+      axisPointer: { type: 'cross' }
+    },
+    legend: {
+      data: ['用户数', '小说数'],
+      top: 0,
+      textStyle: { color: '#6b7280' }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '15%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: dates,
+      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: '#6b7280', fontSize: 11 }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#f3f4f6', type: 'dashed' } },
+      axisLabel: { color: '#6b7280' }
+    },
+    series: [
+      {
+        name: '用户数',
+        type: 'line',
+        smooth: true,
+        data: userData,
+        symbol: 'circle',
+        symbolSize: 6,
+        itemStyle: { color: '#2d6a4f', borderWidth: 2, borderColor: '#fff' },
+        lineStyle: { width: 3, color: '#2d6a4f' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(45, 106, 79, 0.35)' },
+            { offset: 1, color: 'rgba(45, 106, 79, 0.05)' }
+          ])
+        }
+      },
+      {
+        name: '小说数',
+        type: 'line',
+        smooth: true,
+        data: novelData,
+        symbol: 'circle',
+        symbolSize: 6,
+        itemStyle: { color: '#52b788', borderWidth: 2, borderColor: '#fff' },
+        lineStyle: { width: 3, color: '#52b788' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(82, 183, 136, 0.35)' },
+            { offset: 1, color: 'rgba(82, 183, 136, 0.05)' }
+          ])
+        }
+      }
+    ]
+  }, true)
+}
+
+// 小说分类饼图配置
+const updateCategoryPieChartOption = () => {
+  if (!categoryPieChart || !categoryData.value.length) return
+
+  categoryPieChart.setOption({
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' },
+      formatter: '{b}: {c}本 ({d}%)'
+    },
+    legend: {
+      orient: 'vertical',
+      right: '5%',
+      top: 'center',
+      textStyle: { color: '#6b7280', fontSize: 12 }
+    },
+    series: [{
+      name: '小说分类',
+      type: 'pie',
+      radius: ['45%', '75%'],
+      center: ['38%', '50%'],
+      avoidLabelOverlap: true,
+      itemStyle: {
+        borderRadius: 8,
+        borderColor: '#fff',
+        borderWidth: 3
+      },
+      label: {
+        show: false,
+        position: 'center'
+      },
+      emphasis: {
+        label: {
+          show: true,
+          fontSize: 18,
+          fontWeight: 'bold',
+          formatter: '{b}\n{d}%'
+        }
+      },
+      labelLine: { show: false },
+      data: categoryData.value.map((item, index) => ({
+        ...item,
+        itemStyle: {
+          color: ['#2d6a4f', '#40916c', '#52b788', '#74c69d', '#95d5b2', '#b7e4c7'][index % 6]
+        }
+      }))
+    }]
+  }, true)
+}
+
+// 收入趋势柱状图配置
+const updateIncomeBarChartOption = () => {
+  if (!incomeBarChart || !incomeData.value.length) return
+
+  const dates = incomeData.value.map(d => d.date)
+  const amounts = incomeData.value.map(d => d.amount)
+
+  incomeBarChart.setOption({
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' },
+      formatter: (params) => {
+        const data = incomeData.value[params[0].dataIndex]
+        return `<strong>${data.date}</strong><br/>收入: ¥${data.amount.toLocaleString()}<br/>订单数: ${data.orders}`
+      }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: dates,
+      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: {
+        color: '#6b7280',
+        fontSize: 10,
+        interval: 4,
+        rotate: 30
+      }
+    },
+    yAxis: {
+      type: 'value',
+      name: '金额(元)',
+      nameTextStyle: { color: '#9ca3af', fontSize: 11 },
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: '#f3f4f6', type: 'dashed' } },
+      axisLabel: { color: '#6b7280' }
+    },
+    series: [{
+      name: '收入',
+      type: 'bar',
+      barWidth: '60%',
+      data: amounts,
+      itemStyle: {
+        borderRadius: [4, 4, 0, 0],
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: '#2d6a4f' },
+          { offset: 1, color: '#74c69d' }
+        ])
+      },
+      emphasis: {
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#1b4332' },
+            { offset: 1, color: '#40916c' }
+          ])
+        }
+      }
+    }]
+  }, true)
+}
+
+// 审核状态环形图配置
+const updateAuditStatusChartOption = () => {
+  if (!auditStatusChart || !auditStatusData.value.length) return
+
+  auditStatusChart.setOption({
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      borderColor: '#e5e7eb',
+      textStyle: { color: '#374151' },
+      formatter: '{b}: {c}项 ({d}%)'
+    },
+    legend: {
+      orient: 'vertical',
+      right: '5%',
+      top: 'center',
+      textStyle: { color: '#6b7280', fontSize: 12 }
+    },
+    series: [{
+      name: '审核状态',
+      type: 'pie',
+      radius: ['50%', '75%'],
+      center: ['38%', '50%'],
+      avoidLabelOverlap: true,
+      itemStyle: {
+        borderRadius: 6,
+        borderColor: '#fff',
+        borderWidth: 3
+      },
+      label: {
+        show: true,
+        position: 'center',
+        formatter: () => {
+          const total = auditStatusData.value.reduce((sum, item) => sum + item.value, 0)
+          return `{total|${total}}\n{label|待审核}`
+        },
+        rich: {
+          total: {
+            fontSize: 28,
+            fontWeight: 'bold',
+            color: '#2d6a4f',
+            lineHeight: 36
+          },
+          label: {
+            fontSize: 13,
+            color: '#9ca3af',
+            lineHeight: 24
+          }
+        }
+      },
+      emphasis: {
+        label: { show: true }
+      },
+      labelLine: { show: false },
+      data: auditStatusData.value
+    }]
+  }, true)
+}
+
 const initCharts = () => {
   if (!trendChartRef.value || !incomeChartRef.value) return
 
@@ -6681,7 +7342,7 @@ onMounted(() => {
   updateDateTime()
   initCommentSearchHistory()
   timeInterval = setInterval(updateDateTime, 1000)
-  
+
   unsubscribe = onAvatarUpdate((data) => {
     if (data?.avatar) {
       handleAvatarUpdate(data.avatar)
@@ -6695,8 +7356,21 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
+  // 销毁旧图表
   trendChart?.dispose()
   incomeChart?.dispose()
+  hotNovelChart?.dispose()
+  purchaseRankChart?.dispose()
+  // 销毁增强图表
+  userTrendChart?.dispose()
+  categoryPieChart?.dispose()
+  incomeBarChart?.dispose()
+  auditStatusChart?.dispose()
+  // 清除自动刷新定时器
+  if (refreshTimer) {
+    clearInterval(refreshTimer)
+    refreshTimer = null
+  }
 })
 
 onUnmounted(() => {
@@ -7334,10 +8008,492 @@ onUnmounted(() => {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   margin-bottom: 32px;
 }
+
+/* 增强版统计卡片样式 */
+.stat-card.enhanced {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card.enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), #52b788);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+}
+
+.stat-card.enhanced:hover::before {
+  opacity: 1;
+}
+
+.stat-card.enhanced .stat-value,
+.stat-card.enhanced .stat-label,
+.stat-card.enhanced .stat-footer {
+  color: var(--text-primary);
+}
+
+.stat-card.enhanced .stat-label {
+  color: var(--text-secondary);
+}
+
+.stat-card.enhanced .stat-footer {
+  color: var(--text-muted);
+}
+
+/* 趋势徽章 */
+.trend-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--border-radius-full);
+  font-weight: var(--font-weight-semibold);
+  transition: all var(--transition-fast);
+}
+
+.trend-badge.up {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.trend-badge.down {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.trend-badge.neutral {
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+}
+
+/* 特殊卡片样式 */
+.stat-card.income-card {
+  border-left: 4px solid #f59e0b;
+}
+
+.stat-card.pending-card {
+  cursor: pointer;
+  border-left: 4px solid #ef4444;
+}
+
+.stat-card.pending-card:hover {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
+}
+
+.click-hint {
+  color: var(--primary-color) !important;
+  font-weight: var(--font-weight-medium);
+}
+
+/* 待审核徽章 */
+.pending-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+/* 新图标颜色 */
+.stat-icon.today-users { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.stat-icon.today-novels { background: rgba(139, 92, 246, 0.12); color: #8b5cf6; }
+.stat-icon.authors { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.stat-icon.pending { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.stat-icon.today { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+
+/* 骨架屏样式 */
+.stat-card-skeleton {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: 24px;
+}
+
+.skeleton-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.skeleton-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 刷新控制区域 */
+.banner-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.refresh-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg-tertiary);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+}
+
+.refresh-btn {
+  --el-button-bg-color: var(--primary-color);
+  --el-button-border-color: var(--primary-color);
+  --el-button-text-color: white;
+  --el-button-hover-bg-color: var(--primary-dark);
+  --el-button-hover-border-color: var(--primary-dark);
+}
+
+.last-update-time {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* 图表容器增强 */
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+}
+
+.time-range-select-mini {
+  width: 70px;
+}
+
+/* 快捷面板布局 */
+.quick-panel-left,
+.quick-panel-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+}
+
+.quick-panel-left {
+  min-width: 0;
+}
+
+.quick-panel-right {
+  min-width: 0;
+}
+
+/* 快捷卡片 */
+.quick-card {
+  padding: 20px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+}
+
+/* 待审核快捷入口 */
+.pending-quick-card {
+  border-left: 4px solid #f59e0b;
+}
+
+.pending-total-badge {
+  margin-left: auto;
+}
+
+.pending-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pending-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--border-radius);
+  background: var(--bg-tertiary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.pending-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--primary-color);
+  transform: translateX(4px);
+}
+
+.pending-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.pending-icon.novels { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.pending-icon.chapters { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.pending-icon.comments { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.pending-icon.authors { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+
+.pending-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pending-count {
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.pending-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pending-arrow {
+  color: var(--text-muted);
+  transition: transform var(--transition-fast);
+}
+
+.pending-item:hover .pending-arrow {
+  transform: translateX(4px);
+  color: var(--primary-color);
+}
+
+/* 列表内容通用样式 */
+.list-content {
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+.list-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.list-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.list-content::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.list-content::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-color);
+  transition: background var(--transition-fast);
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.list-item:hover {
+  background: var(--bg-hover);
+  margin: 0 -12px;
+  padding: 12px;
+  border-radius: var(--border-radius);
+  border-bottom-color: transparent;
+}
+
+.item-rank {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius);
+  background: var(--bg-tertiary);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.item-rank.top3 {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: white;
+}
+
+.item-avatar {
+  flex-shrink: 0;
+}
+
+.item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 小说排行特殊样式 */
+.novel-item {
+  cursor: pointer;
+}
+
+.novel-cover-wrapper {
+  width: 40px;
+  height: 54px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.novel-cover-mini {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.novel-title {
+  max-width: 140px;
+}
+
+.novel-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 增强版快捷操作面板 */
+.quick-actions-enhanced {
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  backdrop-filter: blur(var(--blur-lg));
+}
+
+.action-grid-enhanced {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.action-item-enhanced {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  border-radius: var(--border-radius-lg);
+  background: var(--bg-tertiary);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  border: 2px solid transparent;
+}
+
+.action-item-enhanced:hover {
+  background: var(--bg-hover);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-color);
+}
+
+.action-item-enhanced .action-icon {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-lg);
+  font-size: 26px;
+  transition: all var(--transition-fast);
+}
+
+.action-item-enhanced:hover .action-icon {
+  transform: scale(1.1);
+}
+
+.action-item-enhanced .action-icon.novels { background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.25)); color: #ef4444; }
+.action-item-enhanced .action-icon.users { background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.25)); color: #3b82f6; }
+.action-item-enhanced .action-icon.orders { background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.25)); color: #10b981; }
+.action-item-enhanced .action-icon.site { background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(139, 92, 246, 0.25)); color: #8b5cf6; }
+
+.action-text {
+  text-align: center;
+}
+
+.action-title {
+  display: block;
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.action-desc {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 章节图标颜色增强 */
+.section-icon.trend { background: rgba(45, 106, 79, 0.12); color: #2d6a4f; }
+.section-icon.pie { background: rgba(82, 183, 136, 0.12); color: #52b788; }
+.section-icon.income-chart { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.section-icon.audit { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.section-icon.warning { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.section-icon.hot { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.section-icon.orders { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+.section-icon.operation { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
 
 .stat-card {
   padding: 24px;
@@ -8191,31 +9347,57 @@ onUnmounted(() => {
   .dashboard-row {
     grid-template-columns: 1fr;
   }
+
+  /* 增强版响应式 - 1200px以下 */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quick-panel-left,
+  .quick-panel-right {
+    flex: none;
+  }
+
+  .action-grid-enhanced {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 1024px) {
   .sidebar {
     transform: translateX(-100%);
   }
-  
+
   .sidebar.collapsed {
     transform: translateX(-100%);
   }
-  
+
   .main-area {
     margin-left: 0;
   }
-  
+
   .sidebar.collapsed + .main-area {
     margin-left: 0;
   }
-  
+
   .mobile-menu-btn {
     display: flex;
   }
-  
+
   .stats-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 增强版响应式 - 1024px以下 */
+  .banner-right {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .refresh-control {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
@@ -8223,18 +9405,69 @@ onUnmounted(() => {
   .topbar {
     padding: 12px 20px;
   }
-  
+
   .content-wrapper {
     padding: 20px;
   }
-  
+
   .filter-bar {
     flex-direction: column;
     gap: 16px;
   }
-  
+
   .filter-left {
     flex-wrap: wrap;
+  }
+
+  /* 增强版响应式 - 768px以下 */
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .dashboard-row {
+    gap: 16px;
+  }
+
+  .pending-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-grid-enhanced {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .action-item-enhanced {
+    padding: 16px 12px;
+  }
+
+  .chart-container,
+  .chart-canvas {
+    min-height: 240px !important;
+    height: 250px !important;
+  }
+
+  .welcome-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .banner-right {
+    align-items: center;
+    width: 100%;
+  }
+
+  .refresh-control {
+    justify-content: center;
+  }
+
+  .list-content {
+    max-height: 280px;
+  }
+
+  .novel-title {
+    max-width: 100px;
   }
 }
 

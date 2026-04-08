@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
+import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.StatusEnum;
 import com.novel.entity.*;
 import com.novel.exception.BizException;

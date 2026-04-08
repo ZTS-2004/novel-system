@@ -131,6 +131,18 @@ const routes = [
     meta: { requiresAuth: true, role: 'ADMIN' }
   },
   {
+    path: '/admin/news',
+    name: 'NewsManagement',
+    component: () => import('@/views/NewsManagement.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/admin/feedbacks',
+    name: 'FeedbackManagement',
+    component: () => import('@/views/FeedbackManagement.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
     path: '/admin',
     redirect: '/admin/login'
   }

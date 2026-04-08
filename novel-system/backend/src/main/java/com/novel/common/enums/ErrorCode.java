@@ -32,6 +32,7 @@ public enum ErrorCode {
     NOVEL_OFFLINE(2002, "小说已下架"),
     NOVEL_PENDING_REVIEW(2003, "小说待审核"),
     CHAPTER_NOT_FOUND(3001, "章节不存在"),
+    CHAPTER_NOT_BELONG(3001, "该章节不属于该小说"),
     CHAPTER_OFFLINE(3002, "章节已下架"),
     CHAPTER_PENDING_REVIEW(3003, "章节待审核"),
 

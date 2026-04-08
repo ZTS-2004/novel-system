@@ -69,12 +69,11 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setFeedbackId(feedback.getId());
         log.setOperatorId(userId);
         log.setOperatorName(userNickname);
-        log.setOperatorRole("USER");
         log.setAction("CREATE");
-        log.setBeforeStatus(null);
-        log.setAfterStatus(FeedbackStatusEnum.PENDING.getCode());
+        log.setPreviousStatus(null);
+        log.setNewStatus(String.valueOf(FeedbackStatusEnum.PENDING.getCode()));
         log.setContent("用户提交反馈");
-        log.setCreatedTime(LocalDateTime.now());
+        log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
 
         notifyAdmins(feedback.getId(), dto.getType(), "您有新的用户反馈待处理");
@@ -147,12 +146,11 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setFeedbackId(feedbackId);
         log.setOperatorId(handlerId);
         log.setOperatorName(handlerName);
-        log.setOperatorRole("ADMIN");
         log.setAction("HANDLE");
-        log.setBeforeStatus(oldStatus != null ? oldStatus.getCode() : null);
-        log.setAfterStatus(dto.getStatus());
+        log.setPreviousStatus(oldStatus != null ? String.valueOf(oldStatus.getCode()) : null);
+        log.setNewStatus(String.valueOf(dto.getStatus()));
         log.setContent("处理反馈: " + dto.getHandleResult());
-        log.setCreatedTime(LocalDateTime.now());
+        log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
 
         notifyUser(feedback.getUserId(), feedbackId, dto.getStatus(), dto.getHandleResult());
@@ -170,12 +168,11 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setFeedbackId(id);
         log.setOperatorId(null);
         log.setOperatorName("SYSTEM");
-        log.setOperatorRole("SYSTEM");
         log.setAction("DELETE");
-        log.setBeforeStatus(feedback.getStatus());
-        log.setAfterStatus(null);
+        log.setPreviousStatus(String.valueOf(feedback.getStatus()));
+        log.setNewStatus(null);
         log.setContent("删除反馈");
-        log.setCreatedTime(LocalDateTime.now());
+        log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
 
         feedbackMapper.deleteById(id);
