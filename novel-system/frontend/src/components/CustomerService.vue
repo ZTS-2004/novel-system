@@ -423,7 +423,7 @@ const userStore = useUserStore()
 const isAdmin = computed(() => userStore.user?.role === 'ADMIN')
 
 /* ==================== 响应式数据 ==================== */
-const visible = ref(false)
+const visible = ref(true)
 const isExpanded = ref(true)
 const isDark = ref(false)
 const inputMessage = ref('')
@@ -569,7 +569,7 @@ const sendMessage = async () => {
       method: 'POST',
       url: '/ai/chat',
       data: {
-        question: message
+        message: message
       },
       timeout: 30000 // 30秒超时
     })

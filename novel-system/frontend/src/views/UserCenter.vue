@@ -297,7 +297,18 @@
                 @click="goNovelDetail(novel.id)"
               >
                 <div class="novel-cover">
-                  <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+                  <img
+                    v-if="novel.cover && !novel._coverError"
+                    :src="getFileUrl(novel.cover)"
+                    :alt="novel.title"
+                    class="cover-img"
+                    loading="lazy"
+                    @error="novel._coverError = true"
+                  >
+                  <span
+                    v-if="!novel.cover || novel._coverError"
+                    class="cover-text"
+                  >{{ novel.title?.charAt(0) || '书' }}</span>
                 </div>
                 <div class="novel-info">
                   <h3 class="novel-title">
@@ -354,7 +365,18 @@
                 @click="goNovelDetail(novel.id)"
               >
                 <div class="novel-cover">
-                  <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+                  <img
+                    v-if="novel.cover && !novel._coverError"
+                    :src="getFileUrl(novel.cover)"
+                    :alt="novel.title"
+                    class="cover-img"
+                    loading="lazy"
+                    @error="novel._coverError = true"
+                  >
+                  <span
+                    v-if="!novel.cover || novel._coverError"
+                    class="cover-text"
+                  >{{ novel.title?.charAt(0) || '书' }}</span>
                   <span class="purchased-badge">已购</span>
                 </div>
                 <div class="novel-info">
@@ -404,7 +426,18 @@
                 @click="goReadHistory(item)"
               >
                 <div class="novel-cover">
-                  <span class="cover-text">{{ item.novelTitle?.charAt(0) || '书' }}</span>
+                  <img
+                    v-if="item.cover && !item._coverError"
+                    :src="getFileUrl(item.cover)"
+                    :alt="item.novelTitle"
+                    class="cover-img"
+                    loading="lazy"
+                    @error="item._coverError = true"
+                  >
+                  <span
+                    v-if="!item.cover || item._coverError"
+                    class="cover-text"
+                  >{{ item.novelTitle?.charAt(0) || '书' }}</span>
                   <div class="reading-progress-bar">
                     <div
                       class="reading-progress-fill"
@@ -465,7 +498,18 @@
                 @click="goNovelDetail(novel.id)"
               >
                 <div class="novel-cover">
-                  <span class="cover-text">{{ novel.title?.charAt(0) || '书' }}</span>
+                  <img
+                    v-if="novel.cover && !novel._coverError"
+                    :src="getFileUrl(novel.cover)"
+                    :alt="novel.title"
+                    class="cover-img"
+                    loading="lazy"
+                    @error="novel._coverError = true"
+                  >
+                  <span
+                    v-if="!novel.cover || novel._coverError"
+                    class="cover-text"
+                  >{{ novel.title?.charAt(0) || '书' }}</span>
                 </div>
                 <div class="novel-info">
                   <h3 class="novel-title">
@@ -2477,6 +2521,13 @@ watch(activeTab, (newTab) => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-md);
 }
 
 .cover-text {
