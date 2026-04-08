@@ -54,8 +54,19 @@ public class OrderServiceImpl implements OrderService {
             }
             purchaseWrapper.orderByDesc(Purchase::getCreateTime);
             List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
-            Map<Long, Novel> novelMap = novelMapper.selectList(null).stream()
-                    .collect(Collectors.toMap(Novel::getId, n -> n));
+
+            Set<Long> novelIds = purchases.stream()
+                    .map(Purchase::getNovelId)
+                    .filter(id -> id != null)
+                    .collect(Collectors.toSet());
+
+            Map<Long, Novel> novelMap = new HashMap<>();
+            if (!novelIds.isEmpty()) {
+                List<Novel> novels = novelMapper.selectBatchIds(novelIds);
+                novelMap = novels.stream()
+                        .collect(Collectors.toMap(Novel::getId, n -> n));
+            }
+
             for (Purchase p : purchases) {
                 allOrders.add(toOrderVO(p, novelMap));
             }
