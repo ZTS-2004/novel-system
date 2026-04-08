@@ -22,7 +22,7 @@ public class SubscriptionController {
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null) {
-            return Result.error(401, "请先登录");
+            throw new com.novel.exception.BizException(401, "请先登录");
         }
         return Result.success(subscriptionService.subscribe(userId, novelId));
     }
@@ -33,7 +33,7 @@ public class SubscriptionController {
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null) {
-            return Result.error(401, "请先登录");
+            throw new com.novel.exception.BizException(401, "请先登录");
         }
         return Result.success(subscriptionService.unsubscribe(userId, novelId));
     }

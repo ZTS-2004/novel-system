@@ -58,7 +58,11 @@ public class AuthController {
     public Result<Void> updatePenName(
             @RequestAttribute("userId") Long userId,
             @RequestBody java.util.Map<String, String> request) {
-        authorService.updatePenName(userId, request.get("penName"));
+        String penName = request.get("penName");
+        if (penName == null || penName.trim().isEmpty()) {
+            return com.novel.common.Result.badRequest("笔名不能为空");
+        }
+        authorService.updatePenName(userId, penName);
         return Result.noContent();
     }
 

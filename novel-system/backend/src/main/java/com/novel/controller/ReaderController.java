@@ -88,6 +88,9 @@ public class ReaderController {
             @RequestBody Map<String, Object> body,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (body == null || !body.containsKey("novelId") || !body.containsKey("chapterId") || !body.containsKey("chapterOrder")) {
+            return com.novel.common.Result.badRequest("缺少必要参数：novelId、chapterId、chapterOrder");
+        }
         Long novelId = Long.valueOf(body.get("novelId").toString());
         Long chapterId = Long.valueOf(body.get("chapterId").toString());
         Integer chapterOrder = Integer.valueOf(body.get("chapterOrder").toString());

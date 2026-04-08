@@ -12,10 +12,18 @@ import java.time.LocalDateTime;
 public class Recharge {
     @TableId(type = IdType.AUTO)
     private Long id;
-    private Long userId;
-    private BigDecimal amount;
-    private BigDecimal bonus;
     private String orderNo;
+    private Long userId;
+    private Long packageId;
+    private BigDecimal amount;
+    private BigDecimal actualAmount;
+    private BigDecimal bonus;
+    private String paymentMethod;
+    private String paymentChannel;
+    private String thirdPartyOrderNo;
     private Integer status;
+    private LocalDateTime paymentTime;
+    private LocalDateTime expireTime;
     private LocalDateTime createTime;
+    private LocalDateTime updateTime;
 }

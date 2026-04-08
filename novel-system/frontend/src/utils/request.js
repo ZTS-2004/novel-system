@@ -113,6 +113,7 @@ const API = {
   wallet: {
     recharge: { method: 'POST', path: '/users/me/wallet/recharge' },
     balance: { method: 'GET', path: '/users/me/wallet/balance' },
+    balanceDetail: { method: 'GET', path: '/users/me/wallet/balance/detail' },
     rechargeHistory: { method: 'GET', path: '/users/me/wallet/recharges' }
   },
   purchases: {

@@ -53,6 +53,10 @@ public class MonthlyTicketController {
     public Result<Void> grantTicket(
             @Valid @RequestBody GrantMonthlyTicketDTO dto,
             HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equals(role)) {
+            return com.novel.common.Result.error(403, "无权限操作，仅管理员可发放月票");
+        }
         monthlyTicketService.grantTicket(dto);
         return Result.success();
     }
@@ -66,7 +70,12 @@ public class MonthlyTicketController {
 
     @PostMapping("/settle")
     public Result<Void> settleMonthlyTickets(
-            @RequestParam(required = false) String yearMonth) {
+            @RequestParam(required = false) String yearMonth,
+            HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equals(role)) {
+            return com.novel.common.Result.error(403, "无权限操作，仅管理员可执行月票结算");
+        }
         monthlyTicketService.settleMonthlyTickets(yearMonth);
         return Result.success();
     }

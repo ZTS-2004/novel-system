@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.StatusEnum;
 import com.novel.dto.PurchaseDTO;
 import com.novel.entity.Chapter;
@@ -59,16 +60,16 @@ public class PurchaseServiceImpl implements PurchaseService {
     public void purchase(Long userId, PurchaseDTO dto) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         Novel novel = novelMapper.selectById(dto.getNovelId());
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
-            throw new BizException(4008, "小说已下架");
+            throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
         Integer purchaseType = dto.getPurchaseType();
@@ -79,24 +80,24 @@ public class PurchaseServiceImpl implements PurchaseService {
             chapterId = dto.getChapterId();
             Chapter chapter = chapterMapper.selectById(chapterId);
             if (chapter == null) {
-                throw new BizException(4006, "章节不存在");
+                throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
             }
             if (!chapter.getNovelId().equals(dto.getNovelId())) {
-                throw new BizException(4005, "章节不属于该小说");
+                throw new BizException(ErrorCode.CHAPTER_NOT_BELONG);
             }
             if (chapter.getStatus() == null || chapter.getStatus() != 1) {
-                throw new BizException(4009, "本章节暂未通过审核，无法购买，请稍后再试");
+                throw new BizException(ErrorCode.CHAPTER_NOT_APPROVED);
             }
             if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 3) {
-                throw new BizException(4003, "本章节为免费试读章节，无需购买，可直接阅读");
+                throw new BizException(ErrorCode.CHAPTER_FREE);
             }
             if (hasPurchasedChapter(userId, dto.getNovelId(), chapterId)) {
-                throw new BizException(4002, "您已购买本章节，可直接阅读");
+                throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
             price = calculateChapterPrice(novel, chapter);
         } else {
             if (hasPurchased(userId, dto.getNovelId())) {
-                throw new BizException(4002, "您已购买本作品全本，可直接阅读所有章节");
+                throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
             BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
             BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, dto.getNovelId());
@@ -111,7 +112,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         BigDecimal totalBalance = rechargeBalance.add(giftBalance);
 
         if (totalBalance.compareTo(price) < 0) {
-            throw new BizException(4001, "书币余额不足，请先充值");
+            throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
         BigDecimal giftDeduction = giftBalance.compareTo(price) >= 0 ? price : giftBalance;
@@ -128,7 +129,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                 .set(User::getGiftBalance, newGiftBalance);
         int updated = userMapper.update(null, updateWrapper);
         if (updated == 0) {
-            throw new BizException(500, "余额更新失败，请重试");
+            throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
         }
 
         Purchase purchase = new Purchase();

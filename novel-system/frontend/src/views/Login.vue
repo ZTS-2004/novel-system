@@ -456,10 +456,23 @@ const handleSubmit = async () => {
           email: form.email || undefined
         }
       })
+      
+      const userData = res.data.user || {}
+      if (!userData.role) {
+        userData.role = 'USER'
+      }
+      
       userStore.setToken(res.data.token)
-      userStore.setUser(res.data.user)
+      userStore.setUser(userData)
       ElMessage.success('注册成功')
-      router.push('/home')
+      
+      if (userData.role === 'ADMIN') {
+        router.push('/admin/dashboard')
+      } else if (userData.role === 'AUTHOR') {
+        router.push('/author')
+      } else {
+        router.push('/home')
+      }
     }
   } catch (error) {
     let errorMsg = error.message || '操作失败'

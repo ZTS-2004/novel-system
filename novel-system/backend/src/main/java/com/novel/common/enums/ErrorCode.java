@@ -56,7 +56,13 @@ public enum ErrorCode {
 
     FILE_UPLOAD_FAILED(9001, "文件上传失败"),
     FILE_TYPE_NOT_ALLOWED(9002, "文件类型不允许"),
-    FILE_SIZE_EXCEEDED(9003, "文件大小超出限制");
+    FILE_SIZE_EXCEEDED(9003, "文件大小超出限制"),
+
+    CHAPTER_NOT_APPROVED(3010, "章节暂未通过审核，无法购买"),
+    CHAPTER_FREE(3011, "免费试读章节无需购买"),
+    ALREADY_PURCHASED(4010, "您已购买该内容"),
+    BALANCE_UPDATE_FAILED(5010, "余额更新失败，请重试"),
+    INVALID_AMOUNT(4020, "金额参数无效");
 
     private final int code;
     private final String message;

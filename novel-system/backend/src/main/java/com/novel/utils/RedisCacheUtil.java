@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -84,5 +85,35 @@ public class RedisCacheUtil {
             }
         }
         return null;
+    }
+
+    public Set<String> keys(String pattern) {
+        if (redisTemplate != null) {
+            try {
+                return redisTemplate.keys(pattern);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    public void deleteByPattern(String pattern) {
+        if (redisTemplate != null) {
+            try {
+                Set<String> keys = redisTemplate.keys(pattern);
+                if (keys != null && !keys.isEmpty()) {
+                    redisTemplate.delete(keys);
+                }
+            } catch (Exception e) {
+            }
+        }
+    }
+
+    public Long getExpire(String key, TimeUnit unit) {
+        if (redisTemplate != null) {
+            return redisTemplate.getExpire(key, unit);
+        }
+        return -1L;
     }
 }

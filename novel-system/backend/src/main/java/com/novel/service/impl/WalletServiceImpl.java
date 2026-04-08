@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.enums.ErrorCode;
 import com.novel.dto.RechargeDTO;
 import com.novel.entity.Recharge;
 import com.novel.entity.User;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -41,12 +43,12 @@ public class WalletServiceImpl implements WalletService {
     @Transactional
     public BigDecimal recharge(Long userId, RechargeDTO dto) {
         if (dto.getAmount() == null || dto.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BizException(400, "充值金额必须大于 0");
+            throw new BizException(ErrorCode.INVALID_AMOUNT);
         }
 
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         BigDecimal bonus = calculateBonus(dto.getAmount());
@@ -77,7 +79,7 @@ public class WalletServiceImpl implements WalletService {
         while (retryCount < MAX_RETRY_TIMES) {
             User user = userMapper.selectById(userId);
             if (user == null) {
-                throw new BizException(404, "用户不存在");
+                throw new BizException(ErrorCode.USER_NOT_FOUND);
             }
             BigDecimal currentRechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
             BigDecimal currentGiftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
@@ -99,11 +101,11 @@ public class WalletServiceImpl implements WalletService {
                     Thread.sleep(50 * retryCount);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    throw new BizException(500, "充值操作被中断");
+                    throw new BizException(ErrorCode.INTERNAL_ERROR);
                 }
             }
         }
-        throw new BizException(500, "余额更新失败，请稍后重试");
+        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
     }
 
     @Override
@@ -115,14 +117,14 @@ public class WalletServiceImpl implements WalletService {
                 .eq(Recharge::getUserId, userId)
         );
         if (recharge == null) {
-            throw new BizException(404, "充值订单不存在");
+            throw new BizException(ErrorCode.NOT_FOUND);
         }
         if (recharge.getStatus() == 1) {
             User user = userMapper.selectById(userId);
             return getTotalBalance(user);
         }
         if (recharge.getStatus() == 2) {
-            throw new BizException(400, "充值订单已失效");
+            throw new BizException(ErrorCode.CONFLICT);
         }
         BigDecimal totalAmount = recharge.getAmount().add(recharge.getBonus());
         doRechargeWithRetry(userId, recharge.getAmount(), recharge.getBonus());

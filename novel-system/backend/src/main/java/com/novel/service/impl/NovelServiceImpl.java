@@ -104,7 +104,7 @@ public class NovelServiceImpl implements NovelService {
     public NovelVO getNovelById(Long id) {
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         return toNovelVO(novel, null);
     }
@@ -113,7 +113,7 @@ public class NovelServiceImpl implements NovelService {
     public NovelDetailVO getNovelDetail(Long id, Long userId) {
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         
         boolean isAdmin = false;
@@ -242,7 +242,7 @@ public class NovelServiceImpl implements NovelService {
     public ShelveCheckResultVO checkShelve(Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
@@ -325,5 +325,30 @@ public class NovelServiceImpl implements NovelService {
                 .rejectedChapterCount(rejectedChapterCount)
                 .totalChapterCount(totalChapterCount)
                 .build();
+    }
+
+    public void clearNovelCache(Long novelId, String category) {
+        if (redisCacheUtil == null) return;
+        try {
+            redisCacheUtil.deleteByPattern("novel:list:*");
+            redisCacheUtil.deleteByPattern("novel:hot:*");
+            redisCacheUtil.deleteByPattern("novel:new:*");
+            if (category != null && !category.isEmpty()) {
+                redisCacheUtil.delete("novel:categories");
+            }
+            log.info("已清除小说[{}]相关缓存, category={}", novelId, category);
+        } catch (Exception e) {
+            log.warn("清除小说缓存失败, novelId={}", novelId, e);
+        }
+    }
+
+    public void clearNovelDetailCache(Long novelId) {
+        if (redisCacheUtil == null) return;
+        try {
+            redisCacheUtil.delete("novel:detail:" + novelId);
+            log.info("已清除小说详情缓存, novelId={}", novelId);
+        } catch (Exception e) {
+            log.warn("清除小说详情缓存失败", e);
+        }
     }
 }

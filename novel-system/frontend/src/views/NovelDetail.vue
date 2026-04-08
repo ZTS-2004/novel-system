@@ -522,12 +522,15 @@ const handlePurchase = async () => {
     userBalance.value = 0
   }
 
-  if (userBalance.value <= 0) {
+  const price = novel.value.price
+  
+  if (userBalance.value < price) {
     sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
     sessionStorage.setItem('pendingPurchaseType', 'novel')
     sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
+    
     ElMessageBox.confirm(
-      `您的余额为0，是否前往充值？`,
+      `您的余额不足！\n当前余额：${userBalance.value}阅币\n所需金额：${price}阅币\n\n是否前往充值？`,
       '余额不足',
       {
         confirmButtonText: '前往充值',
@@ -541,22 +544,7 @@ const handlePurchase = async () => {
   }
 
   purchaseType.value = 1
-  purchaseLoading.value = false
-  ElMessageBox.confirm(
-    `您的余额：${userBalance.value}阅币。请选择购买方式：` +
-    `\n\n【整本购买】${novel.value.price}阅币，解锁全书所有章节` +
-    `\n\n【单章购买】选择特定章节阅读`,
-    '购买《' + novel.value.title + '》',
-    {
-      confirmButtonText: '购买整本',
-      cancelButtonText: '单章购买',
-      type: 'info'
-    }
-  ).then(async () => {
-    await confirmFullNovelPurchase()
-  }).catch(() => {
-    showChapterSelectionDialog()
-  })
+  showChapterPurchaseDialog.value = true
 }
 
 const confirmFullNovelPurchase = async () => {

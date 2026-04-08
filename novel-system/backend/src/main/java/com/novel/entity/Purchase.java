@@ -12,15 +12,20 @@ import java.time.LocalDateTime;
 public class Purchase {
     @TableId(type = IdType.AUTO)
     private Long id;
+    private String orderNo;
     private Long userId;
     private Long novelId;
     private Long chapterId;
+    private Integer purchaseType;
     private BigDecimal amount;
     private BigDecimal rechargeAmount;
     private BigDecimal giftAmount;
+    private String paymentMethod;
+    private String thirdPartyOrderNo;
     private Integer status;
     private String cancelReason;
     private Long operateId;
+    private LocalDateTime paymentTime;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

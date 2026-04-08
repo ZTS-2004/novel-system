@@ -39,7 +39,16 @@ public class IncomeController {
     public Result<Void> applyWithdrawal(
             @RequestAttribute("userId") Long userId,
             @RequestBody Map<String, Object> params) {
+        if (params == null || !params.containsKey("amount")) {
+            return com.novel.common.Result.badRequest("提现金额不能为空");
+        }
         BigDecimal amount = new BigDecimal(params.get("amount").toString());
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return com.novel.common.Result.badRequest("提现金额必须大于0");
+        }
+        if (amount.compareTo(new BigDecimal("100000")) > 0) {
+            return com.novel.common.Result.badRequest("单次提现金额不能超过100000");
+        }
         String bankName = params.get("bankName").toString();
         String bankAccount = params.get("bankAccount").toString();
         String realName = params.get("realName").toString();

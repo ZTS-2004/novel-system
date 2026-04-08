@@ -55,6 +55,9 @@ public class AuthorServiceImpl implements AuthorService {
     @Autowired(required = false)
     private NotificationService notificationService;
 
+    @Autowired
+    private com.novel.service.NovelService novelService;
+
     @Override
     @Transactional
     public void applyAuthor(Long userId, String penName, String reason) {
@@ -314,6 +317,10 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
 
+        if (novelService instanceof com.novel.service.impl.NovelServiceImpl) {
+            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, novel.getCategory());
+        }
+
         return toNovelVO(novel);
     }
 
@@ -335,6 +342,10 @@ public class AuthorServiceImpl implements AuthorService {
         chapterMapper.delete(chapterWrapper);
 
         novelMapper.deleteById(novelId);
+
+        if (novelService instanceof com.novel.service.impl.NovelServiceImpl) {
+            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, null);
+        }
     }
 
     @Override
@@ -633,6 +644,10 @@ public class AuthorServiceImpl implements AuthorService {
             }
         }
         logger.info("作者[{}]提交小说[{}]《{}》的上架申请，等待管理员终审", userId, novelId, novel.getTitle());
+
+        if (novelService instanceof com.novel.service.impl.NovelServiceImpl) {
+            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, novel.getCategory());
+        }
     }
 
     @Override
@@ -648,6 +663,10 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setStatus(StatusEnum.NOVEL_DOWN);
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
+
+        if (novelService instanceof com.novel.service.impl.NovelServiceImpl) {
+            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, novel.getCategory());
+        }
     }
 
     private NovelVO toNovelVO(Novel novel) {

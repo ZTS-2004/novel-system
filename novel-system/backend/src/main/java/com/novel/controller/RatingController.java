@@ -37,6 +37,9 @@ public class RatingController {
     }
 
     public static class RateRequest {
+        @jakarta.validation.constraints.NotNull(message = "评分不能为空")
+        @jakarta.validation.constraints.Min(value = 1, message = "评分最小为1分")
+        @jakarta.validation.constraints.Max(value = 5, message = "评分最大为5分")
         private Integer score;
 
         public Integer getScore() {

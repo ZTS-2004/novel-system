@@ -104,7 +104,17 @@ const apiClient = axios.create({
   timeout: 10000
 })
 
+let lastRefreshTime = 0
+const REFRESH_INTERVAL = 5 * 60 * 1000 // 5分钟缓存
+
 const refreshUserFromServer = async () => {
+  const now = Date.now()
+  
+  if (now - lastRefreshTime < REFRESH_INTERVAL) {
+    const cachedUser = JSON.parse(localStorage.getItem('user') || 'null')
+    return cachedUser
+  }
+  
   try {
     const token = localStorage.getItem('token')
     const res = await apiClient.get('/users/me', {
@@ -114,6 +124,7 @@ const refreshUserFromServer = async () => {
       localStorage.setItem('user', JSON.stringify(res.data.data))
       const userStore = useUserStore()
       userStore.updateUser(res.data.data)
+      lastRefreshTime = now
       return res.data.data
     }
   } catch (error) {

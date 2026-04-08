@@ -85,6 +85,8 @@ public class CommentController {
     }
 
     public static class AddCommentRequest {
+        @jakarta.validation.constraints.NotBlank(message = "评论内容不能为空")
+        @jakarta.validation.constraints.Size(max = 1000, message = "评论内容不能超过1000字")
         private String content;
         private Long parentId;
 
@@ -95,6 +97,8 @@ public class CommentController {
     }
 
     public static class UpdateCommentRequest {
+        @jakarta.validation.constraints.NotBlank(message = "评论内容不能为空")
+        @jakarta.validation.constraints.Size(max = 1000, message = "评论内容不能超过1000字")
         private String content;
 
         public String getContent() { return content; }

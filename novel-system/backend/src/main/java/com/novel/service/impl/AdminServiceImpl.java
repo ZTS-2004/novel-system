@@ -137,7 +137,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         Integer newStatus = dto.getResult() == Constants.REVIEW_PASS
-                ? StatusEnum.NOVEL_DOWN
+                ? StatusEnum.NOVEL_APPROVED
                 : StatusEnum.NOVEL_REJECTED;
 
         LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();

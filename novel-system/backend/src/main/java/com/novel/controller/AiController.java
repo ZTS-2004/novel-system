@@ -70,7 +70,13 @@ public class AiController {
     @PostMapping("/expand")
     public Result<String> expand(@RequestBody(required = false) java.util.Map<String, Object> params) {
         try {
+            if (params == null) {
+                return Result.error("请求参数不能为空");
+            }
             String originalText = (String) params.get("originalText");
+            if (originalText == null || originalText.trim().isEmpty()) {
+                return Result.error("原文内容不能为空");
+            }
             Integer maxLength = params.get("maxLength") != null ? (Integer) params.get("maxLength") : 500;
             String style = params.get("style") != null ? (String) params.get("style") : "小说";
 

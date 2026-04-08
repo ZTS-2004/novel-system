@@ -35,7 +35,6 @@
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE"/>
-        <appender-ref ref="LOGSTASH"/>
     </root>
 
     <!-- 包级别日志 -->

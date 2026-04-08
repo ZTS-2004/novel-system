@@ -7,12 +7,6 @@ import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * 用户实体类
- * 存储用户基本信息，包括用户名、密码、角色、余额等
- * role: ADMIN-管理员 AUTHOR-作者 USER-普通用户
- * status: 0-禁用 1-正常
- */
 @Data
 @TableName("user")
 public class User {
@@ -20,14 +14,20 @@ public class User {
     private Long id;
     private String username;
     private String password;
+    private String phone;
+    private String email;
     private String role;
+    private BigDecimal balance;
     private BigDecimal rechargeBalance;
     private BigDecimal giftBalance;
     private Integer status;
     private Integer gender;
-    private String email;
     private String avatar;
     private String penName;
+    private String signature;
+    private LocalDateTime lastLoginTime;
+    private String lastLoginIp;
+    private Integer loginCount;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

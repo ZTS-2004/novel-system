@@ -103,7 +103,7 @@ public class RateLimitFilter implements Filter {
 
             chain.doFilter(request, response);
         } catch (Exception e) {
-            log.error("限流检查异常", e);
+            log.error("限流检查异常: {}", e.getMessage());
             chain.doFilter(request, response);
         }
     }
