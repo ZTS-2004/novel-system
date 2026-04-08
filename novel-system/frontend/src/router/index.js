@@ -107,9 +107,27 @@ const routes = [
     meta: { requiresAuth: true, role: 'ADMIN' }
   },
   {
+    path: '/admin/users',
+    name: 'UserManagement',
+    component: () => import('@/views/Admin.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
     path: '/admin/content-audit',
     name: 'ContentAudit',
     component: () => import('@/views/ContentAudit.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/admin/orders',
+    name: 'OrderManagement',
+    component: () => import('@/views/OrderManagement.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/admin/finance',
+    name: 'FinancialManagement',
+    component: () => import('@/views/FinancialManagement.vue'),
     meta: { requiresAuth: true, role: 'ADMIN' }
   },
   {
