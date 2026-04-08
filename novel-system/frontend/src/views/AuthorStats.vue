@@ -358,7 +358,8 @@ const formatTime = (time) => {
 const getFullUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  return `${window.location.origin}${path}`
+  if (path.startsWith('/upload')) return `/api${path}`
+  return `/api/upload/${path}`
 }
 
 /**

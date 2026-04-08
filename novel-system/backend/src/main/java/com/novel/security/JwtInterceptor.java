@@ -51,7 +51,8 @@ public class JwtInterceptor implements HandlerInterceptor {
         }
 
         request.setAttribute("userId", userId);
-        request.setAttribute("role", user.getRole());
+        String tokenRole = jwtUtil.getRoleFromToken(token);
+        request.setAttribute("role", tokenRole);
 
         return true;
     }

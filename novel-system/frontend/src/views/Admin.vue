@@ -201,7 +201,7 @@
               :key="userStore.user?.avatar || 'default'"
               :size="sidebarCollapsed ? 36 : 44"
               class="user-avatar"
-              :src="avatarError ? null : userStore.user?.avatar"
+              :src="avatarError ? null : getFileUrl(userStore.user?.avatar)"
             >
               <span>{{ userStore.user?.username?.charAt(0)?.toUpperCase() }}</span>
             </el-avatar>
@@ -386,7 +386,7 @@
               <div class="banner-illustration">
                 <el-avatar
                   :size="80"
-                  :src="userStore.user?.avatar"
+                  :src="getFileUrl(userStore.user?.avatar)"
                   class="banner-avatar"
                 >
                   {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
@@ -862,7 +862,7 @@
                         :src="getFileUrl(novel.coverImage)"
                         alt=""
                         class="novel-cover-mini"
-                        @error="handleImageError"
+                        @error="handleImageErrorFallback"
                       >
                     </div>
                     <div class="item-info">
@@ -1064,7 +1064,7 @@
                     <el-avatar
                       v-else
                       :size="32"
-                      :src="userStore.user?.avatar"
+                      :src="getFileUrl(userStore.user?.avatar)"
                     >
                       {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
                     </el-avatar>
@@ -3511,7 +3511,7 @@
             <img
               :src="getCoverUrl(currentNovelDetail.cover)"
               class="novel-cover-large"
-              @error="handleImageError"
+              @error="handleImageErrorFallback"
             >
             <el-button
               v-if="currentNovelDetail.status === 0"
@@ -4291,10 +4291,10 @@ import {
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
   Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion,
-  RefreshRight, DocumentAdd, PieChart, CircleCheck, Bottom
+  RefreshRight, DocumentAdd, CircleCheck, Bottom
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts/core'
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
+import { BarChart, LineChart, PieChart as PieChartType } from 'echarts/charts'
 import {
   TitleComponent,
   TooltipComponent,
@@ -4304,7 +4304,7 @@ import {
 import { CanvasRenderer } from 'echarts/renderers'
 
 echarts.use([
-  BarChart, LineChart, PieChart,
+  BarChart, LineChart, PieChartType,
   TitleComponent, TooltipComponent, LegendComponent, GridComponent,
   CanvasRenderer
 ])
@@ -6332,10 +6332,11 @@ const getRoleText = (role) => ({ 'USER': '普通用户', 'AUTHOR': '作者', 'AD
 const getCoverUrl = (cover) => {
   if (!cover) return '/default-cover.svg'
   if (cover.startsWith('http')) return cover
-  return `${window.location.origin}${cover}`
+  if (cover.startsWith('/upload')) return `/api${cover}`
+  return `/api/upload/${cover}`
 }
 
-const handleImageError = (e) => { e.target.src = '/default-cover.svg' }
+const handleImageErrorFallback = (e) => { e.target.src = '/default-cover.svg' }
 
 watch(activeMenu, (val) => {
   if (val === 'novelReview') loadNovels()
@@ -6462,7 +6463,7 @@ const formatNumber = (num) => {
 }
 
 // 时间格式化
-const formatTime = (timeStr) => {
+const formatTimeAgo = (timeStr) => {
   if (!timeStr) return ''
   const date = new Date(timeStr)
   const now = new Date()
@@ -6479,7 +6480,7 @@ const formatTime = (timeStr) => {
 }
 
 // 图片加载错误处理
-const handleImageError = (e) => {
+const handleImageErrorSvg = (e) => {
   e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA0MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNTAiIGZpbGw9IiNGNUY3RkEiLz48cGF0aCBkPSJNMTUgMjBoMTBNNzUgMjBoMTAiIHN0cm9rZT0iI0NDQyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjI4IiByPSI2IiBmaWxsPSIjRDFENUU5Ii8+PC9zdmc+'
 }
 

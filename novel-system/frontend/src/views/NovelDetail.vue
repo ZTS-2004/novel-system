@@ -195,7 +195,7 @@
 
             <!-- 评论区域 -->
             <section class="comment-section">
-              <CommentSection :novel-id="route.params.id" />
+              <CommentSection :novel-id="novelId" />
             </section>
           </div>
 

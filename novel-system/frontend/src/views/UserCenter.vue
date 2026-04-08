@@ -68,7 +68,7 @@
                 <el-avatar
                   :size="64"
                   class="avatar"
-                  :src="userStore.user?.avatar"
+                  :src="getFileUrl(userStore.user?.avatar)"
                 >
                   <template v-if="!userStore.user?.avatar">
                     {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
@@ -591,7 +591,7 @@
                     <span class="info-label">头像</span>
                     <el-avatar
                       :size="48"
-                      :src="userStore.user?.avatar"
+                      :src="getFileUrl(userStore.user?.avatar)"
                     >
                       <template v-if="!userStore.user?.avatar">
                         {{ userStore.user?.username?.charAt(0)?.toUpperCase() || '用户' }}
@@ -888,7 +888,7 @@
           >
             <el-avatar
               :size="100"
-              :src="editForm.avatar"
+              :src="getFileUrl(editForm.avatar)"
             >
               <template v-if="!editForm.avatar">
                 {{ editForm.username?.charAt(0)?.toUpperCase() || '用户' }}

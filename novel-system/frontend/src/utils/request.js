@@ -98,7 +98,7 @@ const API = {
     hot: { method: 'GET', path: '/novels/hot' },
     new: { method: 'GET', path: '/novels/new' },
     recent: { method: 'GET', path: '/novels/recent' },
-    categories: { method: 'GET', path: '/novels/categories' },
+    categories: { method: 'GET', path: '/categories' },
     search: { method: 'GET', path: '/search' },
     saveHistory: { method: 'POST', path: '/users/me/history' },
     history: { method: 'GET', path: '/users/me/history' },
@@ -261,7 +261,7 @@ const API = {
 }
 
 const request = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8088/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json;charset=UTF-8'
@@ -422,8 +422,9 @@ export const vLazy = {
 export const getFileUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  if (path.startsWith('/uploads')) return path.replace('/uploads', '/upload')
-  return path
+  if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
+  if (path.startsWith('/upload')) return `/api${path}`
+  return `/api/upload/${path}`
 }
 
 export default request

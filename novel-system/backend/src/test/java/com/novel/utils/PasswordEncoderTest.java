@@ -59,7 +59,20 @@ class PasswordEncoderTest {
     @DisplayName("密码匹配 - 空密码")
     void testMatchesEmptyPassword() {
         String encodedPassword = passwordEncoder.encode("123456");
-        
+
         assertFalse(passwordEncoder.matches("", encodedPassword));
+    }
+
+    @Test
+    @DisplayName("验证admin123密码")
+    void testAdminPassword() {
+        String dbHash = "$2a$10$ZKoqRfZNK4pqbYW4v0.ua.i7nZqhsyZlRlX5MPqbu22f3CEv1aig6";
+        System.out.println("Testing admin123 against: " + dbHash);
+        boolean matches = passwordEncoder.matches("admin123", dbHash);
+        System.out.println("admin123 matches: " + matches);
+
+        String newHash = passwordEncoder.encode("admin123");
+        System.out.println("New hash for admin123: " + newHash);
+        System.out.println("admin123 matches new hash: " + passwordEncoder.matches("admin123", newHash));
     }
 }

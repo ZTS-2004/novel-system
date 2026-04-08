@@ -99,11 +99,12 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(4012, "用户名或密码错误");
         }
 
-        if (!RoleEnum.ADMIN.getCode().equals(user.getRole())) {
+        if (user.getRole() == null || !"2".equals(user.getRole())) {
             throw new BizException(4014, "管理员账号不正确");
         }
 
-        String token = jwtUtil.generateToken(user.getId(), user.getRole());
+        String roleString = convertRoleToString(user.getRole());
+        String token = jwtUtil.generateToken(user.getId(), roleString);
         return LoginVO.builder()
                 .token(token)
                 .user(toUserVO(user))
@@ -848,13 +849,21 @@ public class AdminServiceImpl implements AdminService {
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
     }
 
+    private String convertRoleToString(String role) {
+        if (role == null) return null;
+        if ("0".equals(role)) return "USER";
+        if ("1".equals(role)) return "AUTHOR";
+        if ("2".equals(role)) return "ADMIN";
+        return "USER";
+    }
+
     private UserVO toUserVO(User user) {
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
         return UserVO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
-                .role(user.getRole())
+                .role(convertRoleToString(user.getRole()))
                 .balance(rechargeBalance.add(giftBalance))
                 .rechargeBalance(rechargeBalance)
                 .giftBalance(giftBalance)

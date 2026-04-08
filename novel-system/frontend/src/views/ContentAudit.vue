@@ -53,7 +53,7 @@
       <el-tabs v-model="activeTab" type="border-card" class="audit-tabs">
         <!-- 小说审核 Tab -->
         <el-tab-pane name="novels">
-          template #label>
+          <template #label>
             <span class="tab-label">
               小说审核
               <el-badge

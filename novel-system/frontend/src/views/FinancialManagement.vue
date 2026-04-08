@@ -75,7 +75,7 @@
               <div class="stat-label">已提现金额</div>
             </div>
             <div class="stat-icon withdrawn">
-              <el-icon><BankCard /></el-icon>
+              <el-icon><Postcard /></el-icon>
             </div>
           </div>
         </el-card>
@@ -112,7 +112,7 @@
     <el-tabs v-model="activeTab" type="border-card" class="main-tabs">
       <!-- 充值记录 Tab -->
       <el-tab-pane name="recharge">
-        template #label>
+        <template #label>
           <span class="tab-label">
             充值记录
             <el-badge
@@ -251,7 +251,7 @@
 
       <!-- 提现审核 Tab -->
       <el-tab-pane name="withdrawal">
-        template #label>
+        <template #label>
           <span class="tab-label">
             提现审核
             <el-badge
@@ -398,7 +398,7 @@
 
       <!-- 财务报表 Tab -->
       <el-tab-pane name="report">
-        template #label>
+        <template #label>
           <span class="tab-label">
             财务报表
           </span>
@@ -513,7 +513,7 @@ import {
   Calendar,
   TrendCharts,
   Clock,
-  BankCard,
+  Postcard,
   Wallet,
   RefreshLeft,
   UserFilled,
@@ -618,7 +618,8 @@ const formatDateTime = (dateTime) => {
 const getUserAvatar = (avatar) => {
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
-  return `/upload${avatar.startsWith('/') ? '' : '/'}${avatar}`
+  if (avatar.startsWith('/upload')) return `/api${avatar}`
+  return `/api/upload/${avatar}`
 }
 
 /**

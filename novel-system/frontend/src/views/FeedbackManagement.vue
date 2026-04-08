@@ -604,7 +604,8 @@ const getStatusLabel = (status) => {
 const getUserAvatar = (avatar) => {
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
-  return `/upload${avatar.startsWith('/') ? '' : '/'}${avatar}`
+  if (avatar.startsWith('/upload')) return `/api${avatar}`
+  return `/api/upload/${avatar}`
 }
 
 /**
@@ -613,7 +614,8 @@ const getUserAvatar = (avatar) => {
 const getImageUrl = (imagePath) => {
   if (!imagePath) return ''
   if (imagePath.startsWith('http')) return imagePath
-  return `/upload${imagePath.startsWith('/') ? '' : '/'}${imagePath}`
+  if (imagePath.startsWith('/upload')) return `/api${imagePath}`
+  return `/api/upload/${imagePath}`
 }
 
 /**
