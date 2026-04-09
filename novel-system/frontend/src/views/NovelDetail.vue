@@ -696,6 +696,7 @@ const confirmChapterPurchase = async () => {
 
     if (isFullNovel) {
       novel.value.isPurchased = true
+      await loadNovelDetail()
     } else {
       purchasedChapterIds.value.add(selectedChapter.value.id)
     }
@@ -707,6 +708,7 @@ const confirmChapterPurchase = async () => {
       if (error.message?.includes('已购买过该章节') || error.message?.includes('已购买过该小说')) {
         if (isFull) {
           novel.value.isPurchased = true
+          await loadNovelDetail()
         } else {
           purchasedChapterIds.value.add(selectedChapter.value.id)
         }
