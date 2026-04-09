@@ -725,6 +725,11 @@ onMounted(() => {
     loadUserBalance()
     loadPurchasedChapters()
   }
+  if (route.query.action === 'purchase') {
+    setTimeout(() => {
+      showChapterSelectionDialog()
+    }, 500)
+  }
 })
 
 onActivated(() => {

@@ -986,7 +986,10 @@ const prevChapter = async () => {
   const prevCh = chapters.value[currentIndex - 1]
   if (prevCh) {
     if (!prevCh.isFree && !prevCh.isPurchased) {
-      ElMessage.warning('请先购买该章节')
+      ElMessage.warning('该章节需购买，正在跳转...')
+      setTimeout(() => {
+        router.push(`/novel/${route.params.novelId}?action=purchase`)
+      }, 500)
       return
     }
     router.push(`/novel/${route.params.novelId}/chapter/${prevCh.id}`)
@@ -999,7 +1002,10 @@ const nextChapter = async () => {
   const nextCh = chapters.value[currentIndex + 1]
   if (nextCh) {
     if (!nextCh.isFree && !nextCh.isPurchased) {
-      ElMessage.warning('请先购买该章节')
+      ElMessage.warning('该章节需购买，正在跳转...')
+      setTimeout(() => {
+        router.push(`/novel/${route.params.novelId}?action=purchase`)
+      }, 500)
       return
     }
     router.push(`/novel/${route.params.novelId}/chapter/${nextCh.id}`)
@@ -1008,7 +1014,11 @@ const nextChapter = async () => {
 
 const goToChapter = (ch) => {
   if (!ch.isFree && !ch.isPurchased) {
-    ElMessage.warning('请先购买该章节')
+    ElMessage.warning('该章节需购买，正在跳转...')
+    showCatalog.value = false
+    setTimeout(() => {
+      router.push(`/novel/${route.params.novelId}?action=purchase`)
+    }, 500)
     return
   }
   showCatalog.value = false
