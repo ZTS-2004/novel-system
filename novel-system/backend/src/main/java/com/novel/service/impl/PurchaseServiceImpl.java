@@ -1,5 +1,10 @@
 package com.novel.service.impl;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -138,7 +143,10 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         deductBalanceWithRetry(userId, rechargeBalance, giftBalance, newRechargeBalance, newGiftBalance);
 
+        String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
+
         Purchase purchase = new Purchase();
+        purchase.setOrderNo(orderNo);
         purchase.setUserId(userId);
         purchase.setNovelId(dto.getNovelId());
         purchase.setChapterId(chapterId);
@@ -191,7 +199,9 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     private void triggerWholeBookUnlock(Long userId, Novel novel) {
+        String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
         Purchase unlockPurchase = new Purchase();
+        unlockPurchase.setOrderNo(orderNo);
         unlockPurchase.setUserId(userId);
         unlockPurchase.setNovelId(novel.getId());
         unlockPurchase.setChapterId(null);
