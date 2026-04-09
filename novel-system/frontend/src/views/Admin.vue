@@ -450,7 +450,7 @@
             </div>
 
             <!-- 总小说数 -->
-            <div class="stat-card enhanced highlight">
+            <div class="stat-card enhanced">
               <div class="stat-header">
                 <div class="stat-icon novels">
                   <el-icon><Notebook /></el-icon>
