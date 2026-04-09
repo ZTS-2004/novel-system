@@ -44,7 +44,7 @@
                     免费
                   </div>
                   <div
-                    v-else-if="novel.isPurchased"
+                    v-else-if="novel.price > 0 && novel.isPurchased"
                     class="novel-badge purchased"
                   >
                     已购买
