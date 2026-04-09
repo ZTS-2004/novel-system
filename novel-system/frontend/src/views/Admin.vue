@@ -2099,6 +2099,14 @@
                       详情
                     </el-button>
                     <el-button
+                      v-if="row.status === 0"
+                      type="danger"
+                      size="small"
+                      @click="handleCancelRecharge(row)"
+                    >
+                      取消
+                    </el-button>
+                    <el-button
                       v-if="row.status === 1"
                       type="warning"
                       size="small"
@@ -5317,6 +5325,20 @@ const handleRefundRecharge = async (recharge) => {
       params: { reason }
     })
     ElMessage.success('退款成功')
+    loadRecharges()
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+const handleCancelRecharge = async (recharge) => {
+  try {
+    await ElMessageBox.confirm(`确定要取消该充值订单吗？订单ID：${recharge.id}，用户：${recharge.username}，金额：¥${recharge.amount}`, '取消确认', { type: 'warning' })
+    await request({
+      method: 'POST',
+      url: API.admin.rechargeCancel(recharge.id).path
+    })
+    ElMessage.success('取消成功')
     loadRecharges()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')

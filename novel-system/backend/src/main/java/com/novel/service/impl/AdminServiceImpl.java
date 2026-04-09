@@ -1216,6 +1216,22 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public void cancelRecharge(Long rechargeId, Long adminId) {
+        Recharge recharge = rechargeMapper.selectById(rechargeId);
+        if (recharge == null) {
+            throw new BizException(404, "充值订单不存在");
+        }
+        if (recharge.getStatus() != null && recharge.getStatus() == 1) {
+            throw new BizException(400, "该充值订单已完成，无法取消");
+        }
+        if (recharge.getStatus() != null && recharge.getStatus() == 2) {
+            throw new BizException(400, "该充值订单已取消，请勿重复操作");
+        }
+        recharge.setStatus(2);
+        rechargeMapper.updateById(recharge);
+    }
+
+    @Override
     public PageResult<PurchaseVO> searchPurchases(Integer page, Integer size, String orderNo, String username, String novelTitle, String keyword,
                                                    String minAmount, String maxAmount, String startDate, String endDate, Integer status) {
         page = page == null ? 1 : page;

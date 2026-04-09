@@ -466,6 +466,16 @@ public class AdminController {
         return Result.noContent();
     }
 
+    @PostMapping("/recharges/{id}/cancel")
+    public Result<Void> cancelRecharge(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        adminService.cancelRecharge(id, adminId);
+        return Result.noContent();
+    }
+
     @GetMapping("/purchases/search")
     public Result<PageResult<PurchaseVO>> searchPurchases(
             @RequestAttribute("role") String role,
