@@ -86,7 +86,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         BigDecimal price;
         Long chapterId = null;
 
-        if (purchaseType != null && purchaseType == 1 && dto.getChapterId() != null) {
+        if (purchaseType != null && purchaseType == 2 && dto.getChapterId() != null) {
             chapterId = dto.getChapterId();
             Chapter chapter = chapterMapper.selectById(chapterId);
             if (chapter == null) {
