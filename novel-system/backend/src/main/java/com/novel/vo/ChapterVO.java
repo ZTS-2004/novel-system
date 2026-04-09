@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -22,4 +24,6 @@ public class ChapterVO {
     private LocalDateTime updateTime;
     private String reviewReason;
     private Boolean isFree;
+    private Boolean isPurchased;
+    private BigDecimal price;
 }

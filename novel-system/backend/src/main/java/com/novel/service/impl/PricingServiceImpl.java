@@ -376,7 +376,11 @@ public class PricingServiceImpl implements PricingService {
                .eq(Purchase::getStatus, 1);
         List<Purchase> purchases = purchaseMapper.selectList(wrapper);
         return purchases.stream()
-                .map(p -> p.getRechargeAmount() != null ? p.getRechargeAmount() : BigDecimal.ZERO)
+                .map(p -> {
+                    BigDecimal recharge = p.getRechargeAmount() != null ? p.getRechargeAmount() : BigDecimal.ZERO;
+                    BigDecimal gift = p.getGiftAmount() != null ? p.getGiftAmount() : BigDecimal.ZERO;
+                    return recharge.add(gift);
+                })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

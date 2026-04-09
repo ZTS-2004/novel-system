@@ -27,7 +27,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -144,8 +148,15 @@ public class NovelServiceImpl implements NovelService {
             log.error("查询小说[{}]章节列表失败", id, e);
         }
 
-        boolean isPurchased = novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0 ||
+        boolean isPurchased = novel.getPrice().compareTo(BigDecimal.ZERO) == 0 ||
                 (userId != null && hasPurchased(userId, id));
+
+        Set<Long> purchasedChapterIds;
+        if (userId != null && !isPurchased) {
+            purchasedChapterIds = getPurchasedChapterIds(userId, id);
+        } else {
+            purchasedChapterIds = new HashSet<>();
+        }
 
         boolean isSubscribed = false;
         long subscribeCount = 0;
@@ -183,7 +194,7 @@ public class NovelServiceImpl implements NovelService {
                 .latestChapterOrder(chapters.isEmpty() ? null : chapters.get(chapters.size() - 1).getChapterOrder())
                 .latestChapterTitle(chapters.isEmpty() ? null : chapters.get(chapters.size() - 1).getTitle())
                 .updateTime(novel.getUpdateTime())
-                .chapters(chapters.stream().map(this::toChapterVO).collect(Collectors.toList()))
+                .chapters(chapters.stream().map(c -> toChapterVO(c, purchasedChapterIds, isPurchased)).collect(Collectors.toList()))
                 .isPurchased(isPurchased)
                 .isSubscribed(isSubscribed)
                 .subscribeCount((int) subscribeCount)
@@ -197,6 +208,18 @@ public class NovelServiceImpl implements NovelService {
         wrapper.eq(Purchase::getNovelId, novelId);
         wrapper.isNull(Purchase::getChapterId);
         return purchaseMapper.selectCount(wrapper) > 0;
+    }
+
+    private java.util.Set<Long> getPurchasedChapterIds(Long userId, Long novelId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.isNotNull(Purchase::getChapterId);
+        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
+        return purchases.stream()
+                .map(Purchase::getChapterId)
+                .filter(chapterId -> chapterId != null)
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     private NovelVO toNovelVO(Novel novel, Long userId) {
@@ -223,10 +246,12 @@ public class NovelServiceImpl implements NovelService {
                 .build();
     }
 
-    private ChapterVO toChapterVO(Chapter chapter) {
+    private ChapterVO toChapterVO(Chapter chapter, java.util.Set<Long> purchasedChapterIds, boolean isWholeNovelPurchased) {
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         boolean isFree = chapterOrder <= 2;
+        boolean chapterPurchased = isWholeNovelPurchased || purchasedChapterIds.contains(chapter.getId());
+        BigDecimal chapterPrice = calculateChapterPrice(novel, chapter);
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
@@ -235,7 +260,23 @@ public class NovelServiceImpl implements NovelService {
                 .chapterOrder(chapter.getChapterOrder())
                 .status(chapter.getStatus())
                 .isFree(isFree)
+                .isPurchased(chapterPurchased)
+                .price(chapterPrice)
                 .build();
+    }
+
+    private BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
+        if (novel == null || novel.getPrice() == null) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal basePrice = novel.getPrice().multiply(new BigDecimal("0.1"));
+        if (basePrice.compareTo(new BigDecimal("10")) < 0) {
+            basePrice = new BigDecimal("10");
+        }
+        if (basePrice.compareTo(new BigDecimal("50")) > 0) {
+            basePrice = new BigDecimal("50");
+        }
+        return basePrice.setScale(0, RoundingMode.HALF_UP);
     }
 
     @Override

@@ -119,7 +119,8 @@ const API = {
   purchases: {
     create: { method: 'POST', path: '/users/me/purchases' },
     list: { method: 'GET', path: '/users/me/purchases' },
-    history: { method: 'GET', path: '/users/me/purchases/history' }
+    history: { method: 'GET', path: '/users/me/purchases/history' },
+    chapterIds: (novelId) => ({ method: 'GET', path: `/users/me/purchases/chapters/${novelId}` })
   },
   orders: {
     list: { method: 'GET', path: '/users/me/orders' },

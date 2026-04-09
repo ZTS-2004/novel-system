@@ -37,6 +37,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     private static final BigDecimal CHAPTER_PRICE_RATE = new BigDecimal("0.1");
     private static final BigDecimal CHAPTER_PRICE_MIN = new BigDecimal("10");
     private static final BigDecimal CHAPTER_PRICE_MAX = new BigDecimal("50");
+    private static final int MAX_RETRY_TIMES = 3;
 
     @Autowired
     private UserMapper userMapper;
@@ -129,22 +130,13 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
-        BigDecimal giftDeduction = giftBalance.compareTo(price) >= 0 ? price : giftBalance;
-        BigDecimal rechargeDeduction = price.subtract(giftDeduction);
+        BigDecimal rechargeDeduction = rechargeBalance.compareTo(price) >= 0 ? price : rechargeBalance;
+        BigDecimal giftDeduction = price.subtract(rechargeDeduction);
 
-        BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
         BigDecimal newRechargeBalance = rechargeBalance.subtract(rechargeDeduction);
+        BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
 
-        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(User::getId, userId)
-                .eq(User::getRechargeBalance, rechargeBalance)
-                .eq(User::getGiftBalance, giftBalance)
-                .set(User::getRechargeBalance, newRechargeBalance)
-                .set(User::getGiftBalance, newGiftBalance);
-        int updated = userMapper.update(null, updateWrapper);
-        if (updated == 0) {
-            throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
-        }
+        deductBalanceWithRetry(userId, rechargeBalance, giftBalance, newRechargeBalance, newGiftBalance);
 
         Purchase purchase = new Purchase();
         purchase.setUserId(userId);
@@ -222,6 +214,33 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
+    private void deductBalanceWithRetry(Long userId, BigDecimal rechargeBalance, BigDecimal giftBalance,
+                                         BigDecimal newRechargeBalance, BigDecimal newGiftBalance) {
+        int retryCount = 0;
+        while (retryCount < MAX_RETRY_TIMES) {
+            LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+            updateWrapper.eq(User::getId, userId)
+                    .eq(User::getRechargeBalance, rechargeBalance)
+                    .eq(User::getGiftBalance, giftBalance)
+                    .set(User::getRechargeBalance, newRechargeBalance)
+                    .set(User::getGiftBalance, newGiftBalance);
+            int updated = userMapper.update(null, updateWrapper);
+            if (updated > 0) {
+                return;
+            }
+            retryCount++;
+            if (retryCount < MAX_RETRY_TIMES) {
+                try {
+                    Thread.sleep(50 * retryCount);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                }
+            }
+        }
+        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+    }
+
     private BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
         BigDecimal basePrice = novel.getPrice().multiply(CHAPTER_PRICE_RATE);
         if (basePrice.compareTo(CHAPTER_PRICE_MIN) < 0) {
@@ -240,7 +259,11 @@ public class PurchaseServiceImpl implements PurchaseService {
         wrapper.eq(Purchase::getStatus, StatusEnum.PURCHASE_PAID);
         List<Purchase> purchases = purchaseMapper.selectList(wrapper);
         return purchases.stream()
-                .map(p -> p.getRechargeAmount() != null ? p.getRechargeAmount() : BigDecimal.ZERO)
+                .map(p -> {
+                    BigDecimal recharge = p.getRechargeAmount() != null ? p.getRechargeAmount() : BigDecimal.ZERO;
+                    BigDecimal gift = p.getGiftAmount() != null ? p.getGiftAmount() : BigDecimal.ZERO;
+                    return recharge.add(gift);
+                })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
