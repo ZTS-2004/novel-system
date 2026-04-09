@@ -17,6 +17,7 @@ import com.novel.mapper.PurchaseMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.IncomeService;
 import com.novel.service.NotificationService;
+import com.novel.service.PricingService;
 import com.novel.service.PurchaseService;
 import com.novel.vo.NovelVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +56,9 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Autowired(required = false)
     private IncomeService incomeService;
 
+    @Autowired(required = false)
+    private PricingService pricingService;
+
     @Override
     @Transactional
     public void purchase(Long userId, PurchaseDTO dto) {
@@ -88,22 +92,32 @@ public class PurchaseServiceImpl implements PurchaseService {
             if (chapter.getStatus() == null || chapter.getStatus() != 1) {
                 throw new BizException(ErrorCode.CHAPTER_NOT_APPROVED);
             }
-            if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= 3) {
+            
+            int freeChaptersCount = pricingService != null ? pricingService.getFreeChaptersCount() : 3;
+            if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= freeChaptersCount) {
                 throw new BizException(ErrorCode.CHAPTER_FREE);
             }
             if (hasPurchasedChapter(userId, dto.getNovelId(), chapterId)) {
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
-            price = calculateChapterPrice(novel, chapter);
+            
+            price = pricingService != null ? 
+                    pricingService.calculateChapterPrice(novel, chapter) : 
+                    calculateChapterPrice(novel, chapter);
         } else {
             if (hasPurchased(userId, dto.getNovelId())) {
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
-            BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
-            BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, dto.getNovelId());
-            price = wholeBookPrice.subtract(cumulativePaid);
-            if (price.compareTo(BigDecimal.ZERO) < 0) {
-                price = BigDecimal.ZERO;
+            
+            if (pricingService != null) {
+                price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
+            } else {
+                BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
+                BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, dto.getNovelId());
+                price = wholeBookPrice.subtract(cumulativePaid);
+                if (price.compareTo(BigDecimal.ZERO) < 0) {
+                    price = BigDecimal.ZERO;
+                }
             }
         }
 
