@@ -8106,11 +8106,10 @@ onUnmounted(() => {
 }
 
 /* 新图标颜色 - 增强版 */
-.stat-icon.today-users { background: rgba(59, 130, 246, 0.2); color: #2563eb; }
-.stat-icon.today-novels { background: rgba(139, 92, 246, 0.2); color: #7c3aed; }
-.stat-icon.authors { background: rgba(245, 158, 11, 0.2); color: #d97706; }
-.stat-icon.pending { background: rgba(239, 68, 68, 0.2); color: #dc2626; }
-.stat-icon.today { background: rgba(16, 185, 129, 0.2); color: #059669; }
+.stat-icon.today-users { background: rgba(59, 130, 246, 0.3); color: #1d4ed8; }
+.stat-icon.today-novels { background: rgba(139, 92, 246, 0.3); color: #6d28d9; }
+.stat-icon.pending { background: rgba(239, 68, 68, 0.3); color: #b91c1c; }
+.stat-icon.today { background: rgba(16, 185, 129, 0.3); color: #047857; }
 
 /* 骨架屏样式 */
 .stat-card-skeleton {
