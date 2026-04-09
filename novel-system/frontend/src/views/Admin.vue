@@ -6140,14 +6140,15 @@ const handleApproveApply = async (row, approved) => {
         url: API.admin.reviewApply(row.id).path,
         data: { approved: true }
       })
-      if (res.data) {
-        ElMessage.success('已通过申请')
-      } else {
-        ElMessage.success('已通过申请，请通知用户重新登录以刷新权限')
-      }
+      ElMessage.success('已通过申请')
+      showApplyDetailDialog.value = false
       loadAuthorApplies()
     } catch (error) {
-      if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
+      if (error !== 'cancel') {
+        ElMessage.error(error.message || '操作失败')
+        showApplyDetailDialog.value = false
+        loadAuthorApplies()
+      }
     }
   }
 }
