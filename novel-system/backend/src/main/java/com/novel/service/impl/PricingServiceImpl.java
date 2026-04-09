@@ -171,10 +171,20 @@ public class PricingServiceImpl implements PricingService {
             totalPrice = totalPrice.add(calculateChapterPrice(novel, chapter));
         }
 
-        if (strategy != null && strategy.getWholeBookDiscountRate() != null) {
-            BigDecimal discount = strategy.getWholeBookDiscountRate();
-            totalPrice = totalPrice.multiply(BigDecimal.ONE.subtract(discount));
-            logger.info("整本购买应用{}%折扣", discount.multiply(new BigDecimal("100")).intValue());
+        boolean isCompleted = novel.getIsCompleted() != null && novel.getIsCompleted() == 1;
+        BigDecimal discountRate;
+        if (isCompleted) {
+            discountRate = new BigDecimal("0.20");
+            logger.info("已完结作品应用20%折扣(支付80%)");
+        } else {
+            discountRate = new BigDecimal("0.40");
+            logger.info("连载中作品应用40%折扣(支付60%)");
+        }
+        totalPrice = totalPrice.multiply(discountRate);
+
+        if (!isCompleted && totalPrice.compareTo(new BigDecimal("300")) > 0) {
+            logger.info("连载中作品买断价格上限300书币，实际: {}", totalPrice);
+            totalPrice = new BigDecimal("300");
         }
 
         return totalPrice.setScale(0, RoundingMode.HALF_UP);
