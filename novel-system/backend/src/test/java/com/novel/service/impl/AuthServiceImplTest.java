@@ -63,7 +63,7 @@ class AuthServiceImplTest {
         testUser.setId(1L);
         testUser.setUsername("testuser");
         testUser.setPassword("encodedPassword");
-        testUser.setRole("USER");
+        testUser.setRole(RoleEnum.USER.getValue());
         testUser.setRechargeBalance(BigDecimal.ZERO);
         testUser.setGiftBalance(BigDecimal.ZERO);
         testUser.setStatus(1);

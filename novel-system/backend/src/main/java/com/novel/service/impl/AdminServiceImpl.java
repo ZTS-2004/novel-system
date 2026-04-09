@@ -910,11 +910,11 @@ public class AdminServiceImpl implements AdminService {
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
     }
 
-    private String convertRoleToString(String role) {
+    private String convertRoleToString(Integer role) {
         if (role == null) return null;
-        if ("0".equals(role)) return "USER";
-        if ("1".equals(role)) return "AUTHOR";
-        if ("2".equals(role)) return "ADMIN";
+        if (role == 0) return "USER";
+        if (role == 1) return "AUTHOR";
+        if (role == 2) return "ADMIN";
         return "USER";
     }
 

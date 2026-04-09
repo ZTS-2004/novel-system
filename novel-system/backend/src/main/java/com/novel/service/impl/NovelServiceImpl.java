@@ -126,7 +126,7 @@ public class NovelServiceImpl implements NovelService {
         boolean isAdmin = false;
         if (userId != null) {
             User user = userMapper.selectById(userId);
-            if (user != null && RoleEnum.ADMIN.getCode().equals(user.getRole())) {
+            if (user != null && user.getRole().equals(RoleEnum.ADMIN.getCode())) {
                 isAdmin = true;
             }
         }

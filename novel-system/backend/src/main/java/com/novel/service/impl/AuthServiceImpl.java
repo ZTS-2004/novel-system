@@ -54,7 +54,7 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        user.setRole(String.valueOf(Constants.ROLE_CODE_USER));
+        user.setRole(Constants.ROLE_CODE_USER);
         user.setRechargeBalance(BigDecimal.ZERO);
         user.setGiftBalance(BigDecimal.ZERO);
         user.setStatus(StatusEnum.NORMAL);
@@ -183,11 +183,11 @@ public class AuthServiceImpl implements AuthService {
                 .build();
     }
 
-    private String convertRoleToString(String role) {
+    private String convertRoleToString(Integer role) {
         if (role == null) return Constants.ROLE_USER;
-        if (Constants.ROLE_CODE_USER == Integer.parseInt(role)) return Constants.ROLE_USER;
-        if (Constants.ROLE_CODE_AUTHOR == Integer.parseInt(role)) return Constants.ROLE_AUTHOR;
-        if (Constants.ROLE_CODE_ADMIN == Integer.parseInt(role)) return Constants.ROLE_ADMIN;
+        if (Constants.ROLE_CODE_USER == role) return Constants.ROLE_USER;
+        if (Constants.ROLE_CODE_AUTHOR == role) return Constants.ROLE_AUTHOR;
+        if (Constants.ROLE_CODE_ADMIN == role) return Constants.ROLE_ADMIN;
         return Constants.ROLE_USER;
     }
 }
