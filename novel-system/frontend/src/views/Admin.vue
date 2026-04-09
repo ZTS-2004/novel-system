@@ -492,7 +492,7 @@
             <div class="stat-card enhanced">
               <div class="stat-header">
                 <div class="stat-icon today-novels">
-                  <el-icon><DocumentAdd /></el-icon>
+                  <el-icon><Notebook /></el-icon>
                 </div>
               </div>
               <div class="stat-body">
@@ -534,7 +534,7 @@
             >
               <div class="stat-header">
                 <div class="stat-icon pending">
-                  <el-icon><Clock /></el-icon>
+                  <el-icon><Warning /></el-icon>
                 </div>
                 <el-badge
                   :value="animatedStats.pendingTotal || 0"
