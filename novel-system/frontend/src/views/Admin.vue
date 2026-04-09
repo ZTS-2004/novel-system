@@ -8076,7 +8076,7 @@ onUnmounted(() => {
 /* 新图标颜色 - 红黄蓝三色 */
 .stat-icon.today-users { background: rgba(59, 130, 246, 0.35); color: #2563eb; }
 .stat-icon.today-novels { background: rgba(245, 158, 11, 0.35); color: #d97706; }
-.stat-icon.pending { background: rgba(245, 158, 11, 0.35); color: #d97706; }
+.stat-icon.pending { background: rgba(139, 92, 246, 0.35); color: #7c3aed; }
 .stat-icon.today { background: rgba(245, 158, 11, 0.35); color: #d97706; }
 
 /* 骨架屏样式 */
