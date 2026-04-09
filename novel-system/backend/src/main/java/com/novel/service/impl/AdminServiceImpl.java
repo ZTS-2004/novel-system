@@ -752,12 +752,18 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional
     public String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId) {
+        logger.info("开始审核作者申请 - applyId:{}, approved:{}, adminId:{}", applyId, approved, adminId);
+        
         AuthorApply apply = authorApplyMapper.selectById(applyId);
         if (apply == null) {
+            logger.error("申请记录不存在 - applyId:{}", applyId);
             throw new BizException(404, "申请记录不存在");
         }
 
+        logger.info("查询到申请记录 - applyId:{}, userId:{}, currentStatus:{}", applyId, apply.getUserId(), apply.getStatus());
+
         if (apply.getStatus() != StatusEnum.APPLY_PENDING) {
+            logger.warn("申请已审核，不可重复操作 - applyId:{}, status:{}", applyId, apply.getStatus());
             throw new BizException(4018, "该申请已审核，不可重复操作");
         }
 
@@ -771,8 +777,11 @@ public class AdminServiceImpl implements AdminService {
                 if (apply.getPenName() != null && !apply.getPenName().isEmpty()) {
                     user.setPenName(apply.getPenName());
                 }
-                userMapper.updateById(user);
+                int userUpdateResult = userMapper.updateById(user);
+                logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
                 newToken = jwtUtil.generateToken(user.getId(), user.getRole());
+            } else {
+                logger.warn("未找到申请对应的用户 - applyId:{}, userId:{}", applyId, apply.getUserId());
             }
         } else {
             if (rejectReason == null || rejectReason.trim().isEmpty()) {
@@ -787,7 +796,8 @@ public class AdminServiceImpl implements AdminService {
 
         apply.setAdminId(adminId);
         apply.setHandleTime(LocalDateTime.now());
-        authorApplyMapper.updateById(apply);
+        int applyUpdateResult = authorApplyMapper.updateById(apply);
+        logger.info("更新申请记录 - applyId:{}, newStatus:{}, updateResult:{}", applyId, apply.getStatus(), applyUpdateResult);
 
         if (notificationService != null) {
             String title = approved ? "作者申请已通过" : "作者申请被拒绝";
@@ -804,6 +814,7 @@ public class AdminServiceImpl implements AdminService {
             );
         }
 
+        logger.info("审核作者申请完成 - applyId:{}, approved:{}", applyId, approved);
         return newToken;
     }
 

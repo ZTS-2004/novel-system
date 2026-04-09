@@ -6133,17 +6133,24 @@ const handleBatchDeleteAuthorApplies = async () => {
 
 const handleApproveApply = async (row, approved) => {
   if (approved) {
+    if (!row || !row.id) {
+      ElMessage.error('申请记录信息不完整，请刷新页面后重试')
+      return
+    }
     try {
       await ElMessageBox.confirm('确定通过该用户的作者申请吗？', '确认操作', { type: 'warning' })
+      console.log('审核作者申请 - applyId:', row.id, 'row:', row)
       const res = await request({
         method: 'POST',
         url: API.admin.reviewApply(row.id).path,
         data: { approved: true }
       })
+      console.log('审核作者申请响应:', res)
       ElMessage.success('已通过申请')
       showApplyDetailDialog.value = false
       loadAuthorApplies()
     } catch (error) {
+      console.error('审核作者申请失败:', error)
       if (error !== 'cancel') {
         ElMessage.error(error.message || '操作失败')
         showApplyDetailDialog.value = false

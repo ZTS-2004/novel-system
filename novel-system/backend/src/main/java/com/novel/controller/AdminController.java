@@ -366,9 +366,11 @@ public class AdminController {
             @PathVariable Long id,
             @RequestBody java.util.Map<String, Object> body) {
         checkAdmin(role);
+        log.info("[管理员操作] 审核作者申请 - applyId:{}, adminId:{}, body:{}", id, adminId, body);
         Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
         String rejectReason = body.get("rejectReason") != null ? (String) body.get("rejectReason") : null;
         String newToken = adminService.reviewAuthorApply(id, approved, rejectReason, adminId);
+        log.info("[管理员操作] 审核作者申请完成 - applyId:{}, approved:{}", id, approved);
         return Result.success("审核完成", newToken);
     }
 
