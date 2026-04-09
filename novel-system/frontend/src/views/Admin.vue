@@ -3418,10 +3418,7 @@
             {{ currentApplyDetail.statusText }}
           </el-tag>
         </div>
-        <div
-          v-if="currentApplyDetail.status === 1"
-          class="detail-item"
-        >
+        <div class="detail-item">
           <span class="label">笔名：</span>
           <span class="value">{{ currentApplyDetail.penName || '未设置' }}</span>
         </div>
@@ -6153,7 +6150,7 @@ const handleApproveApply = async (row, approved) => {
       const res = await request({
         method: 'POST',
         url: API.admin.reviewApply(row.id).path,
-        params: { approved: true }
+        data: { approved: true }
       })
       if (res.data) {
         ElMessage.success('已通过申请')
