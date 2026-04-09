@@ -70,6 +70,21 @@ public class WalletServiceImpl implements WalletService {
         logger.info("用户[{}]创建充值订单：充值金额={}, 赠送金额={}, 应到账总额={}, 订单号={}, 状态=待支付",
                 userId, rechargeAmount, bonus, totalAmount, recharge.getOrderNo());
 
+        try {
+            doRechargeWithRetry(userId, rechargeAmount, bonus);
+
+            recharge.setStatus(1);
+            recharge.setUpdateTime(LocalDateTime.now());
+            rechargeMapper.updateById(recharge);
+            logger.info("用户[{}]充值成功，订单号={}", userId, orderNo);
+        } catch (Exception e) {
+            logger.error("用户[{}]充值失败，订单号={}，错误={}", userId, orderNo, e.getMessage());
+            recharge.setStatus(2);
+            recharge.setUpdateTime(LocalDateTime.now());
+            rechargeMapper.updateById(recharge);
+            throw new BizException(ErrorCode.RECHARGE_FAILED);
+        }
+
         return totalAmount;
     }
 
