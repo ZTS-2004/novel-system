@@ -422,7 +422,8 @@ public class AdminServiceImpl implements AdminService {
         if (user == null) {
             throw new BizException(404, "用户不存在");
         }
-        user.setRole(role);
+        String roleValue = convertRoleToValue(role);
+        user.setRole(roleValue);
         userMapper.updateById(user);
     }
 

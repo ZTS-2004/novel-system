@@ -512,17 +512,15 @@ const formatDateTime = (dateTime) => {
 const loadUserList = async () => {
   loading.value = true
   try {
-    // 构建查询参数
     const params = {
       page: pagination.currentPage,
       size: pagination.pageSize,
       keyword: searchQuery.value.trim(),
-      role: filters.role || undefined,
+      roleFilter: filters.role || undefined,
       status: filters.status !== '' ? parseInt(filters.status) : undefined,
       sort: sortBy.value
     }
 
-    // 移除空值参数
     Object.keys(params).forEach(key => {
       if (params[key] === undefined || params[key] === '') {
         delete params[key]
