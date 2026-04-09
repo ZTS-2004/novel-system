@@ -595,6 +595,7 @@ const goChapter = (chapter) => {
     }
     selectedChapter.value = chapter
     chapterPrice.value = chapter.price ? Number(chapter.price) : calculateChapterPrice(novel.value?.price)
+    purchaseType.value = 2
     showChapterPurchaseDialog.value = true
     return
   }
