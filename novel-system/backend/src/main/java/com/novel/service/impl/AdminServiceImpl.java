@@ -1417,8 +1417,48 @@ public class AdminServiceImpl implements AdminService {
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
 
         if (keyword != null && !keyword.trim().isEmpty()) {
-            String likeKeyword = "%" + keyword.trim() + "%";
-            wrapper.like(Comment::getContent, likeKeyword);
+            String trimmedKeyword = keyword.trim();
+            String likeKeyword = "%" + trimmedKeyword + "%";
+            
+            boolean isNumeric = trimmedKeyword.matches("\\d+");
+            Long commentId = null;
+            if (isNumeric) {
+                try {
+                    commentId = Long.parseLong(trimmedKeyword);
+                } catch (NumberFormatException e) {
+                    isNumeric = false;
+                }
+            }
+            
+            if (isNumeric && commentId != null) {
+                wrapper.eq(Comment::getId, commentId);
+            } else {
+                List<Long> novelIds = new ArrayList<>();
+                LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+                novelWrapper.like(Novel::getTitle, likeKeyword);
+                List<Novel> novels = novelMapper.selectList(novelWrapper);
+                for (Novel novel : novels) {
+                    novelIds.add(novel.getId());
+                }
+                
+                List<Long> userIds = new ArrayList<>();
+                LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+                userWrapper.like(User::getUsername, likeKeyword).or().like(User::getPenName, likeKeyword);
+                List<User> users = userMapper.selectList(userWrapper);
+                for (User user : users) {
+                    userIds.add(user.getId());
+                }
+                
+                wrapper.and(w -> {
+                    w.like(Comment::getContent, likeKeyword);
+                    if (!novelIds.isEmpty()) {
+                        w.or().in(Comment::getNovelId, novelIds);
+                    }
+                    if (!userIds.isEmpty()) {
+                        w.or().in(Comment::getUserId, userIds);
+                    }
+                });
+            }
         }
 
         if ("asc".equalsIgnoreCase(order)) {
