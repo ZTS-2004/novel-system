@@ -472,38 +472,6 @@
               </div>
             </div>
 
-            <!-- 今日新增用户 -->
-            <div class="stat-card enhanced">
-              <div class="stat-header">
-                <div class="stat-icon today-users">
-                  <el-icon><UserFilled /></el-icon>
-                </div>
-              </div>
-              <div class="stat-body">
-                <span class="stat-value">{{ formatNumber(animatedStats.todayNewUsers) }}</span>
-                <span class="stat-label">今日新增用户</span>
-              </div>
-              <div class="stat-footer">
-                <span>较昨日 {{ stats.userGrowthRate > 0 ? '+' : '' }}{{ stats.userGrowthRate || 0 }}%</span>
-              </div>
-            </div>
-
-            <!-- 今日新增小说 -->
-            <div class="stat-card enhanced">
-              <div class="stat-header">
-                <div class="stat-icon today-novels">
-                  <el-icon><Notebook /></el-icon>
-                </div>
-              </div>
-              <div class="stat-body">
-                <span class="stat-value">{{ formatNumber(animatedStats.todayNewNovels || 0) }}</span>
-                <span class="stat-label">今日新增小说</span>
-              </div>
-              <div class="stat-footer">
-                <span>在线 {{ stats.onlineNovels || 0 }} 本</span>
-              </div>
-            </div>
-
             <!-- 今日收入 -->
             <div class="stat-card enhanced income-card">
               <div class="stat-header">
