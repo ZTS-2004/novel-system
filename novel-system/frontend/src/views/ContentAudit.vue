@@ -296,9 +296,10 @@
                 @change="loadChapterList(true)"
               >
                 <el-option label="全部" value="" />
-                <el-option label="待审核" value="PENDING" />
-                <el-option label="已通过" value="APPROVED" />
-                <el-option label="已驳回" value="REJECTED" />
+                <el-option label="待审核" :value="0" />
+                <el-option label="已通过" :value="1" />
+                <el-option label="已驳回" :value="2" />
+                <el-option label="已下架" :value="3" />
               </el-select>
               <el-date-picker
                 v-model="chapterFilter.dateRange"
@@ -364,21 +365,21 @@
               <el-table-column prop="status" label="状态" width="100">
                 <template #default="{ row }">
                   <el-tag
-                    :type="getReviewStatusType(row.status)"
+                    :type="getChapterStatusType(row.status)"
                     size="small"
                     effect="dark"
                   >
-                    {{ getReviewStatusText(row.status) }}
+                    {{ getChapterStatusText(row.status) }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="260" fixed="right">
+              <el-table-column label="操作" width="320" fixed="right">
                 <template #default="{ row }">
                   <el-button type="primary" size="small" link @click="viewChapterDetail(row)">
                     查看详情
                   </el-button>
                   <el-button
-                    v-if="row.status === 'PENDING' || row.status === 0"
+                    v-if="row.status === 0"
                     type="success"
                     size="small"
                     link
@@ -387,13 +388,22 @@
                     通过
                   </el-button>
                   <el-button
-                    v-if="row.status === 'PENDING' || row.status === 0"
+                    v-if="row.status === 0"
                     type="danger"
                     size="small"
                     link
                     @click="showRejectDialog('chapter', row)"
                   >
                     驳回
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 2"
+                    type="danger"
+                    size="small"
+                    link
+                    @click="handleDeleteChapter(row)"
+                  >
+                    删除
                   </el-button>
                 </template>
               </el-table-column>
@@ -787,7 +797,7 @@ const loadChapterList = async (resetPage = false) => {
       page: chapterFilter.page - 1,
       size: chapterFilter.pageSize
     }
-    if (chapterFilter.status) params.status = chapterFilter.status
+    if (chapterFilter.status !== '' && chapterFilter.status !== null) params.status = chapterFilter.status
     if (chapterFilter.keyword) params.keyword = chapterFilter.keyword
     if (chapterFilter.dateRange && chapterFilter.dateRange.length === 2) {
       params.startDate = chapterFilter.dateRange[0]
@@ -1124,6 +1134,49 @@ const handleOfflineNovel = async (row) => {
       }
     }
   })
+}
+
+/** 删除章节 */
+const handleDeleteChapter = async (row) => {
+  showConfirm({
+    title: '确认删除',
+    message: `确认删除章节「${row.title}」？此操作不可恢复。`,
+    type: 'error',
+    confirmText: '确认删除',
+    cancelText: '取消',
+    callback: async () => {
+      const res = await request({
+        method: API.admin.deleteChapter(row.id).method,
+        url: API.admin.deleteChapter(row.id).path
+      })
+      if (res.code === 200 || res.code === 204) {
+        ElMessage.success(`章节「${row.title}」已删除`)
+        loadChapterList(false)
+      }
+    }
+  })
+}
+
+/** 获取章节状态对应的 Tag 类型 */
+const getChapterStatusType = (status) => {
+  const statusMap = {
+    0: 'warning',
+    1: 'success',
+    2: 'danger',
+    3: 'info'
+  }
+  return statusMap[status] || 'info'
+}
+
+/** 获取章节状态文本 */
+const getChapterStatusText = (status) => {
+  const textMap = {
+    0: '待审核',
+    1: '已通过',
+    2: '已驳回',
+    3: '已下架'
+  }
+  return textMap[status] || '未知'
 }
 
 // ==================== 生命周期 ====================
