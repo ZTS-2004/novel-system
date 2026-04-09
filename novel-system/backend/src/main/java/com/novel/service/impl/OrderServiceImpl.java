@@ -33,12 +33,29 @@ public class OrderServiceImpl implements OrderService {
     public PageResult<OrderVO> getUserOrders(Long userId, Integer status, int page, int size) {
         List<OrderVO> allOrders = new ArrayList<>();
 
-        if (status == null || status == 0 || status == 1) {
+        boolean queryRecharge = (status == null);
+        boolean queryPurchase = (status == null);
+
+        if (status != null) {
+            switch (status) {
+                case 1:
+                    queryRecharge = true;
+                    queryPurchase = false;
+                    break;
+                case 2:
+                    queryRecharge = false;
+                    queryPurchase = true;
+                    break;
+                default:
+                    queryRecharge = false;
+                    queryPurchase = false;
+                    break;
+            }
+        }
+
+        if (queryRecharge) {
             LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
             rechargeWrapper.eq(Recharge::getUserId, userId);
-            if (status != null && status == 1) {
-                rechargeWrapper.eq(Recharge::getStatus, 1);
-            }
             rechargeWrapper.orderByDesc(Recharge::getCreateTime);
             List<Recharge> recharges = rechargeMapper.selectList(rechargeWrapper);
             for (Recharge r : recharges) {
@@ -46,12 +63,9 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        if (status == null || status == 0 || status == 2) {
+        if (queryPurchase) {
             LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
             purchaseWrapper.eq(Purchase::getUserId, userId);
-            if (status != null && status == 2) {
-                purchaseWrapper.eq(Purchase::getStatus, 1);
-            }
             purchaseWrapper.orderByDesc(Purchase::getCreateTime);
             List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
 
