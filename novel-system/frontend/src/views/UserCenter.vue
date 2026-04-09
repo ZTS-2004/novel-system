@@ -1310,7 +1310,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   HomeFilled, Edit, Setting, SwitchButton,
   Star, ShoppingBag, Reading, Delete, Plus, Lock, Check, Loading, Clock, Tickets,
-  User, Male, Female, Hide, Message, Warning, Bell, Document, Wallet, Promotion
+  User, Male, Female, Hide, Message, Warning, Bell, Document, Wallet, Promotion, Close
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, getFileUrl } from '@/utils/request'
