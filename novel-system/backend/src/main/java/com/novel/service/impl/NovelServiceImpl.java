@@ -252,7 +252,8 @@ public class NovelServiceImpl implements NovelService {
     private ChapterVO toChapterVO(Chapter chapter, java.util.Set<Long> purchasedChapterIds, boolean isWholeNovelPurchased) {
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
-        boolean isFree = chapterOrder <= getFreeChaptersCount();
+        boolean isNovelFree = novel != null && novel.getPrice() != null && novel.getPrice().compareTo(BigDecimal.ZERO) == 0;
+        boolean isFree = isNovelFree || chapterOrder <= getFreeChaptersCount();
         boolean chapterPurchased = isWholeNovelPurchased || purchasedChapterIds.contains(chapter.getId());
         BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
         return ChapterVO.builder()

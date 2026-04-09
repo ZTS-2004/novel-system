@@ -410,6 +410,9 @@ const loadNovelDetail = async () => {
   }
 
   if (userStore.isLoggedIn) {
+    loadPurchasedChapters().catch(err => {
+      console.error('加载已购买章节失败:', err)
+    })
     loadFavoriteStatus().catch(err => {
       console.error('加载收藏状态失败:', err)
     })
