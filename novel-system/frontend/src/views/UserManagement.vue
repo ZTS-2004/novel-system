@@ -469,7 +469,7 @@ const getRolePercentage = (count) => {
 const getRoleTagType = (role) => {
   const roleMap = {
     ADMIN: 'danger',
-    AUTHOR: '',
+    AUTHOR: 'primary',
     USER: 'success'
   }
   return roleMap[role] || 'info'
