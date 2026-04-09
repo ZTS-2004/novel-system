@@ -105,9 +105,12 @@ public class AdminController {
     public Result<PageResult<NovelVO>> getPendingNovels(
             @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size) {
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String category) {
         checkAdmin(role);
-        return Result.success(adminService.getPendingNovels(page, size));
+        return Result.success(adminService.getPendingNovels(page, size, keyword, status, category));
     }
 
     @PostMapping("/reviews/novels/{id}")

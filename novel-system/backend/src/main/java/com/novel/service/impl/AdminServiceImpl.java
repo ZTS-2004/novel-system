@@ -112,12 +112,26 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<NovelVO> getPendingNovels(Integer page, Integer size) {
+    public PageResult<NovelVO> getPendingNovels(Integer page, Integer size, String keyword, Integer status, String category) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_PENDING);
+        
+        if (status != null) {
+            wrapper.eq(Novel::getStatus, status);
+        } else {
+            wrapper.eq(Novel::getStatus, StatusEnum.NOVEL_PENDING);
+        }
+        
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.and(w -> w.like(Novel::getTitle, keyword).or().like(Novel::getAuthorName, keyword));
+        }
+        
+        if (category != null && !category.isEmpty()) {
+            wrapper.eq(Novel::getCategory, category);
+        }
+        
         wrapper.orderByDesc(Novel::getId);
 
         Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);

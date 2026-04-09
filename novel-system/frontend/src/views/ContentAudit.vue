@@ -94,9 +94,26 @@
                 @change="loadNovelList(true)"
               >
                 <el-option label="全部" value="" />
-                <el-option label="待审核" value="PENDING" />
-                <el-option label="已通过" value="APPROVED" />
-                <el-option label="已驳回" value="REJECTED" />
+                <el-option label="待审核" :value="0" />
+                <el-option label="已通过" :value="1" />
+                <el-option label="已驳回" :value="2" />
+                <el-option label="已下架" :value="3" />
+                <el-option label="已上架" :value="4" />
+              </el-select>
+              <el-select
+                v-model="novelFilter.category"
+                placeholder="分类"
+                clearable
+                class="filter-select"
+                @change="loadNovelList(true)"
+              >
+                <el-option label="全部" value="" />
+                <el-option
+                  v-for="cat in categoryList"
+                  :key="cat.name"
+                  :label="cat.name"
+                  :value="cat.name"
+                />
               </el-select>
               <el-date-picker
                 v-model="novelFilter.dateRange"
@@ -175,13 +192,13 @@
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="260" fixed="right">
+              <el-table-column label="操作" width="320" fixed="right">
                 <template #default="{ row }">
                   <el-button type="primary" size="small" link @click="viewNovelDetail(row)">
                     查看详情
                   </el-button>
                   <el-button
-                    v-if="row.status === 'PENDING' || row.status === 0"
+                    v-if="row.status === 0"
                     type="success"
                     size="small"
                     link
@@ -190,13 +207,31 @@
                     通过
                   </el-button>
                   <el-button
-                    v-if="row.status === 'PENDING' || row.status === 0"
+                    v-if="row.status === 0"
                     type="danger"
                     size="small"
                     link
                     @click="showRejectDialog('novel', row)"
                   >
                     驳回
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 1 || row.status === 3"
+                    type="primary"
+                    size="small"
+                    link
+                    @click="handleOnlineNovel(row)"
+                  >
+                    上架
+                  </el-button>
+                  <el-button
+                    v-if="row.status === 4"
+                    type="warning"
+                    size="small"
+                    link
+                    @click="handleOfflineNovel(row)"
+                  >
+                    下架
                   </el-button>
                 </template>
               </el-table-column>
@@ -664,14 +699,31 @@ const novelList = ref([])
 const novelTotal = ref(0)
 const novelLoading = ref(false)
 const selectedNovels = ref([])
+const categoryList = ref([])
 
 const novelFilter = reactive({
   page: 1,
   pageSize: 10,
   status: '',
   keyword: '',
+  category: '',
   dateRange: null
 })
+
+/** 加载分类列表 */
+const loadCategoryList = async () => {
+  try {
+    const res = await request({
+      method: API.reader.categories.method,
+      url: API.reader.categories.path
+    })
+    if (res.code === 200) {
+      categoryList.value = res.data || []
+    }
+  } catch (error) {
+    console.error('加载分类列表失败:', error)
+  }
+}
 
 /** 加载小说审核列表 */
 const loadNovelList = async (resetPage = false) => {
@@ -682,8 +734,9 @@ const loadNovelList = async (resetPage = false) => {
       page: novelFilter.page - 1,
       size: novelFilter.pageSize
     }
-    if (novelFilter.status) params.status = novelFilter.status
+    if (novelFilter.status !== '' && novelFilter.status !== null) params.status = novelFilter.status
     if (novelFilter.keyword) params.keyword = novelFilter.keyword
+    if (novelFilter.category) params.category = novelFilter.category
     if (novelFilter.dateRange && novelFilter.dateRange.length === 2) {
       params.startDate = novelFilter.dateRange[0]
       params.endDate = novelFilter.dateRange[1]
@@ -810,7 +863,7 @@ const handlePass = async (type, item) => {
       const res = await request({
         method: apiConfig.method,
         url: apiConfig.path,
-        data: { action: 'approve' }
+        data: { result: 1 }
       })
 
       if (res.code === 200 || res.code === 204) {
@@ -874,7 +927,7 @@ const confirmReject = async () => {
       method: apiConfig.method,
       url: apiConfig.path,
       data: {
-        action: 'reject',
+        result: 2,
         reason: rejectForm.reason
       }
     })
@@ -931,7 +984,7 @@ const handleBatchPass = async (type) => {
         await request({
           method: apiConfig.method,
           url: apiConfig.path,
-          data: { action: 'approve' }
+          data: { result: 1 }
         })
         successCount++
       } catch {
@@ -1009,14 +1062,12 @@ const formatTime = (time) => {
 
 /** 获取审核状态对应的 Tag 类型 */
 const getReviewStatusType = (status) => {
-  // 兼容数字和字符串两种状态值
   const statusMap = {
     0: 'warning',
-    PENDING: 'warning',
     1: 'success',
-    APPROVED: 'success',
     2: 'danger',
-    REJECTED: 'danger'
+    3: 'info',
+    4: 'primary'
   }
   return statusMap[status] || 'info'
 }
@@ -1025,18 +1076,60 @@ const getReviewStatusType = (status) => {
 const getReviewStatusText = (status) => {
   const textMap = {
     0: '待审核',
-    PENDING: '待审核',
     1: '已通过',
-    APPROVED: '已通过',
     2: '已驳回',
-    REJECTED: '已驳回'
+    3: '已下架',
+    4: '已上架'
   }
   return textMap[status] || '未知'
+}
+
+/** 上架小说 */
+const handleOnlineNovel = async (row) => {
+  showConfirm({
+    title: '确认上架',
+    message: `确认上架小说「${row.title}」？上架后将在前台展示。`,
+    type: 'info',
+    confirmText: '确认上架',
+    cancelText: '取消',
+    callback: async () => {
+      const res = await request({
+        method: API.admin.onlineNovel(row.id).method,
+        url: API.admin.onlineNovel(row.id).path
+      })
+      if (res.code === 200 || res.code === 204) {
+        ElMessage.success(`小说「${row.title}」已上架`)
+        loadNovelList(false)
+      }
+    }
+  })
+}
+
+/** 下架小说 */
+const handleOfflineNovel = async (row) => {
+  showConfirm({
+    title: '确认下架',
+    message: `确认下架小说「${row.title}」？下架后将在前台隐藏。`,
+    type: 'warning',
+    confirmText: '确认下架',
+    cancelText: '取消',
+    callback: async () => {
+      const res = await request({
+        method: API.admin.offlineNovel(row.id).method,
+        url: API.admin.offlineNovel(row.id).path
+      })
+      if (res.code === 200 || res.code === 204) {
+        ElMessage.success(`小说「${row.title}」已下架`)
+        loadNovelList(false)
+      }
+    }
+  })
 }
 
 // ==================== 生命周期 ====================
 onMounted(() => {
   loadAuditStats()
+  loadCategoryList()
   loadNovelList(false)
   loadChapterList(false)
 })

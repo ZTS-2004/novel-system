@@ -20,7 +20,7 @@ import java.util.List;
 
 public interface AdminService {
     LoginVO adminLogin(LoginDTO dto);
-    PageResult<NovelVO> getPendingNovels(Integer page, Integer size);
+    PageResult<NovelVO> getPendingNovels(Integer page, Integer size, String keyword, Integer status, String category);
     Integer getPendingNovelsCount();
     Integer getPendingChaptersCount();
     Integer getPendingCommentsCount();
