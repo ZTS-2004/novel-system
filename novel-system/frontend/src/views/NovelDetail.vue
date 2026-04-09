@@ -503,11 +503,31 @@ const handlePurchase = async () => {
 
   purchaseType.value = 1
   chapterPrice.value = calculateChapterPrice(novel.value.price)
+  await loadWholeBookDiscountPrice()
   showChapterPurchaseDialog.value = true
 }
 
+const wholeBookDiscountPrice = ref(0)
+
+const loadWholeBookDiscountPrice = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: '/pricing/whole-book-price',
+      params: { novelId: novelId.value }
+    })
+    if (res.code === 200) {
+      wholeBookDiscountPrice.value = res.data?.discountPrice || 0
+    }
+  } catch (error) {
+    console.error('获取整本折扣价格失败', error)
+    wholeBookDiscountPrice.value = novel.value?.price || 0
+  }
+}
+
 const confirmFullNovelPurchase = async () => {
-  const price = novel.value.price
+  await loadWholeBookDiscountPrice()
+  const price = wholeBookDiscountPrice.value
   if (userBalance.value < price) {
     sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
     sessionStorage.setItem('pendingPurchaseType', 'novel')
@@ -650,7 +670,7 @@ const confirmChapterPurchase = async () => {
   try {
     await loadUserBalance()
     const isFullNovel = purchaseType.value === 1
-    const price = isFullNovel ? novel.value.price : chapterPrice.value
+    const price = isFullNovel ? wholeBookDiscountPrice.value : chapterPrice.value
 
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
