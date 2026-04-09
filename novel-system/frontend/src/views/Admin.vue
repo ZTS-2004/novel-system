@@ -1397,7 +1397,7 @@
               >
                 <template #default="{ row }">
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <el-avatar :size="32" :src="row.avatar || '/default-avatar.png'" />
+                    <el-avatar :size="32" :src="getUserAvatar(row.avatar)" />
                     <div>
                       <div style="font-weight: 500;">{{ row.username }}</div>
                       <div style="font-size: 12px; color: #999;">{{ row.penName || '未设置笔名' }}</div>
@@ -3386,7 +3386,7 @@
         <div class="detail-item">
           <span class="label">申请人：</span>
           <div class="value" style="display: flex; align-items: center; gap: 8px;">
-            <el-avatar :size="32" :src="currentApplyDetail.avatar || '/default-avatar.png'" />
+            <el-avatar :size="32" :src="getUserAvatar(currentApplyDetail.avatar)" />
             <span>{{ currentApplyDetail.username }}</span>
           </div>
         </div>
@@ -6176,7 +6176,7 @@ const submitRejectApply = async () => {
     await request({
       method: 'POST',
       url: `/admin/author-applies/${rejectApplyForm.value.id}/review`,
-      params: { approved: false, rejectReason: rejectApplyForm.value.rejectReason }
+      data: { approved: false, rejectReason: rejectApplyForm.value.rejectReason }
     })
     ElMessage.success('已拒绝申请')
     showRejectApplyDialog.value = false
@@ -6201,6 +6201,15 @@ const viewAuthorNovels = (userId) => {
 }
 
 const getApplyStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[status] || 'info')
+
+const getUserAvatar = (avatar) => {
+  if (!avatar) return ''
+  if (avatar.startsWith('http')) return avatar
+  if (avatar.startsWith('/uploads')) return avatar.replace('/uploads', '/api/upload')
+  if (avatar.startsWith('/upload')) return `/api${avatar}`
+  const normalizedPath = avatar.startsWith('/') ? avatar.slice(1) : avatar
+  return `/api/upload/${normalizedPath}`
+}
 
 const formatTime = (time) => {
   if (!time) return '-'
