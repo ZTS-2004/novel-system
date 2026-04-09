@@ -502,6 +502,7 @@ const handlePurchase = async () => {
   }
 
   purchaseType.value = 1
+  chapterPrice.value = calculateChapterPrice(novel.value.price)
   showChapterPurchaseDialog.value = true
 }
 
