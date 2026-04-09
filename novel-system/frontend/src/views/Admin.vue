@@ -6104,6 +6104,12 @@ const handleDeleteAuthorApply = async (apply) => {
     })
     ElMessage.success('删除成功')
     selectedAuthorApplies.value = selectedAuthorApplies.value.filter(a => a.id !== apply.id)
+    const currentPage = applyFilter.value.page
+    const totalAfterDelete = appliesTotal.value - 1
+    const maxPage = Math.max(1, Math.ceil(totalAfterDelete / 10))
+    if (currentPage > maxPage) {
+      applyFilter.value.page = maxPage
+    }
     loadAuthorApplies()
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
@@ -6146,8 +6152,17 @@ const handleApproveApply = async (row, approved) => {
         data: { approved: true }
       })
       console.log('审核作者申请响应:', res)
+      if (res.data && typeof res.data === 'string' && res.data.startsWith('eyJ')) {
+        localStorage.setItem('token', res.data)
+      }
       ElMessage.success('已通过申请')
       showApplyDetailDialog.value = false
+      const currentPage = applyFilter.value.page
+      const totalAfterDelete = appliesTotal.value - 1
+      const maxPage = Math.max(1, Math.ceil(totalAfterDelete / 10))
+      if (currentPage > maxPage) {
+        applyFilter.value.page = maxPage
+      }
       loadAuthorApplies()
     } catch (error) {
       console.error('审核作者申请失败:', error)
@@ -6188,6 +6203,12 @@ const submitRejectApply = async () => {
     })
     ElMessage.success('已拒绝申请')
     showRejectApplyDialog.value = false
+    const currentPage = applyFilter.value.page
+    const totalAfterDelete = appliesTotal.value - 1
+    const maxPage = Math.max(1, Math.ceil(totalAfterDelete / 10))
+    if (currentPage > maxPage) {
+      applyFilter.value.page = maxPage
+    }
     loadAuthorApplies()
   } catch (error) {
     ElMessage.error(error.message || '操作失败')
