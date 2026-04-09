@@ -27,6 +27,13 @@ public class WalletController {
         return Result.created(walletService.recharge(userId, dto));
     }
 
+    @PostMapping("/recharge/{orderNo}/confirm")
+    public Result<BigDecimal> confirmRecharge(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable String orderNo) {
+        return Result.success(walletService.confirmRecharge(userId, orderNo));
+    }
+
     @GetMapping("/balance")
     public Result<BigDecimal> getBalance(@RequestAttribute("userId") Long userId) {
         return Result.success(walletService.getBalance(userId));

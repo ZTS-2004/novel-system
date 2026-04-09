@@ -57,18 +57,17 @@ public class WalletServiceImpl implements WalletService {
 
         String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
 
-        doRechargeWithRetry(userId, rechargeAmount, bonus);
-
         Recharge recharge = new Recharge();
         recharge.setUserId(userId);
         recharge.setAmount(rechargeAmount);
         recharge.setBonus(bonus);
         recharge.setOrderNo(orderNo);
-        recharge.setStatus(1);
+        recharge.setStatus(0);
         recharge.setCreateTime(LocalDateTime.now());
+        recharge.setExpireTime(LocalDateTime.now().plusMinutes(30));
         rechargeMapper.insert(recharge);
 
-        logger.info("用户[{}]充值成功：充值金额={}, 赠送金额={}, 到账总额={}, 订单号={}",
+        logger.info("用户[{}]创建充值订单：充值金额={}, 赠送金额={}, 应到账总额={}, 订单号={}, 状态=待支付",
                 userId, rechargeAmount, bonus, totalAmount, recharge.getOrderNo());
 
         return totalAmount;

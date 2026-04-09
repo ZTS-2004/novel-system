@@ -58,6 +58,9 @@ public class NovelServiceImpl implements NovelService {
     @Autowired(required = false)
     private com.novel.utils.RedisCacheUtil redisCacheUtil;
 
+    @Autowired(required = false)
+    private com.novel.service.PricingService pricingService;
+
     @Override
     public PageResult<NovelVO> getNovelList(Integer page, Integer size, String category, Long userId) {
         page = page == null ? 1 : page;
@@ -249,9 +252,9 @@ public class NovelServiceImpl implements NovelService {
     private ChapterVO toChapterVO(Chapter chapter, java.util.Set<Long> purchasedChapterIds, boolean isWholeNovelPurchased) {
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
-        boolean isFree = chapterOrder <= 2;
+        boolean isFree = chapterOrder <= getFreeChaptersCount();
         boolean chapterPurchased = isWholeNovelPurchased || purchasedChapterIds.contains(chapter.getId());
-        BigDecimal chapterPrice = calculateChapterPrice(novel, chapter);
+        BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
@@ -265,7 +268,21 @@ public class NovelServiceImpl implements NovelService {
                 .build();
     }
 
-    private BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
+    private int getFreeChaptersCount() {
+        if (pricingService != null) {
+            return pricingService.getFreeChaptersCount();
+        }
+        return 3;
+    }
+
+    private BigDecimal calculateUnifiedChapterPrice(Novel novel, Chapter chapter) {
+        if (pricingService != null && novel != null && chapter != null) {
+            return pricingService.calculateChapterPrice(novel, chapter);
+        }
+        return calculateFallbackChapterPrice(novel);
+    }
+
+    private BigDecimal calculateFallbackChapterPrice(Novel novel) {
         if (novel == null || novel.getPrice() == null) {
             return BigDecimal.ZERO;
         }

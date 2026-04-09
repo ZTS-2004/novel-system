@@ -102,9 +102,9 @@ public class PurchaseServiceImpl implements PurchaseService {
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
             
-            price = pricingService != null ? 
-                    pricingService.calculateChapterPrice(novel, chapter) : 
-                    calculateChapterPrice(novel, chapter);
+            price = pricingService != null ?
+                    pricingService.calculateChapterPrice(novel, chapter) :
+                    calculateFallbackChapterPrice(novel);
         } else {
             if (hasPurchased(userId, dto.getNovelId())) {
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
@@ -241,7 +241,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
     }
 
-    private BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
+    private BigDecimal calculateFallbackChapterPrice(Novel novel) {
         BigDecimal basePrice = novel.getPrice().multiply(CHAPTER_PRICE_RATE);
         if (basePrice.compareTo(CHAPTER_PRICE_MIN) < 0) {
             basePrice = CHAPTER_PRICE_MIN;

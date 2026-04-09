@@ -10,6 +10,7 @@ import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.PurchaseMapper;
 import com.novel.service.ChapterService;
+import com.novel.service.PricingService;
 import com.novel.utils.XssUtil;
 import com.novel.vo.ChapterContentVO;
 import com.novel.vo.ChapterVO;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.math.BigDecimal;
 
 @Service
 public class ChapterServiceImpl implements ChapterService {
@@ -31,6 +33,9 @@ public class ChapterServiceImpl implements ChapterService {
     @Autowired
     private PurchaseMapper purchaseMapper;
 
+    @Autowired(required = false)
+    private PricingService pricingService;
+
     @Override
     public List<ChapterVO> getChapterList(Long novelId) {
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
@@ -38,8 +43,11 @@ public class ChapterServiceImpl implements ChapterService {
         wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
         wrapper.orderByAsc(Chapter::getChapterOrder);
 
+        Novel novel = novelMapper.selectById(novelId);
+        int freeChaptersCount = getFreeChaptersCount();
+
         return chapterMapper.selectList(wrapper).stream()
-                .map(this::toChapterVO)
+                .map(chapter -> toChapterVO(chapter, novel, freeChaptersCount))
                 .collect(Collectors.toList());
     }
 
@@ -65,9 +73,8 @@ public class ChapterServiceImpl implements ChapterService {
 
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         boolean isNovelFree = novel.getPrice() == null || novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
-        boolean isFree = isNovelFree || chapterOrder <= 3;
 
-        if (isFree) {
+        if (isNovelFree) {
             return ChapterContentVO.builder()
                     .id(chapter.getId())
                     .novelId(chapter.getNovelId())
@@ -83,7 +90,33 @@ public class ChapterServiceImpl implements ChapterService {
                     .build();
         }
 
+        int freeChaptersCount = getFreeChaptersCount();
+        boolean isInFreeRange = chapterOrder <= freeChaptersCount;
+
+        if (isInFreeRange) {
+            String previewContent = generatePreviewContent(chapter.getContent(), 500);
+            BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
+            return ChapterContentVO.builder()
+                    .id(chapter.getId())
+                    .novelId(chapter.getNovelId())
+                    .novelTitle(novel.getTitle())
+                    .title(chapter.getTitle())
+                    .content(previewContent)
+                    .wordCount(chapter.getWordCount())
+                    .chapterOrder(chapter.getChapterOrder())
+                    .isPurchased(false)
+                    .isFree(false)
+                    .canRead(true)
+                    .isPreview(true)
+                    .locked(false)
+                    .needLogin(false)
+                    .novelPrice(novel.getPrice())
+                    .chapterPrice(chapterPrice)
+                    .build();
+        }
+
         if (userId == null) {
+            BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
             return ChapterContentVO.builder()
                     .id(chapter.getId())
                     .novelId(chapter.getNovelId())
@@ -98,7 +131,7 @@ public class ChapterServiceImpl implements ChapterService {
                     .locked(true)
                     .needLogin(true)
                     .novelPrice(novel.getPrice())
-                    .chapterPrice(calculateChapterPrice(novel.getPrice()))
+                    .chapterPrice(chapterPrice)
                     .build();
         }
 
@@ -134,11 +167,19 @@ public class ChapterServiceImpl implements ChapterService {
                 .locked(true)
                 .needLogin(false)
                 .novelPrice(novel.getPrice())
-                .chapterPrice(calculateChapterPrice(novel.getPrice()))
+                .chapterPrice(calculateUnifiedChapterPrice(novel, chapter))
                 .build();
     }
 
-    private java.math.BigDecimal calculateChapterPrice(java.math.BigDecimal novelPrice) {
+    private BigDecimal calculateUnifiedChapterPrice(Novel novel, Chapter chapter) {
+        if (pricingService != null) {
+            return pricingService.calculateChapterPrice(novel, chapter);
+        }
+        return calculateFallbackChapterPrice(novel);
+    }
+
+    private BigDecimal calculateFallbackChapterPrice(Novel novel) {
+        java.math.BigDecimal novelPrice = novel.getPrice() != null ? novel.getPrice() : java.math.BigDecimal.ZERO;
         java.math.BigDecimal chapterPrice = novelPrice.multiply(new java.math.BigDecimal("0.1"));
         if (chapterPrice.compareTo(new java.math.BigDecimal("10")) < 0) {
             chapterPrice = new java.math.BigDecimal("10");
@@ -147,6 +188,20 @@ public class ChapterServiceImpl implements ChapterService {
             chapterPrice = new java.math.BigDecimal("50");
         }
         return chapterPrice.setScale(0, java.math.RoundingMode.HALF_UP);
+    }
+
+    private int getFreeChaptersCount() {
+        if (pricingService != null) {
+            return pricingService.getFreeChaptersCount();
+        }
+        return 3;
+    }
+
+    private String generatePreviewContent(String content, int maxLength) {
+        if (content == null || content.length() <= maxLength) {
+            return content;
+        }
+        return content.substring(0, maxLength) + "...";
     }
 
     private boolean hasPurchasedNovel(Long userId, Long novelId) {
@@ -165,10 +220,9 @@ public class ChapterServiceImpl implements ChapterService {
         return purchaseMapper.selectCount(wrapper) > 0;
     }
 
-    private ChapterVO toChapterVO(Chapter chapter) {
-        Novel novel = novelMapper.selectById(chapter.getNovelId());
+    private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount) {
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
-        boolean isFree = chapterOrder <= 3;
+        boolean isFree = chapterOrder <= freeChaptersCount;
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
