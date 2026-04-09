@@ -222,7 +222,8 @@ public class ChapterServiceImpl implements ChapterService {
 
     private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount) {
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
-        boolean isFree = chapterOrder <= freeChaptersCount;
+        boolean isNovelFree = novel != null && novel.getPrice() != null && novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
+        boolean isFree = isNovelFree || chapterOrder <= freeChaptersCount;
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
