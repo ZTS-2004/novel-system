@@ -26,4 +26,5 @@ public class ChapterContentVO {
     private BigDecimal price;
     private BigDecimal novelPrice;
     private BigDecimal chapterPrice;
+    private Boolean isPreview;
 }
