@@ -779,7 +779,7 @@ public class AdminServiceImpl implements AdminService {
                 }
                 int userUpdateResult = userMapper.updateById(user);
                 logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
-                newToken = jwtUtil.generateToken(user.getId(), user.getRole());
+                newToken = jwtUtil.generateToken(user.getId(), Constants.ROLE_AUTHOR);
             } else {
                 logger.warn("未找到申请对应的用户 - applyId:{}, userId:{}", applyId, apply.getUserId());
             }
