@@ -21,12 +21,23 @@
       <div
         v-if="showBadge && (price === 0 || price > 0)"
         class="cover-badge"
-        :class="{ paid: price > 0 }"
+        :class="{ paid: price > 0 && !isPurchased }"
       >
-        <span class="badge-text">{{ price === 0 ? '免' : `${price}币` }}</span>
+        <span v-if="isPurchased" class="badge-text">已购买</span>
+        <span v-else-if="price === 0" class="badge-text">免费</span>
+        <span v-else class="badge-text">{{ price }}币</span>
       </div>
 
-      <div class="cover-overlay">
+      <div
+        v-if="isPurchased"
+        class="cover-overlay purchased-overlay"
+      >
+        <span class="purchased-text">已购买</span>
+      </div>
+      <div
+        v-else
+        class="cover-overlay"
+      >
         <button
           class="overlay-btn"
           @click.stop="handleClick"
@@ -65,6 +76,10 @@ const props = defineProps({
   price: {
     type: Number,
     default: 0
+  },
+  isPurchased: {
+    type: Boolean,
+    default: false
   },
   showBadge: {
     type: Boolean,
@@ -213,6 +228,18 @@ const handleClick = () => {
   opacity: 0;
   transition: opacity var(--transition-normal);
   z-index: 3;
+}
+
+.cover-overlay.purchased-overlay {
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 1;
+}
+
+.purchased-text {
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .novel-cover:hover .cover-overlay {

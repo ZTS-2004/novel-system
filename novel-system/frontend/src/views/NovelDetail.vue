@@ -44,6 +44,12 @@
                     免费
                   </div>
                   <div
+                    v-else-if="novel.isPurchased"
+                    class="novel-badge purchased"
+                  >
+                    已购买
+                  </div>
+                  <div
                     v-else
                     class="novel-badge paid"
                   >
@@ -812,6 +818,10 @@ onActivated(() => {
 
 .novel-badge.paid {
   background: #e6a23c;
+}
+
+.novel-badge.purchased {
+  background: #909399;
 }
 
 .novel-details {
