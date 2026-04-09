@@ -180,7 +180,6 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
 
         if (chapterId != null) {
-            checkAndTriggerAutoUnlock(userId, novel);
         }
     }
 
