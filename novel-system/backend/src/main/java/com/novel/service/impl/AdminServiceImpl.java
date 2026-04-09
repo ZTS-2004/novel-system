@@ -344,7 +344,7 @@ public class AdminServiceImpl implements AdminService {
         }
         
         if (roleFilter != null && !roleFilter.isEmpty()) {
-            String roleValue = convertRoleToValue(roleFilter);
+            Integer roleValue = convertRoleToValue(roleFilter);
             wrapper.eq(User::getRole, roleValue);
         }
         
@@ -379,13 +379,13 @@ public class AdminServiceImpl implements AdminService {
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
     }
     
-    private String convertRoleToValue(String role) {
+    private Integer convertRoleToValue(String role) {
         if (role == null) return null;
         switch (role.toUpperCase()) {
-            case "USER": return "0";
-            case "AUTHOR": return "1";
-            case "ADMIN": return "2";
-            default: return "0";
+            case "USER": return 0;
+            case "AUTHOR": return 1;
+            case "ADMIN": return 2;
+            default: return 0;
         }
     }
 
