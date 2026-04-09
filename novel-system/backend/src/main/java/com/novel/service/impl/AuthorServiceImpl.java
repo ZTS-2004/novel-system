@@ -401,14 +401,24 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4009, "无权操作他人的小说");
         }
 
+        if (dto.getContent() != null) {
+            int wordCount = dto.getContent().replaceAll("<[^>]*>", "").length();
+            if (wordCount < 1000) {
+                throw new BizException(4007, "章节字数不足1000字，无法发布");
+            }
+        }
+
         LambdaQueryWrapper<Chapter> orderWrapper = new LambdaQueryWrapper<>();
         orderWrapper.eq(Chapter::getNovelId, dto.getNovelId());
         long count = chapterMapper.selectCount(orderWrapper);
+
+        int wordCount = dto.getContent() != null ? dto.getContent().replaceAll("<[^>]*>", "").length() : 0;
 
         Chapter chapter = new Chapter();
         chapter.setNovelId(dto.getNovelId());
         chapter.setTitle(dto.getTitle());
         chapter.setContent(dto.getContent());
+        chapter.setWordCount(wordCount);
         chapter.setChapterOrder(dto.getChapterOrder() != null ? dto.getChapterOrder() : (int) count + 1);
         chapter.setStatus(StatusEnum.CHAPTER_PENDING);
         chapter.setCreateTime(LocalDateTime.now());

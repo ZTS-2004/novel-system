@@ -41,6 +41,7 @@ public enum ErrorCode {
     RECHARGE_FAILED(4003, "充值失败"),
     WITHDRAWAL_PENDING(4004, "提现申请已提交"),
     WITHDRAWAL_INSUFFICIENT(4005, "可提现余额不足"),
+    CHAPTER_WORD_COUNT_INSUFFICIENT(4007, "章节字数不足1000字，无法发布"),
 
     AUTHOR_NOT_APPROVED(5001, "作者资格未审核通过"),
     AUTHOR_APPLY_PENDING(5002, "作者申请待审核"),

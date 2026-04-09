@@ -139,10 +139,11 @@ public class PricingServiceImpl implements PricingService {
     }
 
     private BigDecimal getDefaultChapterPrice(Novel novel, Chapter chapter) {
-        BigDecimal novelPrice = novel.getPrice() != null ? novel.getPrice() : new BigDecimal("300");
-        BigDecimal rate = new BigDecimal("0.1");
-        BigDecimal price = novelPrice.multiply(rate);
-        BigDecimal min = new BigDecimal("10");
+        int wordCount = chapter.getWordCount() != null ? chapter.getWordCount() : 2000;
+        BigDecimal pricePerThousand = new BigDecimal("5");
+        BigDecimal price = pricePerThousand.multiply(new BigDecimal(wordCount))
+                                          .divide(new BigDecimal("1000"), 0, RoundingMode.HALF_UP);
+        BigDecimal min = new BigDecimal("5");
         BigDecimal max = new BigDecimal("50");
         if (price.compareTo(min) < 0) price = min;
         if (price.compareTo(max) > 0) price = max;
