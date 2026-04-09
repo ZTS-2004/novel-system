@@ -150,9 +150,11 @@ public class AdminController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String roleFilter) {
+            @RequestParam(required = false) String roleFilter,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false, defaultValue = "createdAt_desc") String sort) {
         checkAdmin(role);
-        return Result.success(adminService.getUserList(page, size, keyword, roleFilter));
+        return Result.success(adminService.getUserList(page, size, keyword, roleFilter, status, sort));
     }
 
     @PatchMapping("/users/{id}/status")

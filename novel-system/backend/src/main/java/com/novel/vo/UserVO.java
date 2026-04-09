@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class UserVO {
     private Long id;
     private String username;
+    private String nickname;
     private String role;
     private BigDecimal balance;
     private BigDecimal rechargeBalance;
@@ -24,4 +25,8 @@ public class UserVO {
     private String avatar;
     private String penName;
     private LocalDateTime createTime;
+    private LocalDateTime createdAt;
+    private LocalDateTime lastLoginTime;
+    private Integer novelCount;
+    private Integer commentCount;
 }

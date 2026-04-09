@@ -333,18 +333,42 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter) {
+    public PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter, Integer status, String sort) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        
         if (keyword != null && !keyword.isEmpty()) {
-            wrapper.like(User::getUsername, keyword);
+            wrapper.and(w -> w.like(User::getUsername, keyword).or().like(User::getPenName, keyword));
         }
+        
         if (roleFilter != null && !roleFilter.isEmpty()) {
-            wrapper.eq(User::getRole, roleFilter);
+            String roleValue = convertRoleToValue(roleFilter);
+            wrapper.eq(User::getRole, roleValue);
         }
-        wrapper.orderByDesc(User::getId);
+        
+        if (status != null) {
+            wrapper.eq(User::getStatus, status);
+        }
+        
+        if (sort != null && !sort.isEmpty()) {
+            String[] sortParts = sort.split("_");
+            String sortField = sortParts[0];
+            String sortOrder = sortParts.length > 1 ? sortParts[1] : "desc";
+            
+            boolean isAsc = "asc".equalsIgnoreCase(sortOrder);
+            
+            if ("createdAt".equals(sortField) || "createTime".equals(sortField)) {
+                wrapper.orderBy(true, isAsc, User::getCreateTime);
+            } else if ("lastLoginTime".equals(sortField) || "lastLogin".equals(sortField)) {
+                wrapper.orderBy(true, isAsc, User::getLastLoginTime);
+            } else {
+                wrapper.orderByDesc(User::getId);
+            }
+        } else {
+            wrapper.orderByDesc(User::getId);
+        }
 
         Page<User> pageResult = userMapper.selectPage(new Page<>(page, size), wrapper);
 
@@ -353,6 +377,16 @@ public class AdminServiceImpl implements AdminService {
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+    
+    private String convertRoleToValue(String role) {
+        if (role == null) return null;
+        switch (role.toUpperCase()) {
+            case "USER": return "0";
+            case "AUTHOR": return "1";
+            case "ADMIN": return "2";
+            default: return "0";
+        }
     }
 
     @Override
@@ -875,9 +909,19 @@ public class AdminServiceImpl implements AdminService {
     private UserVO toUserVO(User user) {
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+        
+        LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+        novelWrapper.eq(Novel::getAuthorId, user.getId());
+        Long novelCount = novelMapper.selectCount(novelWrapper);
+        
+        LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+        commentWrapper.eq(Comment::getUserId, user.getId());
+        Long commentCount = commentMapper.selectCount(commentWrapper);
+        
         return UserVO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
+                .nickname(user.getPenName())
                 .role(convertRoleToString(user.getRole()))
                 .balance(rechargeBalance.add(giftBalance))
                 .rechargeBalance(rechargeBalance)
@@ -888,6 +932,10 @@ public class AdminServiceImpl implements AdminService {
                 .avatar(user.getAvatar())
                 .penName(user.getPenName())
                 .createTime(user.getCreateTime())
+                .createdAt(user.getCreateTime())
+                .lastLoginTime(user.getLastLoginTime())
+                .novelCount(novelCount != null ? novelCount.intValue() : 0)
+                .commentCount(commentCount != null ? commentCount.intValue() : 0)
                 .build();
     }
 

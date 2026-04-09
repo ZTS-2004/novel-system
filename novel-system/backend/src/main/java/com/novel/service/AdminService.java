@@ -30,7 +30,7 @@ public interface AdminService {
     void reviewNovel(Long id, ReviewDTO dto);
     PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status);
     void reviewChapter(Long id, ReviewDTO dto);
-    PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter);
+    PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter, Integer status, String sort);
     void updateUserStatus(Long id, Integer status);
     void updateUserRole(Long id, String role);
     PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category);
