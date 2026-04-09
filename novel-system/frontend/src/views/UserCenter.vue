@@ -56,15 +56,14 @@
         <div class="profile-card">
           <div class="profile-header">
             <div class="profile-avatar">
-              <el-upload
-                class="avatar-uploader"
-                :action="uploadUrl"
-                :headers="uploadHeaders"
-                :show-file-list="false"
-                :auto-upload="false"
-                :on-change="handleAvatarChange"
-                :on-error="handleAvatarError"
+              <input
+                ref="avatarInputRef"
+                type="file"
+                accept="image/jpeg,image/png,image/jpg"
+                style="display: none"
+                @change="handleAvatarChange"
               >
+              <div class="avatar-uploader" @click="triggerAvatarUpload">
                 <el-avatar
                   :size="64"
                   class="avatar"
@@ -78,7 +77,7 @@
                   <el-icon><Edit /></el-icon>
                   <span>更换</span>
                 </div>
-              </el-upload>
+              </div>
             </div>
             <div class="profile-info">
               <h1 class="username">
@@ -1778,8 +1777,9 @@ const triggerAvatarUpload = () => {
   avatarInputRef.value?.click()
 }
 
-const handleAvatarChange = (uploadFile) => {
-  const file = uploadFile.raw || uploadFile
+const handleAvatarChange = (event) => {
+  const target = event.target
+  const file = target.files?.[0] || (event.raw ? event.raw : event)
   if (!file) return
 
   const isImage = ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)
