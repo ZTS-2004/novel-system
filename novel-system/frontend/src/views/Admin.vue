@@ -8106,10 +8106,10 @@ onUnmounted(() => {
 }
 
 /* 新图标颜色 - 增强版 */
-.stat-icon.today-users { background: rgba(59, 130, 246, 0.3); color: #1d4ed8; }
-.stat-icon.today-novels { background: rgba(139, 92, 246, 0.3); color: #6d28d9; }
-.stat-icon.pending { background: rgba(239, 68, 68, 0.3); color: #b91c1c; }
-.stat-icon.today { background: rgba(16, 185, 129, 0.3); color: #047857; }
+.stat-icon.today-users { background: rgba(59, 130, 246, 0.35); color: #1d4ed8; }
+.stat-icon.today-novels { background: rgba(16, 185, 129, 0.35); color: #047857; }
+.stat-icon.pending { background: rgba(239, 68, 68, 0.35); color: #b91c1c; }
+.stat-icon.today { background: rgba(16, 185, 129, 0.35); color: #047857; }
 
 /* 骨架屏样式 */
 .stat-card-skeleton {
@@ -8542,18 +8542,18 @@ onUnmounted(() => {
 }
 
 .stat-icon {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--border-radius);
-  font-size: 24px;
+  font-size: 28px;
 }
 
-.stat-icon.users { background: rgba(59, 130, 246, 0.2); color: #2563eb; }
-.stat-icon.novels { background: rgba(16, 185, 129, 0.2); color: #059669; }
-.stat-icon.income { background: rgba(236, 72, 153, 0.2); color: #db2777; }
+.stat-icon.users { background: rgba(59, 130, 246, 0.35); color: #1d4ed8; }
+.stat-icon.novels { background: rgba(16, 185, 129, 0.35); color: #047857; }
+.stat-icon.income { background: rgba(236, 72, 153, 0.35); color: #be185d; }
 
 .stat-trend {
   display: flex;
