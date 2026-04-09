@@ -373,13 +373,32 @@ public class AdminController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String username,
-            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String status,
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false) String sortOrder) {
         checkAdmin(role);
         log.info("[管理员操作] 查询充值订单列表 - page:{}, size:{}, username:{}, status:{}, sortBy:{}, sortOrder:{}",
                 page, size, username, status, sortBy, sortOrder);
-        return Result.success(adminService.getRechargeList(page, size, username, status, sortBy, sortOrder));
+        Integer statusCode = convertRechargeStatusStringToInt(status);
+        return Result.success(adminService.getRechargeList(page, size, username, statusCode, sortBy, sortOrder));
+    }
+
+    private Integer convertRechargeStatusStringToInt(String status) {
+        if (status == null || status.isEmpty()) {
+            return null;
+        }
+        switch (status.toUpperCase()) {
+            case "PENDING":
+                return 0;
+            case "PAID":
+                return 1;
+            case "FAILED":
+                return 2;
+            case "REFUNDED":
+                return 3;
+            default:
+                return null;
+        }
     }
 
     @GetMapping("/purchases")

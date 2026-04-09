@@ -181,6 +181,8 @@ public class AdminServiceImpl implements AdminService {
 
         if (status != null) {
             wrapper.eq(Chapter::getStatus, status);
+        } else {
+            wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
         }
 
         if (keyword != null && !keyword.isEmpty()) {
@@ -579,24 +581,25 @@ public class AdminServiceImpl implements AdminService {
         pendingFeedbackWrapper.eq(Feedback::getStatus, 0);
         Long pendingFeedbacksCount = feedbackMapper.selectCount(pendingFeedbackWrapper);
 
-        List<Recharge> allRecharges = rechargeMapper.selectList(null);
-        BigDecimal totalRecharge = allRecharges.stream()
-                .map(Recharge::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalRecharge = rechargeMapper.selectSumOfAmount();
+        if (totalRecharge == null) {
+            totalRecharge = BigDecimal.ZERO;
+        }
 
-        List<Purchase> allPurchases = purchaseMapper.selectList(null);
-        BigDecimal totalPurchase = allPurchases.stream()
-                .map(Purchase::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalPurchase = purchaseMapper.selectSumOfAmount();
+        if (totalPurchase == null) {
+            totalPurchase = BigDecimal.ZERO;
+        }
         BigDecimal platformIncome = totalPurchase.multiply(new BigDecimal("0.3"));
         BigDecimal authorIncome = totalPurchase.multiply(new BigDecimal("0.7"));
 
         LambdaQueryWrapper<Recharge> todayRechargeWrapper = new LambdaQueryWrapper<>();
         todayRechargeWrapper.ge(Recharge::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
-        List<Recharge> todayRecharges = rechargeMapper.selectList(todayRechargeWrapper);
-        BigDecimal todayRecharge = todayRecharges.stream()
-                .map(Recharge::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        todayRechargeWrapper.eq(Recharge::getStatus, 1);
+        BigDecimal todayRecharge = rechargeMapper.selectSumOfAmountByWrapper(todayRechargeWrapper);
+        if (todayRecharge == null) {
+            todayRecharge = BigDecimal.ZERO;
+        }
 
         LambdaQueryWrapper<Purchase> recentPurchaseWrapper = new LambdaQueryWrapper<>();
         recentPurchaseWrapper.orderByDesc(Purchase::getCreateTime);
@@ -643,7 +646,7 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public Integer getPendingCommentsCount() {
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Comment::getStatus, 0);
+        wrapper.eq(Comment::getStatus, 1);
         return Math.toIntExact(commentMapper.selectCount(wrapper));
     }
 
