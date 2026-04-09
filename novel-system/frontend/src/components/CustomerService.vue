@@ -22,23 +22,26 @@
       </div>
       <div class="header-actions">
         <el-button
-          :icon="isDark ? 'Sunny' : 'Moon'"
           circle
           size="small"
           @click.stop="toggleTheme"
-        />
+        >
+          <el-icon><Moon v-if="!isDark" /><Sunny v-else /></el-icon>
+        </el-button>
         <el-button
-          :icon="isExpanded ? 'Top' : 'Bottom'"
           circle
           size="small"
           @click.stop="toggleExpand"
-        />
+        >
+          <el-icon><Top v-if="isExpanded" /><Bottom v-else /></el-icon>
+        </el-button>
         <el-button
-          icon="Close"
           circle
           size="small"
           @click.stop="closeChat"
-        />
+        >
+          <el-icon><Close /></el-icon>
+        </el-button>
       </div>
     </div>
 
@@ -416,15 +419,20 @@ import {
   Star,
   Wallet,
   EditPen,
-  QuestionFilled
+  QuestionFilled,
+  Moon,
+  Sunny,
+  Top,
+  Bottom,
+  Close
 } from '@element-plus/icons-vue'
 
 const userStore = useUserStore()
 const isAdmin = computed(() => userStore.user?.role === 'ADMIN')
 
 /* ==================== 响应式数据 ==================== */
-const visible = ref(true)
-const isExpanded = ref(true)
+const visible = ref(false)
+const isExpanded = ref(false)
 const isDark = ref(false)
 const inputMessage = ref('')
 const messages = ref([])
