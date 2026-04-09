@@ -1778,8 +1778,8 @@ const triggerAvatarUpload = () => {
   avatarInputRef.value?.click()
 }
 
-const handleAvatarChange = (event) => {
-  const file = event.target.files[0]
+const handleAvatarChange = (uploadFile) => {
+  const file = uploadFile.raw || uploadFile
   if (!file) return
 
   const isImage = ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)
