@@ -574,7 +574,7 @@ public class AdminServiceImpl implements AdminService {
         Long pendingAuthorAppliesCount = authorApplyMapper.selectCount(pendingApplyWrapper);
 
         LambdaQueryWrapper<Comment> pendingCommentWrapper = new LambdaQueryWrapper<>();
-        pendingCommentWrapper.eq(Comment::getStatus, 0);
+        pendingCommentWrapper.eq(Comment::getStatus, 1);
         Long pendingCommentsCount = commentMapper.selectCount(pendingCommentWrapper);
 
         LambdaQueryWrapper<Feedback> pendingFeedbackWrapper = new LambdaQueryWrapper<>();
@@ -593,10 +593,8 @@ public class AdminServiceImpl implements AdminService {
         BigDecimal platformIncome = totalPurchase.multiply(new BigDecimal("0.3"));
         BigDecimal authorIncome = totalPurchase.multiply(new BigDecimal("0.7"));
 
-        LambdaQueryWrapper<Recharge> todayRechargeWrapper = new LambdaQueryWrapper<>();
-        todayRechargeWrapper.ge(Recharge::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
-        todayRechargeWrapper.eq(Recharge::getStatus, 1);
-        BigDecimal todayRecharge = rechargeMapper.selectSumOfAmountByWrapper(todayRechargeWrapper);
+        BigDecimal todayRecharge = rechargeMapper.selectTodayRechargeSum(
+                LocalDateTime.of(LocalDate.now(), LocalTime.MIN).toString());
         if (todayRecharge == null) {
             todayRecharge = BigDecimal.ZERO;
         }
