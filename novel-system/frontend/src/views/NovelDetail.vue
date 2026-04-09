@@ -316,7 +316,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onActivated } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { User, ShoppingCart, Reading, Star, Edit, Warning, Lock } from '@element-plus/icons-vue'
@@ -585,7 +585,7 @@ const goChapter = (chapter) => {
       return
     }
     selectedChapter.value = chapter
-    chapterPrice.value = calculateChapterPrice(novel.value?.price)
+    chapterPrice.value = chapter.price ? Number(chapter.price) : calculateChapterPrice(novel.value?.price)
     showChapterPurchaseDialog.value = true
     return
   }
@@ -714,6 +714,12 @@ onMounted(() => {
   loadNovelDetail()
   if (userStore.isLoggedIn) {
     loadUserBalance()
+    loadPurchasedChapters()
+  }
+})
+
+onActivated(() => {
+  if (userStore.isLoggedIn && novelId.value) {
     loadPurchasedChapters()
   }
 })

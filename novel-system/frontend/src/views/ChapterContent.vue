@@ -985,7 +985,7 @@ const prevChapter = async () => {
   const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
   const prevCh = chapters.value[currentIndex - 1]
   if (prevCh) {
-    if (!prevCh.isPurchased && prevCh.price > 0) {
+    if (!prevCh.isFree && !prevCh.isPurchased) {
       ElMessage.warning('请先购买该章节')
       return
     }
@@ -998,7 +998,7 @@ const nextChapter = async () => {
   const currentIndex = chapters.value.findIndex(c => c.id === chapter.value.id)
   const nextCh = chapters.value[currentIndex + 1]
   if (nextCh) {
-    if (!nextCh.isPurchased && nextCh.price > 0) {
+    if (!nextCh.isFree && !nextCh.isPurchased) {
       ElMessage.warning('请先购买该章节')
       return
     }
@@ -1007,8 +1007,8 @@ const nextChapter = async () => {
 }
 
 const goToChapter = (ch) => {
-  if (!ch.isPurchased && ch.price > 0 && ch.chapterOrder > 2) {
-    ElMessage.warning('请先购买小说')
+  if (!ch.isFree && !ch.isPurchased) {
+    ElMessage.warning('请先购买该章节')
     return
   }
   showCatalog.value = false
@@ -1097,6 +1097,7 @@ const confirmPurchase = async () => {
     ElMessage.success('购买成功')
     showPurchaseDialog.value = false
     await loadChapterContent()
+    await loadChapters(chapter.value.novelId)
     await loadUserBalance()
   } catch (error) {
     if (error !== 'cancel') {
