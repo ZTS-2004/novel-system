@@ -1007,6 +1007,8 @@ public class AdminServiceImpl implements AdminService {
                 .userId(apply.getUserId())
                 .username(user != null ? user.getUsername() : "未知用户")
                 .penName(apply.getPenName())
+                .avatar(user != null ? user.getAvatar() : null)
+                .email(user != null ? user.getEmail() : null)
                 .status(apply.getStatus())
                 .statusText(statusText)
                 .reason(apply.getReason())

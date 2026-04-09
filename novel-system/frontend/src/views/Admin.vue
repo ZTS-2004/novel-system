@@ -1393,8 +1393,18 @@
               <el-table-column
                 prop="username"
                 label="申请人"
-                width="150"
-              />
+                width="180"
+              >
+                <template #default="{ row }">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <el-avatar :size="32" :src="row.avatar || '/default-avatar.png'" />
+                    <div>
+                      <div style="font-weight: 500;">{{ row.username }}</div>
+                      <div style="font-size: 12px; color: #999;">{{ row.penName || '未设置笔名' }}</div>
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
               <el-table-column
                 prop="reason"
                 label="申请理由"
@@ -3375,7 +3385,10 @@
       >
         <div class="detail-item">
           <span class="label">申请人：</span>
-          <span class="value">{{ currentApplyDetail.username }}</span>
+          <div class="value" style="display: flex; align-items: center; gap: 8px;">
+            <el-avatar :size="32" :src="currentApplyDetail.avatar || '/default-avatar.png'" />
+            <span>{{ currentApplyDetail.username }}</span>
+          </div>
         </div>
         <div class="detail-item">
           <span class="label">申请状态：</span>
@@ -3389,6 +3402,10 @@
         <div class="detail-item">
           <span class="label">笔名：</span>
           <span class="value">{{ currentApplyDetail.penName || '未设置' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">邮箱：</span>
+          <span class="value">{{ currentApplyDetail.email || '未设置' }}</span>
         </div>
         <div class="detail-item">
           <span class="label">申请时间：</span>
@@ -6056,6 +6073,9 @@ const loadAuthorApplies = async (resetPage = false) => { if (resetPage) { applyF
     const params = { page: applyFilter.value.page, size: 10 }
     if (applyFilter.value.status !== null && applyFilter.value.status !== '') {
       params.status = applyFilter.value.status
+    }
+    if (applyFilter.value.keyword && applyFilter.value.keyword.trim()) {
+      params.keyword = applyFilter.value.keyword.trim()
     }
     const res = await request({
       method: 'GET',
