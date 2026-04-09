@@ -61,9 +61,9 @@
                 :action="uploadUrl"
                 :headers="uploadHeaders"
                 :show-file-list="false"
-                :on-success="handleAvatarSuccess"
+                :auto-upload="false"
+                :on-change="handleAvatarChange"
                 :on-error="handleAvatarError"
-                :before-upload="beforeAvatarUpload"
               >
                 <el-avatar
                   :size="64"
