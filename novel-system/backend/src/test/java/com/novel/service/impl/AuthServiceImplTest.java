@@ -1,6 +1,7 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.novel.common.enums.RoleEnum;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.RegisterDTO;
 import com.novel.dto.UpdatePasswordDTO;

@@ -63,7 +63,7 @@ class PurchaseServiceImplTest {
         testUser.setUsername("testuser");
         testUser.setRechargeBalance(new BigDecimal("100"));
         testUser.setGiftBalance(new BigDecimal("50"));
-        testUser.setRole("USER");
+        testUser.setRole(0);
         testUser.setStatus(1);
 
         // 初始化测试小说

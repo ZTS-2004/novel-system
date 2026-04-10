@@ -93,7 +93,7 @@ class AdminServiceImplTest {
         testUser = new User();
         testUser.setId(1L);
         testUser.setUsername("testuser");
-        testUser.setRole("USER");
+        testUser.setRole(0);
         testUser.setStatus(1);
 
         // 初始化审核通过DTO

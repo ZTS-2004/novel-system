@@ -63,14 +63,14 @@ class CommentServiceImplTest {
         testUser.setId(1L);
         testUser.setUsername("testuser");
         testUser.setPenName("测试笔名");
-        testUser.setRole("USER");
+        testUser.setRole(0);
 
         // 初始化其他用户（非评论作者）
         otherUser = new User();
         otherUser.setId(2L);
         otherUser.setUsername("otheruser");
         otherUser.setPenName("其他笔名");
-        otherUser.setRole("USER");
+        otherUser.setRole(0);
 
         // 初始化测试小说
         testNovel = new Novel();
