@@ -460,7 +460,7 @@ public class AuthorServiceImpl implements AuthorService {
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getCode().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的章节");
         }
@@ -487,7 +487,7 @@ public class AuthorServiceImpl implements AuthorService {
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getCode().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的章节");
         }
@@ -504,7 +504,7 @@ public class AuthorServiceImpl implements AuthorService {
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getCode().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
             throw new BizException(4009, "无权查看他人的章节");
         }
@@ -519,7 +519,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4005, "小说不存在");
         }
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getCode().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权查看他人的章节");
         }
@@ -541,7 +541,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4005, "小说不存在");
         }
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getCode().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的小说");
         }
@@ -559,7 +559,7 @@ public class AuthorServiceImpl implements AuthorService {
     @Override
     public StatsVO getStats(Long userId) {
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getCode().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
 
         LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
         if (!isAdmin) {
