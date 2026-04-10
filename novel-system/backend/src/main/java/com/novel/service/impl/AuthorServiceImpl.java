@@ -75,7 +75,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(404, "用户不存在");
         }
 
-        if (RoleEnum.AUTHOR.getValue().equals(user.getRole()) || RoleEnum.ADMIN.getValue().equals(user.getRole())) {
+        if (user.getRole() != null && (RoleEnum.AUTHOR.getValue() == user.getRole() || RoleEnum.ADMIN.getValue() == user.getRole())) {
             logger.warn("用户[{}]已是作者或管理员，无需申请", userId);
             throw new BizException(4003, "您已经是作者或管理员，无需申请");
         }
@@ -163,7 +163,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(404, "用户不存在");
         }
 
-        if (RoleEnum.AUTHOR.getValue().equals(user.getRole()) || RoleEnum.ADMIN.getValue().equals(user.getRole())) {
+        if (user.getRole() != null && (RoleEnum.AUTHOR.getValue() == user.getRole() || RoleEnum.ADMIN.getValue() == user.getRole())) {
             return AuthorApplyVO.builder()
                     .status(1)
                     .statusText("已通过（管理员权限）")
@@ -226,7 +226,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(404, "用户不存在");
         }
         
-        if (!RoleEnum.AUTHOR.getValue().equals(user.getRole()) && !RoleEnum.ADMIN.getValue().equals(user.getRole())) {
+        if (user.getRole() != null && RoleEnum.AUTHOR.getValue() != user.getRole() && RoleEnum.ADMIN.getValue() != user.getRole()) {
             throw new BizException(4009, "只有作者才能修改笔名");
         }
         
@@ -251,7 +251,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (user == null) {
             throw new BizException(404, "用户不存在");
         }
-        if (!RoleEnum.AUTHOR.getValue().equals(user.getRole()) && !RoleEnum.ADMIN.getValue().equals(user.getRole())) {
+        if (user.getRole() != null && RoleEnum.AUTHOR.getValue() != user.getRole() && RoleEnum.ADMIN.getValue() != user.getRole()) {
             throw new BizException(4009, "无权操作，请先申请成为作者");
         }
 
@@ -304,7 +304,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4005, "小说不存在");
         }
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getValue().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的小说");
         }
@@ -332,7 +332,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4005, "小说不存在");
         }
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getValue().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的小说");
         }
@@ -355,7 +355,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4005, "小说不存在");
         }
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getValue().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权查看他人的小说");
         }
@@ -368,7 +368,7 @@ public class AuthorServiceImpl implements AuthorService {
         size = size == null ? Constants.PAGE_SIZE : size;
 
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getValue().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         if (!isAdmin) {
@@ -396,7 +396,7 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(4005, "小说不存在");
         }
         User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && RoleEnum.ADMIN.getValue().equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的小说");
         }
