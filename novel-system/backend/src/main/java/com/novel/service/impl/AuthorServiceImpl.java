@@ -667,7 +667,9 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(4005, "小说不存在");
         }
-        if (!novel.getAuthorId().equals(userId)) {
+        User user = userMapper.selectById(userId);
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
+        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的小说");
         }
         novel.setStatus(StatusEnum.NOVEL_DOWN);
