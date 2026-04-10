@@ -1361,13 +1361,26 @@ onMounted(async () => {
   loadSettings()
   await nextTick()
   loadChapterContent()
-  
+
+  if (sessionStorage.getItem('pendingPurchaseNovelId')) {
+    const redirectPath = sessionStorage.getItem('redirectAfterRecharge')
+    sessionStorage.removeItem('pendingPurchaseNovelId')
+    sessionStorage.removeItem('pendingPurchaseChapterId')
+    sessionStorage.removeItem('pendingPurchaseType')
+    sessionStorage.removeItem('redirectAfterRecharge')
+    if (redirectPath && redirectPath.includes('action=purchase')) {
+      setTimeout(() => {
+        showPurchaseDialog.value = true
+      }, 300)
+    }
+  }
+
   saveInterval = setInterval(() => {
     if (currentProgress.value > 0) {
       saveProgress(currentProgress.value)
     }
   }, 30000)
-  
+
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleResize)
   window.addEventListener('beforeunload', handleBeforeUnload)
