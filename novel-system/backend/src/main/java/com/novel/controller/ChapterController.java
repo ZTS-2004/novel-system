@@ -18,8 +18,11 @@ public class ChapterController {
     private ChapterService chapterService;
 
     @GetMapping
-    public Result<List<ChapterVO>> getChapterList(@PathVariable Long novelId) {
-        return Result.success(chapterService.getChapterList(novelId));
+    public Result<List<ChapterVO>> getChapterList(
+            @PathVariable Long novelId,
+            HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        return Result.success(chapterService.getChapterList(novelId, userId));
     }
 
     @GetMapping("/{id}")

@@ -37,7 +37,7 @@ public class ChapterServiceImpl implements ChapterService {
     private PricingService pricingService;
 
     @Override
-    public List<ChapterVO> getChapterList(Long novelId) {
+    public List<ChapterVO> getChapterList(Long novelId, Long userId) {
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Chapter::getNovelId, novelId);
         wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
@@ -46,8 +46,30 @@ public class ChapterServiceImpl implements ChapterService {
         Novel novel = novelMapper.selectById(novelId);
         int freeChaptersCount = getFreeChaptersCount();
 
+        final boolean hasPurchasedNovel;
+        final List<Long> purchasedChapterIds;
+        if (userId != null) {
+            hasPurchasedNovel = hasPurchasedNovel(userId, novelId);
+            purchasedChapterIds = hasPurchasedNovel ? null : getPurchasedChapterIds(userId, novelId);
+        } else {
+            hasPurchasedNovel = false;
+            purchasedChapterIds = null;
+        }
+
         return chapterMapper.selectList(wrapper).stream()
-                .map(chapter -> toChapterVO(chapter, novel, freeChaptersCount))
+                .map(chapter -> toChapterVO(chapter, novel, freeChaptersCount, hasPurchasedNovel, purchasedChapterIds))
+                .collect(Collectors.toList());
+    }
+
+    private List<Long> getPurchasedChapterIds(Long userId, Long novelId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.isNotNull(Purchase::getChapterId);
+        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
+        return purchases.stream()
+                .map(Purchase::getChapterId)
+                .filter(id -> id != null)
                 .collect(Collectors.toList());
     }
 
@@ -220,10 +242,11 @@ public class ChapterServiceImpl implements ChapterService {
         return purchaseMapper.selectCount(wrapper) > 0;
     }
 
-    private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount) {
+    private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount, boolean hasPurchasedNovel, List<Long> purchasedChapterIds) {
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         boolean isNovelFree = novel != null && novel.getPrice() != null && novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
         boolean isFree = isNovelFree || chapterOrder <= freeChaptersCount;
+        boolean isPurchased = hasPurchasedNovel || (purchasedChapterIds != null && purchasedChapterIds.contains(chapter.getId()));
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
@@ -232,6 +255,7 @@ public class ChapterServiceImpl implements ChapterService {
                 .chapterOrder(chapter.getChapterOrder())
                 .status(chapter.getStatus())
                 .isFree(isFree)
+                .isPurchased(isPurchased)
                 .build();
     }
 }
