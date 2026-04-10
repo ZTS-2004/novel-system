@@ -94,7 +94,48 @@ public class AiChatServiceImpl implements AiChatService {
 
     /** 小说分类集合 - HashSet实现O(1)查找 */
     private static final Set<String> NOVEL_CATEGORIES_SET = new HashSet<>(Arrays.asList(
-            "玄幻", "都市", "武侠", "仙侠", "科幻", "游戏", "悬疑", "军事", "历史", "言情", "穿越", "重生"
+            "玄幻", "都市", "武侠", "仙侠", "科幻", "游戏", "悬疑", "军事", "历史", "言情", "穿越", "重生",
+            "奇幻", "爱情", "古装", "现代", "校园", "职场", "灵异", "短篇"
+    ));
+
+    /** 分类同义词映射 - 支持更自然的语言表达 */
+    private static final Map<String, String> CATEGORY_SYNONYMS = new HashMap<>();
+    static {
+        CATEGORY_SYNONYMS.put("奇幻", "玄幻");
+        CATEGORY_SYNONYMS.put("魔幻", "玄幻");
+        CATEGORY_SYNONYMS.put("修真", "仙侠");
+        CATEGORY_SYNONYMS.put("修仙", "仙侠");
+        CATEGORY_SYNONYMS.put("爱情", "言情");
+        CATEGORY_SYNONYMS.put("恋爱", "言情");
+        CATEGORY_SYNONYMS.put("青春", "言情");
+        CATEGORY_SYNONYMS.put("古代", "历史");
+        CATEGORY_SYNONYMS.put("朝代", "历史");
+        CATEGORY_SYNONYMS.put("古风", "历史");
+        CATEGORY_SYNONYMS.put("推理", "悬疑");
+        CATEGORY_SYNONYMS.put("侦探", "悬疑");
+        CATEGORY_SYNONYMS.put("恐怖", "灵异");
+        CATEGORY_SYNONYMS.put("鬼怪", "灵异");
+        CATEGORY_SYNONYMS.put("虚拟", "游戏");
+        CATEGORY_SYNONYMS.put("网游", "游戏");
+        CATEGORY_SYNONYMS.put("战争", "军事");
+        CATEGORY_SYNONYMS.put("部队", "军事");
+    }
+
+    /** 推荐类型关键词 */
+    private static final Set<String> HOT_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "热门", "好看", "火", "流行", "受欢迎"
+    ));
+    private static final Set<String> NEW_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "新书", "最新", "新上", "新发布", "刚出", "新作", "新作品"
+    ));
+    private static final Set<String> HIGH_SCORE_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "高分", "好评", "经典", "口碑", "评分高"
+    ));
+    private static final Set<String> COMPLETED_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "完结", "完本", "已完结", "全本", "全套"
+    ));
+    private static final Set<String> UPDATED_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "更新", "连载", "正在更新", "追更", "最近更新"
     ));
 
     /** 数据库查询相关关键词集合 */
@@ -443,81 +484,198 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     /**
-     * 提取小说分类 - 使用HashSet优化
+     * 提取小说分类 - 支持同义词映射，使用HashSet优化
      */
     private String extractCategory(String question) {
         String lowerQuestion = question.toLowerCase();
+
+        // 1. 先精确匹配标准分类
         for (String cat : NOVEL_CATEGORIES_SET) {
             if (lowerQuestion.contains(cat)) {
                 return cat;
             }
         }
+
+        // 2. 再匹配同义词，转换为标准分类
+        for (Map.Entry<String, String> entry : CATEGORY_SYNONYMS.entrySet()) {
+            if (lowerQuestion.contains(entry.getKey())) {
+                log.info("分类同义词映射: {} -> {}", entry.getKey(), entry.getValue());
+                return entry.getValue();
+            }
+        }
+
         return null;
     }
 
     /**
-     * 处理小说推荐请求 - 添加缓存支持
+     * 判断推荐类型 - 热门/新书/高分/完结/更新
+     */
+    private String determineRecommendType(String question) {
+        String lowerQuestion = question.toLowerCase();
+
+        if (containsAnyFromSet(lowerQuestion, COMPLETED_KEYWORDS_SET)) {
+            return "completed";
+        }
+        if (containsAnyFromSet(lowerQuestion, NEW_KEYWORDS_SET)) {
+            return "new";
+        }
+        if (containsAnyFromSet(lowerQuestion, HIGH_SCORE_KEYWORDS_SET)) {
+            return "high_score";
+        }
+        if (containsAnyFromSet(lowerQuestion, UPDATED_KEYWORDS_SET)) {
+            return "updated";
+        }
+
+        // 默认为热门推荐
+        return "hot";
+    }
+
+    /**
+     * 检查文本是否包含集合中的任意关键词
+     */
+    private boolean containsAnyFromSet(String text, Set<String> keywordSet) {
+        for (String keyword : keywordSet) {
+            if (text.contains(keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 处理小说推荐请求 - 智能多维度推荐
+     * 支持按分类、推荐类型（热门/新书/高分/完结/更新）进行智能推荐
      */
     private ChatAskVO handleNovelRecommend(String question, ChatAskVO vo) {
         String category = extractCategory(question);
+        String recommendType = determineRecommendType(question);
         List<Novel> novels;
-        String answer;
         boolean categoryNotFound = false;
 
-        log.info("handleNovelRecommend - question: {}, extracted category: {}", question, category);
+        log.info("handleNovelRecommend - question: {}, category: {}, recommendType: {}", question, category, recommendType);
 
         // 构建缓存key
-        String cacheKey = CACHE_KEY_HOT_NOVELS + (category != null ? ":" + category : ":all");
+        String cacheKey = CACHE_KEY_HOT_NOVELS + ":" + recommendType + (category != null ? ":" + category : "");
 
-        // 尝试从缓存获取热门小说列表
+        // 尝试从缓存获取
         List<Novel> cachedNovels = getCachedHotNovels(cacheKey);
         if (cachedNovels != null && !cachedNovels.isEmpty()) {
             novels = cachedNovels;
-            log.info("命中热门小说缓存, category: {}, count: {}", category, novels.size());
+            log.info("命中推荐缓存, key: {}, count: {}", cacheKey, novels.size());
         } else {
-            // 缓存未命中，查询数据库
-            LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Novel::getStatus, 1);
-            wrapper.orderByDesc(Novel::getReadCount);
-            wrapper.last("LIMIT 10");
-
-            if (category != null) {
-                wrapper.eq(Novel::getCategory, category);
-            }
-
-            log.info("Executing query - category: {}, status: 1", category);
+            // 根据推荐类型构建查询
+            LambdaQueryWrapper<Novel> wrapper = buildRecommendQueryWrapper(recommendType, category);
             novels = novelMapper.selectList(wrapper);
-            log.info("Query result count: {}, category: {}",
-                novels != null ? novels.size() : 0,
-                category);
-            for (Novel n : novels) {
-                log.info("Novel in result - id: {}, title: {}, category: {}, status: {}, readCount: {}",
-                    n.getId(), n.getTitle(), n.getCategory(), n.getStatus(), n.getReadCount());
-            }
+            log.info("数据库查询结果 count: {}, type: {}, category: {}",
+                novels != null ? novels.size() : 0, recommendType, category);
 
             // 写入缓存
-            cacheHotNovels(cacheKey, novels);
-        }
-
-        if (category != null && novels.isEmpty()) {
-            categoryNotFound = true;
-            // 分类不存在时，尝试获取通用热门列表
-            String allCacheKey = CACHE_KEY_HOT_NOVELS + ":all";
-            List<Novel> allCached = getCachedHotNovels(allCacheKey);
-            if (allCached != null && !allCached.isEmpty()) {
-                novels = allCached;
-            } else {
-                LambdaQueryWrapper<Novel> fallbackWrapper = new LambdaQueryWrapper<>();
-                fallbackWrapper.eq(Novel::getStatus, 1);
-                fallbackWrapper.orderByDesc(Novel::getReadCount);
-                fallbackWrapper.last("LIMIT 10");
-                novels = novelMapper.selectList(fallbackWrapper);
-                cacheHotNovels(allCacheKey, novels);
+            if (novels != null && !novels.isEmpty()) {
+                cacheHotNovels(cacheKey, novels);
             }
-            log.info("Fallback query (no category filter) result count: {}", novels != null ? novels.size() : 0);
         }
 
-        List<Map<String, Object>> novelList = novels.stream().limit(5).map(novel -> {
+        // 如果指定了分类但没找到，尝试fallback到全部分类
+        if (category != null && (novels == null || novels.isEmpty())) {
+            categoryNotFound = true;
+            log.warn("分类[{}]无小说数据，执行fallback查询", category);
+
+            String fallbackCacheKey = CACHE_KEY_HOT_NOVELS + ":" + recommendType + ":all";
+            List<Novel> fallbackCached = getCachedHotNovels(fallbackCacheKey);
+
+            if (fallbackCached != null && !fallbackCached.isEmpty()) {
+                novels = fallbackCached;
+            } else {
+                LambdaQueryWrapper<Novel> fallbackWrapper = buildRecommendQueryWrapper(recommendType, null);
+                novels = novelMapper.selectList(fallbackWrapper);
+                if (novels != null && !novels.isEmpty()) {
+                    cacheHotNovels(fallbackCacheKey, novels);
+                }
+            }
+            log.info("Fallback查询结果 count: {}", novels != null ? novels.size() : 0);
+        }
+
+        // 如果仍然没有数据，使用最基本的热门查询
+        if (novels == null || novels.isEmpty()) {
+            log.warn("所有推荐策略均未找到数据，使用默认热门查询");
+            String defaultCacheKey = CACHE_KEY_HOT_NOVELS + ":hot:all";
+            List<Novel> defaultCached = getCachedHotNovels(defaultCacheKey);
+            if (defaultCached != null && !defaultCached.isEmpty()) {
+                novels = defaultCached;
+            } else {
+                LambdaQueryWrapper<Novel> defaultWrapper = new LambdaQueryWrapper<>();
+                defaultWrapper.eq(Novel::getStatus, 1);
+                defaultWrapper.orderByDesc(Novel::getReadCount);
+                defaultWrapper.last("LIMIT 10");
+                novels = novelMapper.selectList(defaultWrapper);
+                cacheHotNovels(defaultCacheKey, novels);
+            }
+        }
+
+        // 构建推荐结果列表（限制返回5本）
+        List<Map<String, Object>> novelList = buildNovelList(novels, 5);
+
+        // 构建回复消息
+        String answer = buildRecommendAnswer(category, recommendType, categoryNotFound, novelList);
+        vo.setAnswer(answer);
+        vo.setNovels(novelList);
+
+        return vo;
+    }
+
+    /**
+     * 根据推荐类型构建查询条件
+     */
+    private LambdaQueryWrapper<Novel> buildRecommendQueryWrapper(String recommendType, String category) {
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Novel::getStatus, 1);
+
+        // 分类过滤
+        if (category != null) {
+            wrapper.eq(Novel::getCategory, category);
+        }
+
+        // 根据推荐类型设置排序和限制
+        switch (recommendType) {
+            case "completed":
+                // 完结小说：按阅读量排序
+                wrapper.eq(Novel::getIsCompleted, 1);
+                wrapper.orderByDesc(Novel::getReadCount);
+                break;
+            case "new":
+                // 新书：按创建时间倒序
+                wrapper.orderByDesc(Novel::getCreateTime);
+                break;
+            case "high_score":
+                // 高分：按评分排序，评分相同按阅读量
+                wrapper.isNotNull(Novel::getRating);
+                wrapper.orderByDesc(Novel::getRating);
+                wrapper.orderByDesc(Novel::getReadCount);
+                break;
+            case "updated":
+                // 最近更新：按最后更新时间排序
+                wrapper.orderByDesc(Novel::getLastUpdateTime);
+                break;
+            case "hot":
+            default:
+                // 热门：按阅读量排序
+                wrapper.orderByDesc(Novel::getReadCount);
+                break;
+        }
+
+        wrapper.last("LIMIT 10");
+        return wrapper;
+    }
+
+    /**
+     * 构建小说列表数据
+     */
+    private List<Map<String, Object>> buildNovelList(List<Novel> novels, int limit) {
+        if (novels == null || novels.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return novels.stream().limit(limit).map(novel -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", novel.getId());
             map.put("title", novel.getTitle());
@@ -527,23 +685,57 @@ public class AiChatServiceImpl implements AiChatService {
                 ? novel.getIntro().substring(0, 80) + "..." : novel.getIntro());
             map.put("readCount", novel.getReadCount());
             map.put("rating", novel.getRating());
+            map.put("wordCount", novel.getWordCount());
+            map.put("chapterCount", novel.getChapterCount());
+            map.put("isCompleted", novel.getIsCompleted());
+            map.put("isVip", novel.getIsVip());
             return map;
         }).collect(Collectors.toList());
+    }
 
-        if (categoryNotFound) {
-            vo.setAnswer("抱歉，系统暂无[" + category + "]类小说，以下是网站的热门推荐：");
-            vo.setNovels(novelList);
-            // 异步调用AI生成补充说明（不阻塞主流程）
-            callAiAsync("用户想要[" + category + "]类小说推荐，但平台暂无此类小说。请用友好的方式推荐一些热门小说类型，并鼓励用户尝试其他分类。回复要简洁，100字以内。",
-                    aiResponse -> vo.setAnswer(vo.getAnswer() + "\n\n💡 " + aiResponse),
-                    () -> vo.setAnswer(vo.getAnswer() + "\n\n💡 您可以尝试搜索\"都市\"、\"仙侠\"、\"科幻\"等热门类型的小说，或者告诉我您感兴趣的剧情元素，我来帮您推荐！"));
+    /**
+     * 构建推荐回复消息
+     */
+    private String buildRecommendAnswer(String category, String recommendType, boolean categoryNotFound, List<Map<String, Object>> novelList) {
+        StringBuilder answer = new StringBuilder();
+
+        // 推荐类型标题
+        String typeTitle = getRecommendTypeTitle(recommendType);
+
+        if (categoryNotFound && category != null) {
+            answer.append(String.format("📚 抱歉，系统暂无【%s】类小说\n\n", category));
+            answer.append("为您推荐以下").append(typeTitle).append("：\n");
+        } else if (category != null) {
+            answer.append(String.format("📚 【%s】类%s推荐\n\n", category, typeTitle));
         } else {
-            vo.setAnswer(category != null
-                ? "根据[" + category + "]类小说的阅读量，为您推荐以下热门作品："
-                : "以下是网站的热门推荐小说：");
-            vo.setNovels(novelList);
+            answer.append(String.format("📚 %s\n\n", typeTitle));
         }
-        return vo;
+
+        // 如果没有小说数据
+        if (novelList == null || novelList.isEmpty()) {
+            answer.append("😅 暂时没有符合条件的小说，网站正在努力上架新作品！\n\n");
+            answer.append("💡 您可以尝试：\n");
+            answer.append("   • 输入\"推荐热门小说\"查看最受欢迎的作品\n");
+            answer.append("   • 输入\"推荐新书\"查看最新发布的作品\n");
+            answer.append("   • 输入\"搜索+书名\"查找特定小说\n");
+            return answer.toString();
+        }
+
+        return answer.toString();
+    }
+
+    /**
+     * 获取推荐类型的中文名称
+     */
+    private String getRecommendTypeTitle(String recommendType) {
+        switch (recommendType) {
+            case "completed": return "完结精品推荐";
+            case "new": return "新书速递";
+            case "high_score": return "高分佳作推荐";
+            case "updated": return "最近更新推荐";
+            case "hot":
+            default: return "热门小说推荐";
+        }
     }
 
     /**
@@ -871,9 +1063,15 @@ public class AiChatServiceImpl implements AiChatService {
     private ChatAskVO handleNovelSearch(String question, ChatAskVO vo) {
         String searchKeyword = extractSearchKeyword(question);
         if (searchKeyword == null || searchKeyword.trim().isEmpty()) {
-            vo.setAnswer("请告诉我您要搜索的小说名称或作者名，例如：\"搜索斗破苍穹\" 或 \"找天蚕土豆的小说\"");
+            vo.setAnswer("🔍 请告诉我您要搜索的小说名称或作者名\n\n" +
+                    "示例：\n" +
+                    "• \"搜索斗破苍穹\"\n" +
+                    "• \"找天蚕土豆的小说\"\n" +
+                    "• \"查找凡人修仙传\"");
             return vo;
         }
+
+        log.info("handleNovelSearch - keyword: {}", searchKeyword);
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, 1);
@@ -881,6 +1079,8 @@ public class AiChatServiceImpl implements AiChatService {
             .like(Novel::getTitle, searchKeyword)
             .or()
             .like(Novel::getAuthorName, searchKeyword)
+            .or()
+            .like(Novel::getIntro, searchKeyword)
         );
         wrapper.orderByDesc(Novel::getReadCount);
         wrapper.last("LIMIT 10");
@@ -888,74 +1088,360 @@ public class AiChatServiceImpl implements AiChatService {
         List<Novel> novels = novelMapper.selectList(wrapper);
 
         if (novels.isEmpty()) {
-            vo.setAnswer("抱歉，未找到包含 \"" + searchKeyword + "\" 的小说。您可以尝试其他关键词，或告诉我您想看的小说类型，我来为您推荐！");
-        } else {
-            List<Map<String, Object>> novelList = novels.stream().limit(5).map(novel -> {
-                Map<String, Object> map = new HashMap<>();
-                map.put("id", novel.getId());
-                map.put("title", novel.getTitle());
-                map.put("category", novel.getCategory());
-                map.put("authorName", novel.getAuthorName());
-                map.put("intro", novel.getIntro() != null && novel.getIntro().length() > 80
-                    ? novel.getIntro().substring(0, 80) + "..." : novel.getIntro());
-                map.put("readCount", novel.getReadCount());
-                map.put("rating", novel.getRating());
-                return map;
-            }).collect(Collectors.toList());
+            // 没找到时提供智能建议
+            StringBuilder suggestAnswer = new StringBuilder();
+            suggestAnswer.append(String.format("😅 抱歉，未找到包含「%s」的小说\n\n", searchKeyword));
+            suggestAnswer.append("💡 建议：\n");
+            suggestAnswer.append("   1. 检查关键词是否正确\n");
+            suggestAnswer.append("   2. 尝试使用更简短的关键词\n");
+            suggestAnswer.append("   3. 或者尝试按类型推荐：\"推荐玄幻小说\"\n\n");
+            suggestAnswer.append("📚 为您推荐一些热门小说：");
 
-            vo.setAnswer("为您找到以下与 \"" + searchKeyword + "\" 相关的小说：");
+            vo.setAnswer(suggestAnswer.toString());
+
+            // 自动推荐一些热门小说
+            List<Novel> hotNovels = getHotNovelsForSuggestion(5);
+            if (hotNovels != null && !hotNovels.isEmpty()) {
+                List<Map<String, Object>> novelList = buildNovelList(hotNovels, 5);
+                vo.setNovels(novelList);
+            }
+        } else {
+            String answer = String.format("🔍 为您找到 %d 本与「%s」相关的小说：\n", novels.size(), searchKeyword);
+            vo.setAnswer(answer);
+
+            List<Map<String, Object>> novelList = buildNovelList(novels, Math.min(novels.size(), 8));
             vo.setNovels(novelList);
         }
         return vo;
     }
 
+    /**
+     * 提取搜索关键词 - 增强版，支持更多自然语言模式
+     */
     private String extractSearchKeyword(String question) {
         String lowerQuestion = question.toLowerCase();
-        String[] keywords = {"搜索", "找小说", "查找", "找", "书名", "作者"};
-        for (String keyword : keywords) {
-            if (lowerQuestion.contains(keyword)) {
-                int index = lowerQuestion.indexOf(keyword);
-                String result = question.substring(index + keyword.length()).trim();
+
+        // 模式1：搜索/找/查找 + 关键词
+        String[] patterns = {"搜索", "找小说", "查找", "找一下", "搜一下", "查一下", "搜寻"};
+        for (String pattern : patterns) {
+            if (lowerQuestion.contains(pattern)) {
+                int index = lowerQuestion.indexOf(pattern);
+                String result = question.substring(index + pattern.length()).trim();
+                // 清理常见无意义词
+                result = result.replaceAll("[的了吗呢啊吧嘛]", "").trim();
+                if (!result.isEmpty() && result.length() > 0) {
+                    return result;
+                }
+            }
+        }
+
+        // 模式2：书名/作品是/叫 + 关键词
+        String[] namePatterns = {"书名是", "书名叫", "作品是", "作品叫", "叫什么", "名为", "名字是"};
+        for (String pattern : namePatterns) {
+            if (lowerQuestion.contains(pattern)) {
+                int index = lowerQuestion.indexOf(pattern);
+                String result = question.substring(index + pattern.length()).trim();
                 if (!result.isEmpty()) {
                     return result;
                 }
             }
         }
+
+        // 模式3：作者 + 名字（如"天蚕土豆的书"、"金庸写的"）
+        String[] authorPatterns = {"作者", "写的书", "的作品", "的小说"};
+        for (String pattern : authorPatterns) {
+            if (lowerQuestion.contains(pattern)) {
+                int index = lowerQuestion.indexOf(pattern);
+                // 取pattern之前的内容作为作者名
+                String authorName = question.substring(0, index).trim();
+                // 清理动词
+                authorName = authorName.replaceAll("(搜索|找|查找|我要|想看|有没有|有没有)", "").trim();
+                if (!authorName.isEmpty() && authorName.length() > 0) {
+                    return authorName;
+                }
+            }
+        }
+
         return null;
     }
 
     /**
-     * 处理热门榜单 - 添加缓存支持
+     * 获取热门小说用于建议展示
+     */
+    private List<Novel> getHotNovelsForSuggestion(int limit) {
+        try {
+            String cacheKey = CACHE_KEY_HOT_NOVELS + ":suggestion";
+            List<Novel> cached = getCachedHotNovels(cacheKey);
+            if (cached != null && !cached.isEmpty()) {
+                return cached;
+            }
+
+            LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(Novel::getStatus, 1);
+            wrapper.orderByDesc(Novel::getReadCount);
+            wrapper.last("LIMIT " + limit);
+
+            List<Novel> novels = novelMapper.selectList(wrapper);
+            cacheHotNovels(cacheKey, novels);
+            return novels;
+        } catch (Exception e) {
+            log.error("获取建议小说失败", e);
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 处理热门榜单 - 增强版，支持多种榜单类型
      */
     private ChatAskVO handleNovelRank(ChatAskVO vo) {
-        // 尝试从缓存获取排行榜数据
-        String rankCacheKey = CACHE_KEY_HOT_NOVELS + ":rank";
-        List<Novel> cachedRankNovels = getCachedHotNovels(rankCacheKey);
+        String lowerQuestion = vo.getAnswer() != null ? vo.getAnswer().toLowerCase() : "";
 
-        List<Novel> readNovels;
-        if (cachedRankNovels != null && !cachedRankNovels.isEmpty()) {
-            readNovels = cachedRankNovels;
-            log.debug("命中排行榜缓存");
-        } else {
-            LambdaQueryWrapper<Novel> readWrapper = new LambdaQueryWrapper<>();
-            readWrapper.eq(Novel::getStatus, 1);
-            readWrapper.orderByDesc(Novel::getReadCount);
-            readWrapper.last("LIMIT 10");
-            readNovels = novelMapper.selectList(readWrapper);
-            cacheHotNovels(rankCacheKey, readNovels);
-        }
+        // 判断用户想查看哪种榜单
+        String rankType = determineRankType(vo.getAnswer() != null ? vo.getAnswer() : "");
 
         StringBuilder answer = new StringBuilder();
-        answer.append("🏆 热门榜单\n\n");
-        answer.append("【阅读榜 TOP 10】\n");
-        for (int i = 0; i < readNovels.size(); i++) {
-            Novel n = readNovels.get(i);
-            answer.append(String.format("%d. 《%s》 - %s (阅读: %d)\n",
-                i + 1, n.getTitle(), n.getAuthorName(), n.getReadCount()));
+        answer.append("🏆 ").append(getRankTitle(rankType)).append("\n\n");
+
+        // 根据榜单类型查询数据
+        List<Novel> rankNovels = getRankData(rankType, 10);
+
+        if (rankNovels == null || rankNovels.isEmpty()) {
+            answer.append("😅 暂时没有榜单数据，网站正在努力更新中！\n\n");
+            answer.append("💡 您可以尝试：\n");
+            answer.append("   • \"推荐热门小说\" - 查看最受欢迎的作品\n");
+            answer.append("   • \"推荐新书\" - 查看最新发布的作品\n");
+            vo.setAnswer(answer.toString());
+            return vo;
         }
 
+        // 格式化榜单数据
+        switch (rankType) {
+            case "read":
+                formatReadRank(answer, rankNovels);
+                break;
+            case "collect":
+                formatCollectRank(answer, rankNovels);
+                break;
+            case "recommend":
+                formatRecommendRank(answer, rankNovels);
+                break;
+            case "new":
+                formatNewRank(answer, rankNovels);
+                break;
+            case "updated":
+                formatUpdatedRank(answer, rankNovels);
+                break;
+            default:
+                formatReadRank(answer, rankNovels);
+                break;
+        }
+
+        // 同时返回小说列表供前端展示
+        List<Map<String, Object>> novelList = buildNovelList(rankNovels, 10);
+        vo.setNovels(novelList);
         vo.setAnswer(answer.toString());
+
         return vo;
+    }
+
+    /**
+     * 判断榜单类型
+     */
+    private String determineRankType(String question) {
+        if (question == null) return "read";
+
+        String lowerQuestion = question.toLowerCase();
+
+        if (containsAny(lowerQuestion, "收藏", "书架")) return "collect";
+        if (containsAny(lowerQuestion, "推荐票", "推荐")) return "recommend";
+        if (containsAny(lowerQuestion, "新书", "最新", "新发布")) return "new";
+        if (containsAny(lowerQuestion, "更新", "连载", "追更")) return "updated";
+
+        // 默认阅读榜
+        return "read";
+    }
+
+    /**
+     * 获取榜单标题
+     */
+    private String getRankTitle(String rankType) {
+        switch (rankType) {
+            case "collect": return "📚 收藏榜 TOP 10";
+            case "recommend": return "⭐ 推荐榜 TOP 10";
+            case "new": return "✨ 新书榜 TOP 10";
+            case "updated": return "🔄 更新榜 TOP 10";
+            case "read":
+            default: return "📖 阅读榜 TOP 10";
+        }
+    }
+
+    /**
+     * 获取榜单数据
+     */
+    private List<Novel> getRankData(String rankType, int limit) {
+        try {
+            String cacheKey = CACHE_KEY_HOT_NOVELS + ":rank:" + rankType;
+
+            // 尝试从缓存获取
+            List<Novel> cached = getCachedHotNovels(cacheKey);
+            if (cached != null && !cached.isEmpty()) {
+                log.debug("命中{}榜单缓存", rankType);
+                return cached;
+            }
+
+            // 查询数据库
+            LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(Novel::getStatus, 1);
+
+            switch (rankType) {
+                case "collect":
+                    wrapper.orderByDesc(Novel::getCollectCount);
+                    break;
+                case "recommend":
+                    wrapper.orderByDesc(Novel::getRecommendCount);
+                    break;
+                case "new":
+                    wrapper.orderByDesc(Novel::getCreateTime);
+                    break;
+                case "updated":
+                    wrapper.orderByDesc(Novel::getLastUpdateTime);
+                    break;
+                case "read":
+                default:
+                    wrapper.orderByDesc(Novel::getReadCount);
+                    break;
+            }
+
+            wrapper.last("LIMIT " + limit);
+            List<Novel> novels = novelMapper.selectList(wrapper);
+
+            // 写入缓存
+            if (novels != null && !novels.isEmpty()) {
+                cacheHotNovels(cacheKey, novels);
+            }
+
+            return novels;
+        } catch (Exception e) {
+            log.error("获取{}榜单数据失败", rankType, e);
+            return new ArrayList<>();
+        }
+    }
+
+    /**
+     * 格式化阅读榜
+     */
+    private void formatReadRank(StringBuilder answer, List<Novel> novels) {
+        answer.append("【阅读量排行】\n");
+        for (int i = 0; i < novels.size(); i++) {
+            Novel n = novels.get(i);
+            String medal = getMedal(i + 1);
+            answer.append(String.format("%s %s. 《%s》\n", medal, i + 1, n.getTitle()));
+            answer.append(String.format("   作者：%s | 阅读：%s | %s\n\n",
+                n.getAuthorName(),
+                formatCount(n.getReadCount()),
+                n.getCategory()));
+        }
+    }
+
+    /**
+     * 格式化收藏榜
+     */
+    private void formatCollectRank(StringBuilder answer, List<Novel> novels) {
+        answer.append("【收藏量排行】\n");
+        for (int i = 0; i < novels.size(); i++) {
+            Novel n = novels.get(i);
+            String medal = getMedal(i + 1);
+            answer.append(String.format("%s %d. 《%s》\n", medal, i + 1, n.getTitle()));
+            answer.append(String.format("   作者：%s | 收藏：%s | 评分：%.1f\n\n",
+                n.getAuthorName(),
+                formatCount(n.getCollectCount()),
+                n.getRating() != null ? n.getRating() : 0.0));
+        }
+    }
+
+    /**
+     * 格式化推荐榜
+     */
+    private void formatRecommendRank(StringBuilder answer, List<Novel> novels) {
+        answer.append("【推荐票排行】\n");
+        for (int i = 0; i < novels.size(); i++) {
+            Novel n = novels.get(i);
+            String medal = getMedal(i + 1);
+            answer.append(String.format("%s %d. 《%s》\n", medal, i + 1, n.getTitle()));
+            answer.append(String.format("   作者：%s | 推荐票：%s | 状态：%s\n\n",
+                n.getAuthorName(),
+                formatCount(n.getRecommendCount()),
+                n.getIsCompleted() != null && n.getIsCompleted() == 1 ? "已完结" : "连载中"));
+        }
+    }
+
+    /**
+     * 格式化新书榜
+     */
+    private void formatNewRank(StringBuilder answer, List<Novel> novels) {
+        answer.append("【最新发布】\n");
+        for (int i = 0; i < novels.size(); i++) {
+            Novel n = novels.get(i);
+            String medal = getMedal(i + 1);
+            answer.append(String.format("%s %d. 《%s》\n", medal, i + 1, n.getTitle()));
+            answer.append(String.format("   作者：%s | 类型：%s | 字数：%s\n\n",
+                n.getAuthorName(),
+                n.getCategory(),
+                formatWordCount(n.getWordCount())));
+        }
+    }
+
+    /**
+     * 格式化更新榜
+     */
+    private void formatUpdatedRank(StringBuilder answer, List<Novel> novels) {
+        answer.append("【最近更新】\n");
+        for (int i = 0; i < novels.size(); i++) {
+            Novel n = novels.get(i);
+            String medal = getMedal(i + 1);
+            answer.append(String.format("%s %d. 《%s》\n", medal, i + 1, n.getTitle()));
+            answer.append(String.format("   最新章节：%s\n", n.getLastChapterTitle() != null ? n.getLastChapterTitle() : "未知"));
+            if (n.getLastUpdateTime() != null) {
+                answer.append(String.format("   更新时间：%s\n\n",
+                    n.getLastUpdateTime().format(java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm"))));
+            } else {
+                answer.append("\n");
+            }
+        }
+    }
+
+    /**
+     * 获取奖牌图标
+     */
+    private String getMedal(int rank) {
+        switch (rank) {
+            case 1: return "🥇";
+            case 2: return "🥈";
+            case 3: return "🥉";
+            default: return "  ";
+        }
+    }
+
+    /**
+     * 格式化数字显示（超过10000显示为x.x万）
+     */
+    private String formatCount(Integer count) {
+        if (count == null) return "0";
+        if (count >= 10000) {
+            return String.format("%.1f万", count / 10000.0);
+        }
+        return String.valueOf(count);
+    }
+
+    /**
+     * 格式化字数显示
+     */
+    private String formatWordCount(Integer wordCount) {
+        if (wordCount == null) return "0字";
+        if (wordCount >= 10000) {
+            return String.format("%.1f万字", wordCount / 10000.0);
+        }
+        return wordCount + "字";
     }
 
     /**
@@ -1020,22 +1506,45 @@ public class AiChatServiceImpl implements AiChatService {
 
     private ChatAskVO handleHelp(ChatAskVO vo) {
         String answer = "🤖 您好！我是墨韵智能小助手，我可以帮您：\n\n" +
-            "1️⃣ 推荐小说 - 根据类型推荐热门小说\n" +
-            "   示例：\"推荐玄幻小说\"\n\n" +
-            "2️⃣ 搜索小说 - 按书名或作者搜索\n" +
-            "   示例：\"搜索斗破苍穹\" 或 \"找天蚕土豆的小说\"\n\n" +
-            "3️⃣ 查看榜单 - 阅读榜等热门排行\n" +
-            "   示例：\"热门榜单\" 或 \"阅读排行\"\n\n" +
-            "4️⃣ 查询统计 - 了解网站用户、小说、章节等数据\n" +
-            "   示例：\"网站有多少用户\" 或 \"小说总数\"\n\n" +
-            "5️⃣ 运营报告 - 生成平台运营数据报告\n" +
-            "   示例：\"生成运营报告\" 或 \"查看月报\"\n\n" +
-            "6️⃣ 实用工具 - 日期查询、计算器等\n" +
-            "   示例：\"今天星期几\" 或 \"距离月底还有几天\"\n\n" +
-            "7️⃣ 快捷入口 - 快速了解各功能模块位置\n" +
-            "   示例：\"充值中心怎么进\" 或 \"作者中心在哪\"\n\n" +
-            "8️⃣ AI智能回答 - 回答各类问题\n" +
-            "   示例：\"如何成为作者\"\n\n" +
+            "📚 【小说推荐】\n" +
+            "  • 按类型推荐：\"推荐玄幻小说\"、\"推荐都市小说\"\n" +
+            "  • 热门推荐：\"推荐热门小说\"、\"推荐好看的小说\"\n" +
+            "  • 新书速递：\"推荐新书\"、\"最新发布的小说\"\n" +
+            "  • 高分佳作：\"推荐高分小说\"、\"经典小说推荐\"\n" +
+            "  • 完结精品：\"推荐完结小说\"、\"已完结的小说\"\n" +
+            "  • 更新追踪：\"最近更新的小说\"、\"正在连载的小说\"\n\n" +
+            "🔍 【搜索功能】\n" +
+            "  • 按书名：\"搜索斗破苍穹\"\n" +
+            "  • 按作者：\"找天蚕土豆的小说\"\n" +
+            "  • 模糊查找：\"查找凡人修仙传\"\n\n" +
+            "🏆 【榜单查询】\n" +
+            "  • 阅读榜：\"阅读排行榜\"、\"热门榜单\"\n" +
+            "  • 收藏榜：\"收藏排行榜\"\n" +
+            "  • 推荐榜：\"推荐票排行\"\n" +
+            "  • 新书榜：\"新书榜\"、\"最新发布\"\n" +
+            "  • 更新榜：\"最近更新榜\"\n\n" +
+            "📊 【数据统计】\n" +
+            "  • 用户统计：\"网站有多少用户\"\n" +
+            "  • 小说统计：\"小说总数\"、\"网站有多少书\"\n" +
+            "  • 今日数据：\"今日新增用户\"、\"今天的数据\"\n" +
+            "  • 审核状态：\"待审核内容\"\n" +
+            "  • 财务数据：\"充值订单\"、\"平台收入\"\n\n" +
+            "📈 【运营报告】\n" +
+            "  • \"生成运营报告\" - 查看完整运营数据\n" +
+            "  • \"月报\"、\"周报\" - 定期报告\n\n" +
+            "🛠️ 【实用工具】\n" +
+            "  • 日期查询：\"今天星期几\"、\"距离月底还有几天\"\n" +
+            "  • 计算器：\"100加200等于多少\"\n\n" +
+            "🚀 【快捷入口】\n" +
+            "  • \"充值中心怎么进\"、\"作者中心在哪\"\n" +
+            "  • \"个人中心位置\"、\"订单记录在哪\"\n\n" +
+            "❓ 【AI问答】\n" +
+            "  • \"如何成为作者\"、\"怎么充值书币\"\n" +
+            "  • \"会员有什么特权\"、\"如何搜索小说\"\n\n" +
+            "💡 支持的自然语言示例：\n" +
+            "  • \"给我推荐几本好看的修仙小说\"\n" +
+            "  • \"有没有已完结的玄幻作品\"\n" +
+            "  • \"最近有什么新书值得看\"\n\n" +
             "请直接告诉我您的需求！";
         vo.setAnswer(answer);
         return vo;
