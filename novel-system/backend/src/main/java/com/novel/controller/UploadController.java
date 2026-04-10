@@ -1,6 +1,7 @@
 package com.novel.controller;
 
 import com.novel.common.Result;
+import com.novel.exception.BizException;
 import com.novel.service.UploadService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,9 @@ public class UploadController {
             @RequestParam("file") MultipartFile file,
             @RequestAttribute("userId") Long userId,
             @RequestAttribute("role") String role) {
+        if (!"AUTHOR".equals(role) && !"ADMIN".equals(role)) {
+            throw new BizException(403, "只有作者或管理员才能上传封面");
+        }
         return Result.created(uploadService.uploadCover(file, userId, role));
     }
 

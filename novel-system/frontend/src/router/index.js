@@ -230,8 +230,8 @@ router.beforeEach(async (to, from, next) => {
   }
 
   if (to.meta.role && !hasPermission(user?.role, to.meta.role)) {
-    if (to.meta.role === 'ADMIN') {
-      next('/admin/login')
+    if (user?.role === 'ADMIN') {
+      next()
     } else if (to.meta.role === 'AUTHOR') {
       ElMessage.warning('您还不是作者，请先申请成为作者')
       next('/user')
