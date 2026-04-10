@@ -57,7 +57,7 @@ public class ChapterServiceImpl implements ChapterService {
         }
 
         return chapterMapper.selectList(wrapper).stream()
-                .map(chapter -> toChapterVO(chapter, novel, freeChaptersCount, hasPurchasedNovel, purchasedChapterIds))
+                .map(chapter -> toChapterVO(chapter, novel, freeChaptersCount, hasPurchasedNovel, purchasedChapterIds, userId))
                 .collect(Collectors.toList());
     }
 
@@ -242,7 +242,7 @@ public class ChapterServiceImpl implements ChapterService {
         return purchaseMapper.selectCount(wrapper) > 0;
     }
 
-    private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount, boolean hasPurchasedNovel, List<Long> purchasedChapterIds) {
+    private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount, boolean hasPurchasedNovel, List<Long> purchasedChapterIds, Long userId) {
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         boolean isNovelFree = novel != null && novel.getPrice() != null && novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
         boolean isFree = isNovelFree || chapterOrder <= freeChaptersCount;
