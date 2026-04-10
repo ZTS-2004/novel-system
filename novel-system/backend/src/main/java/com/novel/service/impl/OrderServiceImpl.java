@@ -47,8 +47,8 @@ public class OrderServiceImpl implements OrderService {
                     queryPurchase = true;
                     break;
                 default:
-                    queryRecharge = false;
-                    queryPurchase = false;
+                    queryRecharge = true;
+                    queryPurchase = true;
                     break;
             }
         }
