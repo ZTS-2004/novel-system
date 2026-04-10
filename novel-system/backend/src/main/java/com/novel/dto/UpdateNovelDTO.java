@@ -18,7 +18,7 @@ public class UpdateNovelDTO {
 
     private String intro;
 
-    @DecimalMin(value = "10", message = "整本定价最低10书币")
+    @DecimalMin(value = "0", message = "整本定价最低0书币（免费）")
     @DecimalMax(value = "500", message = "整本定价最高500书币")
     private BigDecimal price;
 }

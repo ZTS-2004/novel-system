@@ -296,17 +296,6 @@
           </el-select>
         </el-form-item>
         <el-form-item
-          label="价格（书币）"
-          prop="price"
-        >
-          <el-input-number
-            v-model="novelForm.price"
-            :min="0"
-            :max="999"
-          />
-          <span class="price-hint">0 表示免费</span>
-        </el-form-item>
-        <el-form-item
           label="简介"
           prop="intro"
         >
@@ -318,6 +307,18 @@
             maxlength="500"
             show-word-limit
           />
+        </el-form-item>
+        <el-form-item
+          v-if="editingNovel"
+          label="价格（书币）"
+          prop="price"
+        >
+          <el-input-number
+            v-model="novelForm.price"
+            :min="0"
+            :max="999"
+          />
+          <span class="price-hint">0 表示免费，转付费后需设置价格 > 0</span>
         </el-form-item>
       </el-form>
       <template #footer>
