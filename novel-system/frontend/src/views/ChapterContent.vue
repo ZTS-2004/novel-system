@@ -127,7 +127,18 @@
               </p>
               <div class="paywall-price-info">
                 <div
-                  v-if="chapter.novelPrice"
+                  v-if="chapter.remainingPrice !== null && chapter.remainingPrice !== undefined"
+                  class="price-row"
+                >
+                  <span class="price-label">整本购买：</span>
+                  <span class="price-value">{{ chapter.remainingPrice }}阅币</span>
+                  <span
+                    v-if="chapter.novelPrice && chapter.remainingPrice < chapter.novelPrice"
+                    class="original-price"
+                  >(原价{{ chapter.novelPrice }}阅币，已购{{ (chapter.novelPrice - chapter.remainingPrice).toFixed(0) }}阅币)</span>
+                </div>
+                <div
+                  v-else-if="chapter.novelPrice"
                   class="price-row"
                 >
                   <span class="price-label">整本购买：</span>
@@ -646,7 +657,7 @@
               一次购买，解锁全书所有章节
             </p>
             <p class="option-price">
-              {{ chapter.novelPrice }}阅币
+              {{ chapter.remainingPrice !== null && chapter.remainingPrice !== undefined ? chapter.remainingPrice : chapter.novelPrice }}阅币
             </p>
           </div>
           <div
@@ -1063,7 +1074,9 @@ const confirmPurchase = async () => {
   try {
     await loadUserBalance()
     const isFullNovel = purchaseType.value === 1
-    const price = isFullNovel ? chapter.value.novelPrice : chapter.value.chapterPrice
+    const price = isFullNovel
+      ? (chapter.value.remainingPrice !== null && chapter.value.remainingPrice !== undefined ? chapter.value.remainingPrice : chapter.value.novelPrice)
+      : chapter.value.chapterPrice
 
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', chapter.value.novelId)

@@ -256,6 +256,42 @@ public class ChapterServiceImpl implements ChapterService {
                 .status(chapter.getStatus())
                 .isFree(isFree)
                 .isPurchased(isPurchased)
+                .novelPrice(novel != null ? novel.getPrice() : null)
+                .remainingPrice(calculateRemainingPrice(novel, userId, hasPurchasedNovel, purchasedChapterIds))
                 .build();
+    }
+
+    private BigDecimal calculateRemainingPrice(Novel novel, Long userId, boolean hasPurchasedNovel, List<Long> purchasedChapterIds) {
+        if (novel == null) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
+        if (wholeBookPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        if (hasPurchasedNovel) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, novel.getId());
+        BigDecimal remaining = wholeBookPrice.subtract(cumulativePaid);
+        return remaining.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : remaining;
+    }
+
+    private BigDecimal calculateCumulativePaidAmount(Long userId, Long novelId) {
+        if (userId == null || novelId == null) {
+            return BigDecimal.ZERO;
+        }
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId);
+        wrapper.eq(Purchase::getNovelId, novelId);
+        wrapper.eq(Purchase::getStatus, StatusEnum.PURCHASE_PAID);
+        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
+        return purchases.stream()
+                .map(p -> {
+                    BigDecimal recharge = p.getRechargeAmount() != null ? p.getRechargeAmount() : BigDecimal.ZERO;
+                    BigDecimal gift = p.getGiftAmount() != null ? p.getGiftAmount() : BigDecimal.ZERO;
+                    return recharge.add(gift);
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

@@ -26,4 +26,6 @@ public class ChapterVO {
     private Boolean isFree;
     private Boolean isPurchased;
     private BigDecimal price;
+    private BigDecimal novelPrice;
+    private BigDecimal remainingPrice;
 }
