@@ -36,6 +36,9 @@ public class IncomeServiceImpl implements IncomeService {
 
     @Override
     public void addIncome(Long authorId, Long novelId, Long orderId, BigDecimal amount, String type) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return;
+        }
         AuthorIncome income = new AuthorIncome();
         income.setAuthorId(authorId);
         income.setNovelId(novelId);
@@ -45,6 +48,14 @@ public class IncomeServiceImpl implements IncomeService {
         income.setStatus(1);
         income.setCreateTime(LocalDateTime.now());
         authorIncomeMapper.insert(income);
+        User author = userMapper.selectById(authorId);
+        if (author != null) {
+            BigDecimal currentBalance = author.getBalance() != null ? author.getBalance() : BigDecimal.ZERO;
+            BigDecimal newBalance = currentBalance.add(amount);
+            LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+            updateWrapper.eq(User::getId, authorId).set(User::getBalance, newBalance);
+            userMapper.update(null, updateWrapper);
+        }
     }
 
     @Override
