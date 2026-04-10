@@ -418,7 +418,7 @@ public class AiChatServiceImpl implements AiChatService {
 
         Long totalNovels = novelMapper.selectCount(null);
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
-        onlineWrapper.eq(Novel::getStatus, 1);
+        onlineWrapper.eq(Novel::getStatus, 4);
         Long onlineNovels = novelMapper.selectCount(onlineWrapper);
         context.append("• 网站小说总数：").append(totalNovels).append("本\n");
         context.append("• 在线小说数量：").append(onlineNovels).append("本\n");
@@ -604,7 +604,7 @@ public class AiChatServiceImpl implements AiChatService {
                 novels = defaultCached;
             } else {
                 LambdaQueryWrapper<Novel> defaultWrapper = new LambdaQueryWrapper<>();
-                defaultWrapper.eq(Novel::getStatus, 1);
+                defaultWrapper.eq(Novel::getStatus, 4);
                 defaultWrapper.orderByDesc(Novel::getReadCount);
                 defaultWrapper.last("LIMIT 10");
                 novels = novelMapper.selectList(defaultWrapper);
@@ -628,7 +628,7 @@ public class AiChatServiceImpl implements AiChatService {
      */
     private LambdaQueryWrapper<Novel> buildRecommendQueryWrapper(String recommendType, String category) {
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, 1);
+        wrapper.eq(Novel::getStatus, 4);
 
         // 分类过滤
         if (category != null) {
@@ -846,7 +846,7 @@ public class AiChatServiceImpl implements AiChatService {
 
         Long totalNovels = novelMapper.selectCount(null);
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
-        onlineWrapper.eq(Novel::getStatus, 1);
+        onlineWrapper.eq(Novel::getStatus, 4);
         Long onlineNovels = novelMapper.selectCount(onlineWrapper);
 
         String answer = String.format(
@@ -1074,7 +1074,7 @@ public class AiChatServiceImpl implements AiChatService {
         log.info("handleNovelSearch - keyword: {}", searchKeyword);
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, 1);
+        wrapper.eq(Novel::getStatus, 4);
         wrapper.and(w -> w
             .like(Novel::getTitle, searchKeyword)
             .or()
@@ -1177,7 +1177,7 @@ public class AiChatServiceImpl implements AiChatService {
             }
 
             LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Novel::getStatus, 1);
+            wrapper.eq(Novel::getStatus, 4);
             wrapper.orderByDesc(Novel::getReadCount);
             wrapper.last("LIMIT " + limit);
 
@@ -1291,7 +1291,7 @@ public class AiChatServiceImpl implements AiChatService {
 
             // 查询数据库
             LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(Novel::getStatus, 1);
+            wrapper.eq(Novel::getStatus, 4);
 
             switch (rankType) {
                 case "collect":
@@ -1579,7 +1579,7 @@ public class AiChatServiceImpl implements AiChatService {
 
         Long totalNovels = novelMapper.selectCount(null);
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
-        onlineWrapper.eq(Novel::getStatus, 1);
+        onlineWrapper.eq(Novel::getStatus, 4);
         Long onlineNovels = novelMapper.selectCount(onlineWrapper);
 
         Long totalChapters = chapterMapper.selectCount(null);
