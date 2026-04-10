@@ -604,7 +604,9 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(4005, "小说不存在");
         }
-        if (!novel.getAuthorId().equals(userId)) {
+        User user = userMapper.selectById(userId);
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
+        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
             throw new BizException(4009, "无权操作他人的小说");
         }
         if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
@@ -632,7 +634,6 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setStatus(StatusEnum.NOVEL_PENDING);
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
-        User user = userMapper.selectById(userId);
         if (notificationService != null && user != null) {
             LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
             adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
