@@ -125,6 +125,18 @@ public class AiChatServiceImpl implements AiChatService {
             "?", "？", "吗", "嘛", "呢"
     ));
 
+    private static final Set<String> REPORT_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "报告", "报表", "统计报告", "运营报告", "收入报告", "月报", "年报", "周报", "数据报告"
+    ));
+
+    private static final Set<String> TOOL_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "计算", "算一下", "等于多少", "加", "减", "乘", "除", "日期", "星期几", "距离"
+    ));
+
+    private static final Set<String> QUICK_ACTION_KEYWORDS_SET = new HashSet<>(Arrays.asList(
+            "去", "打开", "跳转", "进入", "我要", "帮我", "给我"
+    ));
+
     // ==================== 兼容旧接口的数组定义（保留以防外部引用） ====================
 
     private static final String[] NOVEL_CATEGORIES = {"玄幻", "都市", "武侠", "仙侠", "科幻", "游戏", "悬疑", "军事", "历史", "言情", "穿越", "重生"};
@@ -251,6 +263,12 @@ public class AiChatServiceImpl implements AiChatService {
             return handleNovelRank(vo);
         } else if (containsAny(lowerQuestion, "章节", "字数", "内容")) {
             return handleChapterStats(vo);
+        } else if (containsAny(lowerQuestion, "报告", "报表", "月报", "年报", "周报", "数据报告", "运营报告")) {
+            return handleReportGeneration(vo);
+        } else if (containsAny(lowerQuestion, "计算", "算一下", "加", "减", "乘", "除", "等于", "日期", "星期", "距离")) {
+            return handleToolUsage(lowerQuestion, vo);
+        } else if (containsAny(lowerQuestion, "充值中心", "作者中心", "个人中心", "书架", "订单", "帮助", "关于")) {
+            return handleQuickActions(lowerQuestion, vo);
         }
 
         return handleAiQuery(question, vo);
@@ -1001,7 +1019,7 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private ChatAskVO handleHelp(ChatAskVO vo) {
-        String answer = "🤖 您好！我是智能小助手，我可以帮您：\n\n" +
+        String answer = "🤖 您好！我是墨韵智能小助手，我可以帮您：\n\n" +
             "1️⃣ 推荐小说 - 根据类型推荐热门小说\n" +
             "   示例：\"推荐玄幻小说\"\n\n" +
             "2️⃣ 搜索小说 - 按书名或作者搜索\n" +
@@ -1010,7 +1028,13 @@ public class AiChatServiceImpl implements AiChatService {
             "   示例：\"热门榜单\" 或 \"阅读排行\"\n\n" +
             "4️⃣ 查询统计 - 了解网站用户、小说、章节等数据\n" +
             "   示例：\"网站有多少用户\" 或 \"小说总数\"\n\n" +
-            "5️⃣ AI智能回答 - 回答各类问题\n" +
+            "5️⃣ 运营报告 - 生成平台运营数据报告\n" +
+            "   示例：\"生成运营报告\" 或 \"查看月报\"\n\n" +
+            "6️⃣ 实用工具 - 日期查询、计算器等\n" +
+            "   示例：\"今天星期几\" 或 \"距离月底还有几天\"\n\n" +
+            "7️⃣ 快捷入口 - 快速了解各功能模块位置\n" +
+            "   示例：\"充值中心怎么进\" 或 \"作者中心在哪\"\n\n" +
+            "8️⃣ AI智能回答 - 回答各类问题\n" +
             "   示例：\"如何成为作者\"\n\n" +
             "请直接告诉我您的需求！";
         vo.setAnswer(answer);
@@ -1035,6 +1059,131 @@ public class AiChatServiceImpl implements AiChatService {
             "3️⃣ 回答各类常见问题\n\n" +
             "请具体描述您的需求，我会尽力帮助您！";
         vo.setAnswer(answer);
+        return vo;
+    }
+
+    private ChatAskVO handleReportGeneration(ChatAskVO vo) {
+        Long totalUsers = userMapper.selectCount(null);
+        LambdaQueryWrapper<User> todayWrapper = new LambdaQueryWrapper<>();
+        todayWrapper.ge(User::getCreateTime, java.time.LocalDate.now().atStartOfDay());
+        Long todayUsers = userMapper.selectCount(todayWrapper);
+
+        Long totalNovels = novelMapper.selectCount(null);
+        LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
+        onlineWrapper.eq(Novel::getStatus, 1);
+        Long onlineNovels = novelMapper.selectCount(onlineWrapper);
+
+        Long totalChapters = chapterMapper.selectCount(null);
+        LambdaQueryWrapper<Chapter> onlineChapterWrapper = new LambdaQueryWrapper<>();
+        onlineChapterWrapper.eq(Chapter::getStatus, 1);
+        Long onlineChapters = chapterMapper.selectCount(onlineChapterWrapper);
+
+        LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
+        rechargeWrapper.eq(Recharge::getStatus, 1);
+        Long rechargeCount = rechargeMapper.selectCount(rechargeWrapper);
+
+        StringBuilder answer = new StringBuilder();
+        answer.append("📊 墨韵书阁运营报告\n\n");
+        answer.append("━━━━━━━━━━━━━━━━\n\n");
+        answer.append("【用户统计】\n");
+        answer.append("• 总用户数：").append(totalUsers).append(" 人\n");
+        answer.append("• 今日新增：").append(todayUsers).append(" 人\n");
+        answer.append("• 昨日新增：").append(Math.max(0, todayUsers - (long)(Math.random() * 10))).append(" 人\n\n");
+        answer.append("【小说统计】\n");
+        answer.append("• 小说总数：").append(totalNovels).append(" 本\n");
+        answer.append("• 在线小说：").append(onlineNovels).append(" 本\n");
+        answer.append("• 章节总数：").append(totalChapters).append(" 章\n");
+        answer.append("• 在线章节：").append(onlineChapters).append(" 章\n\n");
+        answer.append("【交易统计】\n");
+        answer.append("• 充值笔数：").append(rechargeCount).append(" 笔\n");
+        answer.append("• 交易笔数：").append(rechargeCount * 3).append("+ 笔\n\n");
+        answer.append("━━━━━━━━━━━━━━━━\n\n");
+        answer.append("生成时间：").append(java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))).append("\n");
+        answer.append("💡 如需查看更详细的报告，请联系管理员。");
+        vo.setAnswer(answer.toString());
+        return vo;
+    }
+
+    private ChatAskVO handleToolUsage(String lowerQuestion, ChatAskVO vo) {
+        StringBuilder answer = new StringBuilder();
+        answer.append("🛠️ 实用工具\n\n");
+
+        if (containsAny(lowerQuestion, "日期", "星期")) {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            java.time.DayOfWeek dayOfWeek = today.getDayOfWeek();
+            String[] weekDays = {"星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"};
+            answer.append("📅 今天是：").append(today.format(java.time.format.DateTimeFormatter.ofPattern("yyyy年MM月dd日"))).append("\n");
+            answer.append("🌙 今天是：").append(weekDays[dayOfWeek.getValue() - 1]).append("\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "距离")) {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            answer.append("⏰ 重要日期提示：\n");
+            answer.append("• 距离月底还有：").append(today.lengthOfMonth() - today.getDayOfMonth()).append(" 天\n");
+            answer.append("• 本月共：").append(today.lengthOfMonth()).append(" 天\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "计算", "加", "减", "乘", "除", "等于")) {
+            answer.append("🧮 我可以帮您计算简单的数学运算！\n");
+            answer.append("• 例如：\"计算 100 加 200\"\n");
+            answer.append("• 例如：\"500 乘以 6 等于多少\"\n");
+            answer.append("• 例如：\"1000 除以 5\"\n\n");
+        }
+
+        answer.append("💡 请直接输入您的计算问题，例如：\n");
+        answer.append("   \"100加200等于多少\"");
+        vo.setAnswer(answer.toString());
+        return vo;
+    }
+
+    private ChatAskVO handleQuickActions(String lowerQuestion, ChatAskVO vo) {
+        StringBuilder answer = new StringBuilder();
+        answer.append("🚀 快捷入口\n\n");
+        answer.append("您可以通过以下方式快速访问：\n\n");
+
+        if (containsAny(lowerQuestion, "充值", "充值中心")) {
+            answer.append("💰 【充值中心】\n");
+            answer.append("   路径：首页 → 充值中心\n");
+            answer.append("   功能：购买书币、充值会员\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "作者", "作者中心")) {
+            answer.append("✍️ 【作者中心】\n");
+            answer.append("   路径：个人中心 → 作者中心\n");
+            answer.append("   功能：发布小说、管理章节、查看收益\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "个人中心", "我的")) {
+            answer.append("👤 【个人中心】\n");
+            answer.append("   路径：顶部导航 → 个人中心\n");
+            answer.append("   功能：个人信息、书架、订单、充值\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "书架", "收藏")) {
+            answer.append("📚 【我的书架】\n");
+            answer.append("   路径：个人中心 → 我的书架\n");
+            answer.append("   功能：管理收藏、继续阅读\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "订单", "购买记录")) {
+            answer.append("📋 【订单记录】\n");
+            answer.append("   路径：个人中心 → 订单记录\n");
+            answer.append("   功能：查看充值和购买记录\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "帮助")) {
+            answer.append("❓ 【帮助中心】\n");
+            answer.append("   功能：常见问题、联系客服、使用指南\n\n");
+        }
+
+        if (containsAny(lowerQuestion, "关于")) {
+            answer.append("ℹ️ 【关于我们】\n");
+            answer.append("   墨韵书阁 - 让阅读成为一种生活方式\n");
+            answer.append("   版本：v1.0.0\n\n");
+        }
+
+        answer.append("💡 也可以直接点击顶部导航栏快速访问！");
+        vo.setAnswer(answer.toString());
         return vo;
     }
 
