@@ -36,7 +36,8 @@ public class UploadServiceImpl implements UploadService {
 
     @Override
     public String uploadCover(MultipartFile file, Long userId, String role) {
-        if (!RoleEnum.AUTHOR.getCode().equals(role) && !RoleEnum.ADMIN.getCode().equals(role)) {
+        Integer roleValue = role != null ? Integer.parseInt(role) : null;
+        if ((roleValue == null || RoleEnum.AUTHOR.getValue() != roleValue) && (roleValue == null || RoleEnum.ADMIN.getValue() != roleValue)) {
             throw new BizException(403, "无权限，仅作者或管理员可上传封面");
         }
 

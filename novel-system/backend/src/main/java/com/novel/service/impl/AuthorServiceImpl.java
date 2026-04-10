@@ -104,7 +104,7 @@ public class AuthorServiceImpl implements AuthorService {
             
             if (notificationService != null) {
                 LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-                adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
+                adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
                 List<User> admins = userMapper.selectList(adminWrapper);
                 for (User admin : admins) {
                     try {
@@ -135,7 +135,7 @@ public class AuthorServiceImpl implements AuthorService {
             
             if (notificationService != null) {
                 LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-                adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
+                adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
                 List<User> admins = userMapper.selectList(adminWrapper);
                 for (User admin : admins) {
                     try {
@@ -274,7 +274,7 @@ public class AuthorServiceImpl implements AuthorService {
 
         if (notificationService != null) {
             LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
             List<User> admins = userMapper.selectList(adminWrapper);
             for (User admin : admins) {
                 try {
@@ -428,7 +428,7 @@ public class AuthorServiceImpl implements AuthorService {
         User author = userMapper.selectById(userId);
         if (notificationService != null && author != null) {
             LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
             List<User> admins = userMapper.selectList(adminWrapper);
             for (User admin : admins) {
                 try {
@@ -635,7 +635,7 @@ public class AuthorServiceImpl implements AuthorService {
         User user = userMapper.selectById(userId);
         if (notificationService != null && user != null) {
             LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getCode());
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
             List<User> admins = userMapper.selectList(adminWrapper);
             for (User admin : admins) {
                 try {

@@ -580,8 +580,10 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(404, "用户不存在");
         }
 
-        user.setRole(RoleEnum.AUTHOR.getCode());
+        Integer oldRole = user.getRole();
+        user.setRole(RoleEnum.AUTHOR.getValue());
         userMapper.updateById(user);
+        logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR", userId, user.getUsername(), oldRole, RoleEnum.AUTHOR.getDescription());
 
         LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AuthorApply::getUserId, userId);
@@ -589,6 +591,7 @@ public class AdminServiceImpl implements AdminService {
         if (apply != null) {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             authorApplyMapper.updateById(apply);
+            logger.info("【作者申请审批】申请ID:{}, 用户ID:{}, 审批结果:APPROVED", apply.getId(), userId);
         }
     }
 
@@ -597,7 +600,7 @@ public class AdminServiceImpl implements AdminService {
         Long totalUsers = userMapper.selectCount(null);
         
         LambdaQueryWrapper<User> authorWrapper = new LambdaQueryWrapper<>();
-        authorWrapper.eq(User::getRole, RoleEnum.AUTHOR.getCode());
+        authorWrapper.eq(User::getRole, RoleEnum.AUTHOR.getValue());
         Long authorCount = userMapper.selectCount(authorWrapper);
 
         LambdaQueryWrapper<User> todayUserWrapper = new LambdaQueryWrapper<>();
@@ -773,11 +776,13 @@ public class AdminServiceImpl implements AdminService {
         if (approved) {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             if (user != null) {
-                user.setRole(RoleEnum.AUTHOR.getCode());
+                Integer oldRole = user.getRole();
+                user.setRole(RoleEnum.AUTHOR.getValue());
                 if (apply.getPenName() != null && !apply.getPenName().isEmpty()) {
                     user.setPenName(apply.getPenName());
                 }
                 int userUpdateResult = userMapper.updateById(user);
+                logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR, 审批管理员ID:{}", user.getId(), user.getUsername(), oldRole, adminId);
                 logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
                 newToken = jwtUtil.generateToken(user.getId(), Constants.ROLE_AUTHOR);
             } else {
@@ -792,6 +797,7 @@ public class AdminServiceImpl implements AdminService {
             }
             apply.setStatus(StatusEnum.APPLY_REJECTED);
             apply.setRejectReason(rejectReason);
+            logger.info("【作者申请拒绝】申请ID:{}, 用户ID:{}, 拒绝理由:{}, 审批管理员ID:{}", applyId, apply.getUserId(), rejectReason, adminId);
         }
 
         apply.setAdminId(adminId);
