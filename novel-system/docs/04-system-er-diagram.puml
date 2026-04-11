@@ -1,112 +1,103 @@
 @startuml
 !theme plain
-skinparam backgroundColor #FEFEFE
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 10
+skinparam fontSize 11
 skinparam classAttributeIconSize 0
 
-title 墨韵书阁系统数据库E-R图
+title 图4-3 系统E-R图
 
-entity "**用户表**\nuser" as User #E8F4FD {
-    * id : BIGINT PK
-    * username : VARCHAR(50) UK
-    * password : VARCHAR(255)
-    * role : INT
-    * balance : DECIMAL(10,2)
-    * status : INT
-    * create_time : DATETIME
+entity "**User (用户)**" as User #4A90D9 {
+    * PK id : BIGINT
+    username : VARCHAR(UNIQUE)
+    password : BCrypt
+    role : 0管理员/1作者/2用户
+    balance / recharge_balance / gift_balance
+    status
+    phone / email / avatar
 }
 
-entity "**小说表**\nnovel" as Novel #FFF8E7 {
-    * id : BIGINT PK
-    * title : VARCHAR(200)
-    * author_id : BIGINT FK
-    * category : VARCHAR(50)
-    price : DECIMAL(10,2)
-    * status : INT
-    word_count : INT
-    read_count : BIGINT
-    * create_time : DATETIME
+entity "**Novel (小说)**" as Novel #27AE60 {
+    * PK id : BIGINT
+    **FK author_id** : → User
+    title / cover / intro
+    **FK category_id** : → Category
+    price / word_count
+    read_count / collect_count
+    status / recommend_weight
 }
 
-entity "**章节表**\nchapter" as Chapter #F0FFF0 {
-    * id : BIGINT PK
-    * novel_id : BIGINT FK
-    * title : VARCHAR(200)
-    content : LONGTEXT
-    word_count : INT
-    price : DECIMAL(10,2)
-    * status : INT
-    * create_time : DATETIME
+entity "**Chapter (章节)**" as Chapter #E67E22 {
+    * PK id : BIGINT
+    **FK novel_id** : → Novel
+    chapter_order / title
+    content / word_count
+    is_vip / price / status
 }
 
-entity "**订单表**\norder" as Order #FFE4E1 {
-    * id : BIGINT PK
-    * order_no : VARCHAR(64) UK
-    * user_id : BIGINT FK
-    * order_type : INT
-    * total_amount : DECIMAL(10,2)
-    * status : INT
-    * create_time : DATETIME
+entity "**Order (订单)**" as Order #8E44AD {
+    * PK id : BIGINT
+    order_no : UUID UNIQUE
+    **FK user_id** : → User
+    **FK novel_id** : → Novel
+    order_type : 1整本/2单章/3充值
+    total_amount / pay_amount
+    status / pay_time
 }
 
-entity "**购买记录**\npurchase" as Purchase #FFF0F5 {
-    * id : BIGINT PK
-    * user_id : BIGINT FK
-    * novel_id : BIGINT FK
-    * chapter_id : BIGINT FK
-    * amount : DECIMAL(10,2)
-    * create_time : DATETIME
+entity "**Purchase (购买记录)**" as Purchase #16A085 {
+    * PK id : BIGINT
+    **FK user_id** : → User
+    **FK novel_id** : → Novel
+    **FK chapter_id** : → Chapter
+    purchase_type / price / time
 }
 
-entity "**评论表**\ncomment" as Comment #F5F5DC {
-    * id : BIGINT PK
-    * novel_id : BIGINT FK
-    * user_id : BIGINT FK
-    parent_id : BIGINT FK
-    * content : TEXT
-    like_count : INT
-    * status : INT
-    * create_time : DATETIME
+entity "**Category (分类)**" as Category #34495E {
+    * PK id : BIGINT
+    name / parent_id
+    sort_order / status
 }
 
-entity "**收藏表**\nfavorite" as Favorite #E6E6FA {
-    * id : BIGINT PK
-    * user_id : BIGINT FK
-    * novel_id : BIGINT FK
-    * create_time : DATETIME
+entity "**Favorite (收藏)**" as Favorite #D35400 {
+    * PK id : BIGINT
+    **FK user_id**
+    **FK novel_id**
+    collect_time
 }
 
-entity "**通知表**\nnotification" as Notification #FFFACD {
-    * id : BIGINT PK
-    * title : VARCHAR(200)
-    content : TEXT
-    target_user_id : BIGINT FK
-    * status : INT
-    * create_time : DATETIME
+entity "**Comment (评论)**" as Comment #C0392B {
+    * PK id : BIGINT
+    **FK user_id**
+    **FK novel_id**
+    content / parent_id / like_count
 }
 
-entity "**充值记录**\nrecharge" as Recharge #E0FFFF {
-    * id : BIGINT PK
-    * user_id : BIGINT FK
-    * amount : DECIMAL(10,2)
-    * status : INT
-    * create_time : DATETIME
+entity "**ReadingHistory (阅读历史)**" as History #7F8C8D {
+    * PK id : BIGINT
+    **FK user_id** **FK novel_id**
+    **FK chapter_id**
+    last_read_time
 }
 
-User ||--o{ Novel : "1:N"
-User ||--o{ Order : "1:N"
-User ||--o{ Purchase : "1:N"
-User ||--o{ Comment : "1:N"
-User ||--o{ Favorite : "1:N"
-User ||--o{ Notification : "1:N"
-User ||--o{ Recharge : "1:N"
+User "1" -- "N" Novel : author_id
+User "1" -- "N" Order : user_id
+User "1" -- "N" Purchase : user_id
+User "1" -- "N" Favorite : user_id
+User "1" -- "N" Comment : user_id
+User "1" -- "N" History : user_id
 
-Novel ||--o{ Chapter : "1:N"
-Novel ||--o{ Purchase : "1:N"
-Novel ||--o{ Favorite : "1:N"
+Novel "1" -- "N" Chapter : novel_id
+Novel "1" -- "N" Order : novel_id
+Novel "1" -- "N" Purchase : novel_id
+Novel "1" -- "N" Favorite : novel_id
+Novel "1" -- "N" Comment : novel_id
+Novel "1" -- "N" History : novel_id
 
-Order ||--o| Purchase : "1:1"
+Chapter "1" -- "N" Purchase : chapter_id
+Chapter "1" -- "N" History : chapter_id
+
+Order "1" -- "1|*" Purchase : 订单产生购买记录
 
 @enduml

@@ -1,53 +1,67 @@
 @startuml
 !theme plain
-skinparam backgroundColor #FEFEFE
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 10
-skinparam rectangle {
-    RoundCorner 8
-    BorderColor #2F4F4F
+skinparam fontSize 11
+
+title 图4-1 系统总体架构图
+
+rectangle "**表现层**\nBrowser" as L1 #4A90D9 {
+    rectangle "Vue3 SPA" as V1 #FFFFFF
+    rectangle "Element Plus" as V2 #FFFFFF
+    rectangle "Vue Router" as V3 #FFFFFF
+    rectangle "Pinia" as V4 #FFFFFF
+    rectangle "Axios" as V5 #FFFFFF
+    rectangle "ECharts" as V6 #FFFFFF
+    rectangle "Token自动注入 + 路由守卫" as V7 #FFFFFF
 }
 
-title 墨韵书阁系统总体架构图
-
-package "客户端层" #E8F4FD {
-    rectangle "Web浏览器 / 移动端" as Client
+rectangle "**网关层**\nFilter+Interceptor" as L2 #E67E22 {
+    rectangle "RateLimitFilter" as G1 #FFFFFF
+    rectangle "XssFilter" as G2 #FFFFFF
+    rectangle "JwtInterceptor" as G3 #FFFFFF
+    rectangle "RoleInterceptor" as G4 #FFFFFF
+    rectangle "Spring MVC DispatcherServlet" as G5 #FFFFFF
 }
 
-package "网关层" #FFF8DC {
-    rectangle "Nginx / Vite Proxy" as Gateway
+rectangle "**业务层**\nService Layer" as L3 #27AE60 {
+    rectangle "AuthService" as S1 #FFFFFF
+    rectangle "NovelService" as S2 #FFFFFF
+    rectangle "OrderService" as S3 #FFFFFF
+    rectangle "PurchaseService" as S4 #FFFFFF
+    rectangle "WalletService" as S5 #FFFFFF
+    rectangle "AuthorService" as S6 #FFFFFF
+    rectangle "CommentService" as S7 #FFFFFF
+    rectangle "RecommendSvc" as S8 #FFFFFF
+    rectangle "AiChatService" as S9 #FFFFFF
+    rectangle "AdminService" as S10 #FFFFFF
+    rectangle "@Transactional 事务管理 + 23个Service接口及实现" as S11 #FFFFFF
 }
 
-package "应用服务层" #F0FFF0 {
-    rectangle "Spring Boot 3.2.5" as SpringBoot {
-        package "Controller层" as Ctrl #E6F3FF
-        package "Service层" as Svc #FFF8E7
-        package "安全拦截器" as Sec #FFE4E1
-    }
+rectangle "**持久层**\nMyBatis-Plus" as L4 #8E44AD {
+    rectangle "Mapper接口 (38个)" as P1 #FFFFFF
+    rectangle "XML映射 + 分页插件" as P2 #FFFFFF
+    rectangle "逻辑删除 + 乐观锁" as P3 #FFFFFF
 }
 
-package "数据访问层" #FFF0F5 {
-    rectangle "MyBatis-Plus 3.5.6" as Mapper
-    rectangle "Druid连接池" as Druid
+rectangle "**MySQL 8.x**" as DB1 #C0392B {
+    rectangle "35+数据表\nDruid连接池(初始5/最大20)" as DB1_1 #FDEDEC
 }
 
-package "存储层" #F0FFFF {
-    database "MySQL 8.4.8" as MySQL
-    database "Redis 7.x" as Redis
-    storage "本地文件存储" as FileStore
+rectangle "**Redis**" as DB2 #E67E22 {
+    rectangle "热点缓存 / 限流计数\n会话管理 / 验证码" as DB2_1 #FEF5E7
 }
 
-package "外部服务" #F5F5F5 {
-    rectangle "JWT / AI引擎 / Swagger" as ExtSvc
+rectangle "**文件存储**" as DB3 #16A085 {
+    rectangle "头像 / 小说封面\nuploads/ 目录" as DB3_1 #E8F6F3
 }
 
-Client --> Gateway : HTTP请求
-Gateway --> SpringBoot : REST API
-SpringBoot --> Mapper : 数据访问
-Mapper --> MySQL : SQL
-SpringBoot --> Redis : 缓存
-SpringBoot --> FileStore : 文件
-SpringBoot --> ExtSvc : 第三方服务
+L1 -[hidden]down-> L2 : HTTP/JSON + JWT
+L2 -[hidden]down-> L3 : @Controller → Service
+L3 -[hidden]down-> L4 : Mapper → JDBC
+L4 -[hidden]down-> DB1
+L4 -[hidden]down-> DB2
+L4 -[hidden]down-> DB3
 
 @enduml

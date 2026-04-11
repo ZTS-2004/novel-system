@@ -1,80 +1,80 @@
 @startuml
 !theme plain
-skinparam backgroundColor #FEFEFE
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 11
+skinparam fontSize 12
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam usecase {
-  BackgroundColor #E8F4FD
-  BorderColor #2F4F4F
-  ArrowColor #2F4F4F
+  BackgroundColor #F0F8FF
+  BorderColor #4682B4
+  ArrowColor #333333
 }
 
-title 墨韵书阁系统用例图
+title 图3-1 系统用例图
 
-left to right direction
+top to bottom direction
 
-actor "游客" as Visitor #LightSteelBlue
-actor "普通用户" as User #LightGreen
-actor "作者" as Author #LightYellow
-actor "管理员" as Admin #LightCoral
+actor "读者" as Reader #4682B4
+actor "作者" as Author #228B22
+actor "管理员" as Admin #CD853F
 
-rectangle "系统核心功能" {
-    package "认证模块" {
-        usecase "用户注册" as UC1
-        usecase "用户登录" as UC2
-    }
+usecase "用户注册" as UC1 #E6F3FF
+usecase "用户登录" as UC2 #E6F3FF
+usecase "浏览搜索小说" as UC3 #E6F3FF
+usecase "在线阅读章节" as UC4 #E6F3FF
+usecase "充值购买章节" as UC5 #E6F3FF
+usecase "书架收藏" as UC6 #E6F3FF
+usecase "评论点赞评分" as UC7 #E6F3FF
+usecase "AI智能客服" as UC8 #E6F3FF
 
-    package "阅读模块" {
-        usecase "浏览小说" as UC3
-        usecase "搜索小说" as UC4
-        usecase "阅读章节" as UC5
-        usecase "查看排行榜" as UC6
-    }
+usecase "申请成为作者" as UA1 #E6FFE6
+usecase "创建编辑小说" as UA2 #E6FFE6
+usecase "管理章节内容" as UA3 #E6FFE6
+usecase "提交审核上架" as UA4 #E6FFE6
+usecase "查看运营数据" as UA5 #E6FFE6
+usecase "收益管理提现" as UA6 #E6FFE6
+usecase "AI辅助创作" as UA7 #E6FFE6
 
-    package "互动模块" {
-        usecase "发表评论" as UC7
-        usecase "收藏小说" as UC8
-    }
+usecase "用户管理" as UM1 #FFF0E6
+usecase "小说章节审核" as UM2 #FFF0E6
+usecase "订单管理" as UM3 #FFF0E6
+usecase "财务管理" as UM4 #FFF0E6
+usecase "新闻公告管理" as UM5 #FFF0E6
+usecase "用户反馈处理" as UM6 #FFF0E6
+usecase "运营仪表盘" as UM7 #FFF0E6
 
-    package "交易模块" {
-        usecase "账户充值" as UC9
-        usecase "购买内容" as UC10
-    }
+Reader --> UC1
+Reader --> UC2
+Reader --> UC3
+Reader --> UC4
+Reader --> UC5
+Reader --> UC6
+Reader --> UC7
+Reader --> UC8
 
-    package "创作模块" {
-        usecase "申请作者" as UC11
-        usecase "创作管理" as UC12
-    }
+Author --> UA1
+Author --> UA2
+Author --> UA3
+Author --> UA4
+Author --> UA5
+Author --> UA6
+Author --> UA7
 
-    package "管理模块" {
-        usecase "内容审核" as UC13
-        usecase "用户管理" as UC14
-        usecase "订单管理" as UC15
-    }
-}
+Admin --> UM1
+Admin --> UM2
+Admin --> UM3
+Admin --> UM4
+Admin --> UM5
+Admin --> UM6
+Admin --> UM7
 
-Visitor --> UC1
-Visitor --> UC2
-Visitor --> UC3
-Visitor --> UC4
-Visitor --> UC6
-
-User --> UC5
-User --> UC7
-User --> UC8
-User --> UC9
-User --> UC10
-User ..> UC2
-
-Author --> UC11
-Author --> UC12
-Author ..> UC11
-
-Admin --> UC13
-Admin --> UC14
-Admin --> UC15
+legend right
+  |= 图例 |=|
+  | <#E6F3FF> | 读者用例 |
+  | <#E6FFE6> | 作者用例 |
+  | <#FFF0E6> | 管理员用例 |
+endlegend
 
 @enduml

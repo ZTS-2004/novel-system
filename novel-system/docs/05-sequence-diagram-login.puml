@@ -1,35 +1,51 @@
 @startuml
 !theme plain
-skinparam backgroundColor #FEFEFE
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 10
+skinparam fontSize 11
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
 
-title 用户登录认证时序图
+title 图5-1 用户登录认证时序图
 
-actor "用户" as User
-participant "前端" as Front
-participant "AuthController" as Ctrl
-participant "AuthService" as Svc
-participant "UserMapper" as Mapper
-participant "JWT工具" as JWT
+participant "**前端**" as Front #4A90D9
+participant "**AuthController**" as Ctrl #27AE60
+participant "**AuthService**" as Svc #E67E22
+participant "**JwtUtil**" as Jwt #8E44AD
+database "**MySQL**" as DB #C0392B
 
-User -> Front : 1. 输入用户名/密码登录
-Front -> Ctrl : 2. POST /users/login
-Ctrl -> Svc : 3. login(dto)
-Svc -> Mapper : 4. 查询用户
-Mapper --> Svc : 5. 返回User
-alt 用户不存在
-    Svc --> Ctrl : 抛出异常
-else 密码错误
-    Svc --> Ctrl : 抛出异常
-else 登录成功
-    Svc -> JWT : 6. 生成Token
-    JWT --> Svc : 7. 返回token
-    Svc --> Ctrl : 8. 返回LoginVO
-    Ctrl --> Front : 9. 返回token
-    Front -> Front : 10. 存储Token
+== 登录请求 ==
+
+Front -> Ctrl : ① POST /api/users/login\n(username, password)
+
+Ctrl -> Svc : ② login(username, password)
+
+Svc -> DB : ③ SELECT * FROM user WHERE username=?
+
+DB --> Svc : ④ 返回User实体
+
+== 密码验证与Token生成 ==
+
+group alt [密码验证通过]
+    Svc -> Svc : ⑤ BCrypt.matches()比对密码
+    Svc -> Svc : ⑥ 校验账号状态(status=1正常)
+    Svc -> Jwt : ⑦ generateToken(userId, role)
+    Jwt --> Svc : ⑧ 返回JWT Token(HS256)
+    Svc -> DB : ⑨ UPDATE last_login_time,\nlogin_count++
+    Svc --> Ctrl : ⑩ LoginVO(token + userInfo)
+else [密码错误]
+    Svc --> Ctrl : code:500,\nmessage:"用户名或密码错误"
 end
-Front --> User : 11. 跳转首页
+
+Ctrl --> Front : ⑪ Result<LoginVO>
+
+== Token存储与后续请求 ==
+
+Front -> Front : ⑫ Token存入localStorage
+
+Front -> Front : ⑬ 后续请求: Bearer <token>
+
+note right of Front : ⑭ JwtInterceptor解析Token\n→ 注入userId/role到Request属性
 
 @enduml
