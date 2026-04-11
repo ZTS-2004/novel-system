@@ -39,6 +39,7 @@ class SearchPage extends BasePage {
             }
         }
         await this.page.waitForTimeout(2000);
+        return true;
     }
 
     async searchAndPressEnter(keyword) {

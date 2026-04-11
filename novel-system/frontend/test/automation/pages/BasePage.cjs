@@ -127,6 +127,10 @@ class BasePage {
     async goForward() {
         await this.page.goForward();
     }
+
+    async getPageContent() {
+        return await this.page.content();
+    }
 }
 
 module.exports = BasePage;
