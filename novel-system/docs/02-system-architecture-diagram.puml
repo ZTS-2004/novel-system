@@ -1,9 +1,10 @@
 @startuml
+scale 1150 900
 !theme plain
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 11
+skinparam fontSize 12
 
 title 图4-1 系统总体架构图
 
