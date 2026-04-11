@@ -8,53 +8,45 @@ skinparam fontSize 12
 
 title 图4-2 系统功能模块结构图
 
-rectangle "**基于SpringBoot的小说阅读平台**" as Root #2980B9 {
+rectangle "基于SpringBoot的小说阅读平台" as Root #2980B9 {
 
-    rectangle "**用户认证模块**" as M1 #27AE60 {
-        rectangle "• 用户注册 / 登录\n• JWT Token签发与验证\n• 角色权限拦截(USER/AUTHOR/ADMIN)\n• 个人信息维护" as M1_1 #E8F6E8
+    rectangle "用户认证模块" as M1 #27AE60 {
+        rectangle "用户注册/登录/JWT验证/权限拦截" as M1_1 #E8F6E8
     }
 
-    rectangle "**小说内容管理模块**" as M2 #E67E22 {
-        rectangle "• 小说创建/编辑/封面上传\n• 章节增删改与排序\n• 二级分类管理\n• 审核状态流转(草稿→审核→发布)" as M2_1 #FEF5E7
+    rectangle "小说内容管理模块" as M2 #E67E22 {
+        rectangle "小说创建/编辑/封面上传" as M2_1 #FEF5E7
+        rectangle "章节增删改/分类管理/审核状态" as M2_2 #FEF5E7
     }
 
-    rectangle "**在线阅读模块**" as M3 #8E44AD {
-        rectangle "• 首页推荐/轮播/分类入口\n• 小说详情与章节目录\n• 正文渲染与阅读进度记录\n• 关键词搜索+分类筛选" as M3_1 #F4ECF7
+    rectangle "在线阅读模块" as M3 #8E44AD {
+        rectangle "推荐/轮播/分类/搜索" as M3_1 #F4ECF7
+        rectangle "章节阅读/进度记录" as M3_2 #F4ECF7
     }
 
-    rectangle "**付费订阅模块**" as M4 #C0392B {
-        rectangle "• 充值套餐与钱包余额管理\n• 章节购买(单章/整本)\n• 事务扣减(充值余额+赠送余额)\n• 订单记录与作者收入结算" as M4_1 #FDEDEC
+    rectangle "付费订阅模块" as M4 #C0392B {
+        rectangle "充值套餐/钱包余额" as M4_1 #FDEDEC
+        rectangle "章节购买/订单管理/收入结算" as M4_2 #FDEDEC
     }
 
-    rectangle "**用户交互模块**" as M5 #D35400 {
-        rectangle "• 书架收藏/取消收藏\n• 评论发表/回复(两级楼中楼)\n• 评论点赞(防重)\n• 小站评分(1-5分)\n• 站内通知推送" as M5_1 #FDF2E9
+    rectangle "用户交互模块" as M5 #D35400 {
+        rectangle "书架收藏/评论回复/点赞" as M5_1 #FDF2E9
+        rectangle "站内通知/评分" as M5_2 #FDF2E9
     }
 
-    rectangle "**作者创作模块**" as M6 #16A085 {
-        rectangle "• 作者申请与审核流程\n• 小说创建/编辑/提交上架\n• 章节管理(增删改+状态)\n• 运营数据看板(ECharts)\n• 收益明细与提现申请" as M6_1 #E8F6F3
+    rectangle "作者创作模块" as M6 #16A085 {
+        rectangle "作者申请/审核流程" as M6_1 #E8F6F3
+        rectangle "作品管理/章节编写/收益提现" as M6_2 #E8F6F3
     }
 
-    rectangle "**管理后台模块**" as M7 #34495E {
-        rectangle "• 运营仪表盘(核心指标)\n• 用户管理(搜索/启用禁用)\n• 小说与章节内容审核\n• 订单查询与财务统计\n• 充值套餐管理 / 新闻公告管理\n• 用户反馈处理" as M7_1 #EBEDEF
+    rectangle "管理后台模块" as M7 #34495E {
+        rectangle "运营仪表盘/用户管理" as M7_1 #EBEDEF
+        rectangle "内容审核/订单财务/反馈处理" as M7_2 #EBEDEF
     }
 
-    rectangle "**推荐与AI模块**" as M8 #A932BF {
-        rectangle "• 个性化推荐(行为加权)\n• 热门/新书榜单/相似推荐\n• AI智能客服(WebSocket)\n• AI续写助手\n• 推荐结果Redis缓存" as M8_1 #F5EEF8
+    rectangle "推荐与AI模块" as M8 #A932BF {
+        rectangle "个性化推荐/榜单/AI客服" as M8_1 #F5EEF8
     }
 }
-
-Root --> M1
-Root --> M2
-Root --> M3
-Root --> M4
-Root --> M5
-Root --> M6
-Root --> M7
-Root --> M8
-
-M1 -[hidden]down-> M5
-M2 -[hidden]down-> M6
-M3 -[hidden]down-> M4
-M7 -[hidden]right-> M8
 
 @enduml

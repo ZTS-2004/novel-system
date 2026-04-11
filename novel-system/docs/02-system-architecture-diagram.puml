@@ -8,7 +8,7 @@ skinparam fontSize 12
 
 title 图4-1 系统总体架构图
 
-rectangle "**表现层**\nBrowser" as L1 #4A90D9 {
+rectangle "表现层 Browser" as L1 #4A90D9 {
     rectangle "Vue3 SPA" as V1 #FFFFFF
     rectangle "Element Plus" as V2 #FFFFFF
     rectangle "Vue Router" as V3 #FFFFFF
@@ -18,7 +18,7 @@ rectangle "**表现层**\nBrowser" as L1 #4A90D9 {
     rectangle "Token自动注入 + 路由守卫" as V7 #FFFFFF
 }
 
-rectangle "**网关层**\nFilter+Interceptor" as L2 #E67E22 {
+rectangle "网关层 Filter+Interceptor" as L2 #E67E22 {
     rectangle "RateLimitFilter" as G1 #FFFFFF
     rectangle "XssFilter" as G2 #FFFFFF
     rectangle "JwtInterceptor" as G3 #FFFFFF
@@ -26,7 +26,7 @@ rectangle "**网关层**\nFilter+Interceptor" as L2 #E67E22 {
     rectangle "Spring MVC DispatcherServlet" as G5 #FFFFFF
 }
 
-rectangle "**业务层**\nService Layer" as L3 #27AE60 {
+rectangle "业务层 Service Layer" as L3 #27AE60 {
     rectangle "AuthService" as S1 #FFFFFF
     rectangle "NovelService" as S2 #FFFFFF
     rectangle "OrderService" as S3 #FFFFFF
@@ -37,30 +37,32 @@ rectangle "**业务层**\nService Layer" as L3 #27AE60 {
     rectangle "RecommendSvc" as S8 #FFFFFF
     rectangle "AiChatService" as S9 #FFFFFF
     rectangle "AdminService" as S10 #FFFFFF
-    rectangle "@Transactional 事务管理 + 23个Service接口及实现" as S11 #FFFFFF
+    rectangle "23个Service接口及实现" as S11 #FFFFFF
 }
 
-rectangle "**持久层**\nMyBatis-Plus" as L4 #8E44AD {
+rectangle "持久层 MyBatis-Plus" as L4 #8E44AD {
     rectangle "Mapper接口 (38个)" as P1 #FFFFFF
     rectangle "XML映射 + 分页插件" as P2 #FFFFFF
     rectangle "逻辑删除 + 乐观锁" as P3 #FFFFFF
 }
 
-rectangle "**MySQL 8.x**" as DB1 #C0392B {
-    rectangle "35+数据表\nDruid连接池(初始5/最大20)" as DB1_1 #FDEDEC
+rectangle "MySQL 8.x" as DB1 #C0392B {
+    rectangle "35+数据表" as DB1_1 #FDEDEC
+    rectangle "Druid连接池" as DB1_2 #FDEDEC
 }
 
-rectangle "**Redis**" as DB2 #E67E22 {
-    rectangle "热点缓存 / 限流计数\n会话管理 / 验证码" as DB2_1 #FEF5E7
+rectangle "Redis" as DB2 #E67E22 {
+    rectangle "热点缓存/限流计数" as DB2_1 #FEF5E7
+    rectangle "会话管理/验证码" as DB2_2 #FEF5E7
 }
 
-rectangle "**文件存储**" as DB3 #16A085 {
-    rectangle "头像 / 小说封面\nuploads/ 目录" as DB3_1 #E8F6F3
+rectangle "文件存储" as DB3 #16A085 {
+    rectangle "头像/小说封面" as DB3_1 #E8F6F3
 }
 
-L1 -[hidden]down-> L2 : HTTP/JSON + JWT
-L2 -[hidden]down-> L3 : @Controller → Service
-L3 -[hidden]down-> L4 : Mapper → JDBC
+L1 -[hidden]down-> L2
+L2 -[hidden]down-> L3
+L3 -[hidden]down-> L4
 L4 -[hidden]down-> DB1
 L4 -[hidden]down-> DB2
 L4 -[hidden]down-> DB3

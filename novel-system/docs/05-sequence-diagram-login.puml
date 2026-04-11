@@ -10,43 +10,41 @@ skinparam responseMessageBelowArrow true
 
 title 图5-1 用户登录认证时序图
 
-participant "**前端**" as Front #4A90D9
-participant "**AuthController**" as Ctrl #27AE60
-participant "**AuthService**" as Svc #E67E22
-participant "**JwtUtil**" as Jwt #8E44AD
-database "**MySQL**" as DB #C0392B
+participant "前端" as Front #4A90D9
+participant "AuthController" as Ctrl #27AE60
+participant "AuthService" as Svc #E67E22
+participant "JwtUtil" as Jwt #8E44AD
+database "MySQL" as DB #C0392B
 
 == 登录请求 ==
 
-Front -> Ctrl : ① POST /api/users/login\n(username, password)
+Front -> Ctrl : 1 POST /api/users/login
 
-Ctrl -> Svc : ② login(username, password)
+Ctrl -> Svc : 2 login(username, password)
 
-Svc -> DB : ③ SELECT * FROM user WHERE username=?
+Svc -> DB : 3 SELECT * FROM user WHERE username=?
 
-DB --> Svc : ④ 返回User实体
+DB --> Svc : 4 返回User实体
 
 == 密码验证与Token生成 ==
 
-group alt [密码验证通过]
-    Svc -> Svc : ⑤ BCrypt.matches()比对密码
-    Svc -> Svc : ⑥ 校验账号状态(status=1正常)
-    Svc -> Jwt : ⑦ generateToken(userId, role)
-    Jwt --> Svc : ⑧ 返回JWT Token(HS256)
-    Svc -> DB : ⑨ UPDATE last_login_time,\nlogin_count++
-    Svc --> Ctrl : ⑩ LoginVO(token + userInfo)
-else [密码错误]
-    Svc --> Ctrl : code:500,\nmessage:"用户名或密码错误"
+alt 密码验证通过
+    Svc -> Svc : 5 BCrypt.matches()比对密码
+    Svc -> Svc : 6 校验账号状态
+    Svc -> Jwt : 7 generateToken(userId, role)
+    Jwt --> Svc : 8 返回JWT Token
+    Svc -> DB : 9 UPDATE last_login_time
+    Svc --> Ctrl : 10 LoginVO(token + userInfo)
+else 密码错误
+    Svc --> Ctrl : 11 code:500, 用户名或密码错误
 end
 
-Ctrl --> Front : ⑪ Result<LoginVO>
+Ctrl --> Front : 12 Result<LoginVO>
 
 == Token存储与后续请求 ==
 
-Front -> Front : ⑫ Token存入localStorage
+Front -> Front : 13 Token存入localStorage
 
-Front -> Front : ⑬ 后续请求: Bearer <token>
-
-note right of Front : ⑭ JwtInterceptor解析Token\n→ 注入userId/role到Request属性
+note right of Front : 14 JwtInterceptor解析Token, 注入userId/role到Request属性
 
 @enduml

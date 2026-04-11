@@ -9,76 +9,77 @@ skinparam classAttributeIconSize 0
 
 title 图4-3 系统E-R图
 
-entity "**User (用户)**" as User #4A90D9 {
-    * PK id : BIGINT
-    username : VARCHAR(UNIQUE)
-    password : BCrypt
+entity "User (用户)" as User #4A90D9 {
+    * id : BIGINT PK
+    username : VARCHAR(50) UNIQUE
+    password
     role : 0管理员/1作者/2用户
     balance / recharge_balance / gift_balance
     status
     phone / email / avatar
 }
 
-entity "**Novel (小说)**" as Novel #27AE60 {
-    * PK id : BIGINT
-    **FK author_id** : → User
+entity "Novel (小说)" as Novel #27AE60 {
+    * id : BIGINT PK
+    * author_id : BIGINT FK -> User
     title / cover / intro
-    **FK category_id** : → Category
+    * category_id : BIGINT FK -> Category
     price / word_count
     read_count / collect_count
     status / recommend_weight
 }
 
-entity "**Chapter (章节)**" as Chapter #E67E22 {
-    * PK id : BIGINT
-    **FK novel_id** : → Novel
+entity "Chapter (章节)" as Chapter #E67E22 {
+    * id : BIGINT PK
+    * novel_id : BIGINT FK -> Novel
     chapter_order / title
     content / word_count
     is_vip / price / status
 }
 
-entity "**Order (订单)**" as Order #8E44AD {
-    * PK id : BIGINT
-    order_no : UUID UNIQUE
-    **FK user_id** : → User
-    **FK novel_id** : → Novel
+entity "Order (订单)" as Order #8E44AD {
+    * id : BIGINT PK
+    order_no : VARCHAR(64) UNIQUE
+    * user_id : BIGINT FK -> User
+    * novel_id : BIGINT FK -> Novel
     order_type : 1整本/2单章/3充值
     total_amount / pay_amount
     status / pay_time
 }
 
-entity "**Purchase (购买记录)**" as Purchase #16A085 {
-    * PK id : BIGINT
-    **FK user_id** : → User
-    **FK novel_id** : → Novel
-    **FK chapter_id** : → Chapter
+entity "Purchase (购买记录)" as Purchase #16A085 {
+    * id : BIGINT PK
+    * user_id : BIGINT FK -> User
+    * novel_id : BIGINT FK -> Novel
+    * chapter_id : BIGINT FK -> Chapter
     purchase_type / price / time
 }
 
-entity "**Category (分类)**" as Category #34495E {
-    * PK id : BIGINT
+entity "Category (分类)" as Category #34495E {
+    * id : BIGINT PK
     name / parent_id
     sort_order / status
 }
 
-entity "**Favorite (收藏)**" as Favorite #D35400 {
-    * PK id : BIGINT
-    **FK user_id**
-    **FK novel_id**
+entity "Favorite (收藏)" as Favorite #D35400 {
+    * id : BIGINT PK
+    * user_id : BIGINT FK
+    * novel_id : BIGINT FK
     collect_time
 }
 
-entity "**Comment (评论)**" as Comment #C0392B {
-    * PK id : BIGINT
-    **FK user_id**
-    **FK novel_id**
+entity "Comment (评论)" as Comment #C0392B {
+    * id : BIGINT PK
+    * user_id : BIGINT FK
+    * novel_id : BIGINT FK
     content / parent_id / like_count
 }
 
-entity "**ReadingHistory (阅读历史)**" as History #7F8C8D {
-    * PK id : BIGINT
-    **FK user_id** **FK novel_id**
-    **FK chapter_id**
+entity "ReadingHistory (阅读历史)" as History #7F8C8D {
+    * id : BIGINT PK
+    * user_id : BIGINT FK
+    * novel_id : BIGINT FK
+    * chapter_id : BIGINT FK
     last_read_time
 }
 
@@ -99,6 +100,6 @@ Novel "1" -- "N" History : novel_id
 Chapter "1" -- "N" Purchase : chapter_id
 Chapter "1" -- "N" History : chapter_id
 
-Order "1" -- "1|*" Purchase : 订单产生购买记录
+Order "1" -- "1..*" Purchase : orders produce purchases
 
 @enduml
