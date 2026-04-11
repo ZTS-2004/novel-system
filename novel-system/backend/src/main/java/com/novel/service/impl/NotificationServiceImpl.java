@@ -43,7 +43,7 @@ public class NotificationServiceImpl implements NotificationService {
         List<String> validTypes = Arrays.asList(
             "REVIEW", "AUTHOR_APPLY", "INCOME", "WITHDRAWAL", "SYSTEM",
             "NOVEL", "CHAPTER", "COMMENT", "COMMENT_REPLY", "COMMENT_LIKE",
-            "CHAPTER_UPDATE", "RATING", "FEEDBACK"
+            "CHAPTER_UPDATE", "FEEDBACK"
         );
         if (!validTypes.contains(type)) {
             throw new BizException(400, "非法的通知类型: " + type);

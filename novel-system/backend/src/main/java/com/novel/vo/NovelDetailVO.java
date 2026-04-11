@@ -25,14 +25,10 @@ public class NovelDetailVO {
     private Integer status;
     private Integer readCount;
     private Integer wordCount;
-    private BigDecimal rating;
-    private Integer ratingCount;
     private Integer latestChapterOrder;
     private String latestChapterTitle;
     private LocalDateTime updateTime;
     private List<ChapterVO> chapters;
     private Boolean isPurchased;
-    private Boolean isSubscribed;
-    private Integer subscribeCount;
     private String reviewReason;
 }

@@ -15,7 +15,6 @@ import com.novel.exception.BizException;
 import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.PurchaseMapper;
-import com.novel.mapper.SubscriptionMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.NovelService;
 import com.novel.vo.ChapterVO;
@@ -51,9 +50,6 @@ public class NovelServiceImpl implements NovelService {
 
     @Autowired
     private PurchaseMapper purchaseMapper;
-
-    @Autowired(required = false)
-    private com.novel.mapper.SubscriptionMapper subscriptionMapper;
 
     @Autowired(required = false)
     private com.novel.utils.RedisCacheUtil redisCacheUtil;
@@ -161,24 +157,6 @@ public class NovelServiceImpl implements NovelService {
             purchasedChapterIds = new HashSet<>();
         }
 
-        boolean isSubscribed = false;
-        long subscribeCount = 0;
-        if (subscriptionMapper != null) {
-            try {
-                LambdaQueryWrapper<com.novel.entity.Subscription> subWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
-                subWrapper.eq(com.novel.entity.Subscription::getNovelId, id);
-                subscribeCount = subscriptionMapper.selectCount(subWrapper);
-                if (userId != null) {
-                    LambdaQueryWrapper<com.novel.entity.Subscription> mySubWrapper = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<>();
-                    mySubWrapper.eq(com.novel.entity.Subscription::getUserId, userId)
-                            .eq(com.novel.entity.Subscription::getNovelId, id);
-                    isSubscribed = subscriptionMapper.selectCount(mySubWrapper) > 0;
-                }
-            } catch (Exception e) {
-                log.warn("查询小说[{}]订阅信息失败，使用默认值", id, e);
-            }
-        }
-
         return NovelDetailVO.builder()
                 .id(novel.getId())
                 .title(novel.getTitle())
@@ -192,15 +170,11 @@ public class NovelServiceImpl implements NovelService {
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
                 .wordCount(novel.getWordCount())
-                .rating(novel.getRating())
-                .ratingCount(novel.getRatingCount())
                 .latestChapterOrder(chapters.isEmpty() ? null : chapters.get(chapters.size() - 1).getChapterOrder())
                 .latestChapterTitle(chapters.isEmpty() ? null : chapters.get(chapters.size() - 1).getTitle())
                 .updateTime(novel.getUpdateTime())
                 .chapters(chapters.stream().map(c -> toChapterVO(c, purchasedChapterIds, isPurchased)).collect(Collectors.toList()))
                 .isPurchased(isPurchased)
-                .isSubscribed(isSubscribed)
-                .subscribeCount((int) subscribeCount)
                 .reviewReason(novel.getReviewReason())
                 .build();
     }

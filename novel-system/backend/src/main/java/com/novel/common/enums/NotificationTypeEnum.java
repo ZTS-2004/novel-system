@@ -13,12 +13,10 @@ public enum NotificationTypeEnum {
     WITHDRAWAL("WITHDRAWAL", "提现通知", "INCOME", "/user/income", "跳转收益页面"),
     INCOME("INCOME", "收益通知", "INCOME", "/user/income", "跳转收益页面"),
     CHAPTER_UPDATE("CHAPTER_UPDATE", "章节更新", "CHAPTER", "/novel/{novelId}/chapter/{chapterId}", "跳转阅读页"),
-    RATING("RATING", "评分通知", "NOVEL", "/novel/{id}", "跳转小说详情"),
     FEEDBACK("FEEDBACK", "反馈回复", "FEEDBACK", "/user/feedback/{id}", "跳转反馈详情"),
     COMMENT("COMMENT", "评论通知", "NOVEL", "/novel/{id}", "跳转小说详情"),
     COMMENT_REPLY("COMMENT_REPLY", "回复通知", "NOVEL", "/novel/{id}", "跳转小说详情"),
-    COMMENT_LIKE("COMMENT_LIKE", "点赞通知", "NOVEL", "/novel/{id}", "跳转小说详情"),
-    SUBSCRIBE("SUBSCRIBE", "订阅通知", "NOVEL", "/novel/{id}", "跳转小说详情");
+    COMMENT_LIKE("COMMENT_LIKE", "点赞通知", "NOVEL", "/novel/{id}", "跳转小说详情");
 
     private final String code;
     private final String description;

@@ -138,7 +138,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Bell, Message, Document, Wallet, Promotion, Check, Delete, Warning, Star } from '@element-plus/icons-vue'
+import { Bell, Message, Document, Wallet, Promotion, Check, Delete, Warning } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import AppHeader from '@/components/AppHeader.vue'
@@ -161,7 +161,6 @@ const typeMap = {
   AUTHOR_APPLY: { icon: Warning, class: 'icon-system', desc: '作者申请' },
   WITHDRAWAL: { icon: Wallet, class: 'icon-income', desc: '提现通知' },
   CHAPTER_UPDATE: { icon: Document, class: 'icon-review', desc: '章节更新' },
-  RATING: { icon: Star, class: 'icon-review', desc: '评分通知' },
   FEEDBACK: { icon: Warning, class: 'icon-system', desc: '反馈通知' }
 }
 

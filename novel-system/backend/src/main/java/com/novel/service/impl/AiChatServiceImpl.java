@@ -211,14 +211,21 @@ public class AiChatServiceImpl implements AiChatService {
             return handleHelp(vo);
         }
 
-        if (shouldUseDatabase(lowerMessage)) {
+        boolean shouldUseDb = shouldUseDatabase(lowerMessage);
+        log.info("DEBUG: shouldUseDatabase({}) = {}", lowerMessage, shouldUseDb);
+        if (shouldUseDb) {
+            log.info("DEBUG: Calling handleDatabaseQuery");
             return handleDatabaseQuery(message, lowerMessage, vo);
         }
 
-        if (shouldUseAi(lowerMessage) || isGeneralQuestion(lowerMessage)) {
+        boolean shouldUseAiResult = shouldUseAi(lowerMessage) || isGeneralQuestion(lowerMessage);
+        log.info("DEBUG: shouldUseAi || isGeneralQuestion = {}", shouldUseAiResult);
+        if (shouldUseAiResult) {
+            log.info("DEBUG: Calling handleAiQuery");
             return handleAiQuery(message, vo);
         }
 
+        log.info("DEBUG: Calling handleDefault");
         return handleDefault(vo);
     }
 
@@ -286,7 +293,9 @@ public class AiChatServiceImpl implements AiChatService {
     }
 
     private ChatAskVO handleDatabaseQuery(String question, String lowerQuestion, ChatAskVO vo) {
+        log.info("DEBUG: handleDatabaseQuery called - question: {}, lowerQuestion: {}", question, lowerQuestion);
         if (containsAny(lowerQuestion, "推荐", "什么小说", "有哪些小说", "看看")) {
+            log.info("DEBUG: Matched '推荐' keyword");
             return handleNovelRecommend(question, vo);
         } else if (containsAny(lowerQuestion, "用户", "总用户", "注册", "会员")) {
             return handleUserStats(vo);

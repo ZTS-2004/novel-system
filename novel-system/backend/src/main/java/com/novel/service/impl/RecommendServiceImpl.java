@@ -30,9 +30,6 @@ public class RecommendServiceImpl implements RecommendService {
     private PurchaseMapper purchaseMapper;
 
     @Autowired
-    private SubscriptionMapper subscriptionMapper;
-
-    @Autowired
     private RedisCacheUtil redisCacheUtil;
 
     private static final String RECOMMEND_CACHE_KEY = "recommend:user:";
@@ -104,7 +101,6 @@ public class RecommendServiceImpl implements RecommendService {
         Set<Long> excludeIds = new HashSet<>();
         excludeIds.addAll(getPurchasedNovelIds(userId));
         excludeIds.addAll(getReadNovelIds(userId));
-        excludeIds.addAll(getSubscribedNovelIds(userId));
 
         if (categoryWeight.isEmpty() && authorWeight.isEmpty()) {
             return Collections.emptyList();
@@ -155,9 +151,6 @@ public class RecommendServiceImpl implements RecommendService {
             score += authorWeight.get(novel.getAuthorId());
         }
         score += (int) (novel.getReadCount() * 0.01);
-        if (novel.getRating() != null) {
-            score += novel.getRating().intValue() * 2;
-        }
         return score;
     }
 
@@ -171,12 +164,6 @@ public class RecommendServiceImpl implements RecommendService {
         return readingHistoryMapper.selectList(
             new LambdaQueryWrapper<ReadingHistory>().eq(ReadingHistory::getUserId, userId)
         ).stream().map(ReadingHistory::getNovelId).collect(Collectors.toSet());
-    }
-
-    private Set<Long> getSubscribedNovelIds(Long userId) {
-        return subscriptionMapper.selectList(
-            new LambdaQueryWrapper<Subscription>().eq(Subscription::getUserId, userId)
-        ).stream().map(Subscription::getNovelId).collect(Collectors.toSet());
     }
 
     @Override
@@ -195,7 +182,6 @@ public class RecommendServiceImpl implements RecommendService {
                .eq(Novel::getStatus, 1)
                .eq(Novel::getCategory, currentNovel.getCategory())
                .ne(Novel::getId, novelId)
-               .orderByDesc(Novel::getRating)
                .orderByDesc(Novel::getReadCount)
                .last("LIMIT " + (limit + 1));
 
@@ -220,7 +206,6 @@ public class RecommendServiceImpl implements RecommendService {
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Novel::getStatus, 1)
                .orderByDesc(Novel::getReadCount)
-               .orderByDesc(Novel::getRating)
                .last("LIMIT " + limit);
 
         List<Novel> novels = novelMapper.selectList(wrapper);

@@ -323,13 +323,6 @@ public class AdminServiceImpl implements AdminService {
                 );
             }
         }
-
-        if (dto.getResult() == Constants.REVIEW_PASS && subscriptionService != null) {
-            try {
-                subscriptionService.notifySubscribers(chapter.getNovelId(), chapter.getId(), chapter.getTitle());
-            } catch (Exception e) {
-            }
-        }
     }
 
     @Override
@@ -1120,9 +1113,6 @@ public class AdminServiceImpl implements AdminService {
 
     @Autowired
     private IncomeService incomeService;
-
-    @Autowired(required = false)
-    private com.novel.service.SubscriptionService subscriptionService;
 
     @Override
     public Page<Withdrawal> getPendingWithdrawals(Integer page, Integer size) {

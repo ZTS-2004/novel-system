@@ -9,7 +9,6 @@ import com.novel.exception.BizException;
 import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.PurchaseMapper;
-import com.novel.mapper.SubscriptionMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.vo.NovelDetailVO;
 import com.novel.vo.NovelVO;
@@ -46,9 +45,6 @@ class NovelServiceImplTest {
     @Mock
     private PurchaseMapper purchaseMapper;
 
-    @Mock
-    private SubscriptionMapper subscriptionMapper;
-
     @InjectMocks
     private NovelServiceImpl novelService;
 
@@ -74,8 +70,6 @@ class NovelServiceImplTest {
         testNovel.setStatus(1);
         testNovel.setReadCount(1000);
         testNovel.setWordCount(100000);
-        testNovel.setRating(BigDecimal.valueOf(4.5));
-        testNovel.setRatingCount(100);
         testNovel.setCreateTime(LocalDateTime.now());
         testNovel.setUpdateTime(LocalDateTime.now());
 
@@ -94,7 +88,6 @@ class NovelServiceImplTest {
         when(novelMapper.selectById(1L)).thenReturn(testNovel);
         when(userMapper.selectById(1L)).thenReturn(testAuthor);
         when(chapterMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testChapter));
-        when(subscriptionMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(10L);
 
         NovelDetailVO result = novelService.getNovelDetail(1L, null);
 
@@ -160,7 +153,6 @@ class NovelServiceImplTest {
         when(userMapper.selectById(1L)).thenReturn(testAuthor);
         when(chapterMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
         when(purchaseMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
-        when(subscriptionMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
 
         NovelDetailVO result = novelService.getNovelDetail(1L, 2L);
 
@@ -176,7 +168,6 @@ class NovelServiceImplTest {
         when(userMapper.selectById(1L)).thenReturn(testAuthor);
         when(chapterMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
         when(purchaseMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(1L);
-        when(subscriptionMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
 
         NovelDetailVO result = novelService.getNovelDetail(1L, 2L);
 
