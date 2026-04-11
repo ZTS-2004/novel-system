@@ -1,0 +1,825 @@
+{
+  "timestamp": "2026-04-11T10:02:56.720Z",
+  "summary": {
+    "total": 73,
+    "passed": 47,
+    "failed": 26,
+    "skipped": 0,
+    "passRate": "64.38"
+  },
+  "testResults": [
+    {
+      "name": "首页加载测试",
+      "status": "FAIL",
+      "duration": 1661,
+      "error": {
+        "message": "首页未正确加载",
+        "stack": "Error: 首页未正确加载\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:15:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:28.026Z"
+    },
+    {
+      "name": "首页导航栏测试",
+      "status": "FAIL",
+      "duration": 1360,
+      "error": {
+        "message": "导航栏首页链接未显示",
+        "stack": "Error: 导航栏首页链接未显示\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:23:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:29.687Z"
+    },
+    {
+      "name": "热门小说模块测试",
+      "status": "FAIL",
+      "duration": 1339,
+      "error": {
+        "message": "热门小说模块为空或未找到",
+        "stack": "Error: 热门小说模块为空或未找到\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:29:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:31.047Z"
+    },
+    {
+      "name": "最新小说模块测试",
+      "status": "FAIL",
+      "duration": 1355,
+      "error": {
+        "message": "最新小说模块为空或未找到",
+        "stack": "Error: 最新小说模块为空或未找到\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:35:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:32.386Z"
+    },
+    {
+      "name": "小说列表展示测试",
+      "status": "FAIL",
+      "duration": 1344,
+      "error": {
+        "message": "小说列表为空",
+        "stack": "Error: 小说列表为空\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:41:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:33.741Z"
+    },
+    {
+      "name": "小说卡片点击测试",
+      "status": "FAIL",
+      "duration": 1352,
+      "error": {
+        "message": "无法点击小说卡片",
+        "stack": "Error: 无法点击小说卡片\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:47:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:35.085Z"
+    },
+    {
+      "name": "导航到热门榜",
+      "status": "FAIL",
+      "duration": 1350,
+      "error": {
+        "message": "Element not found: nav a[href=\"/hot\"], nav a:has-text(\"热门\")",
+        "stack": "Error: Element not found: nav a[href=\"/hot\"], nav a:has-text(\"热门\")\n    at HomePage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async HomePage.navigateToHot (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\HomePage.cjs:67:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:54:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:36.437Z"
+    },
+    {
+      "name": "导航到最新榜",
+      "status": "FAIL",
+      "duration": 1352,
+      "error": {
+        "message": "Element not found: nav a[href=\"/new\"], nav a:has-text(\"新作\")",
+        "stack": "Error: Element not found: nav a[href=\"/new\"], nav a:has-text(\"新作\")\n    at HomePage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async HomePage.navigateToNew (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\HomePage.cjs:72:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:61:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:37.787Z"
+    },
+    {
+      "name": "导航到搜索页",
+      "status": "FAIL",
+      "duration": 1356,
+      "error": {
+        "message": "Element not found: nav a[href=\"/search\"], nav a:has-text(\"搜索\")",
+        "stack": "Error: Element not found: nav a[href=\"/search\"], nav a:has-text(\"搜索\")\n    at HomePage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async HomePage.navigateToSearch (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\HomePage.cjs:77:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:68:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:39.139Z"
+    },
+    {
+      "name": "导航到登录页",
+      "status": "FAIL",
+      "duration": 1353,
+      "error": {
+        "message": "Element not found: nav a[href=\"/login\"], nav a:has-text(\"登录\")",
+        "stack": "Error: Element not found: nav a[href=\"/login\"], nav a:has-text(\"登录\")\n    at HomePage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async HomePage.navigateToLogin (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\HomePage.cjs:82:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:75:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:40.495Z"
+    },
+    {
+      "name": "通知铃铛显示测试",
+      "status": "PASS",
+      "duration": 1365,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:41.848Z"
+    },
+    {
+      "name": "登录页面加载测试",
+      "status": "PASS",
+      "duration": 20,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:44.276Z"
+    },
+    {
+      "name": "登录表单元素存在测试",
+      "status": "PASS",
+      "duration": 18,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:45.362Z"
+    },
+    {
+      "name": "登录按钮存在测试",
+      "status": "PASS",
+      "duration": 13,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:46.447Z"
+    },
+    {
+      "name": "空用户名登录测试",
+      "status": "PASS",
+      "duration": 1074,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:47.509Z"
+    },
+    {
+      "name": "空密码登录测试",
+      "status": "PASS",
+      "duration": 1060,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:49.649Z"
+    },
+    {
+      "name": "错误密码登录测试",
+      "status": "PASS",
+      "duration": 4079,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:51.777Z"
+    },
+    {
+      "name": "正确账号登录测试",
+      "status": "PASS",
+      "duration": 4078,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:00:56.918Z"
+    },
+    {
+      "name": "注册Tab切换测试",
+      "status": "PASS",
+      "duration": 551,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:02.072Z"
+    },
+    {
+      "name": "记住我复选框测试",
+      "status": "PASS",
+      "duration": 1080,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:03.679Z"
+    },
+    {
+      "name": "登录后控制台错误检测",
+      "status": "PASS",
+      "duration": 5088,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:05.826Z"
+    },
+    {
+      "name": "小说详情页加载测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:12.035Z"
+    },
+    {
+      "name": "小说标题显示测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:13.137Z"
+    },
+    {
+      "name": "作者信息显示测试",
+      "status": "FAIL",
+      "duration": 7,
+      "error": {
+        "message": "作者信息为空",
+        "stack": "Error: 作者信息为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:26:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:14.245Z"
+    },
+    {
+      "name": "小说分类显示测试",
+      "status": "FAIL",
+      "duration": 7,
+      "error": {
+        "message": "小说分类为空",
+        "stack": "Error: 小说分类为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:31:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:15.348Z"
+    },
+    {
+      "name": "小说简介显示测试",
+      "status": "FAIL",
+      "duration": 8,
+      "error": {
+        "message": "小说简介为空",
+        "stack": "Error: 小说简介为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:36:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:16.456Z"
+    },
+    {
+      "name": "章节目录加载测试",
+      "status": "FAIL",
+      "duration": 8,
+      "error": {
+        "message": "章节目录为空",
+        "stack": "Error: 章节目录为空\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:41:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:17.563Z"
+    },
+    {
+      "name": "章节点击测试",
+      "status": "FAIL",
+      "duration": 8,
+      "error": {
+        "message": "无法点击章节",
+        "stack": "Error: 无法点击章节\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:46:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:18.654Z"
+    },
+    {
+      "name": "阅读按钮功能测试",
+      "status": "PASS",
+      "duration": 1118,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:19.756Z"
+    },
+    {
+      "name": "收藏按钮测试",
+      "status": "PASS",
+      "duration": 1114,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:21.986Z"
+    },
+    {
+      "name": "目录滚动测试",
+      "status": "PASS",
+      "duration": 1912,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:24.601Z"
+    },
+    {
+      "name": "小说信息完整性测试",
+      "status": "PASS",
+      "duration": 24,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:27.663Z"
+    },
+    {
+      "name": "章节页加载测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:28.848Z"
+    },
+    {
+      "name": "章节标题显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:29.975Z"
+    },
+    {
+      "name": "章节内容显示测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:31.107Z"
+    },
+    {
+      "name": "章节内容完整性测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:32.244Z"
+    },
+    {
+      "name": "上一章按钮测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:33.366Z"
+    },
+    {
+      "name": "下一章按钮测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:34.493Z"
+    },
+    {
+      "name": "目录按钮测试",
+      "status": "PASS",
+      "duration": 1045,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:35.624Z"
+    },
+    {
+      "name": "设置按钮测试",
+      "status": "PASS",
+      "duration": 9,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:37.776Z"
+    },
+    {
+      "name": "字体放大测试",
+      "status": "PASS",
+      "duration": 312,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:38.884Z"
+    },
+    {
+      "name": "字体缩小测试",
+      "status": "PASS",
+      "duration": 315,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:40.307Z"
+    },
+    {
+      "name": "搜索页面加载测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:41.713Z"
+    },
+    {
+      "name": "搜索输入框测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:42.789Z"
+    },
+    {
+      "name": "搜索按钮测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:43.895Z"
+    },
+    {
+      "name": "搜索功能测试-书名",
+      "status": "PASS",
+      "duration": 4078,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:44.989Z"
+    },
+    {
+      "name": "搜索功能测试-作者",
+      "status": "PASS",
+      "duration": 4069,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:50.144Z"
+    },
+    {
+      "name": "搜索结果展示测试",
+      "status": "PASS",
+      "duration": 4074,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:01:55.305Z"
+    },
+    {
+      "name": "空关键词搜索测试",
+      "status": "PASS",
+      "duration": 3075,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:00.480Z"
+    },
+    {
+      "name": "搜索结果点击测试",
+      "status": "FAIL",
+      "duration": 4081,
+      "error": {
+        "message": "未跳转到小说详情页",
+        "stack": "Error: 未跳转到小说详情页\n    at Assert.contains (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:199:47)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\SearchTests.cjs:56:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:92:35)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:04.646Z"
+    },
+    {
+      "name": "回车键搜索测试",
+      "status": "PASS",
+      "duration": 4031,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:09.820Z"
+    },
+    {
+      "name": "未登录用户中心访问测试",
+      "status": "PASS",
+      "duration": 3112,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:13.852Z"
+    },
+    {
+      "name": "登录后访问用户中心测试",
+      "status": "PASS",
+      "duration": 8264,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:16.964Z"
+    },
+    {
+      "name": "用户信息展示测试",
+      "status": "PASS",
+      "duration": 6271,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:25.228Z"
+    },
+    {
+      "name": "充值入口测试",
+      "status": "PASS",
+      "duration": 6268,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:31.499Z"
+    },
+    {
+      "name": "收藏入口测试",
+      "status": "FAIL",
+      "duration": 6266,
+      "error": {
+        "message": "Element not found: a:has-text(\"收藏\"), [href*=\"favorite\"]",
+        "stack": "Error: Element not found: a:has-text(\"收藏\"), [href*=\"favorite\"]\n    at UserCenterPage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async UserCenterPage.clickFavorites (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\UserCenterPage.cjs:43:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\UserCenterTests.cjs:59:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:100:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:37.767Z"
+    },
+    {
+      "name": "历史记录入口测试",
+      "status": "FAIL",
+      "duration": 6252,
+      "error": {
+        "message": "Element not found: a:has-text(\"历史\"), [href*=\"history\"]",
+        "stack": "Error: Element not found: a:has-text(\"历史\"), [href*=\"history\"]\n    at UserCenterPage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async UserCenterPage.clickHistory (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\UserCenterPage.cjs:48:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\UserCenterTests.cjs:69:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:100:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:44.033Z"
+    },
+    {
+      "name": "反馈入口测试",
+      "status": "FAIL",
+      "duration": 6284,
+      "error": {
+        "message": "Element not found: a:has-text(\"反馈\"), [href*=\"feedback\"]",
+        "stack": "Error: Element not found: a:has-text(\"反馈\"), [href*=\"feedback\"]\n    at UserCenterPage.click (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\BasePage.cjs:28:15)\n    at async UserCenterPage.clickFeedback (D:\\code\\novel-system\\frontend\\test\\automation\\pages\\UserCenterPage.cjs:53:9)\n    at async Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\UserCenterTests.cjs:79:9)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:100:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:50.285Z"
+    },
+    {
+      "name": "API测试: 获取分类列表",
+      "status": "PASS",
+      "duration": 18,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.569Z"
+    },
+    {
+      "name": "API测试: 获取热门小说",
+      "status": "PASS",
+      "duration": 3,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.587Z"
+    },
+    {
+      "name": "API测试: 获取最新小说",
+      "status": "PASS",
+      "duration": 3,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.590Z"
+    },
+    {
+      "name": "API测试: 获取最近更新",
+      "status": "PASS",
+      "duration": 36,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.593Z"
+    },
+    {
+      "name": "API测试: 获取小说列表",
+      "status": "PASS",
+      "duration": 19,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.629Z"
+    },
+    {
+      "name": "API测试: 获取小说详情",
+      "status": "PASS",
+      "duration": 37,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.648Z"
+    },
+    {
+      "name": "API测试: 获取小说章节列表",
+      "status": "PASS",
+      "duration": 8,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.685Z"
+    },
+    {
+      "name": "API测试: 获取章节内容",
+      "status": "FAIL",
+      "duration": 3,
+      "error": {
+        "message": "HTTP状态码异常: 401",
+        "stack": "Error: HTTP状态码异常: 401\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:27:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.693Z"
+    },
+    {
+      "name": "API测试: 获取轮播图",
+      "status": "PASS",
+      "duration": 6,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.696Z"
+    },
+    {
+      "name": "API测试: 搜索小说",
+      "status": "FAIL",
+      "duration": 3,
+      "error": {
+        "message": "HTTP状态码异常: 400",
+        "stack": "Error: HTTP状态码异常: 400\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:27:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.702Z"
+    },
+    {
+      "name": "API测试: 获取热门榜单",
+      "status": "FAIL",
+      "duration": 4,
+      "error": {
+        "message": "HTTP状态码异常: 400",
+        "stack": "Error: HTTP状态码异常: 400\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:27:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.705Z"
+    },
+    {
+      "name": "API测试: 获取最新榜单",
+      "status": "FAIL",
+      "duration": 3,
+      "error": {
+        "message": "HTTP状态码异常: 400",
+        "stack": "Error: HTTP状态码异常: 400\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:27:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.709Z"
+    },
+    {
+      "name": "API测试: 用户登录接口",
+      "status": "FAIL",
+      "duration": 2,
+      "error": {
+        "message": "登录接口HTTP状态码异常: 403",
+        "stack": "Error: 登录接口HTTP状态码异常: 403\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:46:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.712Z"
+    },
+    {
+      "name": "API测试: 用户注册接口",
+      "status": "FAIL",
+      "duration": 2,
+      "error": {
+        "message": "注册接口HTTP状态码异常: 403",
+        "stack": "Error: 注册接口HTTP状态码异常: 403\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:58:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.714Z"
+    },
+    {
+      "name": "API测试: 错误路径404",
+      "status": "FAIL",
+      "duration": 2,
+      "error": {
+        "message": "期望404但得到: 401",
+        "stack": "Error: 期望404但得到: 401\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:64:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-11T10:02:56.716Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/news/carousel",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-11T10:00:41.914Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载轮播新闻失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2324:14)\n    at async loadNews (http://localhost:5173/src/components/NewsCarousel.vue:41:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2328:41)\n    at async loadNews (http://localhost:5173/src/components/NewsCarousel.vue:41:17)",
+      "location": {
+        "url": "http://localhost:5173/src/components/NewsCarousel.vue",
+        "lineNumber": 55,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-11T10:00:41.914Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/categories",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-11T10:00:42.167Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载分类失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2324:14)\n    at async loadCategories (http://localhost:5173/src/views/Home.vue:26:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2328:41)\n    at async loadCategories (http://localhost:5173/src/views/Home.vue:26:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue",
+        "lineNumber": 31,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-11T10:00:42.167Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels?page=1&size=12",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-11T10:00:42.184Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载小说列表失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2324:14)\n    at async loadNovels (http://localhost:5173/src/views/Home.vue:90:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2328:41)\n    at async loadNovels (http://localhost:5173/src/views/Home.vue:90:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue",
+        "lineNumber": 101,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-11T10:00:42.185Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels/hot?limit=6",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-11T10:00:42.186Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载热门小说失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2324:14)\n    at async loadHotNovels (http://localhost:5173/src/views/Home.vue:48:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2328:41)\n    at async loadHotNovels (http://localhost:5173/src/views/Home.vue:48:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue",
+        "lineNumber": 54,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-11T10:00:42.187Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels/recent?limit=10",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-11T10:00:42.188Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载最近更新失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2324:14)\n    at async loadRecentUpdates (http://localhost:5173/src/views/Home.vue:65:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=97bc2657:2328:41)\n    at async loadRecentUpdates (http://localhost:5173/src/views/Home.vue:65:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue",
+        "lineNumber": 71,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-11T10:00:42.188Z"
+    }
+  ],
+  "networkErrors": [
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/news/carousel",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-11T10:00:41.914Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/categories",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-11T10:00:42.167Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels?page=1&size=12",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-11T10:00:42.184Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels/hot?limit=6",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-11T10:00:42.186Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels/recent?limit=10",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-11T10:00:42.188Z"
+    }
+  ],
+  "config": {
+    "frontendUrl": "http://localhost:5173",
+    "backendUrl": "http://localhost:8106/api",
+    "headless": true,
+    "browser": "chromium",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "timeout": 30000,
+    "retries": 3
+  }
+}

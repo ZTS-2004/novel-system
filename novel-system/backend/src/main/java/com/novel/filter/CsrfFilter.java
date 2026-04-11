@@ -23,7 +23,8 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/users/register",
             "/admin/login",
             "/upload",
-            "/ai"
+            "/ai",
+            "/api/users/register"
     );
 
     @Override

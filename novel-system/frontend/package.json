@@ -6,7 +6,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .vue,.js,.jsx,.cjs,.mjs --fix"
+    "lint": "eslint src --ext .vue,.js,.jsx,.cjs,.mjs --fix",
+    "test:automation": "node test/automation/run-tests.cjs",
+    "test:multi-browser": "node test/automation/run-multi-browser.cjs",
+    "test:responsive": "node test/automation/run-responsive.cjs",
+    "test:all": "node test/automation/run-tests.cjs && node test/automation/run-responsive.cjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -22,6 +26,7 @@
     "@vitejs/plugin-vue": "^5.0.4",
     "eslint": "^8.57.0",
     "eslint-plugin-vue": "^9.24.0",
+    "playwright": "^1.42.1",
     "sass": "^1.72.0",
     "unplugin-auto-import": "^21.0.0",
     "unplugin-vue-components": "^32.0.0",

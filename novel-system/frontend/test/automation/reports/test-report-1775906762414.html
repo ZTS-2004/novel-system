@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小说系统自动化测试报告</title>
+    <style>
+        
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                padding: 20px;
+            }
+            .container {
+                max-width: 1400px;
+                margin: 0 auto;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                overflow: hidden;
+            }
+            .header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 40px;
+                text-align: center;
+            }
+            .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+            .header .timestamp, .header .environment, .header .browser {
+                font-size: 14px; opacity: 0.9; margin: 5px 0;
+            }
+            .summary-cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 20px;
+                padding: 30px;
+                background: #f8f9fa;
+            }
+            .card {
+                background: white;
+                border-radius: 12px;
+                padding: 25px;
+                text-align: center;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                transition: transform 0.3s;
+            }
+            .card:hover { transform: translateY(-5px); }
+            .card-icon { font-size: 2em; margin-bottom: 10px; }
+            .card-number { font-size: 2.5em; font-weight: bold; }
+            .card-label { font-size: 14px; color: #666; margin-top: 5px; }
+            .card.passed .card-number { color: #52c41a; }
+            .card.failed .card-number { color: #ff4d4f; }
+            .card.skipped .card-number { color: #faad14; }
+            .card.rate .card-number { color: #1890ff; }
+            .progress-section {
+                padding: 30px;
+                border-bottom: 1px solid #eee;
+            }
+            .progress-section h2 { margin-bottom: 15px; color: #333; }
+            .progress-bar {
+                height: 30px;
+                background: #f0f0f0;
+                border-radius: 15px;
+                overflow: hidden;
+                display: flex;
+            }
+            .progress-fill {
+                height: 100%;
+                transition: width 0.5s ease;
+            }
+            .progress-fill.passed { background: linear-gradient(90deg, #52c41a, #73d13d); }
+            .progress-fill.failed { background: linear-gradient(90deg, #ff4d4f, #ff7875); }
+            .progress-fill.skipped { background: linear-gradient(90deg, #faad14, #ffc53d); }
+            .progress-stats {
+                margin-top: 10px;
+                display: flex;
+                gap: 20px;
+                font-size: 14px;
+            }
+            .progress-stats .passed { color: #52c41a; }
+            .progress-stats .failed { color: #ff4d4f; }
+            .progress-stats .skipped { color: #faad14; }
+            .section {
+                padding: 30px;
+                border-bottom: 1px solid #eee;
+            }
+            .section h2 { margin-bottom: 20px; color: #333; }
+            .critical-errors { background: #fff2f0; }
+            .alert {
+                padding: 15px 20px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+            .alert-danger { background: #ffebe8; border-left: 4px solid #ff4d4f; }
+            .error-table, .test-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 14px;
+            }
+            .error-table th, .test-table th {
+                background: #f8f9fa;
+                padding: 12px;
+                text-align: left;
+                font-weight: 600;
+                border-bottom: 2px solid #ddd;
+            }
+            .error-table td, .test-table td {
+                padding: 12px;
+                border-bottom: 1px solid #eee;
+            }
+            .error-table tr:hover, .test-table tr:hover { background: #f8f9fa; }
+            .badge {
+                display: inline-block;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .badge-danger { background: #ff4d4f; color: white; }
+            .badge-warning { background: #faad14; color: white; }
+            .badge-error { background: #ff7875; color: white; }
+            .status-badge {
+                display: inline-block;
+                padding: 4px 12px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .status-badge.pass { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+            .status-badge.fail { background: #fff2f0; color: #ff4d4f; border: 1px solid #ffccc7; }
+            .status-badge.skip { background: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+            .test-name { font-weight: 600; }
+            .message { color: #666; font-size: 13px; }
+            .url { font-family: monospace; font-size: 12px; color: #666; word-break: break-all; }
+            .stack { font-family: monospace; font-size: 11px; color: #999; }
+            .no-errors {
+                padding: 40px;
+                text-align: center;
+                color: #52c41a;
+                font-size: 18px;
+            }
+            .statistics { background: #fafafa; }
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            .stat-item {
+                background: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+            .stat-item h3 {
+                margin-bottom: 15px;
+                color: #333;
+                border-bottom: 2px solid #667eea;
+                padding-bottom: 10px;
+            }
+            .stat-item ul { list-style: none; }
+            .stat-item li {
+                padding: 8px 0;
+                border-bottom: 1px solid #eee;
+                color: #666;
+            }
+            .stat-item li:last-child { border-bottom: none; }
+            .footer {
+                background: #333;
+                color: white;
+                text-align: center;
+                padding: 30px;
+            }
+            .footer p { margin: 5px 0; }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 小说系统自动化测试报告</h1>
+            <p class="timestamp">生成时间: 2026/4/11 19:26:02</p>
+            <p class="environment">测试环境: http://localhost:5173</p>
+            <p class="browser">浏览器: chromium</p>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card total">
+                <div class="card-icon">📋</div>
+                <div class="card-number">72</div>
+                <div class="card-label">总测试数</div>
+            </div>
+            <div class="card passed">
+                <div class="card-icon">✓</div>
+                <div class="card-number">68</div>
+                <div class="card-label">通过</div>
+            </div>
+            <div class="card failed">
+                <div class="card-icon">✗</div>
+                <div class="card-number">4</div>
+                <div class="card-label">失败</div>
+            </div>
+            <div class="card skipped">
+                <div class="card-icon">⏭</div>
+                <div class="card-number">0</div>
+                <div class="card-label">跳过</div>
+            </div>
+            <div class="card duration">
+                <div class="card-icon">⏱</div>
+                <div class="card-number">153176ms</div>
+                <div class="card-label">总耗时</div>
+            </div>
+            <div class="card rate">
+                <div class="card-icon">📊</div>
+                <div class="card-number">94.44%</div>
+                <div class="card-label">通过率</div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <h2>📈 测试进度</h2>
+            <div class="progress-bar">
+                <div class="progress-fill passed" style="width:94.44444444444444%"></div>
+                <div class="progress-fill failed" style="width:5.555555555555555%"></div>
+                <div class="progress-fill skipped" style="width:0%"></div>
+            </div>
+            <div class="progress-stats">
+                <span class="passed">通过: 68 (94.4%)</span>
+                <span class="failed">失败: 4 (5.6%)</span>
+                <span class="skipped">跳过: 0 (0.0%)</span>
+            </div>
+        </div>
+
+        
+
+        <div class="section">
+            <h2>🐛 控制台错误记录 (0)</h2>
+            <p class="no-errors">🎉 没有控制台错误！</p>
+        </div>
+
+        <div class="section">
+            <h2>🌐 网络请求错误 (0)</h2>
+            <p class="no-errors">🎉 没有网络请求错误！</p>
+        </div>
+
+        <div class="section">
+            <h2>📝 详细测试结果</h2>
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>测试名称</th>
+                        <th>状态</th>
+                        <th>耗时</th>
+                        <th>消息</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr class="pass">
+                        <td>1</td>
+                        <td class="test-name">首页加载测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>3884ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="fail">
+                        <td>2</td>
+                        <td class="test-name">首页导航栏测试</td>
+                        <td><span class="status-badge fail">✗ FAIL</span></td>
+                        <td>1715ms</td>
+                        <td class="message">导航栏首页链接未显示</td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>3</td>
+                        <td class="test-name">热门小说模块测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2433ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="fail">
+                        <td>4</td>
+                        <td class="test-name">最新小说模块测试</td>
+                        <td><span class="status-badge fail">✗ FAIL</span></td>
+                        <td>2416ms</td>
+                        <td class="message">最新小说模块为空或未找到</td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>5</td>
+                        <td class="test-name">小说列表展示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1942ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>6</td>
+                        <td class="test-name">小说卡片点击测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>3750ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>7</td>
+                        <td class="test-name">导航到热门榜</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2274ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>8</td>
+                        <td class="test-name">导航到最新榜</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2271ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>9</td>
+                        <td class="test-name">导航到搜索页</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2973ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>10</td>
+                        <td class="test-name">导航到登录页</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1972ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>11</td>
+                        <td class="test-name">通知铃铛显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1396ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>12</td>
+                        <td class="test-name">登录页面加载测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>14ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>13</td>
+                        <td class="test-name">登录表单元素存在测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>17ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>14</td>
+                        <td class="test-name">登录按钮存在测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>15</td>
+                        <td class="test-name">空用户名登录测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1057ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>16</td>
+                        <td class="test-name">空密码登录测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1059ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>17</td>
+                        <td class="test-name">错误密码登录测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4077ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>18</td>
+                        <td class="test-name">正确账号登录测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4088ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>19</td>
+                        <td class="test-name">注册Tab切换测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>548ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>20</td>
+                        <td class="test-name">记住我复选框测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1081ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>21</td>
+                        <td class="test-name">登录后控制台错误检测</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>5104ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>22</td>
+                        <td class="test-name">小说详情页加载测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>16ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>23</td>
+                        <td class="test-name">小说标题显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>17ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>24</td>
+                        <td class="test-name">作者信息显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>14ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>25</td>
+                        <td class="test-name">小说分类显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>16ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>26</td>
+                        <td class="test-name">小说简介显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>19ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>27</td>
+                        <td class="test-name">章节目录加载测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>18ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>28</td>
+                        <td class="test-name">章节点击测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>35ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>29</td>
+                        <td class="test-name">阅读按钮功能测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1180ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>30</td>
+                        <td class="test-name">收藏按钮测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1180ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>31</td>
+                        <td class="test-name">目录滚动测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1690ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>32</td>
+                        <td class="test-name">小说信息完整性测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>25ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>33</td>
+                        <td class="test-name">章节页加载测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>34</td>
+                        <td class="test-name">章节标题显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>35</td>
+                        <td class="test-name">章节内容显示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>36</td>
+                        <td class="test-name">章节内容完整性测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>14ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>37</td>
+                        <td class="test-name">上一章按钮测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>16ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>38</td>
+                        <td class="test-name">下一章按钮测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>16ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>39</td>
+                        <td class="test-name">目录按钮测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>1057ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>40</td>
+                        <td class="test-name">设置按钮测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>8ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>41</td>
+                        <td class="test-name">字体放大测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>325ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>42</td>
+                        <td class="test-name">字体缩小测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>314ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>43</td>
+                        <td class="test-name">搜索页面加载测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>526ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>44</td>
+                        <td class="test-name">搜索输入框测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>18ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>45</td>
+                        <td class="test-name">搜索按钮测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>14ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>46</td>
+                        <td class="test-name">搜索功能测试-书名</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4372ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>47</td>
+                        <td class="test-name">搜索功能测试-作者</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4356ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>48</td>
+                        <td class="test-name">搜索结果展示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4369ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>49</td>
+                        <td class="test-name">空关键词搜索测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>3368ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="fail">
+                        <td>50</td>
+                        <td class="test-name">搜索结果点击测试</td>
+                        <td><span class="status-badge fail">✗ FAIL</span></td>
+                        <td>5400ms</td>
+                        <td class="message">未跳转到小说详情页，当前URL: http://localhost:5173/search?keyword=%E6%98%9F%E9%99%85</td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>51</td>
+                        <td class="test-name">回车键搜索测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4046ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>52</td>
+                        <td class="test-name">未登录用户中心访问测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>3114ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>53</td>
+                        <td class="test-name">登录后访问用户中心测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>9276ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>54</td>
+                        <td class="test-name">用户信息展示测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>8282ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>55</td>
+                        <td class="test-name">充值入口测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>8288ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>56</td>
+                        <td class="test-name">收藏入口测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15800ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>57</td>
+                        <td class="test-name">历史记录入口测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15840ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>58</td>
+                        <td class="test-name">反馈入口测试</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>15839ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>59</td>
+                        <td class="test-name">API测试: 获取分类列表</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>20ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>60</td>
+                        <td class="test-name">API测试: 获取热门小说</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>6ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>61</td>
+                        <td class="test-name">API测试: 获取最新小说</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>62</td>
+                        <td class="test-name">API测试: 获取最近更新</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>49ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>63</td>
+                        <td class="test-name">API测试: 获取小说列表</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>36ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>64</td>
+                        <td class="test-name">API测试: 获取小说详情</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>35ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>65</td>
+                        <td class="test-name">API测试: 获取小说章节列表</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>8ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>66</td>
+                        <td class="test-name">API测试: 获取轮播图</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>5ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>67</td>
+                        <td class="test-name">API测试: 用户登录接口</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="fail">
+                        <td>68</td>
+                        <td class="test-name">API测试: 用户注册接口</td>
+                        <td><span class="status-badge fail">✗ FAIL</span></td>
+                        <td>2ms</td>
+                        <td class="message">注册接口HTTP状态码异常: 403</td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>69</td>
+                        <td class="test-name">API测试: 获取章节内容(需认证)</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>4ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>70</td>
+                        <td class="test-name">API测试: 搜索小说</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>3ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>71</td>
+                        <td class="test-name">API测试: 获取热门榜单</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>3ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                    <tr class="pass">
+                        <td>72</td>
+                        <td class="test-name">API测试: 获取最新榜单</td>
+                        <td><span class="status-badge pass">✓ PASS</span></td>
+                        <td>2ms</td>
+                        <td class="message"></td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section statistics">
+            <h2>📊 测试统计与分析</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3>测试覆盖</h3>
+                    <ul>
+                        <li>首页模块: 2 个测试</li>
+                        <li>登录模块: 12 个测试</li>
+                        <li>小说详情: 15 个测试</li>
+                        <li>章节模块: 8 个测试</li>
+                        <li>搜索模块: 11 个测试</li>
+                        <li>用户中心: 6 个测试</li>
+                        <li>API接口: 14 个测试</li>
+                    </ul>
+                </div>
+                <div class="stat-item">
+                    <h3>错误分布</h3>
+                    <ul>
+                        <li>控制台错误: 0</li>
+                        <li>网络错误: 0</li>
+                        <li>严重错误: 0</li>
+                    </ul>
+                </div>
+                <div class="stat-item">
+                    <h3>性能指标</h3>
+                    <ul>
+                        <li>总耗时: 153176ms</li>
+                        <li>平均耗时: 2127ms/测试</li>
+                        <li>最快: 2ms</li>
+                        <li>最慢: 15840ms</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>自动化测试报告 - 小说系统 v1.0</p>
+            <p>Generated by Novel System Automation Test Framework</p>
+        </div>
+    </div>
+</body>
+</html>

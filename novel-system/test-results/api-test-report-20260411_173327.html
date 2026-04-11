@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>API Test Report</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+.container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+.header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 20px; }
+.header h1 { font-size: 28px; margin-bottom: 10px; }
+.timestamp { opacity: 0.9; }
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.card { background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card-number { font-size: 32px; font-weight: bold; margin-bottom: 5px; }
+.card-label { color: #666; font-size: 14px; }
+.card.passed .card-number { color: #52c41a; }
+.card.failed .card-number { color: #ff4d4f; }
+.card.skipped .card-number { color: #faad14; }
+.card.duration .card-number { color: #1890ff; font-size: 24px; }
+.progress-section { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.progress-section h2 { margin-bottom: 15px; font-size: 18px; }
+.progress-bar { height: 24px; background: #f0f0f0; border-radius: 12px; overflow: hidden; display: flex; }
+.progress-fill { height: 100%; transition: width 0.3s ease; }
+.progress-fill.passed { background: linear-gradient(90deg, #52c41a, #73d13d); }
+.progress-fill.failed { background: linear-gradient(90deg, #ff4d4f, #ff7875); }
+.progress-text { margin-top: 10px; text-align: center; color: #666; }
+.section { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.section h2 { margin-bottom: 15px; font-size: 18px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+.test-table { width: 100%; border-collapse: collapse; }
+.test-table th, .test-table td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+.test-table th { background: #fafafa; font-weight: 600; }
+.test-table tr:hover { background: #fafafa; }
+.test-table tr.pass { background: #f6ffed; }
+.test-table tr.fail { background: #fff2f0; }
+.test-table tr.skip { background: #fffbe6; }
+.test-name { font-weight: 500; }
+.status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.status-badge.pass { background: #d9f7be; color: #52c41a; }
+.status-badge.fail { background: #fff1f0; color: #ff4d4f; }
+.status-badge.skip { background: #ffe58f; color: #faad14; }
+.detail-btn { background: #1890ff; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.detail-btn:hover { background: #40a9ff; }
+.error-detail { background: #fff2f0; padding: 15px; border-radius: 8px; margin-top: 10px; }
+.error-detail pre { background: #fff; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin-top: 10px; white-space: pre-wrap; word-wrap: break-word; }
+.detail-row td { padding: 0 !important; }
+.failed-test { background: #fff2f0; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ff4d4f; }
+.failed-test h3 { color: #ff4d4f; margin-bottom: 10px; }
+.failed-test pre { background: #fff; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin-top: 10px; }
+.no-failures { text-align: center; padding: 30px; color: #52c41a; font-size: 18px; }
+.environment table { width: 100%; }
+.environment td { padding: 8px; border-bottom: 1px solid #f0f0f0; }
+.environment td:first-child { font-weight: 600; width: 150px; }
+.message { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 768px) { .summary-cards { grid-template-columns: repeat(2, 1fr); } .test-table { font-size: 12px; } }
+</style>
+</head>
+<body>
+<div class='container'>
+<div class='header'>
+<h1>Novel System API Test Report</h1>
+<p class='timestamp'>Generated: 2026-04-11 17:33:27</p>
+</div>
+
+<div class='summary-cards'>
+<div class='card total'><div class='card-number'>18</div><div class='card-label'>Total</div></div>
+<div class='card passed'><div class='card-number'>12</div><div class='card-label'>Passed</div></div>
+<div class='card failed'><div class='card-number'>6</div><div class='card-label'>Failed</div></div>
+<div class='card skipped'><div class='card-number'>0</div><div class='card-label'>Skipped</div></div>
+<div class='card duration'><div class='card-number'>668ms</div><div class='card-label'>Duration</div></div>
+</div>
+
+<div class='progress-section'>
+<h2>Test Progress</h2>
+<div class='progress-bar'>
+<div class='progress-fill passed' style='width:67%'></div>
+<div class='progress-fill failed' style='width:33%'></div>
+</div>
+<div class='progress-text'>Pass Rate: 66.67%</div>
+</div>
+
+<div class='section'>
+<h2>Test Results</h2>
+<table class='test-table'>
+<thead><tr><th>#</th><th>Test Name</th><th>Status</th><th>Duration</th><th>Message</th><th>Action</th></tr></thead>
+<tbody>
+<tr class='pass'><td>1</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>131ms</td><td class='message'>User registered: user20260411173327</td><td></td></tr><tr class='pass'><td>2</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>7ms</td><td class='message'>Get chapter content success: 星际启航&#183;征途漫漫</td><td></td></tr><tr class='pass'><td>3</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>8ms</td><td class='message'>Get new novels success</td><td></td></tr><tr class='fail'><td>4</td><td class='test-name'></td><td><span class='status-badge fail'>FAIL</span></td><td>-</td><td class='message'>Response error</td><td><button class='detail-btn' onclick='toggleDetail("--")'>Details</button></td></tr><tr class='detail-row' id='detail_--' style='display:none'><td colspan='6'><div class='error-detail'><pre>远程服务器返回错误: (401) 未经授权。</pre></div></td></tr><tr class='pass'><td>5</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>73ms</td><td class='message'>Login success</td><td></td></tr><tr class='pass'><td>6</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>16ms</td><td class='message'>Search novels success</td><td></td></tr><tr class='pass'><td>7</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>311ms</td><td class='message'>Get hot novels success, count: 10</td><td></td></tr><tr class='pass'><td>8</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>7ms</td><td class='message'>Get carousel success</td><td></td></tr><tr class='pass'><td>9</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>39ms</td><td class='message'>Get novel detail success</td><td></td></tr><tr class='pass'><td>10</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>9ms</td><td class='message'>Get chapter list success</td><td></td></tr><tr class='pass'><td>11</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>11ms</td><td class='message'>Get similar novels success</td><td></td></tr><tr class='fail'><td>12</td><td class='test-name'></td><td><span class='status-badge fail'>FAIL</span></td><td>-</td><td class='message'>Response error</td><td><button class='detail-btn' onclick='toggleDetail("--")'>Details</button></td></tr><tr class='detail-row' id='detail_--' style='display:none'><td colspan='6'><div class='error-detail'><pre>远程服务器返回错误: (401) 未经授权。</pre></div></td></tr><tr class='pass'><td>13</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>15ms</td><td class='message'>Get categories success, count: 10</td><td></td></tr><tr class='fail'><td>14</td><td class='test-name'></td><td><span class='status-badge fail'>FAIL</span></td><td>-</td><td class='message'>Request failed</td><td><button class='detail-btn' onclick='toggleDetail("--")'>Details</button></td></tr><tr class='detail-row' id='detail_--' style='display:none'><td colspan='6'><div class='error-detail'><pre>远程服务器返回错误: (403) 已禁止。</pre></div></td></tr><tr class='pass'><td>15</td><td class='test-name'></td><td><span class='status-badge pass'>PASS</span></td><td>41ms</td><td class='message'>Get recent updates success</td><td></td></tr><tr class='fail'><td>16</td><td class='test-name'></td><td><span class='status-badge fail'>FAIL</span></td><td>-</td><td class='message'>Get user info failed</td><td><button class='detail-btn' onclick='toggleDetail("--")'>Details</button></td></tr><tr class='detail-row' id='detail_--' style='display:none'><td colspan='6'><div class='error-detail'><pre>远程服务器返回错误: (403) 已禁止。</pre></div></td></tr><tr class='fail'><td>17</td><td class='test-name'></td><td><span class='status-badge fail'>FAIL</span></td><td>-</td><td class='message'>Request failed</td><td><button class='detail-btn' onclick='toggleDetail("--")'>Details</button></td></tr><tr class='detail-row' id='detail_--' style='display:none'><td colspan='6'><div class='error-detail'><pre>远程服务器返回错误: (403) 已禁止。</pre></div></td></tr><tr class='fail'><td>18</td><td class='test-name'></td><td><span class='status-badge fail'>FAIL</span></td><td>-</td><td class='message'>Get failed</td><td><button class='detail-btn' onclick='toggleDetail("--")'>Details</button></td></tr><tr class='detail-row' id='detail_--' style='display:none'><td colspan='6'><div class='error-detail'><pre>远程服务器返回错误: (403) 已禁止。</pre></div></td></tr></tbody></table></div><div class='section'><h2>Failed Tests</h2><div class='failed-test'><h3></h3><p><strong>Error Message:</strong> Response error</p><p><strong>Stack Trace:</strong></p><pre class='stack-trace'>远程服务器返回错误: (401) 未经授权。</pre></div><div class='failed-test'><h3></h3><p><strong>Error Message:</strong> Response error</p><p><strong>Stack Trace:</strong></p><pre class='stack-trace'>远程服务器返回错误: (401) 未经授权。</pre></div><div class='failed-test'><h3></h3><p><strong>Error Message:</strong> Request failed</p><p><strong>Stack Trace:</strong></p><pre class='stack-trace'>远程服务器返回错误: (403) 已禁止。</pre></div><div class='failed-test'><h3></h3><p><strong>Error Message:</strong> Get user info failed</p><p><strong>Stack Trace:</strong></p><pre class='stack-trace'>远程服务器返回错误: (403) 已禁止。</pre></div><div class='failed-test'><h3></h3><p><strong>Error Message:</strong> Request failed</p><p><strong>Stack Trace:</strong></p><pre class='stack-trace'>远程服务器返回错误: (403) 已禁止。</pre></div><div class='failed-test'><h3></h3><p><strong>Error Message:</strong> Get failed</p><p><strong>Stack Trace:</strong></p><pre class='stack-trace'>远程服务器返回错误: (403) 已禁止。</pre></div></div><div class='section environment'>
+<h2>Environment</h2>
+<table>
+<tr><td>Backend URL</td><td>http://localhost:8106/api</td></tr>
+<tr><td>OS</td><td>Microsoft Windows NT 10.0.19045.0</td></tr>
+<tr><td>PowerShell</td><td>5.1.19041.6456</td></tr>
+<tr><td>Framework</td><td>PowerShell Invoke-RestMethod</td></tr>
+<tr><td>Report Time</td><td>2026-04-11 17:33:27</td></tr>
+</table>
+</div>
+</div>
+
+<script>
+function toggleDetail(id) {
+  var row = document.getElementById('detail_' + id);
+  if (row.style.display === 'none') {
+    row.style.display = 'table-row';
+  } else {
+    row.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
