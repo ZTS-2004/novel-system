@@ -1,0 +1,139 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam fontSize 11
+skinparam sequenceMessageAlign center
+
+title 图3：充值与购买流程时序图\n(Recharge & Purchase Sequence)
+
+actor "用户(User)" as User
+participant "Vue前端" as Frontend
+participant "JwtInterceptor\n(认证拦截器)" as JwtInt
+participant "RechargeController" as RechargeCtrl
+participant "WalletService" as WalletSvc
+participant "PurchaseController" as PurchaseCtrl
+participant "PurchaseService" as PurchaseSvc
+participant "OrderService" as OrderSvc
+participant "NovelService" as NovelSvc
+participant "UserMapper" as UserMapper
+participant "RechargeMapper" as RechargeMapper
+participant "PurchaseMapper" as PurchaseMapper
+participant "OrderMapper" as OrderMapper
+database "MySQL" as DB
+
+== 阶段1：账户充值流程 ==
+
+User -> Frontend : 1. 进入充值页面\n选择充值套餐
+activate Frontend
+
+Frontend -> JwtInt : 2. GET /api/wallet/balance\nAuthorization: Bearer {token}
+activate JwtInt
+
+JwtInt -> JwtInt : 3. 验证Token有效性\n提取userId, role
+JwtInt -> WalletSvc : 4. 放行请求
+deactivate JwtInt
+
+WalletSvc -> UserMapper : 5. 查询用户余额\nSELECT balance, recharge_balance,\ngift_balance FROM user WHERE id=?
+UserMapper --> WalletSvc : 6. 返回余额信息
+
+WalletSvc --> Frontend : 7. Result<BalanceVO>\n{balance, rechargeBalance,\ngiftBalance}
+deactivate WalletSvc
+
+Frontend --> User : 8. 显示当前余额\n展示充值套餐列表
+deactivate Frontend
+
+User -> Frontend : 9. 选择套餐(如:10元=1000币)\n点击确认充值
+activate Frontend
+
+Frontend -> RechargeCtrl : 10. POST /api/users/me/\nwallet/recharge\n{packageId, paymentMethod}
+activate RechargeCtrl
+
+RechargeCtrl -> WalletSvc : 11. createRecharge(userId,\npackageId, paymentMethod)
+activate WalletSvc
+
+WalletSvc -> DB : 12. 查询套餐信息\nSELECT * FROM recharge_package\nWHERE id=? AND status=1
+DB --> WalletSvc : 13. 返回RechargePackage
+
+WalletSvc -> WalletSvc : 14. 生成订单号(orderNo)\nUUID生成
+
+WalletSvc -> DB : 15. 创建充值记录\nINSERT INTO recharge(user_id,\npackage_id, amount, gift_amount,\norder_no, status=0)
+DB --> WalletSvc : 16. 返回插入结果
+
+alt 模拟支付成功(本项目)
+    WalletSvc -> UserMapper : 17. 更新用户余额\nUPDATE user SET balance = \nbalance + coinAmount,\nrecharge_balance = recharge_balance +\namount, gift_balance = gift_balance +\ngiftAmount WHERE id=?
+    
+    WalletSvc -> DB : 18. 更新订单状态为已支付\nUPDATE recharge SET status=1,\npayment_time=NOW() WHERE order_no=?
+else 实际支付场景
+    WalletSvc --> WalletSvc : 调用第三方支付接口\n(支付宝/微信)\    WalletSvc -> DB : 等待异步回调通知\n更新支付状态
+end
+
+WalletSvc --> RechargeCtrl : 19. 返回RechargeVO\n{orderNo, amount, status}
+deactivate WalletSvc
+
+RechargeCtrl --> Frontend : 20. Result<RechargeVO>
+deactivate RechargeCtrl
+
+Frontend --> User : 21. 充值成功提示\n刷新余额显示
+deactivate Frontend
+
+== 阶段2：小说/章节购买流程 ==
+
+User -> Frontend : 22. 点击购买整本小说\n或单章解锁
+activate Frontend
+
+Frontend -> PurchaseCtrl : 23. POST /api/users/me/purchases\n{novelId, chapterId, purchaseType}
+activate PurchaseCtrl
+
+PurchaseCtrl -> PurchaseSvc : 24. createPurchase(userId,\nnovelId, chapterId, type)
+activate PurchaseSvc
+
+PurchaseSvc -> NovelSvc : 25. 查询小说价格信息
+NovelSvc --> PurchaseSvc : 26. 返回价格(price)
+
+alt 整本购买(purchaseType=1)
+    PurchaseSvc -> PurchaseMapper : 27. 检查是否已购买整本\nSELECT * FROM purchase\nWHERE user_id=? AND novel_id=?\nAND purchase_type=1 AND status=1
+    
+    alt 已购买过
+        PurchaseSvc --> PurchaseCtrl : 抛出BizException\n("您已购买过该小说")
+    else 未购买
+        PurchaseSvc -> UserMapper : 28. 计算总金额\n查询用户当前余额
+        
+        alt 余额不足
+            PurchaseSvc --> PurchaseCtrl : 抛出BizException\n("余额不足，请先充值")
+        else 余额充足
+            PurchaseSvc -> OrderSvc : 29. 创建订单记录\nINSERT INTO order(...)
+            activate OrderSvc
+            
+            PurchaseSvc -> UserMapper : 30. 扣减用户余额\nUPDATE user SET balance = \nbalance - amount WHERE id=?
+            
+            PurchaseSvc -> PurchaseMapper : 31. 创建购买记录\nINSERT INTO purchase(...,\nstatus=1, payment_time=NOW())
+            
+            PurchaseSvc -> NovelSvc : 32. 增加小说销量统计\nupdatePurchaseCount(novelId)
+            
+            PurchaseSvc --> PurchaseCtrl : 33. 返回PurchaseInfoVO
+            deactivate OrderSvc
+        end
+    end
+else 单章购买(purchaseType=2)
+    PurchaseSvc -> PurchaseMapper : 34. 检查章节是否已购买\n或小说是否已整本购买
+    
+    alt 已拥有阅读权限
+        PurchaseSvc --> PurchaseCtrl : 抛出BizException\n("您已拥有该章节阅读权")
+    else 未购买
+        PurchaseSvc -> ChapterMapper : 35. 查询章节价格
+        ... (同上扣费流程)
+    end
+end
+
+PurchaseSvc --> Frontend : 36. Result<PurchaseInfoVO>
+deactivate PurchaseSvc
+
+PurchaseCtrl --> Frontend : 37. 购买成功响应
+deactivate PurchaseCtrl
+
+Frontend --> User : 38. 提示"购买成功"\n自动跳转到阅读页面
+deactivate Frontend
+
+@enduml

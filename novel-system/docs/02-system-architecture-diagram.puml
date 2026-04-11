@@ -1,0 +1,207 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam fontSize 11
+skinparam rectangle {
+    RoundCorner 10
+    BorderColor DarkSlateGray
+}
+skinparam package {
+    BackgroundColor AliceBlue
+    BorderColor SteelBlue
+    FontSize 12
+}
+
+title 墨韵书阁系统总体架构图\n(基于Spring Boot + Vue3的前后端分离架构)
+
+' ========== 用户层 ==========
+rectangle "用户表现层\n(User Interface Layer)" as UILayer #E8F4FD {
+
+    rectangle "**Web浏览器**" as Browser #FFFFFF {
+        component "Vue3 + Vite5" as Vue3
+        component "Element Plus" as ElementPlus
+        component "Vue Router" as Router
+        component "Pinia状态管理" as Pinia
+        component "Axios HTTP客户端" as Axios
+        component "ECharts图表库" as ECharts
+    }
+    
+    rectangle "**移动端适配**" as Mobile #FFFFFF {
+        component "响应式布局" as Responsive
+        component "Touch事件支持" as Touch
+    }
+}
+
+' ========== 网关/代理层 ==========
+rectangle "接入网关层\n(Gateway Layer)" as GWLayer #FFF8DC {
+
+    component "Vite开发代理" as ViteProxy
+    component "Nginx反向代理\n(生产环境)" as Nginx
+    
+    note right of Nginx
+        生产环境部署：
+        - 静态资源服务
+        - 负载均衡
+        - SSL终端
+        - Gzip压缩
+    end note
+}
+
+' ========== 应用服务层 ==========
+rectangle "应用服务层\n(Application Service Layer)" as AppLayer #F0FFF0 {
+
+    package "Spring Boot 3.2.5 应用核心" as SpringBoot {
+        
+        package "**Web控制器层**\n(Controller)" as ControllerLayer #E6F3FF {
+            component "AuthController\n认证控制器" as AuthCtrl
+            component "NovelController\n小说控制器" as NovelCtrl
+            component "ChapterController\n章节控制器" as ChapterCtrl
+            component "UserController\n用户控制器" as UserCtrl
+            component "AuthorController\n作者控制器" as AuthorCtrl
+            component "AdminController\n管理后台控制器" as AdminCtrl
+            component "OrderController\n订单控制器" as OrderCtrl
+            component "PurchaseController\n购买控制器" as PurchaseCtrl
+            component "CommentController\n评论控制器" as CommentCtrl
+            component "NotificationController\n通知控制器" as NotifCtrl
+            component "NewsController\n新闻控制器" as NewsCtrl
+            component "AiController\nAI客服控制器" as AiCtrl
+            component "UploadController\n文件上传控制器" as UploadCtrl
+            component "WalletController\n钱包控制器" as WalletCtrl
+            component "FeedbackController\n反馈控制器" as FeedbackCtrl
+        }
+
+        package "**业务逻辑层**\n(Service)" as ServiceLayer #FFF8E7 {
+            component "AuthService\n认证授权服务" as AuthSvc
+            component "NovelService\n小说业务服务" as NovelSvc
+            component "ChapterService\n章节管理服务" as ChapterSvc
+            component "UserService\n用户管理服务" as UserSvc
+            component "AuthorService\n作者中心服务" as AuthorSvc
+            component "AdminService\n后台管理服务" as AdminSvc
+            component "OrderService\n订单处理服务" as OrderSvc
+            component "PurchaseService\n购买交易服务" as PurchaseSvc
+            component "CommentService\n评论互动服务" as CommentSvc
+            component "NotificationService\n通知消息服务" as NotifSvc
+            component "NewsService\n新闻资讯服务" as NewsSvc
+            component "AiChatService\nAI智能客服服务" as AiSvc
+            component "UploadService\n文件上传服务" as UploadSvc
+            component "WalletService\n钱包充值服务" as WalletSvc
+            component "RecommendService\n推荐算法服务" as RecommendSvc
+            component "ReaderService\n读者阅读服务" as ReaderSvc
+        }
+
+        package "**安全拦截层**\n(Security Interceptor)" as SecurityLayer #FFE4E1 {
+            component "JwtInterceptor\nJWT认证拦截器" as JwtIntercept
+            component "OptionalJwtInterceptor\n可选认证拦截器" as OptJwtIntercept
+            component "RoleInterceptor\n角色权限拦截器" as RoleIntercept
+            component "CsrfFilter\nCSRF防护过滤器" as CsrfFilter
+            component "XssFilter\nXSS攻击过滤" as XssFilter
+            component "RateLimitFilter\n限流过滤器" as RateLimit
+        }
+
+        package "**全局异常处理**\n(Exception Handler)" as ExceptionLayer #F5F5DC {
+            component "GlobalExceptionHandler\n统一异常处理器" as GlobalExHandler
+        }
+    }
+}
+
+' ========== 数据访问层 ==========
+rectangle "数据访问层\n(Data Access Layer)" as DALayer #FFF0F5 {
+
+    package "**持久化框架**\n(MyBatis-Plus 3.5.6)" as MybatisPlus {
+        component "UserMapper\n用户数据映射" as UserMapper
+        component "NovelMapper\n小说数据映射" as NovelMapper
+        component "ChapterMapper\n章节数据映射" as ChapterMapper
+        component "OrderMapper\n订单数据映射" as OrderMapper
+        component "PurchaseMapper\n购买记录映射" as PurchaseMapper
+        component "CommentMapper\n评论数据映射" as CommentMapper
+        component "NotificationMapper\n通知数据映射" as NotificationMapper
+        component "NewsMapper\n新闻数据映射" as NewsMapper
+        component "AuthorApplyMapper\n作者申请映射" as ApplyMapper
+        component "RechargeMapper\n充值记录映射" as RechargeMapper
+        component "FavoriteMapper\n收藏数据映射" as FavoriteMapper
+        component "ReadingHistoryMapper\n阅读历史映射" as HistoryMapper
+        component "FeedbackMapper\n反馈数据映射" as FeedbackMapper
+        component "其他Mapper...\n(共30+个)" as OtherMappers
+    }
+
+    component "Druid连接池\n(数据库连接管理)" as DruidPool
+    component "RedisCacheUtil\nRedis缓存工具类" as RedisUtil
+}
+
+' ========== 数据存储层 ==========
+rectangle "数据存储层\n(Data Storage Layer)" as DSLayer #F0FFFF {
+
+    database "MySQL 8.4.8\n(主数据库)" as MySQL {
+        component "novel_system数据库" as DBSchema
+        note bottom of DBSchema
+            核心数据表：
+            - user (用户表)
+            - novel (小说表)
+            - chapter (章节表)
+            - order (订单表)
+            - purchase (购买记录)
+            - comment (评论表)
+            - notification (通知表)
+            - news (新闻表)
+            - category (分类表)
+            - author_apply (作者申请)
+            - recharge (充值记录)
+            - favorite (收藏表)
+            - reading_history (阅读历史)
+            - feedback (反馈表)
+            ... (共30+张表)
+        end note
+    }
+
+    database "Redis 7.x\n(缓存数据库)" as Redis {
+        component "热门小说缓存" as RedisHot
+        component "用户会话缓存" as RedisSession
+        component "验证码缓存" as RedisCaptcha
+        component "排行榜缓存" as RedisRank
+        component "Token黑名单" as RedisBlacklist
+    }
+
+    storage "本地文件存储\n(File System)" as FileSystem {
+        component "用户头像目录\n(/uploads/avatars/)" as AvatarDir
+        component "小说封面目录\n(/uploads/covers/)" as CoverDir
+    }
+}
+
+' ========== 外部服务层 ==========
+rectangle "外部服务集成层\n(External Services)" as ExtLayer #F5F5F5 {
+
+    component "JWT Token服务\n(Json Web Token)" as JwtService
+    
+    component "AI智能客服引擎" as AiEngine {
+        component "AiConfig (配置管理)" as AiConfig
+        component "AiKnowledge (知识库)" as AiKnowledge
+        component "AiAgent (智能体)" as AiAgent
+        component "AiConversation (会话管理)" as AiConversation
+    }
+
+    component "Swagger API文档\n(SpringDoc OpenAPI)" as SwaggerDoc
+
+    component "WebSocket服务\n(实时消息推送)" as WebSocket
+}
+
+' ========== 层间关系连接 ==========
+UILayer --> GWLayer : HTTPS/HTTP请求
+GWLayer --> AppLayer : RESTful API调用
+
+AppLayer ..> DALayer : 数据持久化操作
+DALayer ..> DSLayer : SQL查询/缓存读写
+DSlayer ..> ExtLayer : 外部服务调用
+
+ControllerLayer --> ServiceLayer : 业务委托
+ServiceLayer --> MybatisPlus : 数据访问
+SecurityLayer ..> ControllerLayer : 拦截器链
+ExceptionLayer ..> ControllerLayer : 异常捕获
+
+MybatisPlus --> DruidPool : 连接获取
+ServiceLayer --> RedisUtil : 缓存操作
+UploadSvc --> FileSystem : 文件读写
+NotifSvc --> WebSocket : 消息推送
+
+@enduml

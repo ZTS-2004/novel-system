@@ -1,0 +1,271 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam fontSize 11
+skinparam packageStyle rectangle
+
+title 墨韵书阁系统功能模块结构图\n(按业务域划分的层次化模块设计)
+
+' ========== 系统根节点 ==========
+rectangle "**墨韵书阁在线小说阅读系统**" as RootSystem #2F4F4F {
+
+    ' ========== 一级模块：用户与权限管理 ==========
+    package "**1. 用户认证与权限模块**\n(User Authentication & Authorization)" as Module1 #E8E8E8 {
+        
+        rectangle "用户注册登录子模块" as M1_1 #FFFFFF {
+            component "[AuthController] 用户注册" as UC_Reg
+            component "[AuthController] 用户登录" as UC_Login
+            component "[AuthController] Token刷新" as UC_Refresh
+            component "[AuthService] JWT签发/验证" as UC_JWT
+        }
+        
+        rectangle "用户信息管理子模块" as M1_2 #FFFFFF {
+            component "[AuthController] 个人信息修改" as UC_Profile
+            component "[AuthController] 密码修改" as UC_Pwd
+            component "[AuthController] 笔名设置" as UC_PenName
+            component "[UploadController] 头像上传" as UC_Avatar
+        }
+        
+        rectangle "权限控制子模块" as M1_3 #FFFFFF {
+            component "[JwtInterceptor] 登录验证拦截器" as UC_JwtInt
+            component "[RoleInterceptor] 角色权限校验" as UC_RoleInt
+            component "[OptionalJwtInterceptor] 可选认证" as UC_OptJwt
+            component "[CsrfFilter/XssFilter/RateLimitFilter] 安全过滤器链" as UC_SecurityChain
+        }
+    }
+
+    ' ========== 一级模块：小说阅读核心 ==========
+    package "**2. 小说阅读核心模块**\n(Novel Reading Core)" as Module2 #E8E8E8 {
+        
+        rectangle "小说展示子模块" as M2_1 #FFFFFF {
+            component "[NovelController] 小说列表(分页)" as NC_List
+            component "[NovelController] 小说详情" as NC_Detail
+            component "[NovelController] 热门排行榜" as NC_Hot
+            component "[NovelController] 新书推荐榜" as NC_New
+            component "[NovelController] 最近更新列表" as NC_Recent
+            component "[ReaderController] 分类浏览" as NC_Category
+            component "[ReaderController] 智能搜索" as NC_Search
+        }
+        
+        rectangle "章节阅读子模块" as M2_2 #FFFFFF {
+            component "[ChapterController] 章节列表" as CC_List
+            component "[ChapterController] 章节内容阅读" as CC_Read
+            component "[ChapterController] 上一章/下一章导航" as CC_Nav
+            component "[ReaderService] 阅读进度保存" as CC_Progress
+            component "[ReaderService] 阅读历史记录" as CC_History
+        }
+        
+        rectangle "推荐算法子模块" as M2_3 #FFFFFF {
+            component "[RecommendController] 个性化推荐" as RC_Recommend
+            component "[RecommendService] 协同过滤算法" as RC_Collab
+            component "[RecommendService] 基于内容推荐" as RC_Content
+        }
+    }
+
+    ' ========== 一级模块：互动社区 ==========
+    package "**3. 互动社区模块**\n(Community Interaction)" as Module3 #E8E8E8 {
+        
+        rectangle "评论互动子模块" as M3_1 #FFFFFF {
+            component "[CommentController] 发表评论" as CM_Post
+            component "[CommentController] 评论回复" as CM_Reply
+            component "[CommentController] 点赞评论" as CM_Like
+            component "[CommentController] 删除评论" as CM_Delete
+            component "[CommentLikeMapper] 点赞记录管理" as CM_LikeDB
+        }
+        
+        rectangle "收藏关注子模块" as M3_2 #FFFFFF {
+            component "[NovelController] 收藏小说" as FV_Add
+            component "[NovelController] 取消收藏" as FV_Remove
+            component "[NovelController] 收藏列表" as FV_List
+            component "[FavoriteMapper] 收藏数据持久化" as FV_DB
+        }
+        
+        rectangle "通知消息子模块" as M3_3 #FFFFFF {
+            component "[NotificationPublicController] 公告通知" as NT_Public
+            component "[NotificationController] 个人通知列表" as NT_Personal
+            component "[NotificationController] 未读消息计数" as NT_Unread
+            component "[NotificationController] 标记已读" as NT_MarkRead
+            component "[NotificationController] 全部已读" as NT_MarkAll
+            component "[NotificationService] WebSocket推送" as NT_WS
+        }
+        
+        rectangle "新闻资讯子模块" as M3_4 #FFFFFF {
+            component "[NewsController] 新闻列表" as NW_List
+            component "[NewsController] 轮播新闻" as NW_Carousel
+            component "[NewsController] 新闻详情" as NW_Detail
+            component "[NewsAdminController] 新闻CRUD(管理员)" as NW_AdminCRUD
+        }
+
+        rectangle "反馈客服子模块" as M3_5 #FFFFFF {
+            component "[FeedbackController] 提交反馈" as FB_Submit
+            component "[FeedbackController] 反馈历史" as FB_History
+            component "[AiController] AI智能客服对话" as AI_Chat
+            component "[CustomerController] 快捷回复" as CS_QuickReply
+            component "[AiChatService] AI知识库匹配" as AI_Knowledge
+        }
+    }
+
+    ' ========== 一级模块：交易支付 ==========
+    package "**4. 交易支付模块**\n(Transaction & Payment)" as Module4 #E8E8E8 {
+        
+        rectangle "钱包充值子模块" as M4_1 #FFFFFF {
+            component "[WalletController] 查看余额" as WL_Balance
+            component "[WalletController] 充值套餐选择" as WL_Package
+            component "[RechargeController] 发起充值订单" as RC_Order
+            component "[RechargePackageMapper] 套餐配置" as RC_PkgDB
+            component "[RechargeMapper] 充值记录" as RC_Record
+        }
+        
+        rectangle "购买交易子模块" as M4_2 #FFFFFF {
+            component "[PurchaseController] 整本购买" as PC_Whole
+            component "[PurchaseController] 单章购买" as PC_Chapter
+            component "[PurchaseController] 购买记录查询" as PC_History
+            component "[PurchaseService] 余额扣减" as PC_Deduct
+            component "[PurchaseMapper] 购买记录存储" as PC_DB
+        }
+        
+        rectangle "订单管理子模块" as M4_3 #FFFFFF {
+            component "[OrderController] 订单创建" as OD_Create
+            component "[OrderController] 订单状态查询" as OD_Status
+            component "[OrderController] 订单取消" as OD_Cancel
+            component "[OrderController] 订单退款" as OD_Refund
+            component "[OrderMapper] 订单数据持久化" as OD_DB
+        }
+    }
+
+    ' ========== 一级模块：作者中心 ==========
+    package "**5. 作者创作中心模块**\n(Author Creation Center)" as Module5 #E8E8E8 {
+        
+        rectangle "作者身份子模块" as M5_1 #FFFFFF {
+            component "[AuthorController] 申请成为作者" as AU_Apply
+            component "[AuthorController] 申请状态查询" as AU_Status
+            component "[AuthorApplyMapper] 申请记录" as AU_ApplyDB
+        }
+        
+        rectangle "作品管理子模块" as M5_2 #FFFFFF {
+            component "[AuthorController] 创建新小说" as AC_Create
+            component "[AuthorController] 编辑小说信息" as AC_Edit
+            component "[AuthorController] 上传封面" as AC_Cover
+            component "[AuthorController] 上架/下架操作" as AC_Shelve
+            component "[AuthorController] 作品列表" as AC_List
+        }
+        
+        rectangle "章节创作子模块" as M5_3 #FFFFFF {
+            component "[AuthorController] 新建章节" as CH_Create
+            component "[AuthorController] 编辑章节内容" as CH_Edit
+            component "[AuthorController] 发布章节" as CH_Publish
+            component "[AuthorController] 章节排序调整" as CH_Order
+            component "[ChapterMapper] 章节数据持久化" as CH_DB
+        }
+        
+        rectangle "收益管理子模块" as M5_4 #FFFFFF {
+            component "[IncomeController] 收入统计" as IC_Stats
+            component "[IncomeController] 收入明细" as IC_Detail
+            component "[IncomeController] 提现申请" as IC_Withdraw
+            component "[AuthorIncomeMapper] 收入记录" as IC_IncomeDB
+            component "[WithdrawalMapper] 提现记录" as IC_WithdrawDB
+            component "[AuthorMonthlySettlementMapper] 月度结算" as IC_SettleDB
+        }
+        
+        rectangle "数据统计子模块" as M5_5 #FFFFFF {
+            component "[AuthorStats] 作品数据概览" as AS_Overview
+            component "[AuthorStats] 阅读量统计" as AS_ReadCount
+            component "[AuthorStats] 收藏数统计" as AS_FavCount
+            component "[AuthorStats] 收入趋势图表" as AS_Trend
+        }
+    }
+
+    ' ========== 一级模块：后台管理 ==========
+    package "**6. 后台管理系统模块**\n(Admin Management System)" as Module6 #E8E8E8 {
+        
+        rectangle "仪表盘统计子模块" as M6_1 #FFFFFF {
+            component "[AdminController] 数据总览面板" as AD_Dashboard
+            component "[AdminController] 核心指标卡片" as AD_KPIs
+            component "[AdminController] 待办事项提醒" as AD_Todo
+        }
+        
+        rectangle "用户管理子模块" as M6_2 #FFFFFF {
+            component "[AdminController] 用户列表(分页/搜索)" as UM_List
+            component "[AdminController] 用户详情查看" as UM_Detail
+            component "[AdminController] 用户状态启用/禁用" as UM_Status
+            component "[AdminController] 角色分配管理" as UM_Role
+        }
+        
+        rectangle "内容审核子模块" as M6_3 #FFFFFF {
+            component "[AdminController] 小说审核队列" as CA_NovelAudit
+            component "[AdminController] 审核通过/驳回" as CA_NovelAction
+            component "[AdminController] 章节审核队列" as CA_ChapterAudit
+            component "[AdminController] 章节上下架" as CA_ChapterAction
+            component "[AdminController] 评论审核管理" as CA_CommentAudit
+        }
+        
+        rectangle "订单财务管理子模块" as M6_4 #FFFFFF {
+            component "[OrderManagement] 订单列表/搜索" as OM_List
+            component "[OrderManagement] 订单详情/状态变更" as OM_Detail
+            component "[FinancialManagement] 充值记录管理" as FM_Recharge
+            component "[FinancialManagement] 提现审核处理" as FM_WithdrawAudit
+            component "[FinancialManagement] 财务报表统计" as FM_Report
+            component "[PricingAnalyticsController] 定价策略分析" as PM_Analytics
+        }
+        
+        rectangle "运营管理子模块" as M6_5 #FFFFFF {
+            component "[NewsManagement] 新闻发布/编辑/删除" as NM_CRUD
+            component "[NewsManagement] 轮播位管理" as NM_Carousel
+            component "[FeedbackManagement] 用户反馈查看/回复" as FBM_Handle
+            component "[FeedbackManagement] 反馈分类统计" as FBM_Stats
+        }
+    }
+
+    ' ========== 一级模块：基础服务 ==========
+    package "**7. 基础支撑服务模块**\n(Infrastructure Services)" as Module7 #E8E8E8 {
+        
+        rectangle "文件上传服务" as M7_1 #FFFFFF {
+            component "[UploadController] 头像上传接口" as UP_Avatar
+            component "[UploadController] 封面上传接口" as UP_Cover
+            component "[UploadService] 文件类型校验" as UP_Validate
+            component "[UploadService] 文件存储管理" as UP_Storage
+        }
+        
+        rectangle "AI智能服务" as M7_2 #FFFFFF {
+            component "[AiConfigService] AI配置管理" as AI_ConfigSvc
+            component "[AiServiceImpl] 对话引擎" as AI_Engine
+            component "[AiKnowledgeService] 知识库管理" as AI_KBSvc
+            component "[AiConversation] 会话上下文" as AI_Context
+        }
+        
+        rectangle "定价策略服务" as M7_3 #FFFFFF {
+            component "[PricingController] 价格配置" as PR_Config
+            component "[PricingService] 动态定价计算" as PR_Calc
+            component "[PricingStrategy] 定价策略规则" as PR_Strategy
+        }
+    }
+}
+
+' ========== 模块间依赖关系 ==========
+Module1 --> Module2 : 用户身份验证后访问
+Module1 --> Module3 : 需要登录才能互动
+Module1 --> Module4 : 支付需要认证
+Module1 ..> Module5 : 作者角色扩展
+Module1 ..> Module6 : 管理员角色扩展
+
+Module2 --> Module3 : 阅读触发互动
+Module2 --> Module4 : VIP章节购买
+Module2 ..> Module5 : 作者创作的内容
+
+Module3 --> Module1 : 通知关联用户
+Module4 --> Module1 : 订单关联用户
+Module5 ..> Module2 : 作者发布到阅读模块
+Module5 --> Module4 : 创作产生收入
+Module6 --> Module2 : 管理小说内容
+Module6 --> Module3 : 管理评论/通知
+Module6 --> Module4 : 管理/审核订单
+Module6 --> Module5 : 审核作者申请
+
+Module7 ..> Module1 : 文件上传(头像)
+Module7 ..> Module2 : 文件上传(封面)
+Module7 ..> Module3 : AI客服支持
+Module7 ..> Module4 : 定价策略支持
+
+@enduml

@@ -1,0 +1,89 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam fontSize 11
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title 图1：用户登录认证时序图\n(User Login Authentication Sequence)
+
+actor "用户(User)" as User
+participant "Vue前端\n(Frontend)" as Frontend
+participant "CsrfFilter" as CsrfFilter
+participant "AuthController\n(POST /users/login)" as AuthCtrl
+participant "AuthService" as AuthSvc
+participant "PasswordEncoder\n(密码加密)" as PwdEncoder
+participant "UserMapper\n(MyBatis-Plus)" as UserMapper
+participant "JwtUtil\n(Token工具)" as JwtUtil
+
+== 用户发起登录请求 ==
+
+User -> Frontend : 1. 输入用户名/密码\n点击登录按钮
+activate Frontend
+
+Frontend -> Frontend : 2. 表单数据校验\n(非空验证)
+
+Frontend -> CsrfFilter : 3. POST请求\n/api/users/login\n{username, password}\n携带Referer头
+activate CsrfFilter
+
+CsrfFilter -> CsrfFilter : 4. 验证CSRF\n(GET方法跳过)\n检查Referer/Token
+
+CsrfFilter -> AuthCtrl : 5. 放行请求
+deactivate CsrfFilter
+activate AuthCtrl
+
+AuthCtrl -> AuthCtrl : 6. @Valid参数校验\n(LoginDTO: username, password)
+
+AuthCtrl -> AuthSvc : 7. 调用login(dto)
+activate AuthSvc
+
+AuthSvc -> UserMapper : 8. 根据username查询用户\nselectByUsername(username)
+activate UserMapper
+
+UserMapper --> AuthSvc : 9. 返回User实体\n(or null)
+
+alt 用户不存在
+    AuthSvc --> AuthCtrl : 抛出BizException(4012,\n"用户名或密码错误")
+else 用户存在
+    AuthSvc -> PwdEncoder : 10. 验证密码\nmatches(rawPassword,\nencodedPassword)
+    activate PwdEncoder
+    
+    alt 密码错误
+        PwdEncoder --> AuthSvc : 返回false
+        AuthSvc --> AuthCtrl : 抛出BizException(4012,\n"用户名或密码错误")
+    else 密码正确
+        PwdEncoder --> AuthSvc : 返回true
+        
+        AuthSvc -> AuthSvc : 11. 检查用户状态\n(status==0?禁用)
+        
+        alt 账号已禁用
+            AuthSvc --> AuthCtrl : 抛出BizException(403,\n"账号已被禁用")
+        else 账号正常
+            AuthSvc -> UserMapper : 12. 更新登录信息\n(lastLoginTime, loginCount,\nlastLoginIp)
+            
+            AuthSvc -> JwtUtil : 13. 生成JWT Token\ncreateToken(userId, role)
+            activate JwtUtil
+            
+            JwtUtil --> AuthSvc : 14. 返回Token字符串\n(有效期24h/8h管理员)
+            deactivate JwtUtil
+            
+            AuthSvc -> AuthSvc : 15. 构建LoginVO\n{token, user}
+            
+            AuthSvc --> AuthCtrl : 16. 返回LoginVO
+        end
+    end
+    deactivate PwdEncoder
+end
+deactivate UserMapper
+deactivate AuthSvc
+
+AuthCtrl --> Frontend : 17. Result<LoginVO>\ncode=200, data={token,user}
+deactivate AuthCtrl
+
+Frontend -> Frontend : 18. 存储Token到localStorage\n存储用户信息到userStore
+Frontend --> User : 19. 登录成功，\n跳转到首页/个人中心
+deactivate Frontend
+
+@enduml

@@ -1,0 +1,325 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam fontSize 11
+skinparam classAttributeIconSize 0
+
+title 墨韵书阁系统数据库E-R图\n(Entity-Relationship Diagram)
+
+' ========== 核心实体定义 ==========
+
+entity "**用户表**\n(user)" as User #E8F4FD {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * username : VARCHAR(50) <<UK>> <<NOT NULL>>
+    * password : VARCHAR(255) <<NOT NULL>>
+    phone : VARCHAR(20)
+    email : VARCHAR(100)
+    * role : INT <<NOT NULL>>
+    **balance** : DECIMAL(10,2) <<NOT NULL>> <<default 0>>
+    **recharge_balance** : DECIMAL(10,2) <<NOT NULL>>
+    **gift_balance** : DECIMAL(10,2) <<NOT NULL>>
+    status : INT <<NOT NULL>> <<default 1>>
+    gender : INT <<default 0>>
+    avatar : VARCHAR(500)
+    pen_name : VARCHAR(50)
+    signature : VARCHAR(200)
+    last_login_time : DATETIME
+    last_login_ip : VARCHAR(50)
+    login_count : INT <<default 0>>
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**小说表**\n(novel)" as Novel #FFF8E7 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * title : VARCHAR(200) <<NOT NULL>>
+    cover : VARCHAR(500)
+    * category : VARCHAR(50) <<NOT NULL>>
+    intro : TEXT
+    * author_id : LONG <<FK>> <<NOT NULL>>
+    author_name : VARCHAR(50)
+    price : DECIMAL(10,2) <<default 0>>
+    word_count : INT <<default 0>>
+    chapter_count : INT <<default 0>>
+    * status : INT <<NOT NULL>>
+    is_signed : INT <<default 0>>
+    is_completed : INT <<default 0>>
+    is_vip : INT <<default 0>>
+    read_count : BIGINT <<default 0>>
+    collect_count : INT <<default 0>>
+    recommend_count : INT <<default 0>>
+    monthly_ticket_count : INT <<default 0>>
+    rating : DECIMAL(2,1)
+    rating_count : INT <<default 0>>
+    review_reason : VARCHAR(500)
+    recommend_level : INT
+    recommend_weight : INT
+    last_chapter_id : LONG
+    last_chapter_title : VARCHAR(200)
+    last_update_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**章节表**\n(chapter)" as Chapter #F0FFF0 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * novel_id : LONG <<FK>> <<NOT NULL>>
+    * title : VARCHAR(200) <<NOT NULL>>
+    content : LONGTEXT
+    chapter_order : INT <<NOT NULL>>
+    word_count : INT <<default 0>>
+    price : DECIMAL(10,2) <<default 0>>
+    is_free : INT <<default 1>>
+    * status : INT <<NOT NULL>>
+    word_count_status : INT <<default 0>>
+    review_reason : VARCHAR(500)
+    publish_time : DATETIME
+    offline_reason : VARCHAR(500)
+    offline_operator_id : LONG
+    offline_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**订单表**\n(`order`)" as Order #FFE4E1 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * order_no : VARCHAR(64) <<UK>> <<NOT NULL>>
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    novel_id : LONG <<FK>>
+    chapter_id : LONG <<FK>>
+    * order_type : INT <<NOT NULL>>
+    **total_amount** : DECIMAL(10,2) <<NOT NULL>>
+    **pay_amount** : DECIMAL(10,2) <<NOT NULL>>
+    recharge_amount : DECIMAL(10,2)
+    gift_amount : DECIMAL(10,2)
+    payment_method : VARCHAR(20)
+    third_party_order_no : VARCHAR(128)
+    * status : INT <<NOT NULL>>
+    cancel_reason : VARCHAR(500)
+    operate_id : LONG
+    payment_time : DATETIME
+    expire_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**购买记录表**\n(purchase)" as Purchase #FFF0F5 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    order_no : VARCHAR(64)
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    novel_id : LONG <<FK>>
+    chapter_id : LONG <<FK>>
+    * purchase_type : INT <<NOT NULL>>
+    **amount** : DECIMAL(10,2) <<NOT NULL>>
+    recharge_amount : DECIMAL(10,2)
+    gift_amount : DECIMAL(10,2)
+    payment_method : VARCHAR(20)
+    third_party_order_no : VARCHAR(128)
+    * status : INT <<NOT NULL>>
+    cancel_reason : VARCHAR(500)
+    operate_id : LONG
+    payment_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**评论表**\n(comment)" as Comment #F5F5DC {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * novel_id : LONG <<FK>> <<NOT NULL>>
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    parent_id : LONG <<FK>> <<自引用>>
+    * content : TEXT <<NOT NULL>>
+    like_count : INT <<default 0>>
+    * status : INT <<NOT NULL>>
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**评论点赞表**\n(comment_like)" as CommentLike #FAEBD7 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * comment_id : LONG <<FK>> <<NOT NULL>>
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    * create_time : DATETIME
+}
+
+entity "**收藏表**\n(favorite)" as Favorite #E6E6FA {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    * novel_id : LONG <<FK>> <<NOT NULL>>
+    * create_time : DATETIME
+}
+
+entity "**阅读历史表**\n(reading_history)" as ReadingHistory #F0FFFF {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    * novel_id : LONG <<FK>> <<NOT NULL>>
+    * chapter_id : LONG <<FK>> <<NOT NULL>>
+    read_progress : INT <<default 0>>
+    * read_time : DATETIME <<NOT NULL>>
+}
+
+entity "**通知表**\n(notification)" as Notification #FFFACD {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * title : VARCHAR(200) <<NOT NULL>>
+    content : TEXT
+    type : VARCHAR(50)
+    target_user_id : LONG <<FK>>
+    * status : INT <<NOT NULL>>
+    is_global : INT <<default 0>>
+    publish_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**新闻表**\n(news)" as News #F5FFFA {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * title : VARCHAR(200) <<NOT NULL>>
+    content : LONGTEXT
+    cover_image : VARCHAR(500)
+    category : VARCHAR(50)
+    source : VARCHAR(100)
+    author : VARCHAR(50)
+    * status : INT <<NOT NULL>>
+    is_carousel : INT <<default 0>>
+    sort_order : INT <<default 0>>
+    publish_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**作者申请表**\n(author_apply)" as AuthorApply #FFE4B5 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<UK>> <<NOT NULL>>
+    real_name : VARCHAR(50)
+    id_card : VARCHAR(20)
+    phone : VARCHAR(20)
+    email : VARCHAR(100)
+    writing_experience : TEXT
+    * status : INT <<NOT NULL>>
+    review_reason : VARCHAR(500)
+    reviewer_id : LONG
+    * apply_time : DATETIME
+    * review_time : DATETIME
+}
+
+entity "**充值记录表**\n(recharge)" as Recharge #E0FFFF {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    * package_id : LONG <<FK>> <<NOT NULL>>
+    **amount** : DECIMAL(10,2) <<NOT NULL>>
+    **gift_amount** : DECIMAL(10,2) <<NOT NULL>>
+    payment_method : VARCHAR(20)
+    third_party_order_no : VARCHAR(128)
+    * status : INT <<NOT NULL>>
+    payment_time : DATETIME
+    * create_time : DATETIME
+}
+
+entity "**充值套餐表**\n(recharge_package)" as RechargePackage #F0FFF0 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * name : VARCHAR(100) <<NOT NULL>>
+    **price** : DECIMAL(10,2) <<NOT NULL>>
+    **coin_amount** : DECIMAL(10,2) <<NOT NULL>>
+    **gift_coin_amount** : DECIMAL(10,2) <<NOT NULL>>
+    description : VARCHAR(500)
+    sort_order : INT <<default 0>>
+    * status : INT <<NOT NULL>>
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**反馈表**\n(feedback)" as Feedback #FFF5EE {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    * type : INT <<NOT NULL>>
+    * title : VARCHAR(200) <<NOT NULL>>
+    content : TEXT <<NOT NULL>>
+    priority : INT <<default 0>>
+    * status : INT <<NOT NULL>>
+    reply_content : TEXT
+    replier_id : LONG
+    reply_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**提现记录表**\n(withdrawal)" as Withdrawal #F0F8FF {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    **amount** : DECIMAL(10,2) <<NOT NULL>>
+    account_info : VARCHAR(500)
+    * status : INT <<NOT NULL>>
+    review_reason : VARCHAR(500)
+    reviewer_id : LONG
+    payment_time : DATETIME
+    * create_time : DATETIME
+    * update_time : DATETIME
+}
+
+entity "**作者收入表**\n(author_income)" as AuthorIncome #FFEFD5 {
+    * id : LONG <<PK>> <<auto_increment>>
+    --
+    * user_id : LONG <<FK>> <<NOT NULL>>
+    novel_id : LONG <<FK>>
+    order_id : LONG <<FK>>
+    **amount** : DECIMAL(10,2) <<NOT NULL>>
+    income_type : VARCHAR(20)
+    settlement_month : VARCHAR(7)
+    * status : INT <<NOT NULL>>
+    * create_time : DATETIME
+}
+
+' ========== 关系定义 ==========
+
+User ||--o{ Novel : "1..* 创作/发布 (author_id)"
+User ||--o{ Order : "1..* 发起订单"
+User ||--o{ Purchase : "1..* 购买记录"
+User ||--o{ Comment : "1..* 发表评论"
+User ||--o{ Favorite : "1..* 收藏小说"
+User ||--o{ ReadingHistory : "1..* 阅读历史"
+User ||--o| AuthorApply : "1..1 提交申请"
+User ||--o{ Recharge : "1..* 充值记录"
+User ||--o{ Feedback : "1..* 提交反馈"
+User ||--o{ Withdrawal : "1..* 提现申请"
+User ||--o{ AuthorIncome : "1..* 收入记录"
+
+Novel ||--o{ Chapter : "1..* 包含章节 (novel_id)"
+Novel ||--o{ Order : "1..* 被购买(整本)"
+Novel ||--o{ Purchase : "1..* 购买记录"
+Novel ||--o{ Comment : "1..* 收到评论"
+Novel ||--o{ Favorite : "1..* 被收藏"
+Novel ||--o{ ReadingHistory : "1..* 被阅读"
+Novel ||--o| AuthorIncome : "1..* 产生收入"
+
+Chapter ||--o{ Order : "1..* 被购买(单章)"
+Chapter ||--o{ Purchase : "1..* 章节购买"
+Chapter ||--o{ ReadingHistory : "1..* 阅读记录"
+
+Comment ||--o{ CommentLike : "1..* 点赞记录"
+Comment ||--o{ Comment : "自引用回复 (parent_id)"
+
+Order ||--o| Purchase : "1..1 产生购买记录"
+
+RechargePackage ||--o{ Recharge : "1..* 套餐使用记录"
+
+Notification }o--|| User : "目标用户 (target_user_id)"
+
+@enduml

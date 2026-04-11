@@ -1,0 +1,220 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+skinparam fontSize 11
+skinparam sequenceMessageAlign center
+
+title 图5：后台管理审核时序图\n(Admin Review & Management Sequence)
+
+actor "管理员(Admin)" as Admin
+participant "Vue前端\n(Admin Dashboard)" as Frontend
+participant "JwtInterceptor" as JwtInt
+participant "RoleInterceptor\n(ADMIN角色)" as RoleInt
+participant "AdminController" as AdminCtrl
+participant "AdminService" as AdminSvc
+participant "NovelService" as NovelSvc
+participant "ChapterService" as ChapterSvc
+participant "CommentService" as CommentSvc
+participant "NotificationService" as NotifSvc
+participant "NovelMapper" as NovelMapper
+participant "ChapterMapper" as ChapterMapper
+participant "CommentMapper" as CommentMapper
+database "MySQL数据库" as DB
+
+== 阶段1：管理员登录 ==
+
+Admin -> Frontend : 1. 访问/admin/login
+activate Frontend
+
+Frontend -> AdminCtrl : 2. POST /api/admin/login\n{username: "admin", password}
+activate AdminCtrl
+
+AdminCtrl -> AdminSvc : 3. adminLogin(dto)
+activate AdminSvc
+
+AdminSvc -> DB : 4. 验证管理员账号密码\nSELECT * FROM user WHERE\nusername='admin' AND role='ADMIN'
+DB --> AdminSvc : 5. 返回用户信息
+
+AdminSvc -> AdminSvc : 6. 生成Admin Token\n(有效期8小时，\n角色标记为ADMIN)
+
+AdminSvc --> AdminCtrl : 7. 返回LoginVO {token, user}
+deactivate AdminSvc
+
+AdminCtrl --> Frontend : 8. Result<LoginVO>
+deactivate AdminCtrl
+
+Frontend --> Admin : 9. 登录成功\n跳转到管理仪表盘
+deactivate Frontend
+
+== 阶段2：查看数据总览仪表盘 ==
+
+Admin -> Frontend : 10. 进入/admin/dashboard
+activate Frontend
+
+Frontend -> JwtInt : 11. 携带Admin Token请求
+activate JwtInt
+
+JwtInt -> RoleInt : 12. 验证角色为ADMIN
+RoleInt --> AdminCtrl : 13. 放行
+deactivate RoleInt
+deactivate JwtInt
+
+Frontend -> AdminCtrl : 14. GET /api/admin/stats\n(并发多个统计接口)
+activate AdminCtrl
+
+par 并行查询统计数据
+    AdminCtrl -> AdminSvc : 15a. getDashboardStats()
+    activate AdminSvc #LightBlue
+    
+    AdminSvc -> NovelMapper : SELECT COUNT(*) FROM novel
+    AdminSvc -> UserMapper : SELECT COUNT(*) FROM user
+    AdminSvc -> DB : SELECT SUM(total_amount) FROM `order`
+    AdminSvc --> AdminCtrl : 16a. DashboardStatsVO\n{totalUsers, totalNovels,\ntotalRevenue, ...}
+    deactivate AdminSvc
+    
+and 待办事项统计
+    AdminCtrl -> AdminSvc : 15b. getPendingNovelsCount()
+    activate AdminSvc #LightGreen
+    
+    AdminSvc -> NovelMapper : SELECT COUNT(*) FROM novel\nWHERE status IN (0,2)
+    AdminSvc --> AdminCtrl : 16b. pendingNovelsCount
+    deactivate AdminSvc
+    
+    AdminCtrl -> AdminSvc : 15c. getPendingChaptersCount()
+    AdminSvc -> ChapterMapper : SELECT COUNT(*) FROM chapter\nWHERE status=0
+    AdminSvc --> AdminCtrl : 16c. pendingChaptersCount
+    deactivate AdminSvc
+    
+    AdminCtrl -> AdminSvc : 15d. getPendingCommentsCount()
+    AdminSvc -> CommentMapper : SELECT COUNT(*) FROM comment\nWHERE status=0
+    AdminSvc --> AdminCtrl : 16d. pendingCommentsCount
+    deactivate AdminSvc
+end
+
+AdminCtrl --> Frontend : 17. 统一返回统计数据
+deactivate AdminCtrl
+
+Frontend --> Admin : 18. 渲染KPI卡片\n待办事项提醒徽章
+deactivate Frontend
+
+== 阶段3：小说内容审核 ==
+
+Admin -> Frontend : 19. 点击"内容审核"\n进入审核列表页
+activate Frontend
+
+Frontend -> AdminCtrl : 20. GET /api/admin/novels/audit?page=1&size=10&status=0
+activate AdminCtrl
+
+AdminCtrl -> AdminSvc : 21. getPendingNovels(page, size)
+activate AdminSvc
+
+AdminSvc -> NovelMapper : 22. 分页查询待审核小说\nSELECT * FROM novel\nWHERE status=0 OR status=2\nORDER BY create_time DESC
+activate NovelMapper
+
+NovelMapper --> AdminSvc : 23. 返回Page<Novel>
+deactivate NovelMapper
+
+AdminSvc -> DB : 24. 批量查询作者信息
+DB --> AdminSvc : 25. 返回作者列表
+
+AdminSvc --> AdminCtrl : 26. 返回PageResult<AuthorApplyVO>
+deactivate AdminSvc
+
+AdminCtrl --> Frontend : 27. 审核列表数据
+deactivate AdminCtrl
+
+Frontend --> Admin : 28. 显示审核队列\n(标题、作者、申请时间、操作按钮)
+deactivate Frontend
+
+Admin -> Frontend : 29. 点击某本小说的"审核通过"
+activate Frontend
+
+Frontend -> AdminCtrl : 30. PUT /api/admin/novels/{id}/review\n{status: 4, reviewReason: ""}
+activate AdminCtrl
+
+AdminCtrl -> AdminSvc : 31. reviewNovel(novelId,\nreviewDTO)
+activate AdminSvc
+
+AdminSvc -> NovelMapper : 32. 更新小说状态\nUPDATE novel SET status=4(已上架),\nreview_reason=NULL WHERE id=?
+activate NovelMapper
+
+NovelMapper --> AdminSvc : 33. 更新成功
+deactivate NovelMapper
+
+alt 需要通知作者
+    AdminSvc -> NotifSvc : 34. 发送审核通过通知\ncreateNotification(userId,\n"作品审核通过", ...)
+    activate NotifSvc #LightYellow
+    
+    NotifSvc -> DB : INSERT INTO notification(...)
+    deactivate NotifSvc
+end
+
+AdminSvc --> AdminCtrl : 35. 操作成功
+deactivate AdminSvc
+
+AdminCtrl --> Frontend : 36. Result.success()
+deactivate AdminCtrl
+
+Frontend --> Admin : 37. 提示"审核通过"\n刷新列表
+deactivate Frontend
+
+alt 审核驳回
+    Admin -> Frontend : 38. 点击"驳回"\n填写驳回原因
+    Frontend -> AdminCtrl : PUT /admin/novels/{id}/review\n{status: 3, reviewReason:\n"内容不符合规范..."}
+    
+    AdminSvc -> NovelMapper : 39. UPDATE novel SET status=3(已驳回),\nreview_reason='...' WHERE id=?
+    
+    AdminSvc -> NotifSvc : 40. 发送驳回通知给作者
+    
+    Frontend --> Admin : 41. 已驳回，作者会收到通知
+end
+
+== 阶段4：评论管理与删除 ==
+
+Admin -> Frontend : 42. 进入评论管理页面
+activate Frontend
+
+Frontend -> AdminCtrl : 43. GET /api/admin/comments?page=1&size=20\n可按状态筛选
+activate AdminCtrl
+
+AdminCtrl -> CommentSvc : 44. getAdminCommentList(page, size, status)
+activate CommentSvc
+
+CommentSvc -> CommentMapper : 45. 查询评论(含用户信息)\nSELECT c.*, u.username FROM comment c\nLEFT JOIN user u ON c.user_id=u.id
+CommentMapper --> CommentSvc : 46. 返回评论列表
+deactivate CommentMapper
+
+CommentSvc --> AdminCtrl : 47. PageResult<AdminCommentVO>
+deactivate CommentSvc
+
+AdminCtrl --> Frontend : 48. 评论数据
+deactivate AdminCtrl
+
+Frontend --> Admin : 49. 展示评论列表\n(内容、作者、小说、时间、状态)
+deactivate Frontend
+
+Admin -> Frontend : 50. 发现违规评论\n点击"删除"
+activate Frontend
+
+Frontend -> AdminCtrl : 51. DELETE /api/admin/comments/{commentId}
+activate AdminCtrl
+
+AdminCtrl -> CommentSvc : 52. deleteComment(commentId)
+activate CommentSvc
+
+CommentSvc -> CommentMapper : 53. DELETE FROM comment WHERE id=?\n或 UPDATE SET deleted=1 (逻辑删除)
+CommentMapper --> CommentSvc : 54. 删除成功
+deactivate CommentMapper
+
+CommentSvc --> AdminCtrl : 55. 操作完成
+deactivate CommentSvc
+
+AdminCtrl --> Frontend : 56. Result.noContent()
+deactivate AdminCtrl
+
+Frontend --> Admin : 57. 评论已删除\n列表自动刷新
+deactivate Frontend
+
+@enduml
