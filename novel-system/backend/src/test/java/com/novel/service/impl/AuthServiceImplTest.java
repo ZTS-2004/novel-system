@@ -1,16 +1,18 @@
 package com.novel.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.novel.common.enums.RoleEnum;
+import com.novel.common.Constants;
+import com.novel.common.enums.StatusEnum;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.RegisterDTO;
 import com.novel.dto.UpdatePasswordDTO;
+import com.novel.dto.UpdateProfileDTO;
 import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.UserMapper;
 import com.novel.security.JwtUtil;
 import com.novel.utils.PasswordEncoder;
 import com.novel.vo.LoginVO;
+import com.novel.vo.UserVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,15 +20,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class AuthServiceImplTest {
 
     @Mock
@@ -41,256 +45,257 @@ class AuthServiceImplTest {
     @InjectMocks
     private AuthServiceImpl authService;
 
-    private RegisterDTO registerDTO;
-    private LoginDTO loginDTO;
-    private UpdatePasswordDTO updatePasswordDTO;
     private User testUser;
+    private static final Long TEST_USER_ID = 1L;
+    private static final String TEST_USERNAME = "testuser";
+    private static final String TEST_PASSWORD = "123456";
+    private static final String ENCODED_PASSWORD = "encoded_password_hash";
 
     @BeforeEach
     void setUp() {
-        registerDTO = new RegisterDTO();
-        registerDTO.setUsername("testuser");
-        registerDTO.setPassword("123456");
-
-        loginDTO = new LoginDTO();
-        loginDTO.setUsername("testuser");
-        loginDTO.setPassword("123456");
-
-        updatePasswordDTO = new UpdatePasswordDTO();
-        updatePasswordDTO.setOldPassword("oldPassword123");
-        updatePasswordDTO.setNewPassword("newPassword123");
-
         testUser = new User();
-        testUser.setId(1L);
-        testUser.setUsername("testuser");
-        testUser.setPassword("encodedPassword");
-        testUser.setRole(RoleEnum.USER.getValue());
-        testUser.setRechargeBalance(BigDecimal.ZERO);
-        testUser.setGiftBalance(BigDecimal.ZERO);
-        testUser.setStatus(1);
+        testUser.setId(TEST_USER_ID);
+        testUser.setUsername(TEST_USERNAME);
+        testUser.setPassword(ENCODED_PASSWORD);
+        testUser.setRole(Constants.ROLE_CODE_USER);
+        testUser.setRechargeBalance(BigDecimal.valueOf(100));
+        testUser.setGiftBalance(BigDecimal.valueOf(50));
+        testUser.setStatus(StatusEnum.NORMAL);
+        testUser.setGender(1);
+        testUser.setEmail("test@example.com");
+        testUser.setAvatar("avatar_url");
     }
 
     @Test
     @DisplayName("用户注册 - 成功")
     void testRegisterSuccess() {
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
-        when(passwordEncoder.encode(anyString())).thenReturn("encodedPassword");
-        when(userMapper.insert(any(User.class))).thenAnswer(invocation -> {
+        RegisterDTO registerDTO = new RegisterDTO();
+        registerDTO.setUsername("newuser");
+        registerDTO.setPassword("123456");
+
+        when(userMapper.selectCount(any())).thenReturn(0L);
+        when(passwordEncoder.encode("123456")).thenReturn(ENCODED_PASSWORD);
+        doAnswer(invocation -> {
             User user = invocation.getArgument(0);
-            user.setId(1L); // 模拟数据库自增ID
-            return 1;
-        });
-        when(jwtUtil.generateToken(anyLong(), anyString())).thenReturn("test-token");
+            user.setId(TEST_USER_ID);
+            return null;
+        }).when(userMapper).insert(any(User.class));
+        doReturn("test-jwt-token").when(jwtUtil).generateToken(anyLong(), anyString());
 
         LoginVO result = authService.register(registerDTO);
 
         assertNotNull(result);
-        assertEquals("test-token", result.getToken());
+        assertEquals("test-jwt-token", result.getToken());
         assertNotNull(result.getUser());
-        assertEquals("testuser", result.getUser().getUsername());
-        
+        assertEquals("newuser", result.getUser().getUsername());
         verify(userMapper).insert(any(User.class));
+    }
+
+    @Test
+    @DisplayName("用户注册 - 用户名为空")
+    void testRegisterWithEmptyUsername() {
+        RegisterDTO registerDTO = new RegisterDTO();
+        registerDTO.setUsername("");
+        registerDTO.setPassword("123456");
+
+        BizException exception = assertThrows(BizException.class, () -> authService.register(registerDTO));
+        assertEquals(400, exception.getCode());
+        assertTrue(exception.getMessage().contains("用户名不能为空"));
+    }
+
+    @Test
+    @DisplayName("用户注册 - 密码为空")
+    void testRegisterWithEmptyPassword() {
+        RegisterDTO registerDTO = new RegisterDTO();
+        registerDTO.setUsername("newuser");
+        registerDTO.setPassword("");
+
+        BizException exception = assertThrows(BizException.class, () -> authService.register(registerDTO));
+        assertEquals(400, exception.getCode());
+        assertTrue(exception.getMessage().contains("密码不能为空"));
     }
 
     @Test
     @DisplayName("用户注册 - 用户名已存在")
     void testRegisterUsernameExists() {
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(1L);
+        RegisterDTO registerDTO = new RegisterDTO();
+        registerDTO.setUsername(TEST_USERNAME);
+        registerDTO.setPassword("123456");
 
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.register(registerDTO);
-        });
+        when(userMapper.selectCount(any())).thenReturn(1L);
 
+        BizException exception = assertThrows(BizException.class, () -> authService.register(registerDTO));
         assertEquals(4011, exception.getCode());
-        verify(userMapper, never()).insert(any(User.class));
-    }
-
-    @Test
-    @DisplayName("用户注册 - 用户名为空")
-    void testRegisterEmptyUsername() {
-        registerDTO.setUsername("");
-
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.register(registerDTO);
-        });
-
-        assertEquals(400, exception.getCode());
+        assertTrue(exception.getMessage().contains("用户名已存在"));
     }
 
     @Test
     @DisplayName("用户登录 - 成功")
     void testLoginSuccess() {
-        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testUser);
-        when(passwordEncoder.matches(anyString(), anyString())).thenReturn(true);
-        when(jwtUtil.generateToken(1L, "USER")).thenReturn("test-token");
+        LoginDTO loginDTO = new LoginDTO();
+        loginDTO.setUsername(TEST_USERNAME);
+        loginDTO.setPassword(TEST_PASSWORD);
+
+        when(userMapper.selectOne(any())).thenReturn(testUser);
+        when(passwordEncoder.matches(TEST_PASSWORD, ENCODED_PASSWORD)).thenReturn(true);
+        when(jwtUtil.generateToken(anyLong(), anyString())).thenReturn("test-jwt-token");
 
         LoginVO result = authService.login(loginDTO);
 
         assertNotNull(result);
-        assertEquals("test-token", result.getToken());
+        assertEquals("test-jwt-token", result.getToken());
         assertNotNull(result.getUser());
+        assertEquals(TEST_USERNAME, result.getUser().getUsername());
     }
 
     @Test
     @DisplayName("用户登录 - 用户不存在")
     void testLoginUserNotFound() {
-        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(null);
+        LoginDTO loginDTO = new LoginDTO();
+        loginDTO.setUsername("nonexistent");
+        loginDTO.setPassword(TEST_PASSWORD);
 
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.login(loginDTO);
-        });
+        when(userMapper.selectOne(any())).thenReturn(null);
 
+        BizException exception = assertThrows(BizException.class, () -> authService.login(loginDTO));
         assertEquals(4012, exception.getCode());
     }
 
     @Test
     @DisplayName("用户登录 - 密码错误")
     void testLoginWrongPassword() {
-        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testUser);
-        when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
+        LoginDTO loginDTO = new LoginDTO();
+        loginDTO.setUsername(TEST_USERNAME);
+        loginDTO.setPassword("wrongpassword");
 
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.login(loginDTO);
-        });
+        when(userMapper.selectOne(any())).thenReturn(testUser);
+        when(passwordEncoder.matches("wrongpassword", ENCODED_PASSWORD)).thenReturn(false);
 
+        BizException exception = assertThrows(BizException.class, () -> authService.login(loginDTO));
         assertEquals(4012, exception.getCode());
     }
 
     @Test
     @DisplayName("用户登录 - 账号已禁用")
     void testLoginAccountDisabled() {
-        testUser.setStatus(0);
-        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testUser);
-        when(passwordEncoder.matches(anyString(), anyString())).thenReturn(true);
+        LoginDTO loginDTO = new LoginDTO();
+        loginDTO.setUsername(TEST_USERNAME);
+        loginDTO.setPassword(TEST_PASSWORD);
 
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.login(loginDTO);
-        });
+        testUser.setStatus(StatusEnum.DISABLED);
+        when(userMapper.selectOne(any())).thenReturn(testUser);
+        when(passwordEncoder.matches(TEST_PASSWORD, ENCODED_PASSWORD)).thenReturn(true);
 
+        BizException exception = assertThrows(BizException.class, () -> authService.login(loginDTO));
         assertEquals(4010, exception.getCode());
+        assertTrue(exception.getMessage().contains("账号已禁用"));
     }
 
-    // ==================== 新增测试用例 ====================
-
     @Test
-    @DisplayName("用户注册 - 非法用户名（特殊字符）")
-    void testRegisterWithInvalidUsername() {
-        registerDTO.setUsername("test@user#123");
+    @DisplayName("获取当前用户信息 - 成功")
+    void testGetCurrentUserSuccess() {
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
 
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
-        when(passwordEncoder.encode(anyString())).thenReturn("encodedPassword");
-        when(userMapper.insert(any(User.class))).thenAnswer(invocation -> {
-            User user = invocation.getArgument(0);
-            user.setId(1L);
-            return 1;
-        });
-        when(jwtUtil.generateToken(anyLong(), anyString())).thenReturn("test-token");
+        UserVO result = authService.getCurrentUser(TEST_USER_ID);
 
-        // 当前实现不校验特殊字符，应该能注册成功（如果业务需要可以后续添加校验）
-        LoginVO result = authService.register(registerDTO);
-        
         assertNotNull(result);
-        assertEquals("test@user#123", result.getUser().getUsername());
+        assertEquals(TEST_USER_ID, result.getId());
+        assertEquals(TEST_USERNAME, result.getUsername());
+        assertEquals(BigDecimal.valueOf(150), result.getBalance());
     }
 
     @Test
-    @DisplayName("用户注册 - 超长用户名")
-    void testRegisterWithLongUsername() {
-        StringBuilder longUsername = new StringBuilder();
-        for (int i = 0; i < 100; i++) {
-            longUsername.append("a");
-        }
-        registerDTO.setUsername(longUsername.toString());
+    @DisplayName("获取当前用户信息 - 用户不存在")
+    void testGetCurrentUserNotFound() {
+        when(userMapper.selectById(999L)).thenReturn(null);
 
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
-        when(passwordEncoder.encode(anyString())).thenReturn("encodedPassword");
-        when(userMapper.insert(any(User.class))).thenAnswer(invocation -> {
-            User user = invocation.getArgument(0);
-            user.setId(1L);
-            return 1;
-        });
-        when(jwtUtil.generateToken(anyLong(), anyString())).thenReturn("test-token");
-
-        // 当前实现不限制长度，应该能注册成功
-        LoginVO result = authService.register(registerDTO);
-        
-        assertNotNull(result);
-        assertTrue(result.getUser().getUsername().length() > 50);
-    }
-
-    @Test
-    @DisplayName("用户注册 - 重复用户名")
-    void testRegisterWithDuplicateUsername() {
-        when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(1L);
-
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.register(registerDTO);
-        });
-
-        assertEquals(4011, exception.getCode());
-        assertEquals("用户名已存在", exception.getMessage());
-        verify(userMapper, never()).insert(any(User.class));
-    }
-
-    @Test
-    @DisplayName("用户登录 - 错误密码")
-    void testLoginWithWrongPassword() {
-        loginDTO.setPassword("wrongpassword");
-        
-        when(userMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testUser);
-        when(passwordEncoder.matches(eq("wrongpassword"), eq("encodedPassword"))).thenReturn(false);
-
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.login(loginDTO);
-        });
-
-        assertEquals(4012, exception.getCode());
-        assertEquals("用户名或密码错误", exception.getMessage());
-    }
-
-    @Test
-    @DisplayName("修改密码 - 旧密码错误")
-    void testUpdatePasswordWithWrongOldPassword() {
-        when(userMapper.selectById(1L)).thenReturn(testUser);
-        when(passwordEncoder.matches(eq("wrongOldPassword"), eq("encodedPassword"))).thenReturn(false);
-
-        UpdatePasswordDTO wrongOldPwdDTO = new UpdatePasswordDTO();
-        wrongOldPwdDTO.setOldPassword("wrongOldPassword");
-        wrongOldPwdDTO.setNewPassword("newPassword123");
-
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.updatePassword(1L, wrongOldPwdDTO);
-        });
-
-        assertEquals(400, exception.getCode());
-        assertEquals("旧密码错误", exception.getMessage());
-        verify(userMapper, never()).updateById(any(User.class));
+        BizException exception = assertThrows(BizException.class, () -> authService.getCurrentUser(999L));
+        assertEquals(404, exception.getCode());
     }
 
     @Test
     @DisplayName("修改密码 - 成功")
     void testUpdatePasswordSuccess() {
-        when(userMapper.selectById(1L)).thenReturn(testUser);
-        when(passwordEncoder.matches(eq("oldPassword123"), eq("encodedPassword"))).thenReturn(true);
-        when(passwordEncoder.encode(eq("newPassword123"))).thenReturn("newEncodedPassword");
+        UpdatePasswordDTO dto = new UpdatePasswordDTO();
+        dto.setOldPassword(TEST_PASSWORD);
+        dto.setNewPassword("newpassword123");
 
-        authService.updatePassword(1L, updatePasswordDTO);
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
+        when(passwordEncoder.matches(TEST_PASSWORD, ENCODED_PASSWORD)).thenReturn(true);
+        when(passwordEncoder.encode("newpassword123")).thenReturn("new_encoded_password");
+
+        authService.updatePassword(TEST_USER_ID, dto);
 
         verify(userMapper).updateById(any(User.class));
     }
 
     @Test
-    @DisplayName("刷新Token - 成功")
-    void testRefreshToken() {
-        when(userMapper.selectById(1L)).thenReturn(testUser);
-        when(jwtUtil.generateToken(1L, "USER")).thenReturn("new-test-token");
+    @DisplayName("修改密码 - 旧密码错误")
+    void testUpdatePasswordWrongOldPassword() {
+        UpdatePasswordDTO dto = new UpdatePasswordDTO();
+        dto.setOldPassword("wrongoldpassword");
+        dto.setNewPassword("newpassword123");
 
-        LoginVO result = authService.refreshToken(1L);
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
+        when(passwordEncoder.matches("wrongoldpassword", ENCODED_PASSWORD)).thenReturn(false);
+
+        BizException exception = assertThrows(BizException.class, () -> authService.updatePassword(TEST_USER_ID, dto));
+        assertEquals(400, exception.getCode());
+    }
+
+    @Test
+    @DisplayName("修改密码 - 用户不存在")
+    void testUpdatePasswordUserNotFound() {
+        UpdatePasswordDTO dto = new UpdatePasswordDTO();
+        dto.setOldPassword(TEST_PASSWORD);
+        dto.setNewPassword("newpassword123");
+
+        when(userMapper.selectById(999L)).thenReturn(null);
+
+        BizException exception = assertThrows(BizException.class, () -> authService.updatePassword(999L, dto));
+        assertEquals(404, exception.getCode());
+    }
+
+    @Test
+    @DisplayName("更新个人资料 - 成功")
+    void testUpdateProfileSuccess() {
+        UpdateProfileDTO dto = new UpdateProfileDTO();
+        dto.setUsername("newusername");
+        dto.setGender(0);
+        dto.setEmail("newemail@test.com");
+        dto.setAvatar("new_avatar.jpg");
+
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
+        when(userMapper.selectCount(any())).thenReturn(0L);
+
+        authService.updateProfile(TEST_USER_ID, dto);
+
+        verify(userMapper).updateById(any(User.class));
+    }
+
+    @Test
+    @DisplayName("更新个人资料 - 用户名已被占用")
+    void testUpdateProfileUsernameTaken() {
+        UpdateProfileDTO dto = new UpdateProfileDTO();
+        dto.setUsername("otheruser");
+
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
+        when(userMapper.selectCount(any())).thenReturn(1L);
+
+        BizException exception = assertThrows(BizException.class, () -> authService.updateProfile(TEST_USER_ID, dto));
+        assertEquals(4011, exception.getCode());
+    }
+
+    @Test
+    @DisplayName("刷新Token - 成功")
+    void testRefreshTokenSuccess() {
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
+        when(jwtUtil.generateToken(anyLong(), anyString())).thenReturn("new-test-jwt-token");
+
+        LoginVO result = authService.refreshToken(TEST_USER_ID);
 
         assertNotNull(result);
-        assertEquals("new-test-token", result.getToken());
-        assertNotNull(result.getUser());
-        assertEquals(1L, result.getUser().getId());
+        assertEquals("new-test-jwt-token", result.getToken());
     }
 
     @Test
@@ -298,25 +303,17 @@ class AuthServiceImplTest {
     void testRefreshTokenUserNotFound() {
         when(userMapper.selectById(999L)).thenReturn(null);
 
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.refreshToken(999L);
-        });
-
+        BizException exception = assertThrows(BizException.class, () -> authService.refreshToken(999L));
         assertEquals(404, exception.getCode());
-        assertEquals("用户不存在", exception.getMessage());
     }
 
     @Test
-    @DisplayName("刷新Token - 账号已禁用")
+    @DisplayName("刷新Token - 账号被禁用")
     void testRefreshTokenAccountDisabled() {
         testUser.setStatus(0);
-        when(userMapper.selectById(1L)).thenReturn(testUser);
+        when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
 
-        BizException exception = assertThrows(BizException.class, () -> {
-            authService.refreshToken(1L);
-        });
-
+        BizException exception = assertThrows(BizException.class, () -> authService.refreshToken(TEST_USER_ID));
         assertEquals(403, exception.getCode());
-        assertEquals("账号已被禁用", exception.getMessage());
     }
 }

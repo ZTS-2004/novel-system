@@ -240,7 +240,7 @@ class AdminServiceImplTest {
             adminService.updateUserRole(1L, "AUTHOR");
         });
 
-        verify(userMapper).updateById(argThat(user -> "AUTHOR".equals(user.getRole())));
+        verify(userMapper).updateById(argThat(user -> user.getRole() != null && user.getRole().equals(1)));
     }
 
     @Test
