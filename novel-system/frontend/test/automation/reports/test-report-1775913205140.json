@@ -1,0 +1,621 @@
+{
+  "timestamp": "2026-04-11T13:13:25.140Z",
+  "summary": {
+    "total": 72,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0,
+    "passRate": "100.00"
+  },
+  "testResults": [
+    {
+      "name": "首页加载测试",
+      "status": "PASS",
+      "duration": 3886,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:00.226Z"
+    },
+    {
+      "name": "首页导航栏测试",
+      "status": "PASS",
+      "duration": 1735,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:04.112Z"
+    },
+    {
+      "name": "热门小说模块测试",
+      "status": "PASS",
+      "duration": 2432,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:05.847Z"
+    },
+    {
+      "name": "最新小说模块测试",
+      "status": "PASS",
+      "duration": 3419,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:08.279Z"
+    },
+    {
+      "name": "小说列表展示测试",
+      "status": "PASS",
+      "duration": 1908,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:11.698Z"
+    },
+    {
+      "name": "小说卡片点击测试",
+      "status": "PASS",
+      "duration": 3751,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:13.606Z"
+    },
+    {
+      "name": "导航到热门榜",
+      "status": "PASS",
+      "duration": 2279,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:17.357Z"
+    },
+    {
+      "name": "导航到最新榜",
+      "status": "PASS",
+      "duration": 2246,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:19.636Z"
+    },
+    {
+      "name": "导航到搜索页",
+      "status": "PASS",
+      "duration": 3010,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:21.882Z"
+    },
+    {
+      "name": "导航到登录页",
+      "status": "PASS",
+      "duration": 1995,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:24.892Z"
+    },
+    {
+      "name": "通知铃铛显示测试",
+      "status": "PASS",
+      "duration": 1406,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:26.887Z"
+    },
+    {
+      "name": "登录页面加载测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:29.375Z"
+    },
+    {
+      "name": "登录表单元素存在测试",
+      "status": "PASS",
+      "duration": 18,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:30.454Z"
+    },
+    {
+      "name": "登录按钮存在测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:31.548Z"
+    },
+    {
+      "name": "空用户名登录测试",
+      "status": "PASS",
+      "duration": 1068,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:32.631Z"
+    },
+    {
+      "name": "空密码登录测试",
+      "status": "PASS",
+      "duration": 1069,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:34.765Z"
+    },
+    {
+      "name": "错误密码登录测试",
+      "status": "PASS",
+      "duration": 4099,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:36.901Z"
+    },
+    {
+      "name": "正确账号登录测试",
+      "status": "PASS",
+      "duration": 4066,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:42.066Z"
+    },
+    {
+      "name": "注册Tab切换测试",
+      "status": "PASS",
+      "duration": 550,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:47.213Z"
+    },
+    {
+      "name": "记住我复选框测试",
+      "status": "PASS",
+      "duration": 1083,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:48.848Z"
+    },
+    {
+      "name": "登录后控制台错误检测",
+      "status": "PASS",
+      "duration": 5078,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:50.999Z"
+    },
+    {
+      "name": "小说详情页加载测试",
+      "status": "PASS",
+      "duration": 18,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:57.760Z"
+    },
+    {
+      "name": "小说标题显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:10:58.951Z"
+    },
+    {
+      "name": "作者信息显示测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:00.145Z"
+    },
+    {
+      "name": "小说分类显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:01.333Z"
+    },
+    {
+      "name": "小说简介显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:02.516Z"
+    },
+    {
+      "name": "章节目录加载测试",
+      "status": "PASS",
+      "duration": 13,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:03.734Z"
+    },
+    {
+      "name": "章节点击测试",
+      "status": "PASS",
+      "duration": 30,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:04.910Z"
+    },
+    {
+      "name": "阅读按钮功能测试",
+      "status": "PASS",
+      "duration": 1353,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:06.198Z"
+    },
+    {
+      "name": "收藏按钮测试",
+      "status": "PASS",
+      "duration": 1177,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:08.718Z"
+    },
+    {
+      "name": "目录滚动测试",
+      "status": "PASS",
+      "duration": 1697,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:11.246Z"
+    },
+    {
+      "name": "小说信息完整性测试",
+      "status": "PASS",
+      "duration": 25,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:14.107Z"
+    },
+    {
+      "name": "章节页加载测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:15.474Z"
+    },
+    {
+      "name": "章节标题显示测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:16.601Z"
+    },
+    {
+      "name": "章节内容显示测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:17.732Z"
+    },
+    {
+      "name": "章节内容完整性测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:19.092Z"
+    },
+    {
+      "name": "上一章按钮测试",
+      "status": "PASS",
+      "duration": 19,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:20.232Z"
+    },
+    {
+      "name": "下一章按钮测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:21.372Z"
+    },
+    {
+      "name": "目录按钮测试",
+      "status": "PASS",
+      "duration": 1051,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:22.735Z"
+    },
+    {
+      "name": "设置按钮测试",
+      "status": "PASS",
+      "duration": 8,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:24.901Z"
+    },
+    {
+      "name": "字体放大测试",
+      "status": "PASS",
+      "duration": 312,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:26.032Z"
+    },
+    {
+      "name": "字体缩小测试",
+      "status": "PASS",
+      "duration": 315,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:27.696Z"
+    },
+    {
+      "name": "搜索页面加载测试",
+      "status": "PASS",
+      "duration": 518,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:29.094Z"
+    },
+    {
+      "name": "搜索输入框测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:30.708Z"
+    },
+    {
+      "name": "搜索按钮测试",
+      "status": "PASS",
+      "duration": 18,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:31.798Z"
+    },
+    {
+      "name": "搜索功能测试-书名",
+      "status": "PASS",
+      "duration": 5370,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:32.912Z"
+    },
+    {
+      "name": "搜索功能测试-作者",
+      "status": "PASS",
+      "duration": 5364,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:39.365Z"
+    },
+    {
+      "name": "搜索结果展示测试",
+      "status": "PASS",
+      "duration": 5369,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:45.827Z"
+    },
+    {
+      "name": "空关键词搜索测试",
+      "status": "PASS",
+      "duration": 3362,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:52.291Z"
+    },
+    {
+      "name": "搜索结果点击测试",
+      "status": "PASS",
+      "duration": 5380,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:11:56.740Z"
+    },
+    {
+      "name": "回车键搜索测试",
+      "status": "PASS",
+      "duration": 5037,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:03.224Z"
+    },
+    {
+      "name": "未登录用户中心访问测试",
+      "status": "PASS",
+      "duration": 3406,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:08.262Z"
+    },
+    {
+      "name": "登录后访问用户中心测试",
+      "status": "PASS",
+      "duration": 9284,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:11.668Z"
+    },
+    {
+      "name": "用户信息展示测试",
+      "status": "PASS",
+      "duration": 8251,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:20.952Z"
+    },
+    {
+      "name": "充值入口测试",
+      "status": "PASS",
+      "duration": 8281,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:29.203Z"
+    },
+    {
+      "name": "收藏入口测试",
+      "status": "PASS",
+      "duration": 15798,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:37.484Z"
+    },
+    {
+      "name": "历史记录入口测试",
+      "status": "PASS",
+      "duration": 15810,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:12:53.282Z"
+    },
+    {
+      "name": "反馈入口测试",
+      "status": "PASS",
+      "duration": 15809,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:09.092Z"
+    },
+    {
+      "name": "API测试: 获取分类列表",
+      "status": "PASS",
+      "duration": 22,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:24.902Z"
+    },
+    {
+      "name": "API测试: 获取热门小说",
+      "status": "PASS",
+      "duration": 7,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:24.924Z"
+    },
+    {
+      "name": "API测试: 获取最新小说",
+      "status": "PASS",
+      "duration": 5,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:24.931Z"
+    },
+    {
+      "name": "API测试: 获取最近更新",
+      "status": "PASS",
+      "duration": 36,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:24.936Z"
+    },
+    {
+      "name": "API测试: 获取小说列表",
+      "status": "PASS",
+      "duration": 22,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:24.972Z"
+    },
+    {
+      "name": "API测试: 获取小说详情",
+      "status": "PASS",
+      "duration": 27,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:24.994Z"
+    },
+    {
+      "name": "API测试: 获取小说章节列表",
+      "status": "PASS",
+      "duration": 7,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.021Z"
+    },
+    {
+      "name": "API测试: 获取轮播图",
+      "status": "PASS",
+      "duration": 5,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.028Z"
+    },
+    {
+      "name": "API测试: 用户登录接口",
+      "status": "PASS",
+      "duration": 68,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.033Z"
+    },
+    {
+      "name": "API测试: 用户注册接口",
+      "status": "PASS",
+      "duration": 19,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.101Z"
+    },
+    {
+      "name": "API测试: 获取章节内容(需认证)",
+      "status": "PASS",
+      "duration": 5,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.120Z"
+    },
+    {
+      "name": "API测试: 搜索小说",
+      "status": "PASS",
+      "duration": 6,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.125Z"
+    },
+    {
+      "name": "API测试: 获取热门榜单",
+      "status": "PASS",
+      "duration": 4,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.131Z"
+    },
+    {
+      "name": "API测试: 获取最新榜单",
+      "status": "PASS",
+      "duration": 3,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-11T13:13:25.135Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 400 ()",
+      "location": {
+        "url": "http://localhost:8106/api/users/register",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-11T13:13:25.120Z"
+    }
+  ],
+  "networkErrors": [
+    {
+      "type": "http_error",
+      "url": "http://localhost:8106/api/users/register",
+      "status": 400,
+      "statusText": "",
+      "timestamp": "2026-04-11T13:13:25.120Z"
+    }
+  ],
+  "config": {
+    "frontendUrl": "http://localhost:5173",
+    "backendUrl": "http://localhost:8106/api",
+    "headless": true,
+    "browser": "chromium",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "timeout": 30000,
+    "retries": 3
+  }
+}
