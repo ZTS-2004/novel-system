@@ -23,6 +23,9 @@ public class NovelVO {
     private BigDecimal price;
     private Integer status;
     private Integer readCount;
+    private Integer wordCount;
+    private Integer chapterCount;
+    private Integer collectCount;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private String reviewReason;

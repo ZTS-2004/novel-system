@@ -711,10 +711,23 @@ public class AuthorServiceImpl implements AuthorService {
                 .price(novel.getPrice())
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
+                .wordCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
+                .chapterCount(calculateChapterCount(novel.getId()))
+                .collectCount(0)
                 .createTime(novel.getCreateTime())
                 .updateTime(novel.getUpdateTime())
                 .reviewReason(reviewReason)
                 .build();
+    }
+
+    private Integer calculateChapterCount(Long novelId) {
+        if (novelId == null) {
+            return 0;
+        }
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Chapter::getNovelId, novelId);
+        wrapper.eq(Chapter::getStatus, 1);
+        return Math.toIntExact(chapterMapper.selectCount(wrapper));
     }
 
     private ChapterVO toChapterVO(Chapter chapter) {

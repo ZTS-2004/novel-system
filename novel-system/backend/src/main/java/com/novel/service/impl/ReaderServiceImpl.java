@@ -58,6 +58,14 @@ public class ReaderServiceImpl implements ReaderService {
         page = page == null ? 1 : page;
         size = size == null ? 20 : size;
 
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return new PageResult<>(Collections.emptyList(), 0L, page, size);
+        }
+
+        if (keyword.trim().length() < 2) {
+            throw new BizException(4001, "搜索关键词至少需要2个字符");
+        }
+
         Page<Novel> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
 
@@ -484,9 +492,22 @@ public class ReaderServiceImpl implements ReaderService {
                 .price(novel.getPrice())
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
+                .wordCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
+                .chapterCount(calculateChapterCount(novel.getId()))
+                .collectCount(0)
                 .createTime(novel.getCreateTime())
                 .updateTime(novel.getUpdateTime())
                 .build();
+    }
+
+    private Integer calculateChapterCount(Long novelId) {
+        if (novelId == null) {
+            return 0;
+        }
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Chapter::getNovelId, novelId);
+        wrapper.eq(Chapter::getStatus, 1);
+        return Math.toIntExact(chapterMapper.selectCount(wrapper));
     }
 
     @Override

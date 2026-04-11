@@ -25,6 +25,7 @@ public class NovelDetailVO {
     private Integer status;
     private Integer readCount;
     private Integer wordCount;
+    private Integer chapterCount;
     private Integer latestChapterOrder;
     private String latestChapterTitle;
     private LocalDateTime updateTime;
