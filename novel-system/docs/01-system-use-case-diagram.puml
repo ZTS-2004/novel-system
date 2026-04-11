@@ -3,148 +3,78 @@
 skinparam backgroundColor #FEFEFE
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 12
+skinparam fontSize 11
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
 skinparam usecase {
-  BackgroundColor LightBlue
-  BorderColor DarkBlue
-  ArrowColor DarkBlue
+  BackgroundColor #E8F4FD
+  BorderColor #2F4F4F
+  ArrowColor #2F4F4F
 }
+
+title 墨韵书阁系统用例图
 
 left to right direction
 
-actor "游客\n(Visitor)" as Visitor #LightSteelBlue
-actor "普通用户\n(User/Reader)" as User #LightGreen
-actor "作者\n(Author)" as Author #LightYellow
-actor "管理员\n(Administrator)" as Admin #LightCoral
+actor "游客" as Visitor #LightSteelBlue
+actor "普通用户" as User #LightGreen
+actor "作者" as Author #LightYellow
+actor "管理员" as Admin #LightCoral
 
-rectangle "墨韵书阁 - 在线小说阅读系统" {
+rectangle "系统核心功能" {
+    package "认证模块" {
+        usecase "用户注册" as UC1
+        usecase "用户登录" as UC2
+    }
 
-    ' ========== 认证授权模块 ==========
-    usecase "用户注册" as UC_Register
-    usecase "用户登录" as UC_Login
-    usecase "修改密码" as UC_ChangePwd
-    usecase "修改个人信息" as UC_UpdateProfile
-    usecase "管理员登录" as UC_AdminLogin
-    
-    ' ========== 小说阅读模块 ==========
-    usecase "浏览小说列表" as UC_BrowseNovels
-    usecase "搜索小说" as UC_SearchNovel
-    usecase "查看小说详情" as UC_NovelDetail
-    usecase "阅读章节内容" as UC_ReadChapter
-    usecase "查看热门排行" as UC_HotRank
-    usecase "查看新书推荐" as UC_NewRank
-    usecase "查看分类浏览" as UC_CategoryBrowse
-    
-    ' ========== 互动功能模块 ==========
-    usecase "发表评论" as UC_AddComment
-    usecase "回复评论" as UC_ReplyComment
-    usecase "点赞评论" as UC_LikeComment
-    usecase "收藏小说" as UC_Favorite
-    usecase "查看阅读历史" as UC_ReadingHistory
-    
-    ' ========== 充值支付模块 ==========
-    usecase "账户充值" as UC_Recharge
-    usecase "购买小说/章节" as UC_Purchase
-    usecase "查看订单记录" as UC_OrderList
-    usecase "查看钱包余额" as UC_WalletBalance
-    
-    ' ========== 作者中心模块 ==========
-    usecase "申请成为作者" as UC_ApplyAuthor
-    usecase "创作新小说" as UC_CreateNovel
-    usecase "管理小说信息" as UC_ManageNovel
-    usecase "编写章节内容" as UC_WriteChapter
-    usecase "上架/下架小说" as UC_ShelveNovel
-    usecase "查看收入统计" as UC_IncomeStats
-    usecase "申请提现" as UC_Withdraw
-    
-    ' ========== 管理后台模块 ==========
-    usecase "用户管理" as UC_UserMgmt
-    usecase "角色权限管理" as UC_RoleMgmt
-    usecase "小说审核" as UC_NovelAudit
-    usecase "章节审核" as UC_ChapterAudit
-    usecase "评论管理" as UC_CommentMgmt
-    usecase "订单管理" as UC_OrderMgmt
-    usecase "财务管理" as UC_FinanceMgmt
-    usecase "新闻管理" as UC_NewsMgmt
-    usecase "反馈处理" as UC_FeedbackMgmt
-    usecase "数据统计看板" as UC_Dashboard
-    
-    ' ========== 通知消息模块 ==========
-    usecase "查看系统通知" as UC_Notification
-    usecase "查看未读消息数" as UC_UnreadCount
-    usecase "标记已读" as UC_MarkRead
-    
-    ' ========== AI客服模块 ==========
-    usecase "在线智能客服" as UC_AiChat
-    usecase "提交用户反馈" as UC_Feedback
-    
-    ' ========== 新闻资讯模块 ==========
-    usecase "浏览新闻资讯" as UC_News
-    usecase "查看轮播新闻" as UC_CarouselNews
+    package "阅读模块" {
+        usecase "浏览小说" as UC3
+        usecase "搜索小说" as UC4
+        usecase "阅读章节" as UC5
+        usecase "查看排行榜" as UC6
+    }
+
+    package "互动模块" {
+        usecase "发表评论" as UC7
+        usecase "收藏小说" as UC8
+    }
+
+    package "交易模块" {
+        usecase "账户充值" as UC9
+        usecase "购买内容" as UC10
+    }
+
+    package "创作模块" {
+        usecase "申请作者" as UC11
+        usecase "创作管理" as UC12
+    }
+
+    package "管理模块" {
+        usecase "内容审核" as UC13
+        usecase "用户管理" as UC14
+        usecase "订单管理" as UC15
+    }
 }
 
-' ========== 游客关系 ==========
-Visitor --> UC_Login
-Visitor --> UC_Register
-Visitor --> UC_BrowseNovels
-Visitor --> UC_SearchNovel
-Visitor --> UC_NovelDetail
-Visitor --> UC_HotRank
-Visitor --> UC_NewRank
-Visitor --> UC_CategoryBrowse
-Visitor --> UC_News
-Visitor --> UC_CarouselNews
-Visitor --> UC_AiChat
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+Visitor --> UC6
 
-' ========== 普通用户关系 ==========
-User ..|> Visitor
-User --> UC_ReadChapter
-User --> UC_AddComment
-User --> UC_ReplyComment
-User --> UC_LikeComment
-User --> UC_Favorite
-User --> UC_ReadingHistory
-User --> UC_Recharge
-User --> UC_Purchase
-User --> UC_OrderList
-User --> UC_WalletBalance
-User --> UC_Notification
-User --> UC_UnreadCount
-User --> UC_MarkRead
-User --> UC_Feedback
-User --> UC_ApplyAuthor
-User --> UC_ChangePwd
-User --> UC_UpdateProfile
+User --> UC5
+User --> UC7
+User --> UC8
+User --> UC9
+User --> UC10
+User ..> UC2
 
-' ========== 作者关系 ==========
-Author ..|> User
-Author --> UC_CreateNovel
-Author --> UC_ManageNovel
-Author --> UC_WriteChapter
-Author --> UC_ShelveNovel
-Author --> UC_IncomeStats
-Author --> UC_Withdraw
+Author --> UC11
+Author --> UC12
+Author ..> UC11
 
-' ========== 管理员关系 ==========
-Admin --> UC_AdminLogin
-Admin --> UC_UserMgmt
-Admin --> UC_RoleMgmt
-Admin --> UC_NovelAudit
-Admin --> UC_ChapterAudit
-Admin --> UC_CommentMgmt
-Admin --> UC_OrderMgmt
-Admin --> UC_FinanceMgmt
-Admin --> UC_NewsMgmt
-Admin --> UC_FeedbackMgmt
-Admin --> UC_Dashboard
-
-' ========== 用例间关系 ==========
-UC_Purchase ..> UC_WalletBalance : <<include>>
-UC_AddComment ..> UC_Login : <<extend>>
-UC_Favorite ..> UC_Login : <<extend>>
-UC_CreateNovel ..> UC_ApplyAuthor : <<extend>>
-UC_WriteChapter ..> UC_CreateNovel : <<extend>>
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
 
 @enduml

@@ -3,207 +3,60 @@
 skinparam backgroundColor #FEFEFE
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 11
-skinparam sequenceMessageAlign center
+skinparam fontSize 10
 
-title 图4：作者创作中心时序图\n(Author Creation Center Sequence)
+title 作者创作中心时序图
 
-actor "作者(Author)" as Author
-participant "Vue前端" as Frontend
-participant "JwtInterceptor\n(认证+角色校验)" as JwtInt
-participant "RoleInterceptor\n(角色权限)" as RoleInt
-participant "AuthorController" as AuthorCtrl
-participant "AuthorService" as AuthorSvc
-participant "NovelService" as NovelSvc
-participant "ChapterService" as ChapterSvc
-participant "UploadService" as UploadSvc
-participant "NovelMapper" as NovelMapper
-participant "ChapterMapper" as ChapterMapper
-participant "AuthorApplyMapper" as ApplyMapper
-database "MySQL数据库" as DB
+actor "作者" as Author
+participant "前端" as Front
+participant "AuthorController" as Ctrl
+participant "AuthorService" as Svc
+participant "NovelService" as NSvc
+participant "ChapterService" as CSvc
+database "MySQL" as DB
 
-== 阶段1：申请成为作者 ==
+== 申请成为作者 ==
 
-Author -> Frontend : 1. 进入个人中心\n点击"申请成为作者"
-activate Frontend
+Author -> Front : 1. 提交作者申请
+Front -> Ctrl : 2. POST /authors/apply
+Ctrl -> Svc : 3. submitApplication()
+Svc -> DB : 4. INSERT author_apply
+DB --> Svc : 5. 申请成功
+Svc --> Front : 6. 等待审核
+Front --> Author : 7. 审核中提示
 
-Frontend -> AuthorCtrl : 2. GET /api/authors/apply/status\n查询申请状态
-activate AuthorCtrl
+== 创建小说 ==
 
-AuthorCtrl -> AuthorSvc : 3. getApplyStatus(userId)
-activate AuthorSvc
+Author -> Front : 8. 创建新小说
+Front -> Ctrl : 9. POST /authors/novels
+Ctrl -> Svc : 10. createNovel()
+Svc -> NSvc : 11. 保存小说
+NSvc -> DB : 12. INSERT novel
+DB --> NSvc : 13. 小说ID
+NSvc --> Svc : 14. 小说对象
+Svc --> Front : 15. 创建成功
+Front --> Author : 16. 进入编辑页
 
-AuthorSvc -> ApplyMapper : 4. SELECT * FROM author_apply\nWHERE user_id=?
-ApplyMapper --> AuthorSvc : 5. 返回申请记录(or null)
+== 编写章节 ==
 
-alt 已有申请记录
-    AuthorSvc --> AuthorCtrl : 6. 返回当前状态\n(待审核/已通过/已拒绝)
-else 未申请过
-    AuthorSvc --> AuthorCtrl : 7. 返回"未申请"
-end
-deactivate AuthorSvc
+Author -> Front : 17. 编写章节内容
+Front -> Ctrl : 18. POST /novels/{id}/chapters
+Ctrl -> CSvc : 19. createChapter()
+CSvc -> DB : 20. INSERT chapter
+CSvc -> DB : 21. UPDATE novel chapter_count
+CSvc --> Front : 22. 章节创建成功
+Front --> Author : 23. 显示章节列表
 
-AuthorCtrl --> Frontend : 8. Result<ApplyStatusVO>
-deactivate AuthorCtrl
+== 发布作品 ==
 
-alt 状态为未申请或被拒绝
-    Frontend --> Author : 9. 显示申请表单\n(真实姓名、身份证、手机、\n邮箱、写作经历)
-    
-    Author -> Frontend : 10. 填写信息并提交
-    activate Frontend
-    
-    Frontend -> AuthorCtrl : 11. POST /api/authors/apply\n{realName, idCard, phone,\nemail, writingExperience}
-    activate AuthorCtrl
-    
-    AuthorCtrl -> AuthorSvc : 12. submitApplication(userId, dto)
-    activate AuthorSvc
-    
-    AuthorSvc -> DB : 13. INSERT INTO author_apply(...)\nVALUES(..., status=0, apply_time=NOW())
-    DB --> AuthorSvc : 14. 插入成功
-    
-    AuthorSvc --> AuthorCtrl : 15. 返回成功
-    deactivate AuthorSvc
-    
-    AuthorCtrl --> Frontend : 16. Result.success()
-    deactivate AuthorCtrl
-    
-    Frontend --> Author : 17. 提示"申请提交成功，\n请等待管理员审核"
-    deactivate Frontend
-else 审核中
-    Frontend --> Author : 18. 显示"审核中，\n请耐心等待"
-deactivate Frontend
-else 已通过
-    Frontend --> Author : 19. 跳转到作者中心
-    deactivate Frontend
-end
-
-== 阶段2：创建新小说作品 ==
-
-Author -> Frontend : 20. 进入作者中心\n点击"创建新作品"
-activate Frontend
-
-Frontend -> JwtInt : 21. 验证Token + 角色AUTHOR
-activate JwtInt
-JwtInt -> RoleInt : 22. 校验角色权限
-RoleInt --> AuthorCtrl : 23. 放行(AUTHOR角色)
-deactivate RoleInt
-deactivate JwtInt
-
-Frontend -> AuthorCtrl : 24. POST /api/authors/novels\n{title, category, intro, price}
-activate AuthorCtrl
-
-AuthorCtrl -> AuthorSvc : 25. createNovel(userId, createDTO)
-activate AuthorSvc
-
-AuthorSvc -> NovelSvc : 26. 初始化小说对象\nstatus=0(草稿), authorId=userId
-activate NovelSvc
-
-NovelSvc -> NovelMapper : 27. INSERT INTO novel(title, category,\nintro, price, author_id, status,...)
-activate NovelMapper
-
-NovelMapper --> NovelSvc : 28. 返回新生成的novelId
-deactivate NovelMapper
-
-NovelSvc --> AuthorSvc : 29. 返回创建的小说实体
-deactivate NovelSvc
-
-AuthorSvc --> AuthorCtrl : 30. 返回NovelVO (含id)
-deactivate AuthorSvc
-
-AuthorCtrl --> Frontend : 31. Result<NovelVO>
-deactivate AuthorCtrl
-
-Frontend --> Author : 32. 创建成功，跳转\n到作品编辑页面
-deactivate Frontend
-
-== 阶段3：上传封面图片 ==
-
-Author -> Frontend : 33. 点击"上传封面"\n选择图片文件
-activate Frontend
-
-Frontend -> UploadCtrl : 34. POST /api/upload/cover\nFormData: {file}
-activate UploadCtrl #LightBlue
-
-UploadCtrl -> UploadSvc : 35. uploadCover(file)
-activate UploadSvc
-
-UploadSvc -> UploadSvc : 36. 文件类型校验\n(jpg/png/gif, ≤20MB)
-
-UploadSvc -> UploadSvc : 37. 生成唯一文件名\ncover_{authorId}_{timestamp}.{ext}
-
-UploadSvc -> FileSystem : 38. 保存文件到\n/uploads/covers/目录
-activate FileSystem #LightYellow
-
-FileSystem --> UploadSvc : 39. 返回存储路径
-deactivate FileSystem
-
-UploadSvc --> UploadCtrl : 40. 返回访问路径\n/covers/filename.jpg
-deactivate UploadSvc
-
-UploadCtrl --> Frontend : 41. Result<String>\n(封面URL)
-deactivate UploadCtrl
-
-Frontend --> Author : 42. 封面预览显示
-deactivate Frontend
-
-== 阶段4：编写章节内容 ==
-
-Author -> Frontend : 43. 在编辑器中编写章节\n标题和正文内容
-activate Frontend
-
-Frontend -> AuthorCtrl : 44. POST /api/authors/novels/{novelId}/chapters\n{title, content, chapterOrder}
-activate AuthorCtrl
-
-AuthorCtrl -> ChapterSvc : 45. createChapter(novelId, chapterDTO)
-activate ChapterSvc
-
-ChapterSvc -> ChapterSvc : 46. 统计字数(wordCount)
-
-ChapterSvc -> ChapterMapper : 47. INSERT INTO chapter(novel_id, title,\ncontent, word_count, chapter_order,\nstatus=0, ...)
-activate ChapterMapper
-
-ChapterMapper --> ChapterSvc : 48. 返回chapterId
-deactivate ChapterMapper
-
-ChapterSvc -> NovelMapper : 49. 更新小说章节数\nUPDATE novel SET chapter_count = \nchapter_count + 1 WHERE id=?
-
-ChapterSvc --> AuthorCtrl : 50. 返回ChapterVO
-deactivate ChapterSvc
-
-AuthorCtrl --> Frontend : 51. Result<ChapterVO>
-deactivate AuthorCtrl
-
-Frontend --> Author : 52. 章节保存成功\n显示在章节列表中
-deactivate Frontend
-
-== 阶段5：发布/上架作品 ==
-
-Author -> Frontend : 53. 点击"发布/上架"按钮
-activate Frontend
-
-Frontend -> AuthorCtrl : 54. PUT /api/authors/novels/{novelId}/shelve
-activate AuthorCtrl
-
-AuthorCtrl -> AuthorSvc : 55. shelveNovel(novelId, userId)
-activate AuthorSvc
-
-AuthorSvc -> NovelSvc : 56. 更新小说状态\nstatus=2(待审核) 或 status=4(已上架)
-activate NovelSvc
-
-NovelSvc -> NovelMapper : 57. UPDATE novel SET status=?,\nis_signed=1 WHERE id=? AND\nauthor_id=?
-NovelMapper --> NovelSvc : 58. 更新成功
-deactivate NovelMapper
-
-NovelSvc --> AuthorSvc : 59. 返回操作结果
-deactivate NovelSvc
-
-AuthorSvc --> AuthorCtrl : 60. 返回成功
-deactivate AuthorSvc
-
-AuthorCtrl --> Frontend : 61. Result.success()
-deactivate AuthorCtrl
-
-Frontend --> Author : 62. 作品已提交审核/上架成功\n(根据系统配置是否需要审核)
-deactivate Frontend
+Author -> Front : 24. 点击发布/上架
+Front -> Ctrl : 25. PUT /novels/{id}/shelve
+Ctrl -> Svc : 26. shelveNovel()
+Svc -> NSvc : 27. UPDATE novel status
+NSvc -> DB : 28. status = 4 (上架)
+DB --> NSvc : 29. 更新成功
+NSvc --> Svc : 30. 完成
+Svc --> Front : 31. 发布成功
+Front --> Author : 32. 上架成功提示
 
 @enduml

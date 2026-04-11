@@ -3,123 +3,39 @@
 skinparam backgroundColor #FEFEFE
 skinparam shadowing false
 skinparam defaultFontName Microsoft YaHei
-skinparam fontSize 11
-skinparam sequenceMessageAlign center
+skinparam fontSize 10
 
-title 图2：小说阅读流程时序图\n(Novel Reading Sequence)
+title 小说阅读流程时序图
 
-actor "读者(Reader)" as Reader
-participant "Vue前端" as Frontend
-participant "OptionalJwtInterceptor\n(可选认证)" as OptJwt
-participant "NovelController\n(GET /novels)" as NovelCtrl
-participant "NovelService" as NovelSvc
-participant "ChapterController\n(GET /novels/{id}/chapters)" as ChapterCtrl
-participant "ChapterService" as ChapterSvc
-participant "ReaderService" as ReaderSvc
-participant "NovelMapper" as NovelMapper
-participant "ChapterMapper" as ChapterMapper
-database "MySQL数据库" as DB
+actor "读者" as Reader
+participant "前端" as Front
+participant "NovelController" as NCtrl
+participant "ChapterController" as CCtrl
+participant "NovelService" as NSvc
+participant "ChapterService" as CSvc
+database "MySQL" as DB
 
-== 阶段1：浏览小说列表 ==
+== 浏览小说列表 ==
 
-Reader -> Frontend : 1. 访问首页/分类页
-activate Frontend
+Reader -> Front : 1. 访问首页
+Front -> NCtrl : 2. GET /novels?page=1
+NCtrl -> NSvc : 3. getNovelList()
+NSvc -> DB : 4. SELECT novels
+DB --> NSvc : 5. 返回列表
+NSvc --> Front : 6. 分页结果
+Front --> Reader : 7. 展示小说列表
 
-Frontend -> OptJwt : 2. GET /api/novels?page=1&size=12\n携带Token(可选)
-activate OptJwt
+== 阅读章节 ==
 
-OptJwt -> OptJwt : 3. 解析Token(如有)\n设置userId到Request属性\n(允许未登录访问)
-deactivate OptJwt
-
-Frontend -> NovelCtrl : 4. 请求小说列表
-activate NovelCtrl
-
-NovelCtrl -> NovelSvc : 5. getNovelList(page, size, category)
-activate NovelSvc
-
-NovelSvc -> NovelMapper : 6. 分页查询小说\nSELECT * FROM novel\nWHERE status=4(已上架)\nORDER BY create_time DESC\nLIMIT offset, size
-activate NovelMapper
-
-NovelMapper --> NovelSvc : 7. 返回Page<Novel>对象
-deactivate NovelMapper
-
-alt 查询到作者信息
-    NovelSvc -> NovelMapper : 8. 批量查询作者信息\nSELECT * FROM user\nWHERE id IN (authorIds)
-    NovelMapper --> NovelSvc : 9. 返回用户列表
+Reader -> Front : 8. 点击章节
+Front -> CCtrl : 9. GET /chapters/{id}
+CCtrl -> CSvc : 10. getChapter()
+CSvc -> DB : 11. SELECT content
+DB --> CSvc : 12. 章节内容
+alt 需要付费
+    CSvc -> CSvc : 13. 检查购买权限
 end
-
-NovelSvc -> NovelSvc : 10. 组装NovelVO列表\n(含authorName, authorAvatar)
-
-NovelSvc --> NovelCtrl : 11. 返回PageResult<NovelVO>
-deactivate NovelSvc
-
-NovelCtrl --> Frontend : 12. Result<PageResult>\ncode=200
-deactivate NovelCtrl
-
-Frontend --> Reader : 13. 渲染小说卡片列表\n(封面、标题、作者、简介)
-deactivate Frontend
-
-== 阶段2：查看小说详情 ==
-
-Reader -> Frontend : 14. 点击某本小说
-Frontend -> NovelCtrl : 15. GET /api/novels/{id}
-activate NovelCtrl
-
-NovelCtrl -> NovelSvc : 16. getNovelDetail(novelId)
-activate NovelSvc
-
-NovelSvc -> NovelMapper : 17. 查询小说完整信息
-NovelMapper --> NovelSvc : 18. 返回Novel实体
-
-NovelSvc -> NovelMapper : 19. 查询作者详细信息
-NovelMapper --> NovelSvc : 20. 返回User实体
-
-NovelSvc --> NovelCtrl : 21. 返回NovelDetailVO
-deactivate NovelSvc
-
-NovelCtrl --> Frontend : 22. Result<NovelDetailVO>
-deactivate NovelCtrl
-
-Frontend --> Reader : 23. 展示详情页\n(简介、目录、章节列表入口)
-deactivate Frontend
-
-== 阶段3：阅读章节内容 ==
-
-Reader -> Frontend : 24. 点击某个章节
-Frontend -> ChapterCtrl : 25. GET /api/novels/{novelId}\n/chapters/{chapterId}
-activate ChapterCtrl
-
-ChapterCtrl -> ChapterSvc : 26. getChapterContent(novelId,\nchapterId)
-activate ChapterSvc
-
-ChapterSvc -> ChapterMapper : 27. 查询章节内容\nSELECT content FROM chapter\nWHERE id=? AND novel_id=?
-activate ChapterMapper
-
-ChapterMapper --> ChapterSvc : 28. 返回章节实体\n(含content长文本)
-deactivate ChapterMapper
-
-alt 章节需要付费且用户已购买
-    ChapterSvc -> ChapterSvc : 29. 验证购买权限\n(Purchase记录存在)
-else 免费章节或已购买
-    ChapterSvc -> ChapterSvc : 30. 直接返回内容
-end
-
-alt 用户已登录
-    ChapterSvc -> ReaderSvc : 31. 保存阅读进度\nsaveReadingHistory(userId,\nnovelId, chapterId, progress)
-    activate ReaderSvc
-    ReaderSvc -> DB : 32. INSERT/UPDATE\nreading_history
-    deactivate ReaderSvc
-end
-
-ChapterSvc -> ChapterSvc : 33. 构建ChapterContentVO\n(标题、正文、上下章导航)
-
-ChapterSvc --> ChapterCtrl : 34. 返回ChapterContentVO
-deactivate ChapterSvc
-
-ChapterCtrl --> Frontend : 35. Result<ChapterContentVO>
-deactivate ChapterCtrl
-
-Frontend --> Reader : 36. 渲染阅读页面\n(排版、字体、背景色)\n显示上一章/下一章按钮
-deactivate Frontend
+CSvc --> Front : 14. 章节内容
+Front --> Reader : 15. 渲染阅读页
 
 @enduml
