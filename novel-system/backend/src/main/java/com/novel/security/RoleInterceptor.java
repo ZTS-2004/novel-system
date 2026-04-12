@@ -36,6 +36,15 @@ public class RoleInterceptor implements HandlerInterceptor {
             }
         }
 
+        if (path.startsWith("/ai/config")) {
+            String method = request.getMethod();
+            if (!"GET".equalsIgnoreCase(method)) {
+                if (!Constants.ROLE_ADMIN.equals(role)) {
+                    throw new BizException(403, "无权限操作AI配置");
+                }
+            }
+        }
+
         return true;
     }
 }
