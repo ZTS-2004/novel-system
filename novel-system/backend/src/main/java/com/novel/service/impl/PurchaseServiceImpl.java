@@ -31,7 +31,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,10 +39,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
-
-    private static final BigDecimal CHAPTER_PRICE_RATE = new BigDecimal("0.1");
-    private static final BigDecimal CHAPTER_PRICE_MIN = new BigDecimal("10");
-    private static final BigDecimal CHAPTER_PRICE_MAX = new BigDecimal("50");
 
     @Autowired
     private UserMapper userMapper;
@@ -111,24 +106,13 @@ public class PurchaseServiceImpl implements PurchaseService {
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
             
-            price = pricingService != null ?
-                    pricingService.calculateChapterPrice(novel, chapter) :
-                    calculateFallbackChapterPrice(novel);
+            price = pricingService.calculateChapterPrice(novel, chapter);
         } else {
             if (hasPurchased(userId, dto.getNovelId())) {
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
             
-            if (pricingService != null) {
-                price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
-            } else {
-                BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
-                BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, dto.getNovelId());
-                price = wholeBookPrice.subtract(cumulativePaid);
-                if (price.compareTo(BigDecimal.ZERO) < 0) {
-                    price = BigDecimal.ZERO;
-                }
-            }
+            price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
         }
 
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
@@ -268,17 +252,6 @@ public class PurchaseServiceImpl implements PurchaseService {
                 throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
             }
         }
-    }
-
-    private BigDecimal calculateFallbackChapterPrice(Novel novel) {
-        BigDecimal basePrice = novel.getPrice().multiply(CHAPTER_PRICE_RATE);
-        if (basePrice.compareTo(CHAPTER_PRICE_MIN) < 0) {
-            basePrice = CHAPTER_PRICE_MIN;
-        }
-        if (basePrice.compareTo(CHAPTER_PRICE_MAX) > 0) {
-            basePrice = CHAPTER_PRICE_MAX;
-        }
-        return basePrice.setScale(0, RoundingMode.HALF_UP);
     }
 
     private BigDecimal calculateCumulativePaidAmount(Long userId, Long novelId) {

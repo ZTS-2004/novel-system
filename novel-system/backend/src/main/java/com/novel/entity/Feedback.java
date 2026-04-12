@@ -12,6 +12,7 @@ public class Feedback {
     private Long userId;
     private String userNickname;
     private String type;
+    private String category;
     private Long targetId;
     private String targetTitle;
     private Integer priority;
@@ -20,7 +21,11 @@ public class Feedback {
     private Integer status;
     private Long handlerId;
     private String handlerName;
+    private String department;
     private String handleResult;
+    private Boolean userSatisfied;
+    private String userComment;
+    private LocalDateTime userConfirmTime;
     private LocalDateTime handleTime;
     private LocalDateTime createdTime;
     private LocalDateTime updatedTime;

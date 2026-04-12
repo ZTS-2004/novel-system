@@ -1602,7 +1602,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         PageResult<AdminCommentVO> pageResult = new PageResult<>();
-        pageResult.setRecords(voList);
+        pageResult.setList(voList);
         pageResult.setTotal(resultPage.getTotal());
         pageResult.setPage(page);
         pageResult.setSize(size);

@@ -6,13 +6,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.util.stream.Collectors;
 
@@ -43,6 +48,7 @@ public class GlobalExceptionHandler {
             if (bizCode == 409) return HttpStatus.CONFLICT.value();
             if (bizCode == 410) return HttpStatus.GONE.value();
             if (bizCode == 422) return HttpStatus.UNPROCESSABLE_ENTITY.value();
+            if (bizCode == 429) return HttpStatus.TOO_MANY_REQUESTS.value();
             return HttpStatus.BAD_REQUEST.value();
         }
         return HttpStatus.OK.value();
@@ -73,7 +79,56 @@ public class GlobalExceptionHandler {
     public Result<?> handleTypeMismatchException(MethodArgumentTypeMismatchException e) {
         String message = String.format("参数 '%s' 类型错误，期望值类型: %s", e.getName(), e.getRequiredType() != null ? e.getRequiredType().getSimpleName() : "未知");
         log.warn("参数类型不匹配: {}", message);
-        return Result.error(400, message);
+        return Result.error(ErrorCode.VALIDATION_ERROR, message);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<?> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
+        log.warn("请求体解析失败: {}", e.getMessage());
+        return Result.error(ErrorCode.BAD_REQUEST, "请求体格式错误或为空");
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<?> handleMissingParam(MissingServletRequestParameterException e) {
+        log.warn("缺少必要参数: {}", e.getParameterName());
+        return Result.error(ErrorCode.BAD_REQUEST, "缺少必要参数: " + e.getParameterName());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    public Result<?> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        log.warn("请求方法不支持: {} {}", e.getMethod(), e.getMessage());
+        return Result.error(405, "请求方法不支持: " + e.getMethod());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    public Result<?> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException e) {
+        log.warn("媒体类型不支持: {}", e.getContentType());
+        return Result.error(415, "不支持的媒体类型");
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result<?> handleNotFound(NoHandlerFoundException e) {
+        log.warn("接口不存在: {} {}", e.getHttpMethod(), e.getRequestURL());
+        return Result.error(ErrorCode.NOT_FOUND, "接口不存在");
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<?> handleIllegalArgument(IllegalArgumentException e) {
+        log.warn("非法参数: {}", e.getMessage());
+        return Result.error(ErrorCode.BAD_REQUEST, e.getMessage() != null ? e.getMessage() : "参数错误");
+    }
+
+    @ExceptionHandler(NullPointerException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Result<?> handleNullPointer(NullPointerException e) {
+        log.error("空指针异常", e);
+        return Result.error(ErrorCode.INTERNAL_ERROR, "系统内部错误");
     }
 
     @ExceptionHandler(Exception.class)

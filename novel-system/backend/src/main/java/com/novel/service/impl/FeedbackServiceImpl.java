@@ -284,9 +284,10 @@ public class FeedbackServiceImpl implements FeedbackService {
             FeedbackTypeEnum typeEnum = FeedbackTypeEnum.fromCode(type);
             if (typeEnum != null) {
                 switch (typeEnum) {
-                    case PAYMENT: return "PAYMENT";
-                    case CONTENT: return "CONTENT";
-                    case AUTHOR: return "AUTHOR";
+                    case ORDER: return "ORDER";
+                    case NOVEL: return "NOVEL";
+                    case CHAPTER: return "CHAPTER";
+                    case COMMENT: return "COMMENT";
                     default: break;
                 }
             }

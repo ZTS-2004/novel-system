@@ -1,6 +1,8 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.PageResult;
 import com.novel.common.enums.StatusEnum;
 import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
@@ -38,6 +40,11 @@ public class ChapterServiceImpl implements ChapterService {
 
     @Override
     public List<ChapterVO> getChapterList(Long novelId, Long userId) {
+        return getChapterListPaged(novelId, userId, 1, Integer.MAX_VALUE).getList();
+    }
+
+    @Override
+    public PageResult<ChapterVO> getChapterListPaged(Long novelId, Long userId, int page, int size) {
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Chapter::getNovelId, novelId);
         wrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
@@ -56,9 +63,14 @@ public class ChapterServiceImpl implements ChapterService {
             purchasedChapterIds = null;
         }
 
-        return chapterMapper.selectList(wrapper).stream()
+        Page<Chapter> pageParam = new Page<>(page, size);
+        Page<Chapter> result = chapterMapper.selectPage(pageParam, wrapper);
+
+        List<ChapterVO> voList = result.getRecords().stream()
                 .map(chapter -> toChapterVO(chapter, novel, freeChaptersCount, hasPurchasedNovel, purchasedChapterIds, userId))
                 .collect(Collectors.toList());
+
+        return PageResult.of(voList, result.getTotal(), page, size);
     }
 
     private List<Long> getPurchasedChapterIds(Long userId, Long novelId) {

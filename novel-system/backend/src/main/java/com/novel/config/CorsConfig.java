@@ -48,14 +48,19 @@ public class CorsConfig {
                 "Accept",
                 "Origin",
                 "Access-Control-Request-Method",
-                "Access-Control-Request-Headers"
+                "Access-Control-Request-Headers",
+                "X-Request-Id"
         ));
         
         config.setAllowedMethods(Arrays.asList(
                 "GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"
         ));
 
-        config.setExposedHeaders(Collections.singletonList("Authorization"));
+        config.setExposedHeaders(Arrays.asList(
+                "Authorization",
+                "X-Request-Id",
+                "X-API-Version"
+        ));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

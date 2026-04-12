@@ -38,12 +38,7 @@ public class FeedbackAdminController {
             @RequestParam(required = false) String keyword) {
         checkAdmin(role);
         Page<FeedbackVO> result = feedbackService.getAllFeedbacks(page, size, type, status, priority, keyword);
-        return Result.success(PageResult.<FeedbackVO>builder()
-                .records(result.getRecords())
-                .total(result.getTotal())
-                .page(page)
-                .size(size)
-                .build());
+        return Result.success(new PageResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/{id}")
@@ -155,12 +150,7 @@ public class FeedbackAdminController {
             @RequestParam(required = false) Integer status) {
         checkAdmin(role);
         Page<FeedbackVO> result = feedbackService.getDepartmentFeedbacks(department, page, size, status);
-        return Result.success(PageResult.<FeedbackVO>builder()
-                .records(result.getRecords())
-                .total(result.getTotal())
-                .page(page)
-                .size(size)
-                .build());
+        return Result.success(new PageResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @PostMapping("/auto-classify")

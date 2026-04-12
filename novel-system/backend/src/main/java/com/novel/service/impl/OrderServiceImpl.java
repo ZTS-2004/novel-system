@@ -93,12 +93,7 @@ public class OrderServiceImpl implements OrderService {
         int end = Math.min(start + size, total);
         List<OrderVO> pageData = start < total ? allOrders.subList(start, end) : new ArrayList<>();
 
-        return PageResult.<OrderVO>builder()
-                .records(pageData)
-                .total(total)
-                .page(page)
-                .size(size)
-                .build();
+        return new PageResult<>(pageData, total, page, size);
     }
 
     @Override

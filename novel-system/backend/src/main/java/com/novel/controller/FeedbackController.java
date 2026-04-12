@@ -45,12 +45,7 @@ public class FeedbackController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size) {
         Page<FeedbackVO> result = feedbackService.getUserFeedbacks(userId, page, size);
-        return Result.success(PageResult.<FeedbackVO>builder()
-                .records(result.getRecords())
-                .total(result.getTotal())
-                .page(page)
-                .size(size)
-                .build());
+        return Result.success(new PageResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 
     @GetMapping("/{id}")

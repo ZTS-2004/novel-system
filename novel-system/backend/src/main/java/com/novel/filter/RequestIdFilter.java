@@ -15,7 +15,9 @@ import java.util.UUID;
 public class RequestIdFilter implements Filter {
 
     private static final String REQUEST_ID_HEADER = "X-Request-Id";
+    private static final String API_VERSION_HEADER = "X-API-Version";
     private static final String MDC_REQUEST_ID = "requestId";
+    private static final String API_VERSION = "1.0.0";
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -31,6 +33,7 @@ public class RequestIdFilter implements Filter {
 
         MDC.put(MDC_REQUEST_ID, requestId);
         httpResponse.setHeader(REQUEST_ID_HEADER, requestId);
+        httpResponse.setHeader(API_VERSION_HEADER, API_VERSION);
 
         try {
             chain.doFilter(request, response);

@@ -33,7 +33,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.stream.Collectors;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,6 +57,9 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Autowired
     private ReviewMapper reviewMapper;
+
+    @Autowired
+    private CommentMapper commentMapper;
     
     @Autowired(required = false)
     private NotificationService notificationService;
@@ -888,7 +890,7 @@ public class AuthorServiceImpl implements AuthorService {
         List<Novel> novels = novelMapper.selectList(novelWrapper);
 
         int totalNovels = novels.size();
-        int publishedNovels = (int) novels.stream().filter(n -> n.getStatus() == StatusEnum.NOVEL_PUBLISHED).count();
+        int publishedNovels = (int) novels.stream().filter(n -> n.getStatus() == StatusEnum.NOVEL_ONLINE).count();
 
         long totalWords = 0;
         long totalReadCount = 0;
@@ -898,7 +900,7 @@ public class AuthorServiceImpl implements AuthorService {
 
         for (Novel novel : novels) {
             totalReadCount += novel.getReadCount() != null ? novel.getReadCount() : 0;
-            totalFavorites += novel.getFavoriteCount() != null ? novel.getFavoriteCount() : 0;
+            totalFavorites += novel.getCollectCount() != null ? novel.getCollectCount() : 0;
 
             LambdaQueryWrapper<Chapter> chWrapper = new LambdaQueryWrapper<>();
             chWrapper.eq(Chapter::getNovelId, novel.getId());
@@ -911,7 +913,7 @@ public class AuthorServiceImpl implements AuthorService {
             purchaseWrapper.eq(Purchase::getNovelId, novel.getId());
             List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
             for (Purchase p : purchases) {
-                totalIncome = totalIncome.add(p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO);
+                totalIncome = totalIncome.add(p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO);
             }
 
             LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
