@@ -1,0 +1,129 @@
+pipeline {
+    agent any
+
+    environment {
+        NODE_VERSION = '20'
+        JAVA_VERSION = '21'
+        FRONTEND_URL = 'http://localhost:5173'
+        API_BASE_URL = 'http://localhost:8107/api'
+    }
+
+    tools {
+        jdk 'JDK21'
+        nodejs 'Node20'
+        maven 'Maven3'
+    }
+
+    stages {
+        stage('准备环境') {
+            steps {
+                echo '=== 准备E2E测试环境 ==='
+                dir('frontend/test/e2e') {
+                    sh 'npm ci'
+                    sh 'npx playwright install --with-deps'
+                }
+            }
+        }
+
+        stage('启动后端服务') {
+            steps {
+                echo '=== 启动后端服务 ==='
+                dir('backend') {
+                    sh 'mvn clean package -DskipTests'
+                    sh 'nohup java -jar target/novel-system-1.0.jar > backend.log 2>&1 &'
+                    sh 'sleep 30'
+                    sh 'curl -s http://localhost:8107/api/actuator/health || echo "Backend health check skipped"'
+                }
+            }
+        }
+
+        stage('启动前端服务') {
+            steps {
+                echo '=== 启动前端服务 ==='
+                dir('frontend') {
+                    sh 'npm ci'
+                    sh 'nohup npm run dev > frontend.log 2>&1 &'
+                    sh 'sleep 15'
+                    sh 'curl -s http://localhost:5173 || echo "Frontend health check skipped"'
+                }
+            }
+        }
+
+        stage('运行Smoke测试') {
+            steps {
+                echo '=== 运行Smoke测试 ==='
+                dir('frontend/test/e2e') {
+                    sh 'npx playwright test --grep @smoke --project=chromium'
+                }
+            }
+        }
+
+        stage('运行全量E2E测试') {
+            steps {
+                echo '=== 运行全量E2E测试 ==='
+                dir('frontend/test/e2e') {
+                    sh 'npx playwright test --project=chromium'
+                }
+            }
+        }
+
+        stage('运行多浏览器测试') {
+            parallel {
+                stage('Firefox测试') {
+                    steps {
+                        dir('frontend/test/e2e') {
+                            sh 'npx playwright test --project=firefox'
+                        }
+                    }
+                }
+                stage('WebKit测试') {
+                    steps {
+                        dir('frontend/test/e2e') {
+                            sh 'npx playwright test --project=webkit'
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo '=== 收集测试报告 ==='
+            dir('frontend/test/e2e') {
+                archiveArtifacts artifacts: 'reports/**/*', allowEmptyArchive: true
+                publishHTML(target: [
+                    allowMissing: true,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'reports/html',
+                    reportFiles: 'index.html',
+                    reportName: 'E2E Test Report'
+                ])
+            }
+        }
+
+        failure {
+            echo '=== 测试失败，发送通知 ==='
+            mail(
+                to: "${env.BUILD_NOTIFICATION_EMAIL ?: 'dev-team@novel-system.com'}",
+                subject: "E2E测试失败 - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: """
+                    E2E测试执行失败！
+
+                    项目: ${env.JOB_NAME}
+                    构建号: #${env.BUILD_NUMBER}
+                    构建URL: ${env.BUILD_URL}
+
+                    请查看测试报告获取详细信息。
+                """
+            )
+        }
+
+        cleanup {
+            echo '=== 清理环境 ==='
+            sh 'pkill -f "java -jar" || true'
+            sh 'pkill -f "vite" || true'
+        }
+    }
+}

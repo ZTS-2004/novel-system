@@ -1,0 +1,135 @@
+name: E2E Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * *'
+
+jobs:
+  e2e-tests:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup MySQL
+        uses: mirromutth/mysql-action@v1.1
+        with:
+          mysql database: 'novel_system'
+          mysql user: 'root'
+          mysql password: '123456'
+
+      - name: Setup Redis
+        uses: shogo82148/actions-setup-redis@v1
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          mvn dependency:resolve
+          mvn clean package -DskipTests
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          Start-Process -FilePath "java" -ArgumentList "-jar", "target/novel-system-1.0.jar" -NoNewWindow
+          Start-Sleep -Seconds 30
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install E2E test dependencies
+        working-directory: frontend/test/e2e
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: frontend/test/e2e
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Start frontend
+        working-directory: frontend
+        run: |
+          Start-Process -FilePath "npm" -ArgumentList "run", "dev" -NoNewWindow
+          Start-Sleep -Seconds 15
+
+      - name: Run E2E tests
+        working-directory: frontend/test/e2e
+        env:
+          CI: true
+          FRONTEND_URL: http://localhost:5173
+          API_BASE_URL: http://localhost:8107/api
+        run: npx playwright test --project=${{ matrix.browser }} --reporter=html,json,list
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.browser }}
+          path: frontend/test/e2e/reports/
+          retention-days: 30
+
+      - name: Upload screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-screenshots-${{ matrix.browser }}
+          path: frontend/test/e2e/reports/screenshots/
+          retention-days: 7
+
+  e2e-smoke:
+    runs-on: windows-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install E2E test dependencies
+        working-directory: frontend/test/e2e
+        run: npm ci
+
+      - name: Install Playwright browsers
+        working-directory: frontend/test/e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        working-directory: frontend/test/e2e
+        env:
+          FRONTEND_URL: http://localhost:5173
+          API_BASE_URL: http://localhost:8107/api
+        run: npx playwright test --grep @smoke --project=chromium
+
+      - name: Upload smoke test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-results
+          path: frontend/test/e2e/reports/
