@@ -9,8 +9,8 @@ class BrowserManager {
         this.page = null;
         this.browserType = 'chromium';
         this.config = {
-            headless: true,
-            viewport: { width: 1920, height: 1080 },
+            headless: false,
+            viewport: { width: 1280, height: 720 },
             timeout: 30000,
             retries: 3
         };
@@ -60,13 +60,24 @@ class BrowserManager {
         }
 
         this.browser = browser;
+
+        // 使用传入的viewport或默认配置
+        const viewport = options.viewport || this.config.viewport;
+
         this.context = await browser.newContext({
-            viewport: options.viewport || this.config.viewport,
+            viewport: viewport,
             ignoreHTTPSErrors: true,
             userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
         });
 
         this.page = await this.context.newPage();
+
+        // 将浏览器窗口移动到屏幕左上角
+        await this.page.evaluate(({ width, height }) => {
+            window.moveTo(0, 0);
+            window.resizeTo(width, height);
+        }, viewport);
+
         await this.page.setDefaultTimeout(this.config.timeout);
         await this.page.setDefaultNavigationTimeout(this.config.timeout);
 

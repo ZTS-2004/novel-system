@@ -10,7 +10,10 @@
     "test:automation": "node test/automation/run-tests.cjs",
     "test:multi-browser": "node test/automation/run-multi-browser.cjs",
     "test:responsive": "node test/automation/run-responsive.cjs",
-    "test:all": "node test/automation/run-tests.cjs && node test/automation/run-responsive.cjs"
+    "test:all": "node test/automation/run-tests.cjs && node test/automation/run-responsive.cjs",
+    "test:visual": "node test/automation/run-visual-test.cjs",
+    "test:guest": "node test/automation/run-guest-test.cjs",
+    "test:user": "node test/automation/run-user-test.cjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
