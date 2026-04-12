@@ -46,5 +46,24 @@ export default defineConfig({
         }
       }
     }
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/__tests__/setup.js'],
+    css: {
+      modules: {
+        classNameStrategy: 'non-scoped'
+      }
+    },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html'],
+      include: ['src/**/*.{vue,js}'],
+      exclude: ['src/__tests__/**', 'src/main.js', 'src/App.vue']
+    },
+    alias: {
+      '@': path.resolve(__dirname, 'src')
+    }
   }
 })

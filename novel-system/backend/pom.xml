@@ -113,6 +113,20 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- REST Assured for API Integration Testing -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>5.4.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path</artifactId>
+            <version>5.4.0</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- JaCoCo for Code Coverage -->
         <dependency>
             <groupId>org.jacoco</groupId>

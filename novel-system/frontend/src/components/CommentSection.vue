@@ -22,14 +22,14 @@
     <div class="comment-input-wrapper" :class="{ 'mobile-fixed': isMobile && showMobileInput }">
       <div class="user-avatar">
         <div
-          v-if="!userStore.userInfo?.avatar"
+          v-if="!userStore.user?.avatar"
           class="avatar-placeholder"
         >
-          <span>{{ userStore.userInfo?.username?.charAt(0) || '游' }}</span>
+          <span>{{ userStore.user?.username?.charAt(0) || '游' }}</span>
         </div>
         <el-avatar
           v-else
-          :src="getFileUrl(userStore.userInfo.avatar)"
+          :src="getFileUrl(userStore.user?.avatar)"
           :size="40"
         />
       </div>
@@ -899,13 +899,13 @@ const deleteComment = async (comment) => {
 
 // ==================== 权限判断 ====================
 const isOwnComment = (comment) => {
-  return userStore.userInfo?.id === comment.userId
+  return userStore.user?.id === comment.userId
 }
 
 const canDelete = (comment) => {
   if (!userStore.isLoggedIn) return false
-  const userId = userStore.userInfo?.id
-  const role = userStore.userInfo?.role
+  const userId = userStore.user?.id
+  const role = userStore.user?.role
   return comment.userId === userId || role === 'ADMIN'
 }
 
