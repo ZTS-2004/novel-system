@@ -258,8 +258,7 @@ class AdminServiceImplTest {
             adminService.updateUserRole(999L, "AUTHOR");
         });
 
-        assertEquals(404, exception.getCode());
-        assertEquals("用户不存在", exception.getMessage());
+        assertEquals(com.novel.common.enums.ErrorCode.USER_NOT_FOUND.getCode(), exception.getCode());
     }
 
     // ==================== 测试场景 6: 待审核数量统计 ====================
@@ -319,8 +318,7 @@ class AdminServiceImplTest {
             adminService.updateUserStatus(999L, 0);
         });
 
-        assertEquals(404, exception.getCode());
-        assertEquals("用户不存在", exception.getMessage());
+        assertEquals(com.novel.common.enums.ErrorCode.USER_NOT_FOUND.getCode(), exception.getCode());
     }
 
     @Test

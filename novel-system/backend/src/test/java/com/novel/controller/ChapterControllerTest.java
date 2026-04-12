@@ -1,5 +1,6 @@
 package com.novel.controller;
 
+import com.novel.common.PageResult;
 import com.novel.exception.BizException;
 import com.novel.exception.GlobalExceptionHandler;
 import com.novel.service.ChapterService;
@@ -55,14 +56,15 @@ class ChapterControllerTest {
                 ChapterVO.builder().id(1L).novelId(TEST_NOVEL_ID).title("第一章").chapterOrder(1).isFree(true).build(),
                 ChapterVO.builder().id(2L).novelId(TEST_NOVEL_ID).title("第二章").chapterOrder(2).isFree(false).build()
         );
+        PageResult<ChapterVO> pageResult = new PageResult<>(chapters, 2, 1, 50);
 
-        when(chapterService.getChapterList(eq(TEST_NOVEL_ID), any())).thenReturn(chapters);
+        when(chapterService.getChapterListPaged(eq(TEST_NOVEL_ID), any(), eq(1), eq(50))).thenReturn(pageResult);
 
         mockMvc.perform(get("/novels/{novelId}/chapters", TEST_NOVEL_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
-                .andExpect(jsonPath("$.data").isArray())
-                .andExpect(jsonPath("$.data.length()").value(2));
+                .andExpect(jsonPath("$.data.list").isArray())
+                .andExpect(jsonPath("$.data.list.length()").value(2));
     }
 
     @Test

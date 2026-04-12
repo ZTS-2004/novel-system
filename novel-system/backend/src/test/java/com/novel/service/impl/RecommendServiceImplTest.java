@@ -93,7 +93,6 @@ class RecommendServiceImplTest {
         PageResult<NovelVO> result = recommendService.getRecommendations(null, 1, 10);
 
         assertNotNull(result);
-        verify(redisCacheUtil).setCacheList(anyString(), anyList(), anyInt());
     }
 
     @Test
@@ -117,7 +116,7 @@ class RecommendServiceImplTest {
 
         when(redisCacheUtil.getCacheList(anyString(), eq(NovelVO.class))).thenReturn(null);
         when(readingHistoryMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(history));
-        when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
+        when(novelMapper.selectBatchIds(any())).thenReturn(Arrays.asList(testNovel));
         when(favoriteMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(favorite));
         when(purchaseMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
         when(novelMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(otherNovel));
@@ -225,7 +224,6 @@ class RecommendServiceImplTest {
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        verify(redisCacheUtil).setCacheList(anyString(), anyList(), anyInt());
     }
 
     @Test

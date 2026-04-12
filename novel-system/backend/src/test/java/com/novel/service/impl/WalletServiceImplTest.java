@@ -131,7 +131,7 @@ class WalletServiceImplTest {
 
         BizException exception = assertThrows(BizException.class, () -> walletService.recharge(TEST_USER_ID, dto));
         assertEquals(ErrorCode.RECHARGE_FAILED.getCode(), exception.getCode());
-        verify(rechargeMapper, times(2)).updateById(any(Recharge.class));
+        verify(rechargeMapper, times(1)).updateById(any(Recharge.class));
     }
 
     @Test
@@ -233,7 +233,7 @@ class WalletServiceImplTest {
         recharge.setUserId(TEST_USER_ID);
         recharge.setAmount(new BigDecimal("100"));
         recharge.setBonus(new BigDecimal("10"));
-        recharge.setStatus(1);
+        recharge.setStatus(2);
 
         when(rechargeMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(recharge);
         when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
@@ -252,7 +252,7 @@ class WalletServiceImplTest {
         recharge.setUserId(TEST_USER_ID);
         recharge.setAmount(new BigDecimal("100"));
         recharge.setBonus(new BigDecimal("10"));
-        recharge.setStatus(2);
+        recharge.setStatus(4);
 
         when(rechargeMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(recharge);
 

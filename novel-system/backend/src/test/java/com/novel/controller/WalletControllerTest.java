@@ -89,9 +89,6 @@ class WalletControllerTest {
         RechargeDTO dto = new RechargeDTO();
         dto.setAmount(new BigDecimal("-10"));
 
-        when(walletService.createRechargeOrder(eq(TEST_USER_ID), any(RechargeDTO.class)))
-                .thenThrow(new BizException(ErrorCode.INVALID_AMOUNT));
-
         mockMvc.perform(post("/users/me/wallet/recharge")
                         .requestAttr("userId", TEST_USER_ID)
                         .contentType(MediaType.APPLICATION_JSON)
