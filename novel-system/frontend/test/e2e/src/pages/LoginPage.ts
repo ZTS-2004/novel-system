@@ -54,14 +54,16 @@ export class LoginPage extends BasePage {
     const usernameField = this.page.locator('input[placeholder="请输入用户名"]').first();
     const passwordField = this.page.locator('input[placeholder="请输入密码"]').first();
     await usernameField.click();
-    await usernameField.fill(username);
+    await usernameField.clear();
+    await usernameField.pressSequentially(username, { delay: 30 });
     await usernameField.blur();
     await passwordField.click();
-    await passwordField.fill(password);
+    await passwordField.clear();
+    await passwordField.pressSequentially(password, { delay: 30 });
     await passwordField.blur();
     const submitBtn = this.page.locator('button.submit-btn').first();
     await submitBtn.click();
-    await this.page.waitForTimeout(2000);
+    await this.page.waitForTimeout(3000);
   }
 
   async register(username: string, password: string, email?: string): Promise<void> {

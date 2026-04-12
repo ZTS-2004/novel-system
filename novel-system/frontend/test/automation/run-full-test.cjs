@@ -49,7 +49,7 @@ async function registerAndLogin(r, runner, username, password = 'Test123456') {
             await loginPassword.fill('');
             await page.keyboard.type(password, { delay: 50 });
         }
-        await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
+        await page.click('button.submit-btn').catch(() => {});
         await waitForLogin(page, 8000);
     }
     const result = await page.evaluate(() => !!localStorage.getItem('token'));
@@ -124,7 +124,7 @@ async function main() {
                     if (reUsernameInput) { await reUsernameInput.click(); await reUsernameInput.fill(''); await page.keyboard.type(username, { delay: 50 }); }
                     const rePasswordInput = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
                     if (rePasswordInput) { await rePasswordInput.click(); await rePasswordInput.fill(''); await page.keyboard.type(password, { delay: 50 }); }
-                    await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
+                    await page.click('button.submit-btn').catch(() => {});
                     const reLogin = await waitForLogin(page, 8000);
                     console.log(`  重新登录: ${reLogin ? '✅' : '❌'}`);
                     if (!reLogin) issues.push({ level: '严重', module: 'LJ-1', desc: '登录后Token未设置' });
@@ -349,7 +349,7 @@ async function main() {
                 if (adminUsernameInput) { await adminUsernameInput.click(); await adminUsernameInput.fill(''); await page.keyboard.type('admin', { delay: 50 }); }
                 const adminPasswordInput = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
                 if (adminPasswordInput) { await adminPasswordInput.click(); await adminPasswordInput.fill(''); await page.keyboard.type('admin123', { delay: 50 }); }
-                await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
+                await page.click('button.submit-btn').catch(() => {});
                 const adminLoggedIn = await waitForLogin(page, 8000);
 
                 const adminState = await page.evaluate(() => ({
@@ -417,7 +417,7 @@ async function main() {
                     if (r302Username) { await r302Username.click(); await r302Username.fill(''); await page.keyboard.type('admin', { delay: 50 }); }
                     const r302Password = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
                     if (r302Password) { await r302Password.click(); await r302Password.fill(''); await page.keyboard.type('admin123', { delay: 50 }); }
-                    await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
+                    await page.click('button.submit-btn').catch(() => {});
                     await waitForLogin(page, 8000);
                 }
 

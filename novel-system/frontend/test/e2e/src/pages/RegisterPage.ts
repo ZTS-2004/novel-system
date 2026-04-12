@@ -27,28 +27,36 @@ export class RegisterPage extends BasePage {
   }
 
   async fillForm(username: string, password: string, confirmPassword: string, email?: string): Promise<void> {
-    await this.usernameInput.click();
-    await this.usernameInput.fill(username);
-    await this.usernameInput.blur();
+    const usernameInput = this.page.locator('input[placeholder="请输入用户名"]').first();
+    await usernameInput.click();
+    await usernameInput.clear();
+    await usernameInput.pressSequentially(username, { delay: 50 });
+    await usernameInput.blur();
 
-    await this.passwordInput.click();
-    await this.passwordInput.fill(password);
-    await this.passwordInput.blur();
+    const passwordInput = this.page.locator('input[placeholder="请输入密码"]').first();
+    await passwordInput.click();
+    await passwordInput.clear();
+    await passwordInput.pressSequentially(password, { delay: 50 });
+    await passwordInput.blur();
 
-    await this.confirmPasswordInput.click();
-    await this.confirmPasswordInput.fill(confirmPassword);
-    await this.confirmPasswordInput.blur();
+    const confirmPasswordInput = this.page.locator('input[placeholder="请确认密码"]').first();
+    await confirmPasswordInput.click();
+    await confirmPasswordInput.clear();
+    await confirmPasswordInput.pressSequentially(confirmPassword, { delay: 50 });
+    await confirmPasswordInput.blur();
 
     if (email) {
-      await this.emailInput.click();
-      await this.emailInput.fill(email);
-      await this.emailInput.blur();
+      const emailInput = this.page.locator('input[placeholder*="邮箱"]').first();
+      await emailInput.click();
+      await emailInput.clear();
+      await emailInput.pressSequentially(email, { delay: 50 });
+      await emailInput.blur();
     }
   }
 
   async submit(): Promise<void> {
     await this.submitBtn.click();
-    await this.page.waitForTimeout(2000);
+    await this.page.waitForTimeout(3000);
   }
 
   async register(username: string, password: string, email?: string): Promise<void> {
