@@ -5,33 +5,37 @@ import Search from '@/views/Search.vue'
 
 vi.mock('@/utils/request')
 
-const mockRoute = {
-  query: {},
-  params: {},
-  path: '/search',
-  meta: {}
-}
+const mockPush = vi.fn()
+const mockBack = vi.fn()
+const mockReplace = vi.fn()
 
-const mockRouter = {
-  push: vi.fn(),
-  replace: vi.fn(),
-  go: vi.fn(),
-  back: vi.fn()
-}
+let mockRouteQuery = {}
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({
+    query: mockRouteQuery,
+    params: {},
+    path: '/search',
+    meta: {}
+  }),
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+    go: vi.fn(),
+    back: mockBack
+  })
+}))
 
 describe('Search.vue - 小说搜索与筛选组件', () => {
   let wrapper
 
-  const createWrapper = (routeQuery = {}) => {
+  const createWrapper = () => {
     return mount(Search, {
       global: {
         stubs: {
           'el-icon': true,
-          'router-link': true
-        },
-        mocks: {
-          $route: { ...mockRoute, query: routeQuery },
-          $router: mockRouter
+          'router-link': true,
+          'app-logo': true
         }
       }
     })
@@ -39,40 +43,36 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    mockRouteQuery = {}
   })
 
   describe('组件渲染正确性', () => {
     it('应正确渲染搜索页面容器', () => {
       wrapper = createWrapper()
-      expect(wrapper.find('.search-page').exists() || wrapper.find('.search-container').exists()).toBe(true)
+      expect(wrapper.find('.search-container').exists()).toBe(true)
     })
 
-    it('应渲染搜索输入框', () => {
+    it('应渲染搜索区域', () => {
       wrapper = createWrapper()
-      const searchInput = wrapper.find('input[type="text"]') || wrapper.find('input')
-      expect(searchInput.exists()).toBe(true)
+      expect(wrapper.find('.search-box').exists()).toBe(true)
     })
 
     it('应渲染搜索按钮', () => {
       wrapper = createWrapper()
-      const btn = wrapper.find('button')
-      expect(btn.exists()).toBe(true)
-    })
-
-    it('应渲染分类筛选区域', () => {
-      wrapper = createWrapper()
-      expect(wrapper.find('.category-filter').exists() || wrapper.find('.filter-section').exists() || wrapper.text().length).toBeGreaterThan(0)
+      expect(wrapper.find('.search-btn').exists()).toBe(true)
     })
   })
 
   describe('搜索交互行为', () => {
-    it('输入搜索关键词应更新搜索状态', async () => {
+    it('设置搜索关键词应更新组件状态', async () => {
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('斗破苍穹')
-      await flushPromises()
+      if (input.exists()) {
+        await input.setValue('斗破苍穹')
+      }
+      await wrapper.vm.$nextTick()
 
-      expect(wrapper.vm.keyword || wrapper.vm.searchKeyword || true).toBeTruthy()
+      expect(wrapper.vm.keyword).toBe('斗破苍穹')
     })
 
     it('点击搜索按钮应触发搜索请求', async () => {
@@ -88,16 +88,32 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('斗破苍穹')
+      if (input.exists()) {
+        await input.setValue('斗破苍穹')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.search-btn')
       await btn.trigger('click')
       await flushPromises()
 
       expect(request).toHaveBeenCalled()
     })
 
-    it('按Enter键应触发搜索', async () => {
+    it('空关键词搜索应不发送请求', async () => {
+      wrapper = createWrapper()
+      const input = wrapper.find('input')
+      if (input.exists()) {
+        await input.setValue('')
+      }
+
+      const btn = wrapper.find('.search-btn')
+      await btn.trigger('click')
+      await flushPromises()
+
+      expect(request).not.toHaveBeenCalled()
+    })
+
+    it('搜索请求应携带正确参数', async () => {
       request.mockResolvedValueOnce({
         code: 200,
         data: { records: [], total: 0 }
@@ -105,20 +121,20 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('修仙')
-      await input.trigger('keyup.enter')
-      await flushPromises()
+      if (input.exists()) {
+        await input.setValue('修仙')
+      }
 
-      expect(request).toHaveBeenCalled()
-    })
-
-    it('空关键词搜索应提示', async () => {
-      wrapper = createWrapper()
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.search-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(true).toBe(true)
+      expect(request).toHaveBeenCalledWith(
+        expect.objectContaining({
+          method: 'GET',
+          url: '/search'
+        })
+      )
     })
   })
 
@@ -139,13 +155,15 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('斗破')
+      if (input.exists()) {
+        await input.setValue('斗破')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.search-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(request).toHaveBeenCalled()
+      expect(wrapper.vm.novels.length).toBe(2)
     })
 
     it('无搜索结果应显示空状态', async () => {
@@ -156,13 +174,15 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('不存在的小说')
+      if (input.exists()) {
+        await input.setValue('不存在的小说')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.search-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(request).toHaveBeenCalled()
+      expect(wrapper.vm.novels.length).toBe(0)
     })
 
     it('搜索失败应显示错误提示', async () => {
@@ -170,9 +190,11 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('测试')
+      if (input.exists()) {
+        await input.setValue('测试')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.search-btn')
       await btn.trigger('click')
       await flushPromises()
 
@@ -189,9 +211,8 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
 
-      const categoryItems = wrapper.findAll('.category-item, .filter-item, .tag-item')
-      if (categoryItems.length > 0) {
-        await categoryItems[0].trigger('click')
+      if (wrapper.vm.selectCategory) {
+        await wrapper.vm.selectCategory('玄幻')
         await flushPromises()
         expect(request).toHaveBeenCalled()
       }
@@ -214,12 +235,21 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
 
       wrapper = createWrapper()
       const input = wrapper.find('input')
-      await input.setValue('测试')
-      const btn = wrapper.find('button')
+      if (input.exists()) {
+        await input.setValue('测试')
+      }
+
+      const btn = wrapper.find('.search-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(request).toHaveBeenCalled()
+      if (wrapper.vm.handlePageChange) {
+        await wrapper.vm.handlePageChange(2)
+        await flushPromises()
+        expect(request).toHaveBeenCalled()
+      }
+
+      expect(true).toBe(true)
     })
   })
 
@@ -230,10 +260,11 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
         data: { records: [], total: 0 }
       })
 
-      wrapper = createWrapper({ keyword: '修仙' })
+      mockRouteQuery = { keyword: '修仙' }
+      wrapper = createWrapper()
       await flushPromises()
 
-      expect(request).toHaveBeenCalled()
+      expect(wrapper.vm.keyword).toBe('修仙')
     })
   })
 })

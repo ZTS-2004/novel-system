@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
+import com.novel.common.enums.RoleEnum;
 import com.novel.entity.Comment;
 import com.novel.entity.CommentLike;
 import com.novel.entity.Novel;
@@ -124,8 +125,9 @@ public class CommentServiceImpl implements CommentService {
         }
 
         boolean isOwner = comment.getUserId().equals(userId);
-        boolean isAdmin = "ADMIN".equals(user.getRole());
-        boolean isAuthor = novelMapper.selectById(comment.getNovelId()).getAuthorId().equals(userId);
+        boolean isAdmin = user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
+        Novel commentNovel = novelMapper.selectById(comment.getNovelId());
+        boolean isAuthor = commentNovel != null && userId.equals(commentNovel.getAuthorId());
 
         if (!isOwner && !isAdmin && !isAuthor) {
             throw new BizException(403, "无权删除此评论");
@@ -170,7 +172,7 @@ public class CommentServiceImpl implements CommentService {
 
         User user = userMapper.selectById(userId);
         boolean isOwner = comment.getUserId().equals(userId);
-        boolean isAdmin = user != null && "ADMIN".equals(user.getRole());
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
 
         if (!isOwner && !isAdmin) {
             throw new BizException(403, "无权修改此评论");
@@ -302,13 +304,23 @@ public class CommentServiceImpl implements CommentService {
             likedCommentIds = new HashSet<>();
         }
 
+        Set<Long> allUserIds = new HashSet<>();
+        parentComments.forEach(c -> allUserIds.add(c.getUserId()));
+        allReplies.forEach(r -> allUserIds.add(r.getUserId()));
+        Map<Long, User> userMap = new HashMap<>();
+        if (!allUserIds.isEmpty()) {
+            List<User> users = userMapper.selectBatchIds(allUserIds);
+            users.forEach(u -> userMap.put(u.getId(), u));
+        }
+
+        Map<Long, List<Comment>> finalRepliesMap = repliesMap;
         List<CommentVO> voList = parentComments.stream().map(comment -> {
-            User user = userMapper.selectById(comment.getUserId());
+            User user = userMap.get(comment.getUserId());
             List<CommentVO> replies = new ArrayList<>();
-            List<Comment> commentReplies = repliesMap.get(comment.getId());
+            List<Comment> commentReplies = finalRepliesMap.get(comment.getId());
             if (commentReplies != null) {
                 replies = commentReplies.stream().map(reply -> {
-                    User replyUser = userMapper.selectById(reply.getUserId());
+                    User replyUser = userMap.get(reply.getUserId());
                     return convertToVO(reply, replyUser, false);
                 }).collect(Collectors.toList());
             }

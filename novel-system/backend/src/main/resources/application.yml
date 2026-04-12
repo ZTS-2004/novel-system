@@ -36,10 +36,10 @@ spring:
       pool-prepared-statements: true
       max-pool-prepared-statement-per-connection-size: 20
       stat-view-servlet:
-        enabled: true
+        enabled: ${DRUID_ENABLED:false}
         url-pattern: /druid/*
-        login-username: admin
-        login-password: admin
+        login-username: ${DRUID_USERNAME:admin}
+        login-password: ${DRUID_PASSWORD:novel-druid-2026}
       web-stat-filter:
         enabled: true
         url-pattern: /*
@@ -74,13 +74,16 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: ${JWT_SECRET:novel-system-jwt-secret-key-2026-development-environment}
+  secret: ${JWT_SECRET:}
   expiration: 86400000
   admin-expiration: 28800000
   header: Authorization
 
+aes:
+  secret: ${AES_SECRET:}
+
 upload:
-  path: d:\code\novel-system\backend\uploads
+  path: ${UPLOAD_PATH:./uploads}
 
 springdoc:
   api-docs:

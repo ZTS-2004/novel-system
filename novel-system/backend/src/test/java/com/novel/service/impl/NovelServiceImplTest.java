@@ -19,6 +19,8 @@ import com.novel.mapper.UserMapper;
 import com.novel.vo.NovelDetailVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.ShelveCheckResultVO;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,11 @@ class NovelServiceImplTest {
     private Chapter testChapter2;
     private static final Long TEST_NOVEL_ID = 1L;
     private static final Long TEST_AUTHOR_ID = 10L;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {

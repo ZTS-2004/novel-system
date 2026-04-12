@@ -57,4 +57,47 @@ class XssUtilTest {
         
         assertFalse(result.contains("onerror"));
     }
+
+    @Test
+    @DisplayName("stripXss - 剥离所有HTML标签")
+    void testStripXssScriptTag() {
+        String input = "<script>alert('xss')</script>Hello";
+        String result = XssUtil.stripXss(input);
+        assertFalse(result.contains("<script>"));
+        assertTrue(result.contains("Hello"));
+    }
+
+    @Test
+    @DisplayName("stripXss - 剥离事件属性")
+    void testStripXssOnEvent() {
+        String input = "<img src=\"x\" onerror=\"alert('xss')\">";
+        String result = XssUtil.stripXss(input);
+        assertFalse(result.contains("onerror"));
+        assertFalse(result.contains("<img"));
+    }
+
+    @Test
+    @DisplayName("stripXss - 正常文本不受影响")
+    void testStripXssNormalText() {
+        String input = "这是一段正常的文本";
+        String result = XssUtil.stripXss(input);
+        assertEquals(input, result);
+    }
+
+    @Test
+    @DisplayName("stripXss - null值处理")
+    void testStripXssNull() {
+        assertNull(XssUtil.stripXss(null));
+    }
+
+    @Test
+    @DisplayName("stripXss - 剥离所有HTML保留纯文本")
+    void testStripXssAllHtml() {
+        String input = "<p>Hello</p><b>World</b>";
+        String result = XssUtil.stripXss(input);
+        assertFalse(result.contains("<p>"));
+        assertFalse(result.contains("<b>"));
+        assertTrue(result.contains("Hello"));
+        assertTrue(result.contains("World"));
+    }
 }

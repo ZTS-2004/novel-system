@@ -13,6 +13,8 @@ import com.novel.mapper.CommentMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.NotificationService;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -55,6 +57,11 @@ class CommentServiceImplTest {
     private User otherUser;
     private Novel testNovel;
     private Comment testComment;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {

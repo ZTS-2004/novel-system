@@ -10,6 +10,8 @@ import com.novel.exception.BizException;
 import com.novel.mapper.ChapterMapper;
 import com.novel.mapper.NovelMapper;
 import com.novel.mapper.NotificationMapper;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,11 @@ class NotificationServiceImplTest {
 
     private Notification testNotification;
     private static final Long TEST_USER_ID = 1L;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {

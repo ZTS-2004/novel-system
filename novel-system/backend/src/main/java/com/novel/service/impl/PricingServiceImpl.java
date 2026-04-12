@@ -41,27 +41,34 @@ public class PricingServiceImpl implements PricingService {
     @Autowired
     private RechargePackageMapper rechargePackageMapper;
 
-    private PricingStrategy activeStrategy;
-    private Map<String, String> configCache;
+    private volatile PricingStrategy activeStrategy;
+    private volatile Map<String, String> configCache;
+    private volatile long strategyCacheTime = 0;
+    private volatile long configCacheTime = 0;
+    private static final long CACHE_TTL_MS = 5 * 60 * 1000;
 
     private PricingStrategy getActiveStrategy() {
-        if (activeStrategy == null) {
+        long now = System.currentTimeMillis();
+        if (activeStrategy == null || (now - strategyCacheTime) > CACHE_TTL_MS) {
             LambdaQueryWrapper<PricingStrategy> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(PricingStrategy::getStatus, 1)
                    .orderByDesc(PricingStrategy::getCreateTime)
                    .last("LIMIT 1");
             activeStrategy = pricingStrategyMapper.selectOne(wrapper);
+            strategyCacheTime = now;
         }
         return activeStrategy;
     }
 
     private Map<String, String> getConfig() {
-        if (configCache == null) {
+        long now = System.currentTimeMillis();
+        if (configCache == null || (now - configCacheTime) > CACHE_TTL_MS) {
             configCache = new HashMap<>();
             List<PricingConfig> configs = pricingConfigMapper.selectList(null);
             for (PricingConfig config : configs) {
                 configCache.put(config.getConfigKey(), config.getConfigValue());
             }
+            configCacheTime = now;
         }
         return configCache;
     }

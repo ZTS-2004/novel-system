@@ -2,6 +2,37 @@ const VisualTestRunner = require('./core/VisualTestRunner.cjs');
 
 const BASE_URL = 'http://localhost:5173';
 
+async function waitForLogin(page, maxWait = 8000) {
+    const start = Date.now();
+    while (Date.now() - start < maxWait) {
+        const token = await page.evaluate(() => !!localStorage.getItem('token'));
+        if (token) return true;
+        await new Promise(r => setTimeout(r, 500));
+    }
+    return false;
+}
+
+async function registerAndLogin(r, runner, username, password = 'Test123456') {
+    await r.navigateTo(`${BASE_URL}/register`, '注册页');
+    await r.delay(1500);
+    await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
+    await r.safeType('input[type="password"]:not([placeholder*="确认"])', password, '密码', true);
+    const confirmEl = await runner.browserManager.page.$('input[placeholder*="确认"]');
+    if (confirmEl) await r.safeType('input[placeholder*="确认"]', password, '确认密码');
+    await r.safeClick('button[type="submit"], button:has-text("注册")', '注册');
+
+    const loggedIn = await waitForLogin(runner.browserManager.page, 8000);
+    if (!loggedIn) {
+        await r.navigateTo(`${BASE_URL}/login`, '登录页');
+        await r.delay(1500);
+        await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
+        await r.safeType('input[type="password"]', password, '密码', true);
+        await r.safeClick('button[type="submit"], button:has-text("登录")', '登录');
+        await waitForLogin(runner.browserManager.page, 8000);
+    }
+    return await runner.browserManager.page.evaluate(() => !!localStorage.getItem('token'));
+}
+
 function logHeader(emoji, title) {
     console.log('\n' + emoji.repeat(50));
     console.log(`  ${title}`);
@@ -19,7 +50,7 @@ async function main() {
         await runner.initialize();
         await runner.delay(3000);
 
-        const ts = Date.now();
+        const ts = Date.now().toString().slice(-6);
 
         // ========== LJ-1: 游客注册 → 登出 → 登录 ==========
         logHeader('👤', 'LJ-1: 游客注册 → 登出 → 登录');
@@ -29,25 +60,13 @@ async function main() {
                 const username = `visitor_${ts}`;
                 const password = 'Test123456';
 
-                await r.navigateTo(`${BASE_URL}/register`, '注册页');
-                await r.delay(1500);
-                await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
-                await r.safeType('input[type="password"]:not([placeholder*="确认"])', password, '密码', true);
-                const confirmEl = await runner.browserManager.page.$('input[placeholder*="确认"]');
-                if (confirmEl) await r.safeType('input[placeholder*="确认"]', password, '确认密码');
-                await r.safeClick('button[type="submit"], button:has-text("注册")', '注册');
-                await r.delay(2500);
-
-                const afterReg = await runner.browserManager.page.evaluate(() => ({
-                    url: window.location.href,
-                    token: !!localStorage.getItem('token')
-                }));
-                console.log(`  注册后URL: ${afterReg.url}, Token: ${afterReg.token ? '✅' : '❌'}`);
-                if (!afterReg.token) issues.push({ level: '严重', module: 'LJ-1', desc: '注册后未自动登录' });
+                const loggedIn = await registerAndLogin(r, runner, username, password);
+                console.log(`  注册/登录: ${loggedIn ? '✅' : '❌'}`);
+                if (!loggedIn) issues.push({ level: '严重', module: 'LJ-1', desc: '注册/登录后Token未设置' });
 
                 await r.takeScreenshot('lj1_registered');
 
-                if (afterReg.token) {
+                if (loggedIn) {
                     const logoutBtn = await runner.browserManager.page.$('[class*="logout"], [class*="sign-out"], button:has-text("退出"), button:has-text("登出")');
                     if (logoutBtn) {
                         await r.safeClick('[class*="logout"], [class*="sign-out"], button:has-text("退出"), button:has-text("登出")', '登出');
@@ -67,11 +86,9 @@ async function main() {
                     await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
                     await r.safeType('input[type="password"]', password, '密码', true);
                     await r.safeClick('button[type="submit"], button:has-text("登录")', '登录');
-                    await r.delay(2500);
-
-                    const afterLogin = await runner.browserManager.page.evaluate(() => !!localStorage.getItem('token'));
-                    console.log(`  登录: ${afterLogin ? '✅' : '❌'}`);
-                    if (!afterLogin) issues.push({ level: '严重', module: 'LJ-1', desc: '登录后Token未设置' });
+                    const reLogin = await waitForLogin(runner.browserManager.page, 8000);
+                    console.log(`  重新登录: ${reLogin ? '✅' : '❌'}`);
+                    if (!reLogin) issues.push({ level: '严重', module: 'LJ-1', desc: '登录后Token未设置' });
                 }
             });
             r1.name = 'LJ-1_游客注册登出登录';
@@ -151,25 +168,8 @@ async function main() {
                 const username = `recharge_${ts}`;
                 const password = 'Test123456';
 
-                await r.navigateTo(`${BASE_URL}/register`, '注册页');
-                await r.delay(1500);
-                await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
-                await r.safeType('input[type="password"]:not([placeholder*="确认"])', password, '密码', true);
-                const confirmEl = await runner.browserManager.page.$('input[placeholder*="确认"]');
-                if (confirmEl) await r.safeType('input[placeholder*="确认"]', password, '确认密码');
-                await r.safeClick('button[type="submit"], button:has-text("注册")', '注册');
-                await r.delay(2500);
-
-                const loggedIn = await runner.browserManager.page.evaluate(() => !!localStorage.getItem('token'));
-                if (!loggedIn) {
-                    console.log('  ⚠️ 注册后未登录，手动登录');
-                    await r.navigateTo(`${BASE_URL}/login`, '登录页');
-                    await r.delay(1500);
-                    await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
-                    await r.safeType('input[type="password"]', password, '密码', true);
-                    await r.safeClick('button[type="submit"], button:has-text("登录")', '登录');
-                    await r.delay(2500);
-                }
+                const loggedIn = await registerAndLogin(r, runner, username, password);
+                console.log(`  登录: ${loggedIn ? '✅' : '❌'}`);
 
                 await r.navigateTo(`${BASE_URL}/user`, '用户中心');
                 await r.delay(2000);
@@ -199,14 +199,8 @@ async function main() {
                 const username = `comment_${ts}`;
                 const password = 'Test123456';
 
-                await r.navigateTo(`${BASE_URL}/register`, '注册页');
-                await r.delay(1500);
-                await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
-                await r.safeType('input[type="password"]:not([placeholder*="确认"])', password, '密码', true);
-                const confirmEl = await runner.browserManager.page.$('input[placeholder*="确认"]');
-                if (confirmEl) await r.safeType('input[placeholder*="确认"]', password, '确认密码');
-                await r.safeClick('button[type="submit"], button:has-text("注册")', '注册');
-                await r.delay(2500);
+                const loggedIn = await registerAndLogin(r, runner, username, password);
+                console.log(`  登录: ${loggedIn ? '✅' : '❌'}`);
 
                 await r.navigateTo(`${BASE_URL}/novel/1`, '小说详情页');
                 await r.delay(2500);
@@ -258,14 +252,8 @@ async function main() {
                 const username = `author_${ts}`;
                 const password = 'Test123456';
 
-                await r.navigateTo(`${BASE_URL}/register`, '注册页');
-                await r.delay(1500);
-                await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
-                await r.safeType('input[type="password"]:not([placeholder*="确认"])', password, '密码', true);
-                const confirmEl = await runner.browserManager.page.$('input[placeholder*="确认"]');
-                if (confirmEl) await r.safeType('input[placeholder*="确认"]', password, '确认密码');
-                await r.safeClick('button[type="submit"], button:has-text("注册")', '注册');
-                await r.delay(2500);
+                const loggedIn = await registerAndLogin(r, runner, username, password);
+                console.log(`  登录: ${loggedIn ? '✅' : '❌'}`);
 
                 await r.navigateTo(`${BASE_URL}/user`, '用户中心');
                 await r.delay(2000);
@@ -309,24 +297,22 @@ async function main() {
                 await r.safeType('input[placeholder*="用户名"], input[name="username"]', 'admin', '用户名', true);
                 await r.safeType('input[type="password"]', 'admin123', '密码', true);
                 await r.safeClick('button[type="submit"], button:has-text("登录")', '登录');
-                await r.delay(3000);
+                const adminLoggedIn = await waitForLogin(runner.browserManager.page, 8000);
 
                 const adminState = await runner.browserManager.page.evaluate(() => ({
                     url: window.location.href,
-                    token: !!localStorage.getItem('token'),
                     user: localStorage.getItem('user')
                 }));
-
                 let userObj = null;
                 if (adminState.user) {
                     try { userObj = JSON.parse(adminState.user); } catch (e) {}
                 }
 
                 console.log(`  URL: ${adminState.url}`);
-                console.log(`  Token: ${adminState.token ? '✅' : '❌'}`);
+                console.log(`  Token: ${adminLoggedIn ? '✅' : '❌'}`);
                 console.log(`  角色: ${userObj?.role || '未知'}`);
 
-                if (adminState.token && userObj?.role === 'ADMIN') {
+                if (adminLoggedIn && userObj?.role === 'ADMIN') {
                     console.log('  ✅ 管理员登录成功');
 
                     await r.navigateTo(`${BASE_URL}/admin/dashboard`, '管理后台');
@@ -429,14 +415,8 @@ async function main() {
                 const username = `normal_${ts}`;
                 const password = 'Test123456';
 
-                await r.navigateTo(`${BASE_URL}/register`, '注册页');
-                await r.delay(1500);
-                await r.safeType('input[placeholder*="用户名"], input[name="username"]', username, '用户名', true);
-                await r.safeType('input[type="password"]:not([placeholder*="确认"])', password, '密码', true);
-                const confirmEl = await runner.browserManager.page.$('input[placeholder*="确认"]');
-                if (confirmEl) await r.safeType('input[placeholder*="确认"]', password, '确认密码');
-                await r.safeClick('button[type="submit"], button:has-text("注册")', '注册');
-                await r.delay(2500);
+                const loggedIn = await registerAndLogin(r, runner, username, password);
+                console.log(`  登录: ${loggedIn ? '✅' : '❌'}`);
 
                 await r.navigateTo(`${BASE_URL}/admin/dashboard`, '管理后台(越权)');
                 await r.delay(2000);

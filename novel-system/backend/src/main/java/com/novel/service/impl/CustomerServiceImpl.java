@@ -54,6 +54,9 @@ public class CustomerServiceImpl implements CustomerService {
     @Autowired
     private RedisCacheUtil redisCacheUtil;
 
+    @Autowired
+    private AesEncryptUtil aesEncryptUtil;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
     private static final String CONTEXT_KEY_PREFIX = "ai:context:";
     private static final String SESSION_KEY_PREFIX = "ai:session:";
@@ -513,7 +516,7 @@ public class CustomerServiceImpl implements CustomerService {
             vo.setId(msg.getId());
             vo.setConversationId(msg.getConversationId());
             vo.setSenderType(msg.getSenderType());
-            vo.setContent(msg.getEncrypted() == 1 ? AesEncryptUtil.decrypt(msg.getContent()) : msg.getContent());
+            vo.setContent(msg.getEncrypted() == 1 ? aesEncryptUtil.decrypt(msg.getContent()) : msg.getContent());
             vo.setMessageType(msg.getMessageType());
             vo.setMetadata(msg.getMetadata());
             vo.setCreatedTime(msg.getCreatedTime());
@@ -1228,7 +1231,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     private void saveMessage(Long conversationId, String senderType, String content,
                             String messageType, String metadata) {
-        String encryptedContent = AesEncryptUtil.encrypt(content);
+        String encryptedContent = aesEncryptUtil.encrypt(content);
 
         AiMessage message = new AiMessage();
         message.setConversationId(conversationId);

@@ -6,6 +6,8 @@ import com.novel.entity.*;
 import com.novel.mapper.*;
 import com.novel.utils.RedisCacheUtil;
 import com.novel.vo.NovelVO;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -50,6 +52,11 @@ class RecommendServiceImplTest {
     private Novel testNovel;
     private static final Long TEST_USER_ID = 1L;
     private static final Long TEST_NOVEL_ID = 10L;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {

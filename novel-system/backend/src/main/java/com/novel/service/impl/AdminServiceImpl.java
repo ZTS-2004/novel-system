@@ -99,7 +99,7 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(4012, "用户名或密码错误");
         }
 
-        if (user.getRole() == null || !"2".equals(user.getRole())) {
+        if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
             throw new BizException(4014, "管理员账号不正确");
         }
 
@@ -225,8 +225,10 @@ public class AdminServiceImpl implements AdminService {
 
         Page<Chapter> pageResult = chapterMapper.selectPage(new Page<>(page, size), wrapper);
 
+        Map<Long, Novel> novelMap = batchLoadNovels(pageResult.getRecords());
+
         List<ChapterVO> records = pageResult.getRecords().stream()
-                .map(this::toChapterVO)
+                .map(ch -> toChapterVO(ch, novelMap.get(ch.getNovelId())))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -365,8 +367,11 @@ public class AdminServiceImpl implements AdminService {
 
         Page<User> pageResult = userMapper.selectPage(new Page<>(page, size), wrapper);
 
+        Map<Long, Long> novelCountMap = batchLoadNovelCounts(pageResult.getRecords());
+        Map<Long, Long> commentCountMap = batchLoadCommentCounts(pageResult.getRecords());
+
         List<UserVO> records = pageResult.getRecords().stream()
-                .map(this::toUserVO)
+                .map(u -> toUserVO(u, novelCountMap, commentCountMap))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -648,8 +653,10 @@ public class AdminServiceImpl implements AdminService {
         recentPurchaseWrapper.orderByDesc(Purchase::getCreateTime);
         recentPurchaseWrapper.last("LIMIT 10");
         List<Purchase> recentPurchases = purchaseMapper.selectList(recentPurchaseWrapper);
+        Map<Long, User> purchaseUserMap = batchLoadUsersFromPurchases(recentPurchases);
+        Map<Long, Novel> purchaseNovelMap = batchLoadNovelsFromPurchases(recentPurchases);
         List<PurchaseVO> recentOrders = recentPurchases.stream()
-                .map(this::toPurchaseVO)
+                .map(p -> toPurchaseVO(p, purchaseUserMap, purchaseNovelMap))
                 .collect(Collectors.toList());
 
         return DashboardStatsVO.builder()
@@ -738,8 +745,9 @@ public class AdminServiceImpl implements AdminService {
 
         Page<AuthorApply> pageResult = authorApplyMapper.selectPage(new Page<>(page, size), wrapper);
 
+        Map<Long, User> applyUserMap = batchLoadUsersFromApplies(pageResult.getRecords());
         List<AuthorApplyVO> records = pageResult.getRecords().stream()
-                .map(this::toAuthorApplyVO)
+                .map(a -> toAuthorApplyVO(a, applyUserMap))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -860,8 +868,9 @@ public class AdminServiceImpl implements AdminService {
 
         Page<Recharge> pageResult = rechargeMapper.selectPage(new Page<>(page, size), wrapper);
 
+        Map<Long, User> rechargeUserMap = batchLoadUsersFromRecharges(pageResult.getRecords());
         List<RechargeVO> records = pageResult.getRecords().stream()
-                .map(this::toRechargeVO)
+                .map(r -> toRechargeVO(r, rechargeUserMap))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -902,8 +911,10 @@ public class AdminServiceImpl implements AdminService {
 
         Page<Purchase> pageResult = purchaseMapper.selectPage(new Page<>(page, size), wrapper);
 
+        Map<Long, User> pUserMap = batchLoadUsersFromPurchases(pageResult.getRecords());
+        Map<Long, Novel> pNovelMap = batchLoadNovelsFromPurchases(pageResult.getRecords());
         List<PurchaseVO> records = pageResult.getRecords().stream()
-                .map(this::toPurchaseVO)
+                .map(p -> toPurchaseVO(p, pUserMap, pNovelMap))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -917,17 +928,12 @@ public class AdminServiceImpl implements AdminService {
         return "USER";
     }
 
-    private UserVO toUserVO(User user) {
+    private UserVO toUserVO(User user, Map<Long, Long> novelCountMap, Map<Long, Long> commentCountMap) {
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
-        
-        LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
-        novelWrapper.eq(Novel::getAuthorId, user.getId());
-        Long novelCount = novelMapper.selectCount(novelWrapper);
-        
-        LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
-        commentWrapper.eq(Comment::getUserId, user.getId());
-        Long commentCount = commentMapper.selectCount(commentWrapper);
+
+        Long novelCount = novelCountMap != null ? novelCountMap.getOrDefault(user.getId(), 0L) : 0L;
+        Long commentCount = commentCountMap != null ? commentCountMap.getOrDefault(user.getId(), 0L) : 0L;
         
         return UserVO.builder()
                 .id(user.getId())
@@ -971,8 +977,7 @@ public class AdminServiceImpl implements AdminService {
                 .build();
     }
 
-    private ChapterVO toChapterVO(Chapter chapter) {
-        Novel novel = novelMapper.selectById(chapter.getNovelId());
+    private ChapterVO toChapterVO(Chapter chapter, Novel novel) {
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
@@ -987,8 +992,8 @@ public class AdminServiceImpl implements AdminService {
                 .build();
     }
 
-    private AuthorApplyVO toAuthorApplyVO(AuthorApply apply) {
-        User user = userMapper.selectById(apply.getUserId());
+    private AuthorApplyVO toAuthorApplyVO(AuthorApply apply, Map<Long, User> userMap) {
+        User user = userMap != null ? userMap.get(apply.getUserId()) : null;
         String statusText;
         switch (apply.getStatus()) {
             case 0:
@@ -1003,10 +1008,10 @@ public class AdminServiceImpl implements AdminService {
             default:
                 statusText = "未知状态";
         }
-        
+
         String adminName = null;
-        if (apply.getAdminId() != null) {
-            User admin = userMapper.selectById(apply.getAdminId());
+        if (apply.getAdminId() != null && userMap != null) {
+            User admin = userMap.get(apply.getAdminId());
             if (admin != null) {
                 adminName = admin.getUsername();
             }
@@ -1029,8 +1034,8 @@ public class AdminServiceImpl implements AdminService {
                 .build();
     }
 
-    private RechargeVO toRechargeVO(Recharge recharge) {
-        User user = userMapper.selectById(recharge.getUserId());
+    private RechargeVO toRechargeVO(Recharge recharge, Map<Long, User> userMap) {
+        User user = userMap != null ? userMap.get(recharge.getUserId()) : null;
         Integer status = recharge.getStatus();
         String statusText;
         if (status == null || status == 1) {
@@ -1056,9 +1061,9 @@ public class AdminServiceImpl implements AdminService {
                 .build();
     }
 
-    private PurchaseVO toPurchaseVO(Purchase purchase) {
-        User user = userMapper.selectById(purchase.getUserId());
-        Novel novel = novelMapper.selectById(purchase.getNovelId());
+    private PurchaseVO toPurchaseVO(Purchase purchase, Map<Long, User> userMap, Map<Long, Novel> novelMap) {
+        User user = userMap != null ? userMap.get(purchase.getUserId()) : null;
+        Novel novel = novelMap != null ? novelMap.get(purchase.getNovelId()) : null;
 
         String statusText = "未知";
         if (purchase.getStatus() != null) {
@@ -1083,8 +1088,8 @@ public class AdminServiceImpl implements AdminService {
         }
 
         String operateName = null;
-        if (purchase.getOperateId() != null) {
-            User operateUser = userMapper.selectById(purchase.getOperateId());
+        if (purchase.getOperateId() != null && userMap != null) {
+            User operateUser = userMap.get(purchase.getOperateId());
             if (operateUser != null) {
                 operateName = operateUser.getUsername();
             }
@@ -1321,8 +1326,10 @@ public class AdminServiceImpl implements AdminService {
 
         Page<Purchase> pageResult = purchaseMapper.selectPage(new Page<>(page, size), wrapper);
 
+        Map<Long, User> aUserMap = batchLoadUsersFromPurchases(pageResult.getRecords());
+        Map<Long, Novel> aNovelMap = batchLoadNovelsFromPurchases(pageResult.getRecords());
         List<PurchaseVO> records = pageResult.getRecords().stream()
-                .map(this::toPurchaseVO)
+                .map(p -> toPurchaseVO(p, aUserMap, aNovelMap))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -1627,5 +1634,88 @@ public class AdminServiceImpl implements AdminService {
                 commentMapper.deleteById(id);
             }
         }
+    }
+
+    private Map<Long, Novel> batchLoadNovels(List<Chapter> chapters) {
+        if (chapters == null || chapters.isEmpty()) return new java.util.HashMap<>();
+        Set<Long> novelIds = chapters.stream()
+                .map(Chapter::getNovelId)
+                .filter(id -> id != null)
+                .collect(java.util.stream.Collectors.toSet());
+        if (novelIds.isEmpty()) return new java.util.HashMap<>();
+        List<Novel> novels = novelMapper.selectBatchIds(novelIds);
+        return novels.stream().collect(java.util.stream.Collectors.toMap(Novel::getId, n -> n, (a, b) -> a));
+    }
+
+    private Map<Long, User> batchLoadUsersFromPurchases(List<Purchase> purchases) {
+        if (purchases == null || purchases.isEmpty()) return new java.util.HashMap<>();
+        Set<Long> userIds = new java.util.HashSet<>();
+        for (Purchase p : purchases) {
+            if (p.getUserId() != null) userIds.add(p.getUserId());
+            if (p.getOperateId() != null) userIds.add(p.getOperateId());
+        }
+        if (userIds.isEmpty()) return new java.util.HashMap<>();
+        List<User> users = userMapper.selectBatchIds(userIds);
+        return users.stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+    }
+
+    private Map<Long, User> batchLoadUsersFromRecharges(List<Recharge> recharges) {
+        if (recharges == null || recharges.isEmpty()) return new java.util.HashMap<>();
+        Set<Long> userIds = recharges.stream()
+                .map(Recharge::getUserId)
+                .filter(id -> id != null)
+                .collect(java.util.stream.Collectors.toSet());
+        if (userIds.isEmpty()) return new java.util.HashMap<>();
+        List<User> users = userMapper.selectBatchIds(userIds);
+        return users.stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+    }
+
+    private Map<Long, User> batchLoadUsersFromApplies(List<AuthorApply> applies) {
+        if (applies == null || applies.isEmpty()) return new java.util.HashMap<>();
+        Set<Long> userIds = new java.util.HashSet<>();
+        for (AuthorApply a : applies) {
+            if (a.getUserId() != null) userIds.add(a.getUserId());
+            if (a.getAdminId() != null) userIds.add(a.getAdminId());
+        }
+        if (userIds.isEmpty()) return new java.util.HashMap<>();
+        List<User> users = userMapper.selectBatchIds(userIds);
+        return users.stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+    }
+
+    private Map<Long, Novel> batchLoadNovelsFromPurchases(List<Purchase> purchases) {
+        if (purchases == null || purchases.isEmpty()) return new java.util.HashMap<>();
+        Set<Long> novelIds = purchases.stream()
+                .map(Purchase::getNovelId)
+                .filter(id -> id != null)
+                .collect(java.util.stream.Collectors.toSet());
+        if (novelIds.isEmpty()) return new java.util.HashMap<>();
+        List<Novel> novels = novelMapper.selectBatchIds(novelIds);
+        return novels.stream().collect(java.util.stream.Collectors.toMap(Novel::getId, n -> n, (a, b) -> a));
+    }
+
+    private Map<Long, Long> batchLoadNovelCounts(List<User> users) {
+        if (users == null || users.isEmpty()) return new java.util.HashMap<>();
+        List<Long> userIds = users.stream().map(User::getId).collect(java.util.stream.Collectors.toList());
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(Novel::getAuthorId, userIds);
+        List<Novel> allNovels = novelMapper.selectList(wrapper);
+        return allNovels.stream()
+                .filter(n -> n.getAuthorId() != null)
+                .collect(java.util.stream.Collectors.groupingBy(Novel::getAuthorId, java.util.stream.Collectors.counting()));
+    }
+
+    private Map<Long, Long> batchLoadCommentCounts(List<User> users) {
+        if (users == null || users.isEmpty()) return new java.util.HashMap<>();
+        List<Long> userIds = users.stream().map(User::getId).collect(java.util.stream.Collectors.toList());
+        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(Comment::getUserId, userIds);
+        List<Comment> allComments = commentMapper.selectList(wrapper);
+        return allComments.stream()
+                .filter(c -> c.getUserId() != null)
+                .collect(java.util.stream.Collectors.groupingBy(Comment::getUserId, java.util.stream.Collectors.counting()));
+    }
+
+    private UserVO toUserVO(User user) {
+        return toUserVO(user, null, null);
     }
 }

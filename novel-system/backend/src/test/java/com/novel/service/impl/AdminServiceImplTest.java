@@ -11,6 +11,8 @@ import com.novel.service.IncomeService;
 import com.novel.service.NotificationService;
 import com.novel.utils.PasswordEncoder;
 import com.novel.vo.DashboardStatsVO;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -79,6 +81,11 @@ class AdminServiceImplTest {
     private User testUser;
     private ReviewDTO approveDTO;
     private ReviewDTO rejectDTO;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {

@@ -51,11 +51,9 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/__tests__/setup.js'],
-    css: {
-      modules: {
-        classNameStrategy: 'non-scoped'
-      }
-    },
+    include: ['src/__tests__/**/*.spec.js'],
+    exclude: ['test/e2e/**', 'node_modules/**'],
+    css: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -64,6 +62,11 @@ export default defineConfig({
     },
     alias: {
       '@': path.resolve(__dirname, 'src')
+    },
+    server: {
+      deps: {
+        inline: ['element-plus']
+      }
     }
   }
 })

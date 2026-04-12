@@ -4,10 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.novel.dto.ChatRequest;
 import com.novel.entity.*;
 import com.novel.mapper.*;
+import com.novel.util.MybatisPlusTestHelper;
 import com.novel.utils.RedisCacheUtil;
 import com.novel.vo.ChatResponse;
 import com.novel.vo.ConversationVO;
 import com.novel.vo.MessageVO;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,11 @@ class CustomerServiceImplTest {
     private static final Long TEST_USER_ID = 1L;
     private static final String TEST_SESSION_ID = "session-001";
 
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
+
     @BeforeEach
     void setUp() {
         testConversation = new AiConversation();
@@ -79,6 +86,8 @@ class CustomerServiceImplTest {
         testMessage.setConversationId(1L);
         testMessage.setSenderType("user");
         testMessage.setContent("如何充值");
+        testMessage.setEncrypted(0);
+        testMessage.setMessageType("TEXT");
         testMessage.setCreatedTime(LocalDateTime.now());
 
         testQuickReply = new AiQuickReply();

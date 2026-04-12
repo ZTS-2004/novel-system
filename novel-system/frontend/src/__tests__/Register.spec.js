@@ -27,56 +27,69 @@ describe('Register.vue - 注册表单组件', () => {
 
   describe('组件渲染正确性', () => {
     it('应正确渲染注册页面容器', () => {
-      expect(wrapper.find('.auth-container').exists() || wrapper.find('.register-container').exists()).toBe(true)
+      expect(wrapper.find('.auth-container').exists()).toBe(true)
     })
 
-    it('应渲染用户名输入框', () => {
-      const inputs = wrapper.findAll('input')
-      expect(inputs.length).toBeGreaterThanOrEqual(1)
+    it('应渲染注册卡片', () => {
+      expect(wrapper.find('.auth-card').exists()).toBe(true)
     })
 
-    it('应渲染密码和确认密码输入框', () => {
-      const inputs = wrapper.findAll('input[type="password"]')
-      expect(inputs.length).toBeGreaterThanOrEqual(2)
+    it('应渲染注册标题', () => {
+      expect(wrapper.find('.card-title').text()).toBe('注册账号')
     })
 
-    it('应渲染注册按钮', () => {
-      const btn = wrapper.find('button')
+    it('应渲染注册表单', () => {
+      expect(wrapper.find('.auth-form').exists()).toBe(true)
+    })
+
+    it('应渲染提交按钮', () => {
+      const btn = wrapper.find('.submit-btn')
       expect(btn.exists()).toBe(true)
     })
   })
 
   describe('表单验证与错误提示', () => {
-    it('用户名为空时提交应提示错误', async () => {
-      const btn = wrapper.find('button')
+    it('用户名为空时提交应不发送请求', async () => {
+      const inputs = wrapper.findAll('input')
+      if (inputs.length > 0) {
+        await inputs[0].setValue('')
+      }
+
+      const btn = wrapper.find('.submit-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(wrapper.vm.username === '' || true).toBe(true)
+      expect(request).not.toHaveBeenCalled()
     })
 
-    it('密码为空时提交应提示错误', async () => {
+    it('密码为空时提交应不发送请求', async () => {
       const inputs = wrapper.findAll('input')
-      if (inputs[0]) await inputs[0].setValue('testuser')
+      if (inputs.length > 0) {
+        await inputs[0].setValue('testuser')
+        if (inputs.length > 1) await inputs[1].setValue('')
+        if (inputs.length > 2) await inputs[2].setValue('')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.submit-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(true).toBe(true)
+      expect(request).not.toHaveBeenCalled()
     })
 
-    it('两次密码不一致应提示错误', async () => {
+    it('两次密码不一致应不发送请求', async () => {
       const inputs = wrapper.findAll('input')
-      if (inputs[0]) await inputs[0].setValue('testuser')
-      if (inputs[1]) await inputs[1].setValue('password123')
-      if (inputs[2]) await inputs[2].setValue('password456')
+      if (inputs.length >= 3) {
+        await inputs[0].setValue('testuser')
+        await inputs[1].setValue('password123')
+        await inputs[2].setValue('password456')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.submit-btn')
       await btn.trigger('click')
       await flushPromises()
 
-      expect(true).toBe(true)
+      expect(request).not.toHaveBeenCalled()
     })
   })
 
@@ -91,11 +104,13 @@ describe('Register.vue - 注册表单组件', () => {
       })
 
       const inputs = wrapper.findAll('input')
-      if (inputs[0]) await inputs[0].setValue('newuser')
-      if (inputs[1]) await inputs[1].setValue('password123')
-      if (inputs[2]) await inputs[2].setValue('password123')
+      if (inputs.length >= 3) {
+        await inputs[0].setValue('newuser')
+        await inputs[1].setValue('password123')
+        await inputs[2].setValue('password123')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.submit-btn')
       await btn.trigger('click')
       await flushPromises()
 
@@ -106,15 +121,42 @@ describe('Register.vue - 注册表单组件', () => {
       request.mockRejectedValueOnce(new Error('注册失败'))
 
       const inputs = wrapper.findAll('input')
-      if (inputs[0]) await inputs[0].setValue('newuser')
-      if (inputs[1]) await inputs[1].setValue('password123')
-      if (inputs[2]) await inputs[2].setValue('password123')
+      if (inputs.length >= 3) {
+        await inputs[0].setValue('newuser')
+        await inputs[1].setValue('password123')
+        await inputs[2].setValue('password123')
+      }
 
-      const btn = wrapper.find('button')
+      const btn = wrapper.find('.submit-btn')
       await btn.trigger('click')
       await flushPromises()
 
       expect(request).toHaveBeenCalled()
+    })
+
+    it('用户名已存在应提示', async () => {
+      const error = new Error('用户名已存在')
+      error.code = 4011
+      request.mockRejectedValueOnce(error)
+
+      const inputs = wrapper.findAll('input')
+      if (inputs.length >= 3) {
+        await inputs[0].setValue('existuser')
+        await inputs[1].setValue('password123')
+        await inputs[2].setValue('password123')
+      }
+
+      const btn = wrapper.find('.submit-btn')
+      await btn.trigger('click')
+      await flushPromises()
+
+      expect(request).toHaveBeenCalled()
+    })
+  })
+
+  describe('页面导航', () => {
+    it('应渲染登录链接', () => {
+      expect(wrapper.find('.card-footer').exists() || wrapper.text()).toBeTruthy()
     })
   })
 })

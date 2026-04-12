@@ -3,17 +3,22 @@ package com.novel.filter;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 
 @Component
 @Order(2)
 public class CsrfFilter extends OncePerRequestFilter {
+
+    private static final Logger logger = LoggerFactory.getLogger(CsrfFilter.class);
 
     private static final List<String> SAFE_METHODS = Arrays.asList("GET", "HEAD", "OPTIONS");
     private static final String CSRF_HEADER = "X-CSRF-Token";
@@ -23,14 +28,13 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/users/register",
             "/admin/login",
             "/upload",
-            "/ai",
-            "/api/users/register"
+            "/ai"
     );
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return EXCLUDED_PATHS.stream().anyMatch(path::contains);
+        String path = request.getServletPath();
+        return EXCLUDED_PATHS.stream().anyMatch(path::startsWith);
     }
 
     @Override
@@ -58,10 +62,16 @@ public class CsrfFilter extends OncePerRequestFilter {
 
         String referer = request.getHeader("Referer");
         if (referer != null && !referer.isEmpty()) {
-            String requestHost = request.getServerName();
-            if (referer.contains(requestHost)) {
-                filterChain.doFilter(request, response);
-                return;
+            try {
+                URI refererUri = new URI(referer);
+                String refererHost = refererUri.getHost();
+                String requestHost = request.getServerName();
+                if (refererHost != null && refererHost.equals(requestHost)) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+            } catch (Exception e) {
+                logger.warn("CSRF Referer解析失败: {}", referer);
             }
         }
 

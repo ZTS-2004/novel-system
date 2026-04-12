@@ -15,27 +15,92 @@ const mockElMessageBox = {
 }
 
 vi.mock('element-plus', () => {
+  const createStub = (name) => ({
+    name,
+    inheritAttrs: false,
+    template: `<div data-stub="${name}" v-bind="$attrs"><slot /></div>`
+  })
   return {
     ElMessage: mockElMessage,
     ElMessageBox: mockElMessageBox,
-    ElButton: { name: 'ElButton', template: '<button><slot /></button>' },
-    ElInput: { name: 'ElInput', template: '<input />' },
-    ElForm: { name: 'ElForm', template: '<form><slot /></form>' },
-    ElFormItem: { name: 'ElFormItem', template: '<div><slot /></div>' },
-    ElIcon: { name: 'ElIcon', template: '<i><slot /></i>' },
-    ElPagination: { name: 'ElPagination', template: '<div />' },
-    ElDrawer: { name: 'ElDrawer', template: '<div><slot /></div>' },
-    ElDialog: { name: 'ElDialog', template: '<div><slot /></div>' },
-    ElTag: { name: 'ElTag', template: '<span><slot /></span>' },
-    ElEmpty: { name: 'ElEmpty', template: '<div><slot /></div>' },
-    ElSkeleton: { name: 'ElSkeleton', template: '<div />' },
-    ElBadge: { name: 'ElBadge', template: '<div><slot /></div>' },
-    ElRadioGroup: { name: 'ElRadioGroup', template: '<div><slot /></div>' },
-    ElRadioButton: { name: 'ElRadioButton', template: '<button />' },
-    ElSlider: { name: 'ElSlider', template: '<input type="range" />' },
-    ElTooltip: { name: 'ElTooltip', template: '<div><slot /></div>' },
-    ElAvatar: { name: 'ElAvatar', template: '<img />' },
-    ElSkeletonItem: { name: 'ElSkeletonItem', template: '<div />' }
+    ElButton: {
+      name: 'ElButton',
+      inheritAttrs: false,
+      props: ['loading', 'type', 'disabled'],
+      template: `<button v-bind="$attrs" :disabled="loading || disabled"><slot /></button>`
+    },
+    ElInput: {
+      name: 'ElInput',
+      inheritAttrs: false,
+      props: ['modelValue'],
+      emits: ['update:modelValue'],
+      template: `<input v-bind="$attrs" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" />`
+    },
+    ElForm: {
+      name: 'ElForm',
+      inheritAttrs: false,
+      props: ['model', 'rules'],
+      methods: {
+        validate: vi.fn((cb) => {
+          if (cb) cb(true)
+          return Promise.resolve(true)
+        }),
+        resetFields: vi.fn(),
+        validateField: vi.fn()
+      },
+      template: `<form v-bind="$attrs"><slot /></form>`
+    },
+    ElFormItem: createStub('ElFormItem'),
+    ElIcon: createStub('ElIcon'),
+    ElPagination: createStub('ElPagination'),
+    ElDrawer: createStub('ElDrawer'),
+    ElDialog: createStub('ElDialog'),
+    ElTag: createStub('ElTag'),
+    ElEmpty: createStub('ElEmpty'),
+    ElSkeleton: createStub('ElSkeleton'),
+    ElBadge: createStub('ElBadge'),
+    ElRadioGroup: createStub('ElRadioGroup'),
+    ElRadioButton: createStub('ElRadioButton'),
+    ElSlider: createStub('ElSlider'),
+    ElTooltip: createStub('ElTooltip'),
+    ElAvatar: createStub('ElAvatar'),
+    ElSkeletonItem: createStub('ElSkeletonItem'),
+    ElUpload: createStub('ElUpload'),
+    ElSelect: createStub('ElSelect'),
+    ElOption: createStub('ElOption'),
+    ElSwitch: createStub('ElSwitch'),
+    ElTabs: createStub('ElTabs'),
+    ElTabPane: createStub('ElTabPane'),
+    ElDropdown: createStub('ElDropdown'),
+    ElDropdownMenu: createStub('ElDropdownMenu'),
+    ElDropdownItem: createStub('ElDropdownItem'),
+    ElCard: createStub('ElCard'),
+    ElImage: createStub('ElImage'),
+    ElProgress: createStub('ElProgress'),
+    ElRate: createStub('ElRate'),
+    ElCheckbox: createStub('ElCheckbox'),
+    ElPopover: createStub('ElPopover'),
+    ElAlert: createStub('ElAlert'),
+    ElDivider: createStub('ElDivider'),
+    ElSteps: createStub('ElSteps'),
+    ElStep: createStub('ElStep'),
+    ElTable: createStub('ElTable'),
+    ElTableColumn: createStub('ElTableColumn'),
+    ElCascader: createStub('ElCascader'),
+    ElDatePicker: createStub('ElDatePicker'),
+    ElTimePicker: createStub('ElTimePicker'),
+    ElInputNumber: createStub('ElInputNumber'),
+    ElCollapse: createStub('ElCollapse'),
+    ElCollapseItem: createStub('ElCollapseItem'),
+    ElCarousel: createStub('ElCarousel'),
+    ElCarouselItem: createStub('ElCarouselItem'),
+    ElTree: createStub('ElTree'),
+    ElTransfer: createStub('ElTransfer'),
+    ElColorPicker: createStub('ElColorPicker'),
+    ElAutocomplete: createStub('ElAutocomplete'),
+    ElScrollbar: createStub('ElScrollbar'),
+    ElBacktop: createStub('ElBacktop'),
+    ElLoading: { directive: vi.fn(), service: vi.fn() }
   }
 })
 
@@ -265,6 +330,17 @@ Object.defineProperty(window, 'matchMedia', {
 Object.defineProperty(window, 'scrollTo', {
   writable: true,
   value: vi.fn()
+})
+
+Element.prototype.scrollTo = vi.fn()
+Element.prototype.scrollIntoView = vi.fn()
+HTMLElement.prototype.scrollTo = vi.fn()
+
+Object.assign(navigator, {
+  clipboard: {
+    writeText: vi.fn().mockResolvedValue(undefined),
+    readText: vi.fn().mockResolvedValue('')
+  }
 })
 
 Object.defineProperty(window, 'IntersectionObserver', {

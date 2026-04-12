@@ -9,6 +9,8 @@ import com.novel.mapper.NovelMapper;
 import com.novel.mapper.PurchaseMapper;
 import com.novel.mapper.RechargeMapper;
 import com.novel.vo.OrderVO;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,11 @@ class OrderServiceImplTest {
     private Purchase testPurchase;
     private Novel testNovel;
     private static final Long TEST_USER_ID = 1L;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {

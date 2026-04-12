@@ -11,11 +11,24 @@ public class XssUtil {
             .addAttributes("div", "class")
             .addProtocols("img", "src", "http", "https", "data");
 
+    private static final Safelist STRIP_LIST = Safelist.none();
+
     public static String clean(String input) {
         if (input == null) {
             return null;
         }
         return Jsoup.clean(input, "", SAFE_LIST);
+    }
+
+    public static String stripXss(String input) {
+        if (input == null) {
+            return null;
+        }
+        String cleaned = Jsoup.clean(input, "", STRIP_LIST);
+        if (cleaned.isEmpty() && !input.trim().isEmpty()) {
+            return input.replaceAll("<[^>]*>", "").trim();
+        }
+        return cleaned;
     }
 
     public static boolean isValid(String input) {

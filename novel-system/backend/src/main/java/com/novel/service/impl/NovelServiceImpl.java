@@ -28,9 +28,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -87,8 +85,11 @@ public class NovelServiceImpl implements NovelService {
 
         Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);
 
-        List<NovelVO> records = pageResult.getRecords().stream()
-                .map(novel -> toNovelVO(novel, userId))
+        List<Novel> novels = pageResult.getRecords();
+        Map<Long, User> authorMap = batchLoadAuthors(novels);
+
+        List<NovelVO> records = novels.stream()
+                .map(novel -> toNovelVO(novel, authorMap.get(novel.getAuthorId())))
                 .collect(Collectors.toList());
 
         if (page == 1 && redisCacheUtil != null) {
@@ -109,7 +110,8 @@ public class NovelServiceImpl implements NovelService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        return toNovelVO(novel, null);
+        User author = userMapper.selectById(novel.getAuthorId());
+        return toNovelVO(novel, author);
     }
 
     @Override
@@ -118,7 +120,7 @@ public class NovelServiceImpl implements NovelService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        
+
         boolean isAdmin = false;
         if (userId != null) {
             User user = userMapper.selectById(userId);
@@ -126,7 +128,7 @@ public class NovelServiceImpl implements NovelService {
                 isAdmin = true;
             }
         }
-        
+
         if (!isAdmin && novel.getStatus() != StatusEnum.NOVEL_APPROVED && novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
             throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
@@ -157,6 +159,7 @@ public class NovelServiceImpl implements NovelService {
             purchasedChapterIds = new HashSet<>();
         }
 
+        final Novel novelRef = novel;
         return NovelDetailVO.builder()
                 .id(novel.getId())
                 .title(novel.getTitle())
@@ -174,7 +177,7 @@ public class NovelServiceImpl implements NovelService {
                 .latestChapterOrder(chapters.isEmpty() ? null : chapters.get(chapters.size() - 1).getChapterOrder())
                 .latestChapterTitle(chapters.isEmpty() ? null : chapters.get(chapters.size() - 1).getTitle())
                 .updateTime(novel.getUpdateTime())
-                .chapters(chapters.stream().map(c -> toChapterVO(c, purchasedChapterIds, isPurchased)).collect(Collectors.toList()))
+                .chapters(chapters.stream().map(c -> toChapterVO(c, novelRef, purchasedChapterIds, isPurchased)).collect(Collectors.toList()))
                 .isPurchased(isPurchased)
                 .reviewReason(novel.getReviewReason())
                 .build();
@@ -200,11 +203,22 @@ public class NovelServiceImpl implements NovelService {
                 .collect(java.util.stream.Collectors.toSet());
     }
 
-    private NovelVO toNovelVO(Novel novel, Long userId) {
+    private Map<Long, User> batchLoadAuthors(List<Novel> novels) {
+        Set<Long> authorIds = novels.stream()
+                .map(Novel::getAuthorId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (authorIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<User> authors = userMapper.selectBatchIds(authorIds);
+        return authors.stream().collect(Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+    }
+
+    private NovelVO toNovelVO(Novel novel, User author) {
         if (novel == null) {
             return null;
         }
-        User author = userMapper.selectById(novel.getAuthorId());
         String authorAvatar = author != null ? author.getAvatar() : null;
         return NovelVO.builder()
                 .id(novel.getId())
@@ -224,8 +238,7 @@ public class NovelServiceImpl implements NovelService {
                 .build();
     }
 
-    private ChapterVO toChapterVO(Chapter chapter, java.util.Set<Long> purchasedChapterIds, boolean isWholeNovelPurchased) {
-        Novel novel = novelMapper.selectById(chapter.getNovelId());
+    private ChapterVO toChapterVO(Chapter chapter, Novel novel, java.util.Set<Long> purchasedChapterIds, boolean isWholeNovelPurchased) {
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         boolean isNovelFree = novel != null && novel.getPrice() != null && novel.getPrice().compareTo(BigDecimal.ZERO) == 0;
         boolean isFree = isNovelFree || chapterOrder <= getFreeChaptersCount();
