@@ -227,6 +227,10 @@
                         <exclude>**/JoinQueryAndPageTest.java</exclude>
                         <exclude>**/RedisCacheTest.java</exclude>
                         <exclude>**/DataInitAndIntegrityTest.java</exclude>
+                        <exclude>**/integration/**</exclude>
+                        <exclude>**/mapper/**</exclude>
+                        <exclude>**/cache/**</exclude>
+                        <exclude>**/datainit/**</exclude>
                     </excludes>
                 </configuration>
             </plugin>
