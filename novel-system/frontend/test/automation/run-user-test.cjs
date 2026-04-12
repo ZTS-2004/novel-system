@@ -3,13 +3,15 @@ const {
     testRegister,
     testLogin,
     testUserCenter,
+    testUserProfile,
     testLogout,
     testNovelReading,
     testComment,
+    testFavorite,
     testRecharge,
     testSearch,
-    testFavorite,
-    testRankPages
+    testRankPages,
+    testRestrictedAccess
 } = require('./tests/UserPermissionTests.cjs');
 
 async function main() {
@@ -18,20 +20,22 @@ async function main() {
     console.log('👤'.repeat(40));
     console.log('\n⚠️  重要提示:');
     console.log('  • 测试普通用户（已登录）的所有功能');
-    console.log('  • 共10个测试模块，覆盖所有用户功能');
-    console.log('  • 请确保前端服务已启动 (http://localhost:5173)');
-    console.log('  • 请确保后端服务已启动 (http://localhost:8106)');
+    console.log('  • 共12个测试模块，覆盖所有用户功能');
+    console.log('  • 请确保前端服务已启动 (http://localhost:5174)');
+    console.log('  • 请确保后端服务已启动 (http://localhost:8107)');
     console.log('\n📋 普通用户完整功能测试清单:');
     console.log('  ✅ 1. 注册功能');
-    console.log('  ✅ 2. 登录功能');
-    console.log('  ✅ 3. 用户中心（8个Tab切换）');
-    console.log('  ✅ 4. 退出登录');
-    console.log('  ✅ 5. 小说阅读');
-    console.log('  ✅ 6. 评论功能');
-    console.log('  ✅ 7. 充值功能');
-    console.log('  ✅ 8. 搜索功能');
-    console.log('  ✅ 9. 收藏/书架功能');
-    console.log('  ✅ 10. 排行榜浏览\n');
+    console.log('  ✅ 2. 登录功能（普通用户身份验证）');
+    console.log('  ✅ 3. 用户中心（多Tab切换）');
+    console.log('  ✅ 4. 个人信息与设置');
+    console.log('  ✅ 5. 小说阅读功能');
+    console.log('  ✅ 6. 评论系统功能');
+    console.log('  ✅ 7. 收藏/书架功能');
+    console.log('  ✅ 8. 充值功能');
+    console.log('  ✅ 9. 搜索功能');
+    console.log('  ✅ 10. 排行榜浏览');
+    console.log('  ✅ 11. 受限页面访问验证（作者中心/管理后台）');
+    console.log('  ✅ 12. 退出登录\n');
 
     const runner = new VisualTestRunner();
     const testResults = [];
@@ -68,12 +72,12 @@ async function main() {
         testResults.push(userCenterResult);
         await runner.delay(800);
 
-        // ========== 测试4: 退出登录 ==========
-        const logoutResult = await runner.runVisualTestFlow('退出登录测试', async (r) => {
-            await testLogout(r);
+        // ========== 测试4: 个人信息与设置 ==========
+        const profileResult = await runner.runVisualTestFlow('个人信息与设置测试', async (r) => {
+            await testUserProfile(r);
         });
-        logoutResult.name = '退出登录测试';
-        testResults.push(logoutResult);
+        profileResult.name = '个人信息与设置测试';
+        testResults.push(profileResult);
         await runner.delay(800);
 
         // ========== 测试5: 小说阅读 ==========
@@ -92,7 +96,15 @@ async function main() {
         testResults.push(commentResult);
         await runner.delay(800);
 
-        // ========== 测试7: 充值功能 ==========
+        // ========== 测试7: 收藏功能 ==========
+        const favoriteResult = await runner.runVisualTestFlow('收藏功能测试', async (r) => {
+            await testFavorite(r);
+        });
+        favoriteResult.name = '收藏功能测试';
+        testResults.push(favoriteResult);
+        await runner.delay(800);
+
+        // ========== 测试8: 充值功能 ==========
         const rechargeResult = await runner.runVisualTestFlow('充值功能测试', async (r) => {
             await testRecharge(r);
         });
@@ -100,20 +112,12 @@ async function main() {
         testResults.push(rechargeResult);
         await runner.delay(800);
 
-        // ========== 测试8: 搜索功能 ==========
+        // ========== 测试9: 搜索功能 ==========
         const searchResult = await runner.runVisualTestFlow('搜索功能测试', async (r) => {
             await testSearch(r);
         });
         searchResult.name = '搜索功能测试';
         testResults.push(searchResult);
-        await runner.delay(800);
-
-        // ========== 测试9: 收藏功能 ==========
-        const favoriteResult = await runner.runVisualTestFlow('收藏功能测试', async (r) => {
-            await testFavorite(r);
-        });
-        favoriteResult.name = '收藏功能测试';
-        testResults.push(favoriteResult);
         await runner.delay(800);
 
         // ========== 测试10: 排行榜浏览 ==========
@@ -122,6 +126,22 @@ async function main() {
         });
         rankResult.name = '排行榜浏览测试';
         testResults.push(rankResult);
+        await runner.delay(800);
+
+        // ========== 测试11: 受限页面访问 ==========
+        const restrictedResult = await runner.runVisualTestFlow('受限页面访问测试', async (r) => {
+            await testRestrictedAccess(r);
+        });
+        restrictedResult.name = '受限页面访问测试';
+        testResults.push(restrictedResult);
+        await runner.delay(800);
+
+        // ========== 测试12: 退出登录 ==========
+        const logoutResult = await runner.runVisualTestFlow('退出登录测试', async (r) => {
+            await testLogout(r);
+        });
+        logoutResult.name = '退出登录测试';
+        testResults.push(logoutResult);
 
         // 生成最终报告
         console.log('\n' + '═'.repeat(70));
