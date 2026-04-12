@@ -16,6 +16,7 @@ import com.novel.mapper.NovelMapper;
 import com.novel.mapper.PurchaseMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.vo.NovelVO;
+import com.novel.service.PricingService;
 import com.novel.util.MybatisPlusTestHelper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +54,9 @@ class PurchaseServiceImplTest {
 
     @Mock
     private ChapterMapper chapterMapper;
+
+    @Mock
+    private PricingService pricingService;
 
     @InjectMocks
     private PurchaseServiceImpl purchaseService;
@@ -102,6 +106,7 @@ class PurchaseServiceImplTest {
         when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
         when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
         when(purchaseMapper.selectCount(any())).thenReturn(0L);
+        when(pricingService.calculateWholeBookDiscountPrice(testNovel, TEST_USER_ID)).thenReturn(new BigDecimal("80"));
         when(userMapper.update(any(), any(LambdaUpdateWrapper.class))).thenReturn(1);
         when(purchaseMapper.insert(any(Purchase.class))).thenReturn(1);
 
@@ -122,6 +127,8 @@ class PurchaseServiceImplTest {
         when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
         when(chapterMapper.selectById(TEST_CHAPTER_ID)).thenReturn(testChapter);
         when(purchaseMapper.selectCount(any())).thenReturn(0L);
+        when(pricingService.getFreeChaptersCount()).thenReturn(3);
+        when(pricingService.calculateChapterPrice(testNovel, testChapter)).thenReturn(new BigDecimal("10"));
         when(userMapper.update(any(), any(LambdaUpdateWrapper.class))).thenReturn(1);
         when(purchaseMapper.insert(any(Purchase.class))).thenReturn(1);
 
@@ -202,6 +209,8 @@ class PurchaseServiceImplTest {
         when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
         when(chapterMapper.selectById(TEST_CHAPTER_ID)).thenReturn(testChapter);
         when(purchaseMapper.selectCount(any())).thenReturn(0L);
+        when(pricingService.getFreeChaptersCount()).thenReturn(3);
+        when(pricingService.calculateChapterPrice(testNovel, testChapter)).thenReturn(new BigDecimal("50"));
 
         BizException exception = assertThrows(BizException.class, () -> purchaseService.purchase(TEST_USER_ID, dto));
         assertEquals(ErrorCode.INSUFFICIENT_BALANCE.getCode(), exception.getCode());
