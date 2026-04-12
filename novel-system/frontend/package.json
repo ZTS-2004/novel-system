@@ -13,7 +13,8 @@
     "test:all": "node test/automation/run-tests.cjs && node test/automation/run-responsive.cjs",
     "test:visual": "node test/automation/run-visual-test.cjs",
     "test:guest": "node test/automation/run-guest-test.cjs",
-    "test:user": "node test/automation/run-user-test.cjs"
+    "test:user": "node test/automation/run-user-test.cjs",
+    "test:author": "node test/automation/run-author-test.cjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
