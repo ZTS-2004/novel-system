@@ -344,9 +344,19 @@ class CustomerServiceImplTest {
     @Test
     @DisplayName("转人工客服 - 成功")
     void testTransferToAgentSuccess() {
+        AiAgent agent = new AiAgent();
+        agent.setId(1L);
+        agent.setAgentName("客服小王");
+        agent.setStatus(1);
+        agent.setCurrentConversations(0);
+        agent.setMaxConversations(5);
+
         when(conversationMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(testConversation);
+        when(agentMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(agent));
         when(transferLogMapper.insert(any(AiTransferLog.class))).thenReturn(1);
         when(conversationMapper.updateById(any(AiConversation.class))).thenReturn(1);
+        when(agentMapper.updateById(any(AiAgent.class))).thenReturn(1);
+        when(messageMapper.insert(any(AiMessage.class))).thenReturn(1);
 
         boolean result = customerService.transferToAgent(TEST_SESSION_ID, TEST_USER_ID, "需要人工帮助");
 

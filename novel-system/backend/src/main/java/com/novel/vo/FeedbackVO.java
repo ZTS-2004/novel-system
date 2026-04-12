@@ -24,4 +24,9 @@ public class FeedbackVO {
     private LocalDateTime handleTime;
     private LocalDateTime createdTime;
     private LocalDateTime updatedTime;
+    private String department;
+    private String category;
+    private Boolean userSatisfied;
+    private String userComment;
+    private LocalDateTime userConfirmTime;
 }

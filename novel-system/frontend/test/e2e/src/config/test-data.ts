@@ -35,18 +35,18 @@ export const TestData = {
   },
 
   existingUser: {
-    username: 'e2e_test_user',
-    password: 'test123456'
+    username: 'reader01',
+    password: '123456'
   },
 
   authorUser: {
-    username: 'e2e_test_author',
-    password: 'author123456'
+    username: 'writer01',
+    password: '123456'
   },
 
   adminUser: {
     username: 'admin',
-    password: 'admin123'
+    password: '123456'
   },
 
   invalidCredentials: {

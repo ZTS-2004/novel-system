@@ -118,18 +118,15 @@ class AdminServiceImplTest {
     @Test
     @DisplayName("获取数据看板统计 - 成功")
     void testGetDashboardStats() {
-        // 使用 lenient 模式避免严格 stubbing 问题
         lenient().when(userMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(100L, 10L, 5L);
         lenient().when(novelMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(50L, 20L, 10L);
         lenient().when(chapterMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(8L);
         lenient().when(authorApplyMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(3L);
         lenient().when(commentMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(2L);
         lenient().when(feedbackMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(1L);
-
-        Recharge recharge = new Recharge();
-        recharge.setAmount(new BigDecimal("1000"));
-        lenient().when(rechargeMapper.selectList(any(LambdaQueryWrapper.class)))
-            .thenReturn(Arrays.asList(recharge), Collections.emptyList());
+        lenient().when(rechargeMapper.selectSumOfAmount()).thenReturn(new BigDecimal("1000"));
+        lenient().when(purchaseMapper.selectSumOfAmount()).thenReturn(new BigDecimal("500"));
+        lenient().when(rechargeMapper.selectTodayRechargeSum(anyString())).thenReturn(new BigDecimal("200"));
 
         Purchase purchase = new Purchase();
         purchase.setAmount(new BigDecimal("500"));
@@ -137,6 +134,8 @@ class AdminServiceImplTest {
         purchase.setNovelId(1L);
         lenient().when(purchaseMapper.selectList(any(LambdaQueryWrapper.class)))
             .thenReturn(Arrays.asList(purchase));
+        lenient().when(userMapper.selectBatchIds(any())).thenReturn(Collections.emptyList());
+        lenient().when(novelMapper.selectBatchIds(any())).thenReturn(Collections.emptyList());
 
         DashboardStatsVO result = adminService.getDashboardStats();
 

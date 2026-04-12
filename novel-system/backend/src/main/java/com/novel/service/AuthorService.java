@@ -1,7 +1,10 @@
 package com.novel.service;
 
 import com.novel.common.PageResult;
+import com.novel.dto.AuthorApplyEnhancedDTO;
+import com.novel.dto.WritingEvaluationDTO;
 import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.AuthorPerformanceVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.StatsVO;
 import com.novel.vo.ChapterVO;
@@ -45,4 +48,10 @@ public interface AuthorService {
     void shelveNovel(Long userId, Long novelId);
     
     void unshelveNovel(Long userId, Long novelId);
+
+    void applyAuthorEnhanced(Long userId, AuthorApplyEnhancedDTO dto);
+    boolean verifyIdentity(Long applyId, boolean verified, String comment, Long adminId);
+    boolean evaluateWriting(Long applyId, WritingEvaluationDTO dto, Long adminId);
+    AuthorPerformanceVO getAuthorPerformance(Long authorId);
+    List<AuthorPerformanceVO> getAuthorRanking(String orderBy, int limit);
 }

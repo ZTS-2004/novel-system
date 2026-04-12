@@ -1,11 +1,14 @@
 package com.novel.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.dto.BatchReviewDTO;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.ReviewDTO;
 import com.novel.common.PageResult;
 import com.novel.entity.Withdrawal;
 import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.BatchReviewResultVO;
+import com.novel.vo.ContentCheckResultVO;
 import com.novel.vo.DashboardStatsVO;
 import com.novel.vo.LoginVO;
 import com.novel.vo.NovelRankVO;
@@ -69,4 +72,10 @@ public interface AdminService {
     PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order);
     void deleteComment(Long id);
     void batchDeleteComments(List<Long> ids);
+
+    BatchReviewResultVO batchReview(BatchReviewDTO dto, Long adminId);
+    ContentCheckResultVO preCheckNovel(Long novelId);
+    ContentCheckResultVO preCheckChapter(Long chapterId);
+    void resubmitNovel(Long novelId, Long userId);
+    void resubmitChapter(Long chapterId, Long userId);
 }

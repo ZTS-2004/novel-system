@@ -1587,4 +1587,242 @@ public class CustomerServiceImpl implements CustomerService {
 
         return response;
     }
+
+    @Override
+    public com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.novel.vo.AgentVO> getAgentList(int page, int size, Integer status) {
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<AiAgent> pageParam =
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
+        LambdaQueryWrapper<AiAgent> wrapper = new LambdaQueryWrapper<>();
+        if (status != null) {
+            wrapper.eq(AiAgent::getStatus, status);
+        }
+        wrapper.orderByDesc(AiAgent::getAvgRating);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<AiAgent> result = agentMapper.selectPage(pageParam, wrapper);
+
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.novel.vo.AgentVO> voPage =
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size, result.getTotal());
+        voPage.setRecords(result.getRecords().stream().map(this::toAgentVO).collect(Collectors.toList()));
+        return voPage;
+    }
+
+    @Override
+    public com.novel.vo.AgentVO getAgentDetail(Long agentId) {
+        AiAgent agent = agentMapper.selectById(agentId);
+        if (agent == null) return null;
+        return toAgentVO(agent);
+    }
+
+    @Override
+    public boolean updateAgentStatus(Long agentId, Integer status) {
+        AiAgent agent = agentMapper.selectById(agentId);
+        if (agent == null) return false;
+        agent.setStatus(status);
+        agent.setUpdatedTime(LocalDateTime.now());
+        if (status == 0) {
+            agent.setCurrentConversations(0);
+        }
+        agentMapper.updateById(agent);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean agentTakeover(Long agentId, com.novel.dto.AgentTakeoverDTO dto) {
+        AiConversation conversation = conversationMapper.selectOne(
+                new LambdaQueryWrapper<AiConversation>().eq(AiConversation::getSessionId, dto.getSessionId()));
+        if (conversation == null || conversation.getStatus() == 2) {
+            return false;
+        }
+
+        AiAgent agent = agentMapper.selectById(agentId);
+        if (agent == null || agent.getStatus() != 1) {
+            return false;
+        }
+        if (agent.getCurrentConversations() >= agent.getMaxConversations()) {
+            return false;
+        }
+
+        conversation.setStatus(2);
+        conversation.setSource("AGENT");
+        conversation.setAgentId(agentId);
+        conversationMapper.updateById(conversation);
+
+        AiTransferLog transferLog = new AiTransferLog();
+        transferLog.setConversationId(conversation.getId());
+        transferLog.setFromSource("AI");
+        transferLog.setToSource("AGENT");
+        transferLog.setTransferReason(dto.getReason() != null ? dto.getReason() : "人工客服主动接管");
+        transferLog.setAgentId(agentId);
+        transferLog.setTransferTime(LocalDateTime.now());
+        transferLogMapper.insert(transferLog);
+
+        agent.setCurrentConversations(agent.getCurrentConversations() + 1);
+        agentMapper.updateById(agent);
+
+        saveMessage(conversation.getId(), "SYSTEM",
+                "客服 " + agent.getAgentName() + " 已接管您的会话，将为您提供专属服务。",
+                "TRANSFER", null);
+
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean agentSendMessage(Long agentId, String sessionId, String content) {
+        AiConversation conversation = conversationMapper.selectOne(
+                new LambdaQueryWrapper<AiConversation>().eq(AiConversation::getSessionId, sessionId));
+        if (conversation == null) return false;
+        if (!agentId.equals(conversation.getAgentId())) return false;
+
+        saveMessage(conversation.getId(), "AGENT", content, "TEXT", null);
+        return true;
+    }
+
+    @Override
+    public com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.novel.vo.ConversationVO> getAgentConversations(
+            Long agentId, int page, int size, Integer status) {
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<AiConversation> pageParam =
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size);
+        LambdaQueryWrapper<AiConversation> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AiConversation::getAgentId, agentId);
+        if (status != null) {
+            wrapper.eq(AiConversation::getStatus, status);
+        }
+        wrapper.orderByDesc(AiConversation::getUpdatedTime);
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<AiConversation> result = conversationMapper.selectPage(pageParam, wrapper);
+
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.novel.vo.ConversationVO> voPage =
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(page, size, result.getTotal());
+        voPage.setRecords(result.getRecords().stream().map(this::toConversationVO).collect(Collectors.toList()));
+        return voPage;
+    }
+
+    @Override
+    @Transactional
+    public boolean submitSatisfaction(String sessionId, Long userId, com.novel.dto.SatisfactionDTO dto) {
+        AiConversation conversation = getConversationBySessionId(sessionId, userId);
+        if (conversation == null) return false;
+
+        conversation.setRating(dto.getRating());
+        conversationMapper.updateById(conversation);
+
+        if (conversation.getAgentId() != null) {
+            AiAgent agent = agentMapper.selectById(conversation.getAgentId());
+            if (agent != null) {
+                int totalServed = agent.getTotalServed();
+                double currentAvg = agent.getAvgRating().doubleValue();
+                double newAvg = (currentAvg * totalServed + dto.getRating()) / (totalServed + 1);
+                agent.setAvgRating(java.math.BigDecimal.valueOf(newAvg));
+                agent.setTotalServed(totalServed + 1);
+                agentMapper.updateById(agent);
+            }
+        }
+
+        if (dto.getComment() != null && !dto.getComment().trim().isEmpty()) {
+            saveMessage(conversation.getId(), "USER",
+                    "[满意度反馈] 评分:" + dto.getRating() + "星 " + (dto.getTags() != null ? "标签:" + dto.getTags() + " " : "")
+                            + dto.getComment(),
+                    "FEEDBACK", null);
+        }
+
+        return true;
+    }
+
+    @Override
+    public com.novel.vo.ServiceQualityVO getServiceQuality(String startDate, String endDate) {
+        LambdaQueryWrapper<AiConversation> wrapper = new LambdaQueryWrapper<>();
+        if (startDate != null && !startDate.isEmpty()) {
+            wrapper.ge(AiConversation::getCreatedTime, java.time.LocalDate.parse(startDate).atStartOfDay());
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            wrapper.le(AiConversation::getCreatedTime, java.time.LocalDate.parse(endDate).atTime(23, 59, 59));
+        }
+
+        List<AiConversation> conversations = conversationMapper.selectList(wrapper);
+        long total = conversations.size();
+        long aiCount = conversations.stream().filter(c -> "AI".equals(c.getSource())).count();
+        long agentCount = conversations.stream().filter(c -> "AGENT".equals(c.getSource())).count();
+
+        long aiResolved = conversations.stream()
+                .filter(c -> "AI".equals(c.getSource()) && c.getStatus() == 2 && c.getRating() != null && c.getRating() >= 4)
+                .count();
+        long transferred = conversations.stream()
+                .filter(c -> c.getAgentId() != null)
+                .count();
+
+        double aiResolutionRate = aiCount > 0 ? (double) aiResolved / aiCount * 100 : 0;
+        double transferRate = total > 0 ? (double) transferred / total * 100 : 0;
+
+        java.math.BigDecimal avgAiRating = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal avgAgentRating = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal overallRating = java.math.BigDecimal.ZERO;
+
+        java.util.OptionalDouble aiRatings = conversations.stream()
+                .filter(c -> "AI".equals(c.getSource()) && c.getRating() != null)
+                .mapToInt(AiConversation::getRating)
+                .average();
+        if (aiRatings.isPresent()) {
+            avgAiRating = java.math.BigDecimal.valueOf(aiRatings.getAsDouble());
+        }
+
+        java.util.OptionalDouble agentRatings = conversations.stream()
+                .filter(c -> "AGENT".equals(c.getSource()) && c.getRating() != null)
+                .mapToInt(AiConversation::getRating)
+                .average();
+        if (agentRatings.isPresent()) {
+            avgAgentRating = java.math.BigDecimal.valueOf(agentRatings.getAsDouble());
+        }
+
+        java.util.OptionalDouble allRatings = conversations.stream()
+                .filter(c -> c.getRating() != null)
+                .mapToInt(AiConversation::getRating)
+                .average();
+        if (allRatings.isPresent()) {
+            overallRating = java.math.BigDecimal.valueOf(allRatings.getAsDouble());
+        }
+
+        long satisfactionCount = conversations.stream()
+                .filter(c -> c.getRating() != null && c.getRating() >= 4)
+                .count();
+
+        return com.novel.vo.ServiceQualityVO.builder()
+                .totalConversations(total)
+                .aiConversations(aiCount)
+                .agentConversations(agentCount)
+                .aiResolutionRate(Math.round(aiResolutionRate * 100.0) / 100.0)
+                .transferRate(Math.round(transferRate * 100.0) / 100.0)
+                .avgAiRating(avgAiRating.setScale(2, java.math.RoundingMode.HALF_UP))
+                .avgAgentRating(avgAgentRating.setScale(2, java.math.RoundingMode.HALF_UP))
+                .overallRating(overallRating.setScale(2, java.math.RoundingMode.HALF_UP))
+                .avgResponseTime(0)
+                .totalSatisfaction(satisfactionCount)
+                .build();
+    }
+
+    private com.novel.vo.AgentVO toAgentVO(AiAgent agent) {
+        return com.novel.vo.AgentVO.builder()
+                .id(agent.getId())
+                .userId(agent.getUserId())
+                .agentName(agent.getAgentName())
+                .avatar(agent.getAvatar())
+                .status(agent.getStatus())
+                .maxConversations(agent.getMaxConversations())
+                .currentConversations(agent.getCurrentConversations())
+                .totalServed(agent.getTotalServed())
+                .avgRating(agent.getAvgRating())
+                .createdTime(agent.getCreatedTime())
+                .build();
+    }
+
+    private com.novel.vo.ConversationVO toConversationVO(AiConversation c) {
+        com.novel.vo.ConversationVO vo = new com.novel.vo.ConversationVO();
+        vo.setSessionId(c.getSessionId());
+        vo.setStatus(c.getStatus());
+        vo.setIntentType(c.getIntentType());
+        vo.setSource(c.getSource());
+        vo.setRating(c.getRating());
+        vo.setStartTime(c.getStartTime());
+        vo.setEndTime(c.getEndTime());
+        return vo;
+    }
 }

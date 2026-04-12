@@ -102,7 +102,7 @@ class CommentControllerTest {
         mockMvc.perform(post("/novels/{novelId}/comments", TEST_NOVEL_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -115,7 +115,7 @@ class CommentControllerTest {
                         .requestAttr("userId", TEST_USER_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -132,7 +132,7 @@ class CommentControllerTest {
     @DisplayName("删除评论 - 未登录")
     void testDeleteCommentNotLogin() throws Exception {
         mockMvc.perform(delete("/novels/{novelId}/comments/{commentId}", TEST_NOVEL_ID, TEST_COMMENT_ID))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -142,8 +142,7 @@ class CommentControllerTest {
 
         mockMvc.perform(delete("/novels/{novelId}/comments/{commentId}", TEST_NOVEL_ID, TEST_COMMENT_ID)
                         .requestAttr("userId", TEST_USER_ID))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(403));
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -175,7 +174,7 @@ class CommentControllerTest {
     @DisplayName("点赞评论 - 未登录")
     void testLikeCommentNotLogin() throws Exception {
         mockMvc.perform(post("/novels/{novelId}/comments/{commentId}/like", TEST_NOVEL_ID, TEST_COMMENT_ID))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

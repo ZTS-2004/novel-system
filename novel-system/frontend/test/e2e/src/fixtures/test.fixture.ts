@@ -85,42 +85,57 @@ export const test = base.extend<TestFixtures>({
   authenticatedPage: async ({ page }, use) => {
     await page.goto(config.env.frontendUrl + '/login');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1000);
     const usernameField = page.locator('input[placeholder="请输入用户名"]').first();
     const passwordField = page.locator('input[placeholder="请输入密码"]').first();
+    await usernameField.click();
     await usernameField.fill(config.users.normal.username);
+    await usernameField.blur();
+    await passwordField.click();
     await passwordField.fill(config.users.normal.password);
-    const submitBtn = page.locator('.submit-btn').first();
+    await passwordField.blur();
+    const submitBtn = page.locator('button.submit-btn').first();
     await submitBtn.click();
-    await page.waitForTimeout(3000);
+    await page.waitForURL('**/home**', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1000);
     await use(page);
   },
 
   authorAuthenticatedPage: async ({ page }, use) => {
     await page.goto(config.env.frontendUrl + '/login');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1000);
     const usernameField = page.locator('input[placeholder="请输入用户名"]').first();
     const passwordField = page.locator('input[placeholder="请输入密码"]').first();
+    await usernameField.click();
     await usernameField.fill(config.users.author.username);
+    await usernameField.blur();
+    await passwordField.click();
     await passwordField.fill(config.users.author.password);
-    const submitBtn = page.locator('.submit-btn').first();
+    await passwordField.blur();
+    const submitBtn = page.locator('button.submit-btn').first();
     await submitBtn.click();
-    await page.waitForTimeout(3000);
+    await page.waitForURL('**/home**', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1000);
     await use(page);
   },
 
   adminAuthenticatedPage: async ({ page }, use) => {
     await page.goto(config.env.frontendUrl + '/admin/login');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1000);
     const usernameField = page.locator('input[placeholder="请输入管理员账号"]').first();
     const passwordField = page.locator('input[placeholder="请输入密码"]').first();
+    await usernameField.click();
     await usernameField.fill(config.users.admin.username);
+    await usernameField.blur();
+    await passwordField.click();
     await passwordField.fill(config.users.admin.password);
-    const loginBtn = page.locator('button:has-text("登录")').first();
+    await passwordField.blur();
+    const loginBtn = page.locator('button:has-text("登录"):not(.tab-btn)').first();
     await loginBtn.click();
-    await page.waitForTimeout(3000);
+    await page.waitForURL('**/admin/**', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1000);
     await use(page);
   }
 });

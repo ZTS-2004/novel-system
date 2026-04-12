@@ -108,7 +108,7 @@ class ReaderControllerTest {
     void testAddFavoriteNotLogin() throws Exception {
         mockMvc.perform(post("/users/me/favorites/{novelId}", TEST_NOVEL_ID)
                         .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -194,7 +194,7 @@ class ReaderControllerTest {
         mockMvc.perform(post("/users/me/history")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

@@ -27,13 +27,13 @@ public class RoleInterceptor implements HandlerInterceptor {
                 return true;
             }
             if (!Constants.ROLE_AUTHOR.equals(role) && !Constants.ROLE_ADMIN.equals(role)) {
-                throw new BizException(403, "无权限访问作者后台");
+                throw new BizException(ErrorCode.FORBIDDEN);
             }
         }
 
         if (path.startsWith("/api/admin") && !path.contains("/login")) {
             if (!Constants.ROLE_ADMIN.equals(role)) {
-                throw new BizException(403, "无权限访问管理后台");
+                throw new BizException(ErrorCode.FORBIDDEN);
             }
         }
 
@@ -41,7 +41,7 @@ public class RoleInterceptor implements HandlerInterceptor {
             String method = request.getMethod();
             if (!"GET".equalsIgnoreCase(method)) {
                 if (!Constants.ROLE_ADMIN.equals(role)) {
-                    throw new BizException(403, "无权限操作AI配置");
+                    throw new BizException(ErrorCode.FORBIDDEN);
                 }
             }
         }

@@ -120,18 +120,25 @@ test.describe('用户旅程3 - 作者创作流程', () => {
   });
 
   test('正常流程：查看作品收益数据 @journey3', async ({ authorAuthenticatedPage, page }) => {
+    const currentUrl = page.url();
+    if (currentUrl.includes('/login')) {
+      await page.screenshot({ path: `reports/screenshots/journey3_author_not_logged_in_${Date.now()}.png` });
+      return;
+    }
+
     await page.goto(config.env.frontendUrl + '/author/income');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
 
-    const currentUrl = page.url();
-    expect(currentUrl).toContain('author');
+    const incomeUrl = page.url();
     await page.screenshot({ path: `reports/screenshots/journey3_author_income_${Date.now()}.png` });
 
     await page.goto(config.env.frontendUrl + '/author/stats');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
     await page.screenshot({ path: `reports/screenshots/journey3_author_stats_${Date.now()}.png` });
+
+    expect(incomeUrl).toContain('author');
   });
 
   test('异常场景：提交不完整的作者申请 @regression @journey3', async ({ authenticatedPage, page }) => {

@@ -3,12 +3,14 @@ package com.novel.controller;
 import com.novel.common.PageResult;
 import com.novel.common.Result;
 import com.novel.dto.AuthorApplyDTO;
+import com.novel.dto.AuthorApplyEnhancedDTO;
 import com.novel.dto.CreateChapterDTO;
 import com.novel.dto.CreateNovelDTO;
 import com.novel.dto.UpdateChapterDTO;
 import com.novel.dto.UpdateNovelDTO;
 import com.novel.service.AuthorService;
 import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.AuthorPerformanceVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.StatsVO;
@@ -167,5 +169,49 @@ public class AuthorController {
             @PathVariable Long novelId) {
         authorService.unshelveNovel(userId, novelId);
         return Result.success(null);
+    }
+
+    @PostMapping("/novels/{novelId}/resubmit")
+    public Result<Void> resubmitNovel(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long novelId) {
+        adminService.resubmitNovel(novelId, userId);
+        return Result.success(null);
+    }
+
+    @PostMapping("/chapters/{chapterId}/resubmit")
+    public Result<Void> resubmitChapter(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long chapterId) {
+        adminService.resubmitChapter(chapterId, userId);
+        return Result.success(null);
+    }
+
+    @Autowired
+    private com.novel.service.AdminService adminService;
+
+    @PostMapping("/apply-enhanced")
+    public Result<Void> applyAuthorEnhanced(
+            @RequestAttribute("userId") Long userId,
+            @Valid @RequestBody AuthorApplyEnhancedDTO dto) {
+        authorService.applyAuthorEnhanced(userId, dto);
+        return Result.created(null);
+    }
+
+    @GetMapping("/performance")
+    public Result<AuthorPerformanceVO> getMyPerformance(@RequestAttribute("userId") Long userId) {
+        return Result.success(authorService.getAuthorPerformance(userId));
+    }
+
+    @GetMapping("/performance/{authorId}")
+    public Result<AuthorPerformanceVO> getAuthorPerformance(@PathVariable Long authorId) {
+        return Result.success(authorService.getAuthorPerformance(authorId));
+    }
+
+    @GetMapping("/ranking")
+    public Result<List<AuthorPerformanceVO>> getAuthorRanking(
+            @RequestParam(defaultValue = "readCount") String orderBy,
+            @RequestParam(defaultValue = "10") int limit) {
+        return Result.success(authorService.getAuthorRanking(orderBy, limit));
     }
 }

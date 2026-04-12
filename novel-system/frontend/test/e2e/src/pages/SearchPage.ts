@@ -13,7 +13,7 @@ export class SearchPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.searchInput = page.locator('input[placeholder*="搜索"], .search-input input').first();
+    this.searchInput = page.locator('input.search-input, input[placeholder*="寻书"], input[placeholder*="搜索"], .search-input input').first();
     this.searchBtn = page.locator('button:has-text("搜索"), .search-btn').first();
     this.searchResults = page.locator('.search-results, .result-list').first();
     this.resultItems = page.locator('.result-item, .novel-card, .search-result-item');

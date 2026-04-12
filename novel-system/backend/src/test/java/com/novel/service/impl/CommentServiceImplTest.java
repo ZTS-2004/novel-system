@@ -246,8 +246,8 @@ class CommentServiceImplTest {
         mockPage.setTotal(1);
 
         when(commentMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(mockPage);
-        when(commentMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
-        when(userMapper.selectById(1L)).thenReturn(testUser);
+        lenient().when(commentMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
+        lenient().when(userMapper.selectById(1L)).thenReturn(testUser);
 
         PageResult<com.novel.vo.CommentVO> result = commentService.getComments(1L, 1, 10, "desc", null);
 

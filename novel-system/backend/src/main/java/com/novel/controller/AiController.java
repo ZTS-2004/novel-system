@@ -5,8 +5,14 @@ import com.novel.entity.Novel;
 import com.novel.mapper.NovelMapper;
 import com.novel.service.AiChatService;
 import com.novel.service.AiConfigService;
+import com.novel.service.CustomerService;
 import com.novel.common.Result;
+import com.novel.dto.AgentTakeoverDTO;
+import com.novel.dto.SatisfactionDTO;
+import com.novel.vo.AgentVO;
 import com.novel.vo.ChatAskVO;
+import com.novel.vo.ConversationVO;
+import com.novel.vo.ServiceQualityVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 @RestController
 @RequestMapping("/ai")
@@ -32,6 +39,9 @@ public class AiController {
 
     @Autowired
     private NovelMapper novelMapper;
+
+    @Autowired
+    private CustomerService customerService;
 
     @GetMapping("/config")
     public Result<List<AiConfig>> listConfigs() {
@@ -128,5 +138,68 @@ public class AiController {
             result.put("error", "查询失败");
         }
         return Result.success(result);
+    }
+
+    @GetMapping("/agents")
+    public Result<Page<AgentVO>> getAgentList(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(customerService.getAgentList(page, size, status));
+    }
+
+    @GetMapping("/agents/{id}")
+    public Result<AgentVO> getAgentDetail(@PathVariable Long id) {
+        return Result.success(customerService.getAgentDetail(id));
+    }
+
+    @PatchMapping("/agents/{id}/status")
+    public Result<Boolean> updateAgentStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, Integer> body) {
+        Integer status = body.get("status");
+        if (status == null) return Result.badRequest("状态参数不能为空");
+        return Result.success(customerService.updateAgentStatus(id, status));
+    }
+
+    @PostMapping("/agents/{agentId}/takeover")
+    public Result<Boolean> agentTakeover(
+            @PathVariable Long agentId,
+            @RequestBody AgentTakeoverDTO dto) {
+        return Result.success(customerService.agentTakeover(agentId, dto));
+    }
+
+    @PostMapping("/agents/{agentId}/send")
+    public Result<Boolean> agentSendMessage(
+            @PathVariable Long agentId,
+            @RequestBody Map<String, String> body) {
+        String sessionId = body.get("sessionId");
+        String content = body.get("content");
+        if (sessionId == null || content == null) return Result.badRequest("参数不完整");
+        return Result.success(customerService.agentSendMessage(agentId, sessionId, content));
+    }
+
+    @GetMapping("/agents/{agentId}/conversations")
+    public Result<Page<ConversationVO>> getAgentConversations(
+            @PathVariable Long agentId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(customerService.getAgentConversations(agentId, page, size, status));
+    }
+
+    @PostMapping("/conversations/{sessionId}/satisfaction")
+    public Result<Boolean> submitSatisfaction(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable String sessionId,
+            @RequestBody SatisfactionDTO dto) {
+        return Result.success(customerService.submitSatisfaction(sessionId, userId, dto));
+    }
+
+    @GetMapping("/service-quality")
+    public Result<ServiceQualityVO> getServiceQuality(
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        return Result.success(customerService.getServiceQuality(startDate, endDate));
     }
 }

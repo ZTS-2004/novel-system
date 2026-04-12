@@ -3,15 +3,19 @@ package com.novel.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
 import com.novel.common.Result;
+import com.novel.dto.ConfirmFeedbackDTO;
 import com.novel.dto.CreateFeedbackDTO;
 import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.UserMapper;
 import com.novel.service.FeedbackService;
+import com.novel.vo.FeedbackLogVO;
 import com.novel.vo.FeedbackVO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/feedbacks")
@@ -58,5 +62,18 @@ public class FeedbackController {
             throw new BizException("无权限查看此反馈");
         }
         return Result.success(feedback);
+    }
+
+    @PostMapping("/{id}/confirm")
+    public Result<Boolean> confirmFeedback(
+            @RequestAttribute("userId") Long userId,
+            @PathVariable Long id,
+            @Valid @RequestBody ConfirmFeedbackDTO dto) {
+        return Result.success(feedbackService.confirmFeedback(id, userId, dto));
+    }
+
+    @GetMapping("/{id}/logs")
+    public Result<List<FeedbackLogVO>> getFeedbackLogs(@PathVariable Long id) {
+        return Result.success(feedbackService.getFeedbackLogs(id));
     }
 }

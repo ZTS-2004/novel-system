@@ -63,7 +63,7 @@ public class ReaderServiceImpl implements ReaderService {
         }
 
         if (keyword.trim().length() < 2) {
-            throw new BizException(4001, "搜索关键词至少需要2个字符");
+            throw new BizException(ErrorCode.SEARCH_KEYWORD_TOO_SHORT);
         }
 
         Page<Novel> pageParam = new Page<>(page, size);
@@ -205,12 +205,12 @@ public class ReaderServiceImpl implements ReaderService {
     @Transactional
     public void addFavorite(Long userId, Long novelId) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
@@ -221,7 +221,7 @@ public class ReaderServiceImpl implements ReaderService {
         wrapper.eq(Favorite::getUserId, userId);
         wrapper.eq(Favorite::getNovelId, novelId);
         if (favoriteMapper.selectCount(wrapper) > 0) {
-            throw new BizException(4008, "已收藏该小说");
+            throw new BizException(ErrorCode.FAVORITE_EXISTS);
         }
 
         Favorite favorite = new Favorite();
@@ -293,17 +293,17 @@ public class ReaderServiceImpl implements ReaderService {
     @Transactional
     public void saveReadingHistory(Long userId, Long novelId, Long chapterId, Integer chapterOrder, Integer progress) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter == null) {
-            throw new BizException(4006, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
         
         LambdaQueryWrapper<ReadingHistory> wrapper = new LambdaQueryWrapper<>();

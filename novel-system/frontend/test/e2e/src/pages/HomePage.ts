@@ -18,7 +18,7 @@ export class HomePage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.header = page.locator('.app-header, header');
-    this.searchInput = page.locator('input[placeholder*="搜索"], input[placeholder*="小说"]').first();
+    this.searchInput = page.locator('input.search-input, input[placeholder*="寻书"], input[placeholder*="搜索"], input[placeholder*="小说"]').first();
     this.searchBtn = page.locator('button:has-text("搜索"), .search-btn').first();
     this.categoryTabs = page.locator('.category-tab, .category-nav button');
     this.novelCards = page.locator('.novel-card, .book-card, .novel-item');

@@ -4,18 +4,22 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Constants;
 import com.novel.common.PageResult;
+import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
+import com.novel.dto.AuthorApplyEnhancedDTO;
 import com.novel.dto.CreateChapterDTO;
 import com.novel.dto.CreateNovelDTO;
 import com.novel.dto.UpdateChapterDTO;
 import com.novel.dto.UpdateNovelDTO;
+import com.novel.dto.WritingEvaluationDTO;
 import com.novel.entity.*;
 import com.novel.exception.BizException;
 import com.novel.mapper.*;
 import com.novel.service.AuthorService;
 import com.novel.service.NotificationService;
 import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.AuthorPerformanceVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.StatsVO;
@@ -27,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -64,20 +71,20 @@ public class AuthorServiceImpl implements AuthorService {
         logger.info("用户[{}]申请成为作者，笔名：{}，申请理由：{}", userId, penName, reason);
         
         if (penName == null || penName.trim().isEmpty()) {
-            throw new BizException(400, "笔名不能为空");
+            throw new BizException(ErrorCode.PEN_NAME_REQUIRED);
         }
         if (penName.length() < 2 || penName.length() > 20) {
-            throw new BizException(400, "笔名长度必须在2-20个字符之间");
+            throw new BizException(ErrorCode.PEN_NAME_LENGTH_INVALID);
         }
         
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         if (user.getRole() != null && (RoleEnum.AUTHOR.getValue() == user.getRole() || RoleEnum.ADMIN.getValue() == user.getRole())) {
             logger.warn("用户[{}]已是作者或管理员，无需申请", userId);
-            throw new BizException(4003, "您已经是作者或管理员，无需申请");
+            throw new BizException(ErrorCode.ALREADY_AUTHOR);
         }
 
         LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
@@ -86,10 +93,10 @@ public class AuthorServiceImpl implements AuthorService {
 
         if (existApply != null) {
             if (StatusEnum.APPLY_PENDING == existApply.getStatus().intValue()) {
-                throw new BizException(4004, "已有待审核的申请");
+                throw new BizException(ErrorCode.AUTHOR_APPLY_EXISTS);
             }
             if (StatusEnum.APPLY_APPROVED == existApply.getStatus().intValue()) {
-                throw new BizException(4003, "您已经是作者");
+                throw new BizException(ErrorCode.ALREADY_AUTHOR);
             }
             existApply.setStatus(StatusEnum.APPLY_PENDING);
             existApply.setPenName(penName);
@@ -160,7 +167,7 @@ public class AuthorServiceImpl implements AuthorService {
     public AuthorApplyVO getApplyStatus(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         if (user.getRole() != null && (RoleEnum.AUTHOR.getValue() == user.getRole() || RoleEnum.ADMIN.getValue() == user.getRole())) {
@@ -215,19 +222,19 @@ public class AuthorServiceImpl implements AuthorService {
         logger.info("用户[{}]申请修改笔名为：{}", userId, penName);
         
         if (penName == null || penName.trim().isEmpty()) {
-            throw new BizException(400, "笔名不能为空");
+            throw new BizException(ErrorCode.PEN_NAME_REQUIRED);
         }
         if (penName.length() < 2 || penName.length() > 20) {
-            throw new BizException(400, "笔名长度必须在2-20个字符之间");
+            throw new BizException(ErrorCode.PEN_NAME_LENGTH_INVALID);
         }
         
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         
         if (user.getRole() != null && RoleEnum.AUTHOR.getValue() != user.getRole() && RoleEnum.ADMIN.getValue() != user.getRole()) {
-            throw new BizException(4009, "只有作者才能修改笔名");
+            throw new BizException(ErrorCode.AUTHOR_NOT_APPROVED);
         }
         
         user.setPenName(penName.trim());
@@ -249,10 +256,10 @@ public class AuthorServiceImpl implements AuthorService {
     public NovelVO createNovel(Long userId, CreateNovelDTO dto) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         if (user.getRole() != null && RoleEnum.AUTHOR.getValue() != user.getRole() && RoleEnum.ADMIN.getValue() != user.getRole()) {
-            throw new BizException(4009, "无权操作，请先申请成为作者");
+            throw new BizException(ErrorCode.AUTHOR_NOT_APPROVED);
         }
 
         Novel novel = new Novel();
@@ -301,12 +308,12 @@ public class AuthorServiceImpl implements AuthorService {
     public NovelVO updateNovel(Long userId, Long novelId, UpdateNovelDTO dto) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         novel.setTitle(dto.getTitle());
@@ -329,12 +336,12 @@ public class AuthorServiceImpl implements AuthorService {
     public void deleteNovel(Long userId, Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
@@ -352,12 +359,12 @@ public class AuthorServiceImpl implements AuthorService {
     public NovelVO getNovelDetail(Long userId, Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权查看他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
         return toNovelVO(novel);
     }
@@ -393,18 +400,18 @@ public class AuthorServiceImpl implements AuthorService {
     public ChapterVO createChapter(Long userId, CreateChapterDTO dto) {
         Novel novel = novelMapper.selectById(dto.getNovelId());
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         if (dto.getContent() != null) {
             int wordCount = dto.getContent().replaceAll("<[^>]*>", "").length();
             if (wordCount < 1000) {
-                throw new BizException(4007, "章节字数不足1000字，无法发布");
+                throw new BizException(ErrorCode.CHAPTER_WORD_COUNT_INSUFFICIENT);
             }
         }
 
@@ -455,14 +462,14 @@ public class AuthorServiceImpl implements AuthorService {
     public ChapterVO updateChapter(Long userId, Long chapterId, UpdateChapterDTO dto) {
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter == null) {
-            throw new BizException(4006, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的章节");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         chapter.setTitle(dto.getTitle());
@@ -482,14 +489,14 @@ public class AuthorServiceImpl implements AuthorService {
     public void deleteChapter(Long userId, Long chapterId) {
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter == null) {
-            throw new BizException(4006, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的章节");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         chapterMapper.deleteById(chapterId);
@@ -499,14 +506,14 @@ public class AuthorServiceImpl implements AuthorService {
     public ChapterVO getChapterDetail(Long userId, Long chapterId) {
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter == null) {
-            throw new BizException(4006, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
-            throw new BizException(4009, "无权查看他人的章节");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         return toChapterVO(chapter);
@@ -516,12 +523,12 @@ public class AuthorServiceImpl implements AuthorService {
     public List<ChapterVO> getMyChapters(Long userId, Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权查看他人的章节");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
@@ -538,12 +545,12 @@ public class AuthorServiceImpl implements AuthorService {
     public void updateChapterOrder(Long userId, Long novelId, List<Long> chapterIds) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
 
         for (int i = 0; i < chapterIds.size(); i++) {
@@ -602,34 +609,34 @@ public class AuthorServiceImpl implements AuthorService {
     public void shelveNovel(Long userId, Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
         if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
-            throw new BizException(4009, "该作品基础信息未通过审核，无法进行上架操作");
+            throw new BizException(ErrorCode.NOVEL_REVIEW_REJECTED);
         }
         if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
-            throw new BizException(4009, "该作品基础信息未通过审核，无法进行上架操作");
+            throw new BizException(ErrorCode.NOVEL_REVIEW_REJECTED);
         }
         if (novel.getStatus() == StatusEnum.NOVEL_ONLINE) {
-            throw new BizException(4009, "该作品已处于上架状态");
+            throw new BizException(ErrorCode.NOVEL_ALREADY_ONLINE);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, novelId);
         long totalCount = chapterMapper.selectCount(chapterWrapper);
         if (totalCount == 0) {
-            throw new BizException(4009, "该小说暂无章节内容，无法上架，请先创建并提交章节审核");
+            throw new BizException(ErrorCode.NOVEL_NO_CHAPTERS);
         }
         LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
         approvedWrapper.eq(Chapter::getNovelId, novelId);
         approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
         long approvedCount = chapterMapper.selectCount(approvedWrapper);
         if (approvedCount == 0) {
-            throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
+            throw new BizException(ErrorCode.NOVEL_NO_APPROVED_CHAPTERS);
         }
         novel.setStatus(StatusEnum.NOVEL_PENDING);
         novel.setUpdateTime(LocalDateTime.now());
@@ -666,12 +673,12 @@ public class AuthorServiceImpl implements AuthorService {
     public void unshelveNovel(Long userId, Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         User user = userMapper.selectById(userId);
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(4009, "无权操作他人的小说");
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
         }
         novel.setStatus(StatusEnum.NOVEL_DOWN);
         novel.setUpdateTime(LocalDateTime.now());
@@ -756,5 +763,220 @@ public class AuthorServiceImpl implements AuthorService {
                 .updateTime(chapter.getUpdateTime())
                 .reviewReason(reviewReason)
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public void applyAuthorEnhanced(Long userId, AuthorApplyEnhancedDTO dto) {
+        User user = userMapper.selectById(userId);
+        if (user == null) throw new BizException(ErrorCode.USER_NOT_FOUND);
+        if ("AUTHOR".equals(user.getRole()) || "ADMIN".equals(user.getRole())) {
+            throw new BizException(400, "您已经是作者");
+        }
+
+        LambdaQueryWrapper<AuthorApply> existWrapper = new LambdaQueryWrapper<>();
+        existWrapper.eq(AuthorApply::getUserId, userId).ne(AuthorApply::getStatus, 3);
+        Long existCount = authorApplyMapper.selectCount(existWrapper);
+        if (existCount > 0) throw new BizException(400, "您已有待审核或已通过的申请");
+
+        if (dto.getIdCard() != null && dto.getIdCard().length() != 18) {
+            throw new BizException(400, "身份证号格式不正确");
+        }
+
+        AuthorApply apply = new AuthorApply();
+        apply.setUserId(userId);
+        apply.setPenName(dto.getPenName());
+        apply.setReason(dto.getReason());
+        apply.setStatus(0);
+        apply.setRealName(dto.getRealName());
+        apply.setIdCard(dto.getIdCard());
+        apply.setIdCardFront(dto.getIdCardFront());
+        apply.setIdCardBack(dto.getIdCardBack());
+        apply.setQualificationDocs(dto.getQualificationDocs());
+        apply.setWritingSample(dto.getWritingSample());
+        apply.setCategory(dto.getCategory());
+        apply.setIdentityVerified(0);
+        apply.setCreateTime(LocalDateTime.now());
+        apply.setUpdateTime(LocalDateTime.now());
+        authorApplyMapper.insert(apply);
+
+        if (notificationService != null) {
+            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
+            List<User> admins = userMapper.selectList(adminWrapper);
+            for (User admin : admins) {
+                try {
+                    notificationService.sendNotification(
+                            admin.getId(), "AUTHOR_APPLY", "新作者入驻申请",
+                            "用户 " + user.getUsername() + " 提交了作者入驻申请，笔名: " + dto.getPenName(),
+                            apply.getId(), "AUTHOR_APPLY"
+                    );
+                } catch (Exception e) {
+                    logger.error("发送作者申请通知失败", e);
+                }
+            }
+        }
+
+        logger.info("作者增强申请提交 - userId={}, penName={}", userId, dto.getPenName());
+    }
+
+    @Override
+    @Transactional
+    public boolean verifyIdentity(Long applyId, boolean verified, String comment, Long adminId) {
+        AuthorApply apply = authorApplyMapper.selectById(applyId);
+        if (apply == null) throw new BizException(400, "申请不存在");
+
+        apply.setIdentityVerified(verified ? 1 : 2);
+        apply.setUpdateTime(LocalDateTime.now());
+        authorApplyMapper.updateById(apply);
+
+        if (notificationService != null) {
+            String msg = verified
+                    ? "您的身份验证已通过"
+                    : "您的身份验证未通过" + (comment != null ? "，原因: " + comment : "");
+            try {
+                notificationService.sendNotification(
+                        apply.getUserId(), "AUTHOR_APPLY", "身份验证结果通知", msg,
+                        applyId, "AUTHOR_APPLY"
+                );
+            } catch (Exception e) {
+                logger.error("发送身份验证通知失败", e);
+            }
+        }
+
+        logger.info("身份验证 - applyId={}, verified={}, adminId={}", applyId, verified, adminId);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean evaluateWriting(Long applyId, WritingEvaluationDTO dto, Long adminId) {
+        AuthorApply apply = authorApplyMapper.selectById(applyId);
+        if (apply == null) throw new BizException(400, "申请不存在");
+
+        apply.setWritingScore(dto.getWritingScore());
+        apply.setWritingComment(dto.getWritingComment());
+        apply.setUpdateTime(LocalDateTime.now());
+        authorApplyMapper.updateById(apply);
+
+        if (notificationService != null) {
+            String msg = "您的创作能力评估已完成，评分: " + dto.getWritingScore() + "分"
+                    + (dto.getWritingComment() != null ? "，评语: " + dto.getWritingComment() : "");
+            try {
+                notificationService.sendNotification(
+                        apply.getUserId(), "AUTHOR_APPLY", "创作能力评估结果", msg,
+                        applyId, "AUTHOR_APPLY"
+                );
+            } catch (Exception e) {
+                logger.error("发送创作评估通知失败", e);
+            }
+        }
+
+        logger.info("创作能力评估 - applyId={}, score={}, adminId={}", applyId, dto.getWritingScore(), adminId);
+        return true;
+    }
+
+    @Override
+    public AuthorPerformanceVO getAuthorPerformance(Long authorId) {
+        User author = userMapper.selectById(authorId);
+        if (author == null || !"AUTHOR".equals(author.getRole())) {
+            throw new BizException(400, "作者不存在");
+        }
+
+        LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+        novelWrapper.eq(Novel::getAuthorId, authorId);
+        List<Novel> novels = novelMapper.selectList(novelWrapper);
+
+        int totalNovels = novels.size();
+        int publishedNovels = (int) novels.stream().filter(n -> n.getStatus() == StatusEnum.NOVEL_PUBLISHED).count();
+
+        long totalWords = 0;
+        long totalReadCount = 0;
+        int totalFavorites = 0;
+        BigDecimal totalIncome = BigDecimal.ZERO;
+        int totalComments = 0;
+
+        for (Novel novel : novels) {
+            totalReadCount += novel.getReadCount() != null ? novel.getReadCount() : 0;
+            totalFavorites += novel.getFavoriteCount() != null ? novel.getFavoriteCount() : 0;
+
+            LambdaQueryWrapper<Chapter> chWrapper = new LambdaQueryWrapper<>();
+            chWrapper.eq(Chapter::getNovelId, novel.getId());
+            List<Chapter> chapters = chapterMapper.selectList(chWrapper);
+            totalWords += chapters.stream()
+                    .mapToLong(c -> c.getContent() != null ? (long) c.getContent().length() : 0L)
+                    .sum();
+
+            LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+            purchaseWrapper.eq(Purchase::getNovelId, novel.getId());
+            List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
+            for (Purchase p : purchases) {
+                totalIncome = totalIncome.add(p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO);
+            }
+
+            LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+            commentWrapper.eq(Comment::getNovelId, novel.getId());
+            totalComments += Math.toIntExact(commentMapper.selectCount(commentWrapper));
+        }
+
+        String performanceLevel;
+        if (totalReadCount >= 1000000 && publishedNovels >= 5) {
+            performanceLevel = "S";
+        } else if (totalReadCount >= 500000 && publishedNovels >= 3) {
+            performanceLevel = "A";
+        } else if (totalReadCount >= 100000 && publishedNovels >= 2) {
+            performanceLevel = "B";
+        } else if (totalReadCount >= 10000 && publishedNovels >= 1) {
+            performanceLevel = "C";
+        } else {
+            performanceLevel = "D";
+        }
+
+        return AuthorPerformanceVO.builder()
+                .authorId(authorId)
+                .penName(author.getPenName())
+                .totalNovels(totalNovels)
+                .publishedNovels(publishedNovels)
+                .totalChapters(novels.stream().mapToInt(n -> {
+                    LambdaQueryWrapper<Chapter> cw = new LambdaQueryWrapper<>();
+                    cw.eq(Chapter::getNovelId, n.getId());
+                    return Math.toIntExact(chapterMapper.selectCount(cw));
+                }).sum())
+                .totalWords(totalWords)
+                .totalReadCount(totalReadCount)
+                .totalIncome(totalIncome)
+                .totalFavorites(totalFavorites)
+                .totalComments(totalComments)
+                .performanceLevel(performanceLevel)
+                .build();
+    }
+
+    @Override
+    public List<AuthorPerformanceVO> getAuthorRanking(String orderBy, int limit) {
+        LambdaQueryWrapper<User> authorWrapper = new LambdaQueryWrapper<>();
+        authorWrapper.eq(User::getRole, "AUTHOR");
+        List<User> authors = userMapper.selectList(authorWrapper);
+
+        List<AuthorPerformanceVO> performances = new ArrayList<>();
+        for (User author : authors) {
+            try {
+                performances.add(getAuthorPerformance(author.getId()));
+            } catch (Exception e) {
+                logger.warn("获取作者绩效失败 - authorId={}", author.getId(), e);
+            }
+        }
+
+        Comparator<AuthorPerformanceVO> comparator;
+        if ("income".equals(orderBy)) {
+            comparator = Comparator.comparing(AuthorPerformanceVO::getTotalIncome).reversed();
+        } else if ("words".equals(orderBy)) {
+            comparator = Comparator.comparing(AuthorPerformanceVO::getTotalWords).reversed();
+        } else if ("favorites".equals(orderBy)) {
+            comparator = Comparator.comparing(AuthorPerformanceVO::getTotalFavorites).reversed();
+        } else {
+            comparator = Comparator.comparing(AuthorPerformanceVO::getTotalReadCount).reversed();
+        }
+
+        return performances.stream().sorted(comparator).limit(limit).collect(Collectors.toList());
     }
 }

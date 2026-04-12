@@ -15,23 +15,54 @@ async function waitForLogin(page, maxWait = 8000) {
 async function registerAndLogin(r, runner, username, password = 'Test123456') {
     const page = runner.browserManager.page;
     await page.goto(`${BASE_URL}/register`, { waitUntil: 'networkidle' }).catch(() => {});
-    await page.waitForTimeout(1500);
-    await page.fill('input[placeholder*="用户名"], input[name="username"]', username).catch(() => {});
-    await page.fill('input[type="password"]:not([placeholder*="确认"])', password).catch(() => {});
-    const confirmEl = await page.$('input[placeholder*="确认"]');
-    if (confirmEl) await page.fill('input[placeholder*="确认"]', password).catch(() => {});
-    await page.click('button[type="submit"], button:has-text("注册")').catch(() => {});
+    await page.waitForTimeout(2000);
+    const usernameInput = await page.$('input.el-input__inner[placeholder*="用户名"], input.form-input[placeholder*="用户名"], input[placeholder*="用户名"]');
+    if (usernameInput) {
+        await usernameInput.click();
+        await usernameInput.fill('');
+        await page.keyboard.type(username, { delay: 50 });
+    } else {
+        console.log(`  ⚠️ 未找到用户名输入框`);
+    }
+    const passwordInputs = await page.$$('input.el-input__inner[type="password"], input.form-input[type="password"], input[type="password"]');
+    for (let i = 0; i < passwordInputs.length; i++) {
+        await passwordInputs[i].click();
+        await passwordInputs[i].fill('');
+        await page.keyboard.type(password, { delay: 50 });
+    }
+    await page.click('button[type="submit"], button.submit-btn, button:has-text("注册")').catch(() => {});
 
     const loggedIn = await waitForLogin(page, 8000);
     if (!loggedIn) {
+        console.log(`  ⚠️ 注册后Token未设置，尝试登录...`);
         await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' }).catch(() => {});
-        await page.waitForTimeout(1500);
-        await page.fill('input[placeholder*="用户名"], input[name="username"]', username).catch(() => {});
-        await page.fill('input[type="password"]', password).catch(() => {});
-        await page.click('button[type="submit"], button:has-text("登录")').catch(() => {});
+        await page.waitForTimeout(2000);
+        const loginUsername = await page.$('input.form-input[placeholder*="用户名"], input.el-input__inner[placeholder*="用户名"], input[placeholder*="用户名"]');
+        if (loginUsername) {
+            await loginUsername.click();
+            await loginUsername.fill('');
+            await page.keyboard.type(username, { delay: 50 });
+        }
+        const loginPassword = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
+        if (loginPassword) {
+            await loginPassword.click();
+            await loginPassword.fill('');
+            await page.keyboard.type(password, { delay: 50 });
+        }
+        await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
         await waitForLogin(page, 8000);
     }
-    return await page.evaluate(() => !!localStorage.getItem('token'));
+    const result = await page.evaluate(() => !!localStorage.getItem('token'));
+    if (!result) {
+        const debugInfo = await page.evaluate(() => ({
+            url: window.location.href,
+            token: localStorage.getItem('token'),
+            user: localStorage.getItem('user'),
+            errors: window.__lastError || 'none'
+        }));
+        console.log(`  🔍 调试: URL=${debugInfo.url}, token=${debugInfo.token}, user=${debugInfo.user}`);
+    }
+    return result;
 }
 
 function logHeader(emoji, title) {
@@ -88,11 +119,12 @@ async function main() {
                     // 重新登录 - 使用直接浏览器操作避免step count问题
                     const page = runner.browserManager.page;
                     await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' }).catch(() => {});
-                    await page.waitForSelector('input[placeholder*="用户名"], input[name="username"]', { timeout: 5000 }).catch(() => {});
-                    await page.waitForTimeout(1000);
-                    await page.fill('input[placeholder*="用户名"], input[name="username"]', username).catch(() => {});
-                    await page.fill('input[type="password"]', password).catch(() => {});
-                    await page.click('button[type="submit"], button:has-text("登录")').catch(() => {});
+                    await page.waitForTimeout(2000);
+                    const reUsernameInput = await page.$('input.form-input[placeholder*="用户名"], input.el-input__inner[placeholder*="用户名"], input[placeholder*="用户名"]');
+                    if (reUsernameInput) { await reUsernameInput.click(); await reUsernameInput.fill(''); await page.keyboard.type(username, { delay: 50 }); }
+                    const rePasswordInput = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
+                    if (rePasswordInput) { await rePasswordInput.click(); await rePasswordInput.fill(''); await page.keyboard.type(password, { delay: 50 }); }
+                    await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
                     const reLogin = await waitForLogin(page, 8000);
                     console.log(`  重新登录: ${reLogin ? '✅' : '❌'}`);
                     if (!reLogin) issues.push({ level: '严重', module: 'LJ-1', desc: '登录后Token未设置' });
@@ -312,11 +344,12 @@ async function main() {
                 });
 
                 await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' }).catch(() => {});
-                await page.waitForSelector('input[placeholder*="用户名"], input[name="username"]', { timeout: 5000 }).catch(() => {});
-                await page.waitForTimeout(1000);
-                await page.fill('input[placeholder*="用户名"], input[name="username"]', 'admin').catch(() => {});
-                await page.fill('input[type="password"]', 'admin123').catch(() => {});
-                await page.click('button[type="submit"], button:has-text("登录")').catch(() => {});
+                await page.waitForTimeout(2000);
+                const adminUsernameInput = await page.$('input.form-input[placeholder*="用户名"], input.el-input__inner[placeholder*="用户名"], input[placeholder*="用户名"]');
+                if (adminUsernameInput) { await adminUsernameInput.click(); await adminUsernameInput.fill(''); await page.keyboard.type('admin', { delay: 50 }); }
+                const adminPasswordInput = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
+                if (adminPasswordInput) { await adminPasswordInput.click(); await adminPasswordInput.fill(''); await page.keyboard.type('admin123', { delay: 50 }); }
+                await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
                 const adminLoggedIn = await waitForLogin(page, 8000);
 
                 const adminState = await page.evaluate(() => ({
@@ -379,11 +412,12 @@ async function main() {
                         localStorage.removeItem('user');
                     });
                     await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' }).catch(() => {});
-                    await page.waitForSelector('input[placeholder*="用户名"], input[name="username"]', { timeout: 5000 }).catch(() => {});
-                    await page.waitForTimeout(1000);
-                    await page.fill('input[placeholder*="用户名"], input[name="username"]', 'admin').catch(() => {});
-                    await page.fill('input[type="password"]', 'admin123').catch(() => {});
-                    await page.click('button[type="submit"], button:has-text("登录")').catch(() => {});
+                    await page.waitForTimeout(2000);
+                    const r302Username = await page.$('input.form-input[placeholder*="用户名"], input.el-input__inner[placeholder*="用户名"], input[placeholder*="用户名"]');
+                    if (r302Username) { await r302Username.click(); await r302Username.fill(''); await page.keyboard.type('admin', { delay: 50 }); }
+                    const r302Password = await page.$('input.form-input[type="password"], input.el-input__inner[type="password"], input[type="password"]');
+                    if (r302Password) { await r302Password.click(); await r302Password.fill(''); await page.keyboard.type('admin123', { delay: 50 }); }
+                    await page.click('button.submit-btn, button[type="submit"], button:has-text("登录")').catch(() => {});
                     await waitForLogin(page, 8000);
                 }
 
@@ -444,16 +478,21 @@ async function main() {
                 const loggedIn = await registerAndLogin(r, runner, username, password);
                 console.log(`  登录: ${loggedIn ? '✅' : '❌'}`);
 
-                await r.navigateTo(`${BASE_URL}/admin/dashboard`, '管理后台(越权)');
-                await r.delay(2000);
+                if (!loggedIn) {
+                    console.log('  ⚠️ 注册/登录失败，跳过越权检测');
+                    issues.push({ level: '一般', module: 'LJ-401', desc: '注册/登录失败，无法验证越权' });
+                } else {
+                    await r.navigateTo(`${BASE_URL}/admin/dashboard`, '管理后台(越权)');
+                    await r.delay(2000);
 
-                const accessCheck = await runner.browserManager.page.evaluate(() => ({
-                    url: window.location.href,
-                    hasAdminContent: document.body.innerText.includes('管理') && !document.body.innerText.includes('没有权限')
-                }));
-                console.log(`  普通用户访问管理后台: ${accessCheck.hasAdminContent ? '❌ 越权漏洞!' : '✅ 已拦截'}`);
-                if (accessCheck.hasAdminContent) {
-                    issues.push({ level: '致命', module: 'LJ-401', desc: '普通用户可访问管理后台，存在越权漏洞' });
+                    const accessCheck = await runner.browserManager.page.evaluate(() => ({
+                        url: window.location.href,
+                        hasAdminContent: document.body.innerText.includes('管理') && !document.body.innerText.includes('没有权限')
+                    }));
+                    console.log(`  普通用户访问管理后台: ${accessCheck.hasAdminContent ? '❌ 越权漏洞!' : '✅ 已拦截'}`);
+                    if (accessCheck.hasAdminContent) {
+                        issues.push({ level: '致命', module: 'LJ-401', desc: '普通用户可访问管理后台，存在越权漏洞' });
+                    }
                 }
 
                 await r.takeScreenshot('lj401_permission');

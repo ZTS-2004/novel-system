@@ -23,4 +23,16 @@ public class AuthorApply {
     private LocalDateTime updateTime;
     @TableLogic
     private Integer deleted;
+    private String realName;
+    private String idCard;
+    private String idCardFront;
+    private String idCardBack;
+    private String qualificationDocs;
+    private Integer identityVerified;
+    private String writingSample;
+    private Integer writingScore;
+    private String writingComment;
+    private String category;
+    private String contractNo;
+    private LocalDateTime contractDate;
 }

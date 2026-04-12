@@ -1,5 +1,6 @@
 package com.novel.common.security;
 
+import com.novel.common.enums.ErrorCode;
 import com.novel.entity.Chapter;
 import com.novel.entity.Comment;
 import com.novel.entity.Novel;
@@ -24,61 +25,61 @@ public class OwnershipChecker {
 
     public void checkNovelOwnership(Long userId, Long novelId, String action) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(404, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         if (!novel.getAuthorId().equals(userId)) {
-            throw new BizException(403, "无权限" + action + "此小说");
+            throw new BizException(ErrorCode.FORBIDDEN);
         }
     }
 
     public void checkChapterOwnership(Long userId, Long chapterId, String action) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter == null) {
-            throw new BizException(404, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         if (novel == null) {
-            throw new BizException(404, "所属小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         if (!novel.getAuthorId().equals(userId)) {
-            throw new BizException(403, "无权限" + action + "此章节");
+            throw new BizException(ErrorCode.FORBIDDEN);
         }
     }
 
     public void checkChapterOwnershipWithNovelId(Long userId, Long novelId, Long chapterId, String action) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(404, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         if (!novel.getAuthorId().equals(userId)) {
-            throw new BizException(403, "无权限" + action + "此章节");
+            throw new BizException(ErrorCode.FORBIDDEN);
         }
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter != null && !chapter.getNovelId().equals(novelId)) {
-            throw new BizException(400, "章节不属于该小说");
+            throw new BizException(ErrorCode.CHAPTER_NOT_BELONG_NOVEL);
         }
     }
 
     public void checkCommentOwnership(Long userId, Long commentId, String action) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null) {
-            throw new BizException(404, "评论不存在");
+            throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
         if (!comment.getUserId().equals(userId)) {
-            throw new BizException(403, "无权限" + action + "此评论");
+            throw new BizException(ErrorCode.FORBIDDEN);
         }
     }
 

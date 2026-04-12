@@ -90,7 +90,7 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public LoginVO adminLogin(LoginDTO dto) {
         if (!Constants.ADMIN_USERNAME.equals(dto.getUsername())) {
-            throw new BizException(4014, "管理员账号不正确");
+            throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
@@ -98,11 +98,11 @@ public class AdminServiceImpl implements AdminService {
         User user = userMapper.selectOne(wrapper);
 
         if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            throw new BizException(4012, "用户名或密码错误");
+            throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
-            throw new BizException(4014, "管理员账号不正确");
+            throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
         String roleString = convertRoleToString(user.getRole());
@@ -394,7 +394,7 @@ public class AdminServiceImpl implements AdminService {
     public void updateUserStatus(Long id, Integer status) {
         User user = userMapper.selectById(id);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         Integer oldStatus = user.getStatus();
         user.setStatus(status);
@@ -420,7 +420,7 @@ public class AdminServiceImpl implements AdminService {
     public void updateUserRole(Long id, String role) {
         User user = userMapper.selectById(id);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         Integer roleValue = convertRoleToValue(role);
         user.setRole(roleValue);
@@ -478,26 +478,26 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
-            throw new BizException(4009, "小说尚未审核，无法上架");
+            throw new BizException(ErrorCode.NOVEL_NOT_APPROVED);
         }
         if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
-            throw new BizException(4009, "小说审核未通过，无法上架");
+            throw new BizException(ErrorCode.NOVEL_REVIEW_REJECTED);
         }
         if (novel.getStatus() == StatusEnum.NOVEL_ONLINE) {
-            throw new BizException(4009, "小说已处于上架状态");
+            throw new BizException(ErrorCode.NOVEL_ALREADY_ONLINE);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, id);
         long totalCount = chapterMapper.selectCount(chapterWrapper);
         if (totalCount == 0) {
-            throw new BizException(4009, "该小说暂无章节内容，无法上架，请先创建并提交章节审核");
+            throw new BizException(ErrorCode.NOVEL_NO_CHAPTERS);
         }
         LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
         approvedWrapper.eq(Chapter::getNovelId, id);
         approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
         long approvedCount = chapterMapper.selectCount(approvedWrapper);
         if (approvedCount == 0) {
-            throw new BizException(4009, "该小说暂无已审核通过的章节，无法上架，请等待章节审核完成或重新提交章节内容");
+            throw new BizException(ErrorCode.NOVEL_NO_APPROVED_CHAPTERS);
         }
         novel.setStatus(StatusEnum.NOVEL_ONLINE);
         novel.setUpdateTime(LocalDateTime.now());
@@ -538,7 +538,7 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
         if (novel.getStatus() != 2 && novel.getStatus() != 3) {
-            throw new BizException(400, "只能删除已拒绝或已下架的小说");
+            throw new BizException(ErrorCode.NOVEL_DELETE_NOT_ALLOWED);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, id);
@@ -577,7 +577,7 @@ public class AdminServiceImpl implements AdminService {
     public void approveAuthorApply(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         Integer oldRole = user.getRole();
@@ -763,14 +763,14 @@ public class AdminServiceImpl implements AdminService {
         AuthorApply apply = authorApplyMapper.selectById(applyId);
         if (apply == null) {
             logger.error("申请记录不存在 - applyId:{}", applyId);
-            throw new BizException(404, "申请记录不存在");
+            throw new BizException(ErrorCode.NOT_FOUND);
         }
 
         logger.info("查询到申请记录 - applyId:{}, userId:{}, currentStatus:{}", applyId, apply.getUserId(), apply.getStatus());
 
         if (apply.getStatus() != StatusEnum.APPLY_PENDING) {
             logger.warn("申请已审核，不可重复操作 - applyId:{}, status:{}", applyId, apply.getStatus());
-            throw new BizException(4018, "该申请已审核，不可重复操作");
+            throw new BizException(ErrorCode.REVIEW_ALREADY_PROCESSED);
         }
 
         User user = userMapper.selectById(apply.getUserId());
@@ -793,10 +793,10 @@ public class AdminServiceImpl implements AdminService {
             }
         } else {
             if (rejectReason == null || rejectReason.trim().isEmpty()) {
-                throw new BizException(400, "拒绝申请必须填写拒绝理由");
+                throw new BizException(ErrorCode.REJECT_REASON_REQUIRED);
             }
             if (rejectReason.length() > 500) {
-                throw new BizException(400, "拒绝理由不能超过500字");
+                throw new BizException(ErrorCode.REJECT_REASON_TOO_LONG);
             }
             apply.setStatus(StatusEnum.APPLY_REJECTED);
             apply.setRejectReason(rejectReason);
@@ -1136,20 +1136,20 @@ public class AdminServiceImpl implements AdminService {
     public void refundPurchase(Long purchaseId, String reason, Long adminId) {
         Purchase purchase = purchaseMapper.selectById(purchaseId);
         if (purchase == null) {
-            throw new BizException(404, "订单不存在");
+            throw new BizException(ErrorCode.ORDER_NOT_FOUND);
         }
 
         if (purchase.getStatus() != null && purchase.getStatus() == StatusEnum.PURCHASE_REFUNDED) {
-            throw new BizException(400, "该订单已退款，请勿重复操作");
+            throw new BizException(ErrorCode.ORDER_ALREADY_REFUNDED);
         }
 
         if (purchase.getStatus() != null && purchase.getStatus() == StatusEnum.PURCHASE_CANCELLED) {
-            throw new BizException(400, "该订单已取消，无法退款");
+            throw new BizException(ErrorCode.ORDER_ALREADY_CANCELLED);
         }
 
         User user = userMapper.selectById(purchase.getUserId());
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         BigDecimal refundAmount = purchase.getAmount();
@@ -1186,20 +1186,20 @@ public class AdminServiceImpl implements AdminService {
     public void refundRecharge(Long rechargeId, String reason, Long adminId) {
         Recharge recharge = rechargeMapper.selectById(rechargeId);
         if (recharge == null) {
-            throw new BizException(404, "充值订单不存在");
+            throw new BizException(ErrorCode.RECHARGE_ORDER_NOT_FOUND);
         }
 
         if (recharge.getStatus() != null && recharge.getStatus() == 2) {
-            throw new BizException(400, "该充值订单已退款，请勿重复操作");
+            throw new BizException(ErrorCode.ORDER_ALREADY_REFUNDED);
         }
 
         if (recharge.getStatus() != null && recharge.getStatus() == 0) {
-            throw new BizException(400, "该充值订单待处理，无法直接退款");
+            throw new BizException(ErrorCode.RECHARGE_ORDER_PENDING);
         }
 
         User user = userMapper.selectById(recharge.getUserId());
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         recharge.setStatus(2);
@@ -1222,13 +1222,13 @@ public class AdminServiceImpl implements AdminService {
     public void cancelRecharge(Long rechargeId, Long adminId) {
         Recharge recharge = rechargeMapper.selectById(rechargeId);
         if (recharge == null) {
-            throw new BizException(404, "充值订单不存在");
+            throw new BizException(ErrorCode.RECHARGE_ORDER_NOT_FOUND);
         }
         if (recharge.getStatus() != null && recharge.getStatus() == 1) {
-            throw new BizException(400, "该充值订单已完成，无法取消");
+            throw new BizException(ErrorCode.RECHARGE_ORDER_COMPLETED);
         }
         if (recharge.getStatus() != null && recharge.getStatus() == 2) {
-            throw new BizException(400, "该充值订单已取消，请勿重复操作");
+            throw new BizException(ErrorCode.RECHARGE_ORDER_ALREADY_CANCELLED);
         }
         recharge.setStatus(2);
         rechargeMapper.updateById(recharge);
@@ -1341,10 +1341,10 @@ public class AdminServiceImpl implements AdminService {
     public void deleteChapter(Long id) {
         Chapter chapter = chapterMapper.selectById(id);
         if (chapter == null) {
-            throw new BizException(404, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
         if (chapter.getStatus() != 2) {
-            throw new BizException(400, "只能删除已拒绝的章节");
+            throw new BizException(ErrorCode.CHAPTER_DELETE_NOT_ALLOWED);
         }
         chapterMapper.deleteById(id);
     }
@@ -1353,10 +1353,10 @@ public class AdminServiceImpl implements AdminService {
     public void offlineChapter(Long id, String reason, Long operatorId) {
         Chapter chapter = chapterMapper.selectById(id);
         if (chapter == null) {
-            throw new BizException(404, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
         if (chapter.getStatus() == 3) {
-            throw new BizException(400, "章节已下架");
+            throw new BizException(ErrorCode.CHAPTER_ALREADY_OFFLINE);
         }
         chapter.setStatus(3);
         chapter.setOfflineReason(reason);
@@ -1377,10 +1377,10 @@ public class AdminServiceImpl implements AdminService {
     public void deleteUser(Long id) {
         User user = userMapper.selectById(id);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         if (user.getStatus() != 0) {
-            throw new BizException(400, "只能删除已禁用的用户");
+            throw new BizException(ErrorCode.USER_DELETE_NOT_ALLOWED);
         }
         userMapper.deleteById(id);
     }
@@ -1396,7 +1396,7 @@ public class AdminServiceImpl implements AdminService {
     public void deleteAuthorApply(Long id) {
         AuthorApply authorApply = authorApplyMapper.selectById(id);
         if (authorApply == null) {
-            throw new BizException(404, "申请记录不存在");
+            throw new BizException(ErrorCode.NOT_FOUND);
         }
         authorApplyMapper.deleteById(id);
     }
@@ -1412,10 +1412,10 @@ public class AdminServiceImpl implements AdminService {
     public void deleteOrder(Long id) {
         Purchase purchase = purchaseMapper.selectById(id);
         if (purchase == null) {
-            throw new BizException(404, "订单不存在");
+            throw new BizException(ErrorCode.ORDER_NOT_FOUND);
         }
         if (purchase.getStatus() != 3) {
-            throw new BizException(400, "只能删除已退款的订单");
+            throw new BizException(ErrorCode.ORDER_DELETE_NOT_ALLOWED);
         }
         purchaseMapper.deleteById(id);
     }
@@ -1613,12 +1613,12 @@ public class AdminServiceImpl implements AdminService {
     @Transactional
     public void deleteComment(Long id) {
         if (id == null) {
-            throw new BizException(400, "评论ID不能为空");
+            throw new BizException(ErrorCode.COMMENT_ID_REQUIRED);
         }
 
         Comment comment = commentMapper.selectById(id);
         if (comment == null) {
-            throw new BizException(404, "评论不存在");
+            throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
         LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
@@ -1635,7 +1635,7 @@ public class AdminServiceImpl implements AdminService {
     @Transactional
     public void batchDeleteComments(List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
-            throw new BizException(400, "评论ID列表不能为空");
+            throw new BizException(ErrorCode.COMMENT_ID_LIST_REQUIRED);
         }
 
         for (Long id : ids) {
@@ -1733,5 +1733,161 @@ public class AdminServiceImpl implements AdminService {
 
     private UserVO toUserVO(User user) {
         return toUserVO(user, null, null);
+    }
+
+    @Autowired
+    private com.novel.service.ContentComplianceService contentComplianceService;
+
+    @Override
+    @Transactional
+    public com.novel.vo.BatchReviewResultVO batchReview(com.novel.dto.BatchReviewDTO dto, Long adminId) {
+        List<Long> successIds = new ArrayList<>();
+        List<Long> failIds = new ArrayList<>();
+        List<String> failReasons = new ArrayList<>();
+
+        for (Long targetId : dto.getTargetIds()) {
+            try {
+                ReviewDTO reviewDTO = new ReviewDTO();
+                reviewDTO.setResult(dto.getResult());
+                reviewDTO.setReason(dto.getReason());
+
+                if ("NOVEL".equals(dto.getTargetType())) {
+                    reviewNovel(targetId, reviewDTO);
+                } else if ("CHAPTER".equals(dto.getTargetType())) {
+                    reviewChapter(targetId, reviewDTO);
+                } else {
+                    failIds.add(targetId);
+                    failReasons.add("不支持的目标类型: " + dto.getTargetType());
+                    continue;
+                }
+                successIds.add(targetId);
+            } catch (Exception e) {
+                failIds.add(targetId);
+                failReasons.add(targetId + ": " + e.getMessage());
+                logger.warn("批量审核失败 - targetId={}, error={}", targetId, e.getMessage());
+            }
+        }
+
+        logger.info("批量审核完成 - 类型={}, 结果={}, 成功={}, 失败={}, 操作人={}",
+                dto.getTargetType(), dto.getResult() == 1 ? "通过" : "拒绝",
+                successIds.size(), failIds.size(), adminId);
+
+        return com.novel.vo.BatchReviewResultVO.builder()
+                .totalCount(dto.getTargetIds().size())
+                .successCount(successIds.size())
+                .failCount(failIds.size())
+                .successIds(successIds)
+                .failIds(failIds)
+                .failReasons(failReasons)
+                .build();
+    }
+
+    @Override
+    public com.novel.vo.ContentCheckResultVO preCheckNovel(Long novelId) {
+        Novel novel = novelMapper.selectById(novelId);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        return contentComplianceService.checkNovelContent(novel.getTitle(), novel.getIntro(), novel.getCategory());
+    }
+
+    @Override
+    public com.novel.vo.ContentCheckResultVO preCheckChapter(Long chapterId) {
+        Chapter chapter = chapterMapper.selectById(chapterId);
+        if (chapter == null) {
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
+        }
+        return contentComplianceService.checkChapterContent(chapter.getTitle(), chapter.getContent());
+    }
+
+    @Override
+    @Transactional
+    public void resubmitNovel(Long novelId, Long userId) {
+        Novel novel = novelMapper.selectById(novelId);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+        }
+        if (!novel.getAuthorId().equals(userId)) {
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
+        }
+        if (novel.getStatus() != StatusEnum.NOVEL_REJECTED) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
+        }
+
+        com.novel.vo.ContentCheckResultVO checkResult = contentComplianceService.checkNovelContent(
+                novel.getTitle(), novel.getIntro(), novel.getCategory());
+        if (!checkResult.isPassed() && "HIGH".equals(checkResult.getRiskLevel())) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
+        }
+
+        novel.setStatus(StatusEnum.NOVEL_PENDING);
+        novel.setReviewReason(null);
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.updateById(novel);
+
+        if (notificationService != null) {
+            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
+            List<User> admins = userMapper.selectList(adminWrapper);
+            for (User admin : admins) {
+                try {
+                    notificationService.sendNotification(
+                            admin.getId(), "REVIEW", "小说重新提交审核",
+                            "作者重新提交了小说《" + novel.getTitle() + "》的审核申请",
+                            novel.getId(), "NOVEL"
+                    );
+                } catch (Exception e) {
+                    logger.error("发送重新提交审核通知失败: novelId={}", novelId, e);
+                }
+            }
+        }
+
+        logger.info("小说重新提交审核 - novelId={}, userId={}", novelId, userId);
+    }
+
+    @Override
+    @Transactional
+    public void resubmitChapter(Long chapterId, Long userId) {
+        Chapter chapter = chapterMapper.selectById(chapterId);
+        if (chapter == null) {
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
+        }
+        Novel novel = novelMapper.selectById(chapter.getNovelId());
+        if (novel == null || !novel.getAuthorId().equals(userId)) {
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
+        }
+        if (chapter.getStatus() != StatusEnum.CHAPTER_REJECTED) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
+        }
+
+        com.novel.vo.ContentCheckResultVO checkResult = contentComplianceService.checkChapterContent(
+                chapter.getTitle(), chapter.getContent());
+        if (!checkResult.isPassed() && "HIGH".equals(checkResult.getRiskLevel())) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
+        }
+
+        chapter.setStatus(StatusEnum.CHAPTER_PENDING);
+        chapter.setReviewReason(null);
+        chapter.setUpdateTime(LocalDateTime.now());
+        chapterMapper.updateById(chapter);
+
+        if (notificationService != null) {
+            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
+            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
+            List<User> admins = userMapper.selectList(adminWrapper);
+            for (User admin : admins) {
+                try {
+                    notificationService.sendNotification(
+                            admin.getId(), "REVIEW", "章节重新提交审核",
+                            "作者重新提交了小说《" + novel.getTitle() + "》中章节《" + chapter.getTitle() + "》的审核申请",
+                            chapter.getId(), "CHAPTER"
+                    );
+                } catch (Exception e) {
+                    logger.error("发送重新提交审核通知失败: chapterId={}", chapterId, e);
+                }
+            }
+        }
+
+        logger.info("章节重新提交审核 - chapterId={}, userId={}", chapterId, userId);
     }
 }

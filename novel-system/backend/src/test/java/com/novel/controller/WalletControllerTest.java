@@ -23,6 +23,8 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.novel.vo.RechargeOrderVO;
+
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,7 +58,10 @@ class WalletControllerTest {
         RechargeDTO dto = new RechargeDTO();
         dto.setAmount(new BigDecimal("100"));
 
-        when(walletService.recharge(eq(TEST_USER_ID), any(RechargeDTO.class))).thenReturn(new BigDecimal("100"));
+        RechargeOrderVO orderVO = new RechargeOrderVO();
+        orderVO.setOrderNo("ORDER001");
+        orderVO.setAmount(new BigDecimal("100"));
+        when(walletService.createRechargeOrder(eq(TEST_USER_ID), any(RechargeDTO.class))).thenReturn(orderVO);
 
         mockMvc.perform(post("/users/me/wallet/recharge")
                         .requestAttr("userId", TEST_USER_ID)
@@ -84,7 +89,7 @@ class WalletControllerTest {
         RechargeDTO dto = new RechargeDTO();
         dto.setAmount(new BigDecimal("-10"));
 
-        when(walletService.recharge(eq(TEST_USER_ID), any(RechargeDTO.class)))
+        when(walletService.createRechargeOrder(eq(TEST_USER_ID), any(RechargeDTO.class)))
                 .thenThrow(new BizException(ErrorCode.INVALID_AMOUNT));
 
         mockMvc.perform(post("/users/me/wallet/recharge")
@@ -116,7 +121,7 @@ class WalletControllerTest {
         mockMvc.perform(post("/users/me/wallet/recharge/NOTEXIST/confirm")
                         .requestAttr("userId", TEST_USER_ID)
                         .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value(ErrorCode.NOT_FOUND.getCode()));
     }
 

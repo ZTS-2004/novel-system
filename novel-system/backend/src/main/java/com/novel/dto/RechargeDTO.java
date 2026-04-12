@@ -8,4 +8,8 @@ import java.math.BigDecimal;
 public class RechargeDTO {
     @NotNull(message = "充值金额不能为空")
     private BigDecimal amount;
+
+    private String paymentChannel;
+
+    private Long packageId;
 }

@@ -5,6 +5,7 @@ import com.novel.common.PageResult;
 import com.novel.common.Result;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
+import com.novel.dto.BatchReviewDTO;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.OfflineChapterDTO;
 import com.novel.dto.ReviewDTO;
@@ -14,7 +15,9 @@ import com.novel.exception.BizException;
 import com.novel.service.AdminService;
 import com.novel.service.NotificationService;
 import com.novel.vo.AuthorApplyVO;
+import com.novel.vo.BatchReviewResultVO;
 import com.novel.vo.ChapterVO;
+import com.novel.vo.ContentCheckResultVO;
 import com.novel.vo.DashboardStatsVO;
 import com.novel.vo.LoginVO;
 import com.novel.vo.NovelRankVO;
@@ -551,6 +554,73 @@ public class AdminController {
         adminService.batchDeleteChapters(ids);
         return Result.noContent();
     }
+
+    @PostMapping("/reviews/batch")
+    public Result<BatchReviewResultVO> batchReview(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @Valid @RequestBody BatchReviewDTO dto) {
+        checkAdmin(role);
+        return Result.success(adminService.batchReview(dto, adminId));
+    }
+
+    @GetMapping("/reviews/novels/{id}/precheck")
+    public Result<ContentCheckResultVO> preCheckNovel(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        return Result.success(adminService.preCheckNovel(id));
+    }
+
+    @GetMapping("/reviews/chapters/{id}/precheck")
+    public Result<ContentCheckResultVO> preCheckChapter(
+            @RequestAttribute("role") String role,
+            @PathVariable Long id) {
+        checkAdmin(role);
+        return Result.success(adminService.preCheckChapter(id));
+    }
+
+    @PostMapping("/author-applies/{id}/verify-identity")
+    public Result<Boolean> verifyIdentity(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestBody java.util.Map<String, Object> body) {
+        checkAdmin(role);
+        Boolean verified = body.get("verified") != null ? (Boolean) body.get("verified") : false;
+        String comment = body.get("comment") != null ? (String) body.get("comment") : null;
+        return Result.success(authorService.verifyIdentity(id, verified, comment, adminId));
+    }
+
+    @PostMapping("/author-applies/{id}/evaluate-writing")
+    public Result<Boolean> evaluateWriting(
+            @RequestAttribute("role") String role,
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestBody com.novel.dto.WritingEvaluationDTO dto) {
+        checkAdmin(role);
+        return Result.success(authorService.evaluateWriting(id, dto, adminId));
+    }
+
+    @GetMapping("/authors/performance/{authorId}")
+    public Result<com.novel.vo.AuthorPerformanceVO> getAuthorPerformance(
+            @RequestAttribute("role") String role,
+            @PathVariable Long authorId) {
+        checkAdmin(role);
+        return Result.success(authorService.getAuthorPerformance(authorId));
+    }
+
+    @GetMapping("/authors/ranking")
+    public Result<java.util.List<com.novel.vo.AuthorPerformanceVO>> getAuthorRanking(
+            @RequestAttribute("role") String role,
+            @RequestParam(defaultValue = "readCount") String orderBy,
+            @RequestParam(defaultValue = "10") int limit) {
+        checkAdmin(role);
+        return Result.success(authorService.getAuthorRanking(orderBy, limit));
+    }
+
+    @Autowired
+    private com.novel.service.AuthorService authorService;
 
     private void checkAdmin(String role) {
         if (!RoleEnum.ADMIN.getCode().equals(role)) {

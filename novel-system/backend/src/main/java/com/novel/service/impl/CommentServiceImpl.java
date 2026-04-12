@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
+import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.entity.Comment;
 import com.novel.entity.CommentLike;
@@ -47,24 +48,24 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public void addComment(Long userId, Long novelId, String content, Long parentId) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         if (content == null || content.trim().isEmpty()) {
-            throw new BizException(400, "评论内容不能为空");
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
         }
         if (content.length() > 1000) {
-            throw new BizException(400, "评论内容不能超过1000字");
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
         }
 
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         if (parentId != null) {
             Comment parent = commentMapper.selectById(parentId);
             if (parent == null || !parent.getNovelId().equals(novelId)) {
-                throw new BizException(400, "回复的评论不存在");
+                throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
             }
         }
 
@@ -111,17 +112,17 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public void deleteComment(Long userId, Long commentId) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
 
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null) {
-            throw new BizException(400, "评论不存在");
+            throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(401, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         boolean isOwner = comment.getUserId().equals(userId);
@@ -130,7 +131,7 @@ public class CommentServiceImpl implements CommentService {
         boolean isAuthor = commentNovel != null && userId.equals(commentNovel.getAuthorId());
 
         if (!isOwner && !isAdmin && !isAuthor) {
-            throw new BizException(403, "无权删除此评论");
+            throw new BizException(ErrorCode.COMMENT_CANNOT_DELETE);
         }
 
         softDeleteWithReplies(commentId);
@@ -156,18 +157,18 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public void updateComment(Long userId, Long commentId, String content) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         if (content == null || content.trim().isEmpty()) {
-            throw new BizException(400, "评论内容不能为空");
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
         }
         if (content.length() > 1000) {
-            throw new BizException(400, "评论内容不能超过1000字");
+            throw new BizException(ErrorCode.VALIDATION_ERROR);
         }
 
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null) {
-            throw new BizException(400, "评论不存在");
+            throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
         User user = userMapper.selectById(userId);
@@ -175,7 +176,7 @@ public class CommentServiceImpl implements CommentService {
         boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
 
         if (!isOwner && !isAdmin) {
-            throw new BizException(403, "无权修改此评论");
+            throw new BizException(ErrorCode.FORBIDDEN);
         }
 
         comment.setContent(HtmlUtils.escapeHtml(content));
@@ -187,12 +188,12 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public void likeComment(Long userId, Long commentId) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
 
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null || comment.getStatus() == 0) {
-            throw new BizException(400, "评论不存在");
+            throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
         LambdaQueryWrapper<CommentLike> wrapper = new LambdaQueryWrapper<>();
@@ -200,7 +201,7 @@ public class CommentServiceImpl implements CommentService {
                .eq(CommentLike::getUserId, userId);
 
         if (commentLikeMapper.selectCount(wrapper) > 0) {
-            throw new BizException(400, "已点赞过此评论");
+            throw new BizException(ErrorCode.COMMENT_ALREADY_LIKED);
         }
 
         CommentLike like = new CommentLike();
@@ -236,7 +237,7 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public void unlikeComment(Long userId, Long commentId) {
         if (userId == null) {
-            throw new BizException(401, "请先登录");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
 
         LambdaQueryWrapper<CommentLike> wrapper = new LambdaQueryWrapper<>();
@@ -245,7 +246,7 @@ public class CommentServiceImpl implements CommentService {
 
         CommentLike like = commentLikeMapper.selectOne(wrapper);
         if (like == null) {
-            throw new BizException(400, "未点赞过此评论");
+            throw new BizException(ErrorCode.COMMENT_NOT_LIKED);
         }
 
         commentLikeMapper.deleteById(like.getId());

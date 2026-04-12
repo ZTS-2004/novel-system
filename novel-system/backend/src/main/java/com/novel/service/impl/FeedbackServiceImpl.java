@@ -6,6 +6,8 @@ import com.novel.common.enums.FeedbackPriorityEnum;
 import com.novel.common.enums.FeedbackStatusEnum;
 import com.novel.common.enums.FeedbackTypeEnum;
 import com.novel.common.enums.NotificationTypeEnum;
+import com.novel.dto.AssignFeedbackDTO;
+import com.novel.dto.ConfirmFeedbackDTO;
 import com.novel.dto.CreateFeedbackDTO;
 import com.novel.dto.HandleFeedbackDTO;
 import com.novel.entity.Feedback;
@@ -18,6 +20,7 @@ import com.novel.mapper.FeedbackMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.FeedbackService;
 import com.novel.service.NotificationService;
+import com.novel.vo.FeedbackLogVO;
 import com.novel.vo.FeedbackVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +29,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -249,5 +254,258 @@ public class FeedbackServiceImpl implements FeedbackService {
         vo.setPriorityDescription(priorityEnum != null ? priorityEnum.getDescription() : "未知");
 
         return vo;
+    }
+
+    private static final Map<String, List<String>> CATEGORY_KEYWORDS = Map.of(
+            "ACCOUNT", Arrays.asList("账号", "登录", "密码", "注册", "冻结", "封号", "注销", "安全"),
+            "PAYMENT", Arrays.asList("充值", "支付", "退款", "书币", "余额", "扣费", "到账", "付款"),
+            "CONTENT", Arrays.asList("小说", "章节", "阅读", "更新", "内容", "错字", "缺章", "排序"),
+            "AUTHOR", Arrays.asList("作者", "发布", "审核", "创作", "稿费", "签约", "入驻"),
+            "TECHNICAL", Arrays.asList("bug", "错误", "崩溃", "卡顿", "加载", "闪退", "白屏", "网络"),
+            "SUGGESTION", Arrays.asList("建议", "希望", "优化", "改进", "增加", "功能", "体验")
+    );
+
+    private static final Map<String, String> CATEGORY_DEPARTMENT = Map.of(
+            "ACCOUNT", "用户运营部",
+            "PAYMENT", "财务部",
+            "CONTENT", "内容运营部",
+            "AUTHOR", "作者运营部",
+            "TECHNICAL", "技术部",
+            "SUGGESTION", "产品部"
+    );
+
+    @Override
+    public String autoClassify(String content, String type) {
+        if (content == null || content.trim().isEmpty()) return "OTHER";
+
+        String lowerContent = content.toLowerCase();
+
+        if (type != null) {
+            FeedbackTypeEnum typeEnum = FeedbackTypeEnum.fromCode(type);
+            if (typeEnum != null) {
+                switch (typeEnum) {
+                    case PAYMENT: return "PAYMENT";
+                    case CONTENT: return "CONTENT";
+                    case AUTHOR: return "AUTHOR";
+                    default: break;
+                }
+            }
+        }
+
+        String bestCategory = "OTHER";
+        int maxMatches = 0;
+
+        for (Map.Entry<String, List<String>> entry : CATEGORY_KEYWORDS.entrySet()) {
+            int matches = 0;
+            for (String keyword : entry.getValue()) {
+                if (lowerContent.contains(keyword.toLowerCase())) {
+                    matches++;
+                }
+            }
+            if (matches > maxMatches) {
+                maxMatches = matches;
+                bestCategory = entry.getKey();
+            }
+        }
+
+        return bestCategory;
+    }
+
+    @Override
+    @Transactional
+    public void classifyFeedback(Long feedbackId, String category, Long operatorId, String operatorName) {
+        Feedback feedback = feedbackMapper.selectById(feedbackId);
+        if (feedback == null) throw new BizException("反馈不存在");
+        if (feedback.getStatus() != FeedbackStatusEnum.PENDING.getCode()) {
+            throw new BizException("只有待处理的反馈才能进行分类");
+        }
+
+        String oldStatus = String.valueOf(feedback.getStatus());
+        feedback.setCategory(category);
+        feedback.setStatus(FeedbackStatusEnum.CLASSIFIED.getCode());
+        feedback.setUpdatedTime(LocalDateTime.now());
+        feedbackMapper.updateById(feedback);
+
+        FeedbackLog log = new FeedbackLog();
+        log.setFeedbackId(feedbackId);
+        log.setOperatorId(operatorId);
+        log.setOperatorName(operatorName);
+        log.setAction("CLASSIFY");
+        log.setPreviousStatus(oldStatus);
+        log.setNewStatus(String.valueOf(FeedbackStatusEnum.CLASSIFIED.getCode()));
+        log.setContent("自动分类为: " + category + "，建议分派至: " + CATEGORY_DEPARTMENT.getOrDefault(category, "综合部"));
+        log.setCreateTime(LocalDateTime.now());
+        feedbackLogMapper.insert(log);
+    }
+
+    @Override
+    @Transactional
+    public void assignFeedback(Long feedbackId, AssignFeedbackDTO dto, Long operatorId, String operatorName) {
+        Feedback feedback = feedbackMapper.selectById(feedbackId);
+        if (feedback == null) throw new BizException("反馈不存在");
+        if (feedback.getStatus() != FeedbackStatusEnum.CLASSIFIED.getCode()
+                && feedback.getStatus() != FeedbackStatusEnum.PENDING.getCode()) {
+            throw new BizException("当前状态不允许分派");
+        }
+
+        String oldStatus = String.valueOf(feedback.getStatus());
+        feedback.setHandlerId(dto.getHandlerId());
+        feedback.setHandlerName(dto.getHandlerName());
+        feedback.setDepartment(dto.getDepartment() != null ? dto.getDepartment() : CATEGORY_DEPARTMENT.getOrDefault(feedback.getCategory(), "综合部"));
+        feedback.setStatus(FeedbackStatusEnum.ASSIGNED.getCode());
+        feedback.setUpdatedTime(LocalDateTime.now());
+        feedbackMapper.updateById(feedback);
+
+        FeedbackLog log = new FeedbackLog();
+        log.setFeedbackId(feedbackId);
+        log.setOperatorId(operatorId);
+        log.setOperatorName(operatorName);
+        log.setAction("ASSIGN");
+        log.setPreviousStatus(oldStatus);
+        log.setNewStatus(String.valueOf(FeedbackStatusEnum.ASSIGNED.getCode()));
+        log.setContent("分派至: " + feedback.getDepartment() + " - " + dto.getHandlerName()
+                + (dto.getAssignNote() != null ? "，备注: " + dto.getAssignNote() : ""));
+        log.setCreateTime(LocalDateTime.now());
+        feedbackLogMapper.insert(log);
+
+        notifyUser(feedback.getUserId(), feedbackId, FeedbackStatusEnum.ASSIGNED.getCode(),
+                "您的反馈已分派至" + feedback.getDepartment() + "处理");
+    }
+
+    @Override
+    @Transactional
+    public void resolveFeedback(Long feedbackId, String handleResult, Long handlerId, String handlerName) {
+        Feedback feedback = feedbackMapper.selectById(feedbackId);
+        if (feedback == null) throw new BizException("反馈不存在");
+        if (feedback.getStatus() != FeedbackStatusEnum.ASSIGNED.getCode()
+                && feedback.getStatus() != FeedbackStatusEnum.PROCESSING.getCode()) {
+            throw new BizException("当前状态不允许标记解决");
+        }
+
+        String oldStatus = String.valueOf(feedback.getStatus());
+        feedback.setStatus(FeedbackStatusEnum.USER_CONFIRMING.getCode());
+        feedback.setHandleResult(handleResult);
+        feedback.setHandleTime(LocalDateTime.now());
+        feedback.setUpdatedTime(LocalDateTime.now());
+        feedbackMapper.updateById(feedback);
+
+        FeedbackLog log = new FeedbackLog();
+        log.setFeedbackId(feedbackId);
+        log.setOperatorId(handlerId);
+        log.setOperatorName(handlerName);
+        log.setAction("RESOLVE");
+        log.setPreviousStatus(oldStatus);
+        log.setNewStatus(String.valueOf(FeedbackStatusEnum.USER_CONFIRMING.getCode()));
+        log.setContent("标记已解决: " + handleResult);
+        log.setCreateTime(LocalDateTime.now());
+        feedbackLogMapper.insert(log);
+
+        notifyUser(feedback.getUserId(), feedbackId, FeedbackStatusEnum.USER_CONFIRMING.getCode(),
+                "您的反馈已处理完成，请确认是否满意: " + handleResult);
+    }
+
+    @Override
+    @Transactional
+    public boolean confirmFeedback(Long feedbackId, Long userId, ConfirmFeedbackDTO dto) {
+        Feedback feedback = feedbackMapper.selectById(feedbackId);
+        if (feedback == null) throw new BizException("反馈不存在");
+        if (!feedback.getUserId().equals(userId)) throw new BizException("无权操作此反馈");
+        if (feedback.getStatus() != FeedbackStatusEnum.USER_CONFIRMING.getCode()) {
+            throw new BizException("当前状态不允许确认");
+        }
+
+        String oldStatus = String.valueOf(feedback.getStatus());
+        feedback.setUserSatisfied(dto.getSatisfied());
+        feedback.setUserComment(dto.getUserComment());
+        feedback.setUserConfirmTime(LocalDateTime.now());
+
+        if (dto.getSatisfied()) {
+            feedback.setStatus(FeedbackStatusEnum.CONFIRMED.getCode());
+        } else {
+            feedback.setStatus(FeedbackStatusEnum.PROCESSING.getCode());
+        }
+        feedback.setUpdatedTime(LocalDateTime.now());
+        feedbackMapper.updateById(feedback);
+
+        FeedbackLog log = new FeedbackLog();
+        log.setFeedbackId(feedbackId);
+        log.setOperatorId(userId);
+        log.setOperatorName("用户");
+        log.setAction("CONFIRM");
+        log.setPreviousStatus(oldStatus);
+        log.setNewStatus(String.valueOf(feedback.getStatus()));
+        log.setContent(dto.getSatisfied()
+                ? "用户确认满意"
+                : "用户不满意，需继续处理" + (dto.getUserComment() != null ? "，意见: " + dto.getUserComment() : ""));
+        log.setCreateTime(LocalDateTime.now());
+        feedbackLogMapper.insert(log);
+
+        if (!dto.getSatisfied()) {
+            notifyAdmins(feedbackId, feedback.getType(), "用户对反馈处理不满意，需重新处理");
+        }
+
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public void closeFeedback(Long feedbackId, Long operatorId, String operatorName) {
+        Feedback feedback = feedbackMapper.selectById(feedbackId);
+        if (feedback == null) throw new BizException("反馈不存在");
+        if (feedback.getStatus() != FeedbackStatusEnum.CONFIRMED.getCode()
+                && feedback.getStatus() != FeedbackStatusEnum.RESOLVED.getCode()) {
+            throw new BizException("只有已确认或已解决的反馈才能关闭");
+        }
+
+        String oldStatus = String.valueOf(feedback.getStatus());
+        feedback.setStatus(FeedbackStatusEnum.CLOSED.getCode());
+        feedback.setUpdatedTime(LocalDateTime.now());
+        feedbackMapper.updateById(feedback);
+
+        FeedbackLog log = new FeedbackLog();
+        log.setFeedbackId(feedbackId);
+        log.setOperatorId(operatorId);
+        log.setOperatorName(operatorName);
+        log.setAction("CLOSE");
+        log.setPreviousStatus(oldStatus);
+        log.setNewStatus(String.valueOf(FeedbackStatusEnum.CLOSED.getCode()));
+        log.setContent("关闭反馈");
+        log.setCreateTime(LocalDateTime.now());
+        feedbackLogMapper.insert(log);
+    }
+
+    @Override
+    public List<FeedbackLogVO> getFeedbackLogs(Long feedbackId) {
+        LambdaQueryWrapper<FeedbackLog> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(FeedbackLog::getFeedbackId, feedbackId).orderByAsc(FeedbackLog::getCreateTime);
+        List<FeedbackLog> logs = feedbackLogMapper.selectList(wrapper);
+        return logs.stream().map(this::toFeedbackLogVO).collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<FeedbackVO> getDepartmentFeedbacks(String department, int page, int size, Integer status) {
+        Page<Feedback> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Feedback::getDepartment, department);
+        if (status != null) {
+            wrapper.eq(Feedback::getStatus, status);
+        }
+        wrapper.orderByDesc(Feedback::getPriority).orderByDesc(Feedback::getCreatedTime);
+        Page<Feedback> feedbackPage = feedbackMapper.selectPage(pageParam, wrapper);
+        return convertToVOPage(feedbackPage);
+    }
+
+    private FeedbackLogVO toFeedbackLogVO(FeedbackLog log) {
+        return FeedbackLogVO.builder()
+                .id(log.getId())
+                .feedbackId(log.getFeedbackId())
+                .operatorId(log.getOperatorId())
+                .operatorName(log.getOperatorName())
+                .action(log.getAction())
+                .content(log.getContent())
+                .previousStatus(log.getPreviousStatus())
+                .newStatus(log.getNewStatus())
+                .createTime(log.getCreateTime())
+                .build();
     }
 }

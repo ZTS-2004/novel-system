@@ -151,8 +151,7 @@ class ReaderServiceImplTest {
     void testGetHotNovelsCacheMiss() {
         when(redisCacheUtil.getCacheList(anyString(), any())).thenReturn(null);
         when(novelMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testNovel));
-        when(userMapper.selectById(any())).thenReturn(testUser);
-        when(chapterMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(10L);
+        when(chapterMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
 
         List<NovelVO> result = readerService.getHotNovels(10);
 
@@ -321,8 +320,8 @@ class ReaderServiceImplTest {
         mockPage.setTotal(1);
 
         when(readingHistoryMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(mockPage);
-        when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
-        when(chapterMapper.selectById(TEST_CHAPTER_ID)).thenReturn(testChapter);
+        when(novelMapper.selectBatchIds(any())).thenReturn(Arrays.asList(testNovel));
+        when(chapterMapper.selectBatchIds(any())).thenReturn(Arrays.asList(testChapter));
 
         PageResult<ReadingHistoryVO> result = readerService.getReadingHistory(TEST_USER_ID, 1, 20);
 

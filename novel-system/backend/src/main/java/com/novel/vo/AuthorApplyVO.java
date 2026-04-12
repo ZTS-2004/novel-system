@@ -21,4 +21,16 @@ public class AuthorApplyVO {
     private String adminName;
     private LocalDateTime createTime;
     private LocalDateTime handleTime;
+    private String realName;
+    private String idCard;
+    private String idCardFront;
+    private String idCardBack;
+    private String qualificationDocs;
+    private Integer identityVerified;
+    private String writingSample;
+    private Integer writingScore;
+    private String writingComment;
+    private String category;
+    private String contractNo;
+    private LocalDateTime contractDate;
 }

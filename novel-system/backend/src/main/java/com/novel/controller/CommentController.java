@@ -2,6 +2,7 @@ package com.novel.controller;
 
 import com.novel.common.PageResult;
 import com.novel.common.Result;
+import com.novel.common.enums.ErrorCode;
 import com.novel.exception.BizException;
 import com.novel.service.CommentService;
 import com.novel.vo.CommentVO;
@@ -23,7 +24,7 @@ public class CommentController {
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
         if (userId == null) {
-            throw new BizException(401, "请先登录后再进行评论");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         commentService.addComment(userId, novelId, request.getContent(), request.getParentId());
         return Result.created(null);
@@ -36,7 +37,7 @@ public class CommentController {
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
         if (userId == null) {
-            throw new BizException(401, "请先登录后再进行操作");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         commentService.deleteComment(userId, commentId);
         return Result.noContent();
@@ -50,7 +51,7 @@ public class CommentController {
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
         if (userId == null) {
-            throw new BizException(401, "请先登录后再进行操作");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         commentService.updateComment(userId, commentId, request.getContent());
         return Result.success(null);
@@ -63,7 +64,7 @@ public class CommentController {
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
         if (userId == null) {
-            throw new BizException(401, "请先登录后再进行操作");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         commentService.likeComment(userId, commentId);
         return Result.success(null);
@@ -76,7 +77,7 @@ public class CommentController {
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
         if (userId == null) {
-            throw new BizException(401, "请先登录后再进行操作");
+            throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         commentService.unlikeComment(userId, commentId);
         return Result.success(null);
