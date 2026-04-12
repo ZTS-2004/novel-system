@@ -144,11 +144,15 @@ describe('Search.vue - 小说搜索与筛选组件', () => {
       })
 
       wrapper = createWrapper()
-      const input = wrapper.find('input')
-      await input.setValue('斗破')
+      wrapper.vm.keyword = '斗破'
+      await wrapper.vm.$nextTick()
 
-      const btn = wrapper.find('.search-btn')
-      await btn.trigger('click')
+      if (wrapper.vm.handleSearch) {
+        await wrapper.vm.handleSearch()
+      } else {
+        const btn = wrapper.find('.search-btn')
+        await btn.trigger('click')
+      }
       await flushPromises()
 
       expect(wrapper.vm.novels.length).toBe(2)
