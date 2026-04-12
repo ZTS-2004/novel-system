@@ -155,32 +155,34 @@ async function testCreateNovel(runner) {
     await runner.navigateTo(`${BASE_URL}/author`, '作者中心');
     await runner.delay(1500);
 
-    // 2. 查找并点击"创建小说"/"新建作品"按钮
+    // 2. 查找并点击"发布新作品"按钮（实际DOM中的按钮文本）
     try {
-        await runner.safeClick(':text("创建小说"), :text("新建作品"), :text("+ 新建"), button:has-text("创建")', '创建小说按钮');
+        await runner.safeClick('.create-btn, button:has-text("发布新作品"), :text("发布新作品")', '创建小说按钮');
         await runner.delay(1500);
-        console.log('  ✅ 点击创建小说按钮成功');
+        console.log('  ✅ 点击"发布新作品"按钮成功');
         await runner.takeScreenshot('author_create_novel_dialog');
     } catch (e) {
-        console.log('  ℹ️  未找到创建小说按钮');
+        console.log('  ℹ️  未找到"发布新作品"按钮');
         await runner.takeScreenshot('author_create_button_not_found');
     }
 
     // 3. 如果出现创建表单，填写基本信息
     try {
-        // 填写小说标题
-        await runner.safeType('input[placeholder*="标题"], input[name="title"], #title', `自动化测试小说_${Date.now()}`, '小说标题');
+        // 填写小说标题（使用实际的placeholder）
+        await runner.safeType('input[placeholder="请输入小说标题"], .el-input__inner:first-of-type', `自动化测试小说_${Date.now()}`, '小说标题');
         await runner.delay(300);
 
-        // 填写简介
-        await runner.safeType('textarea[placeholder*="简介"], textarea[name="intro"], #intro', '这是一本用于自动化测试的小说，请忽略。', '小说简介');
+        // 填写简介（使用实际的placeholder）
+        await runner.safeType('textarea[placeholder="请输入小说简介"], textarea.el-textarea__inner', '这是一本用于自动化测试的小说，请忽略。', '小说简介');
         await runner.delay(300);
 
-        // 选择分类（如果有下拉框）
+        // 选择分类（如果有下拉框，使用更精确的选择器）
         try {
-            await runner.safeClick('select, [class*="category"], [class*="select"]', '分类选择');
+            await runner.safeClick('.el-dialog .el-select, .el-dialog select, .el-select__wrapper', '分类选择');
             await runner.delay(500);
-        } catch (e) {}
+        } catch (e) {
+            console.log('  ℹ️  分类选择器未找到或点击失败（非关键步骤）');
+        }
 
         await runner.takeScreenshot('author_create_novel_form_filled');
 
@@ -360,14 +362,14 @@ async function testAuthorIncome(runner) {
         console.log(`     - 余额显示: ${incomeContent.hasBalance ? '✅' : '❌'}`);
     } catch (e) {}
 
-    // 3. 查找提现记录或收入明细
+    // 3. 查找提现记录或收入明细（使用Element Plus Tab组件的实际结构）
     try {
-        await runner.safeClick(':text("提现记录"), :text("收入明细"), :text("账单"), [data-tab="records"]', '提现记录Tab');
+        await runner.safeClick('.el-tabs__item:has-text("收益明细"), :text("收益明细")', '收益明细Tab');
         await runner.delay(800);
         await runner.takeScreenshot('author_income_records');
-        console.log('  ✅ 收入记录页面可访问');
+        console.log('  ✅ 收益明细Tab页面可访问');
     } catch (e) {
-        console.log('  ℹ️  未找到收入记录Tab');
+        console.log('  ℹ️  未找到收益明细Tab（可能默认已显示）');
     }
 
     console.log('  ✅ 收入管理测试完成');
@@ -495,9 +497,9 @@ async function testCommentAndInteraction(runner) {
     await page.evaluate(() => window.scrollBy(0, 1500));
     await runner.delay(1000);
 
-    // 3. 查找评论输入框（继承USER的发表评论权限）
+    // 3. 查找评论输入框（使用实际的placeholder）
     try {
-        const commentSelector = 'textarea[placeholder*="评论"], input[placeholder*="评论"], .comment-input, textarea';
+        const commentSelector = 'textarea[placeholder="发表你的看法"], textarea[placeholder*="回复@"], .comment-input textarea, .el-textarea__inner';
         await runner.safeClick(commentSelector, '评论输入框');
         await runner.delay(500);
 
@@ -505,19 +507,19 @@ async function testCommentAndInteraction(runner) {
         await runner.takeScreenshot('author_comment_input');
         console.log('  ✅ 评论输入框可用（继承USER权限）');
     } catch (e) {
-        console.log('  ℹ️  评论输入框未找到');
+        console.log('  ℹ️  评论输入框未找到（可能需要滚动到评论区）');
     }
 
-    // 4. 测试收藏功能（继承USER权限）
+    // 4. 测试收藏功能（使用实际的按钮文本）
     await page.evaluate(() => window.scrollTo(0, 300));
     await runner.delay(800);
 
     try {
-        await runner.safeClick('.secondary-btn, button:has-text("加入书架"), button:has-text("收藏")', '加入书架');
+        await runner.safeClick('button:has-text("加入书架"), button:has-text("已加书架"), .favorite-btn, [class*="shelf"]', '加入书架');
         await runner.delay(1000);
         console.log('  ✅ 收藏/书架功能可用（继承USER权限）');
     } catch (e) {
-        console.log('  ℹ️  收藏按钮未找到');
+        console.log('  ℹ️  收藏按钮未找到或已收藏');
     }
 
     console.log('  ✅ 评论与互动功能测试完成');
