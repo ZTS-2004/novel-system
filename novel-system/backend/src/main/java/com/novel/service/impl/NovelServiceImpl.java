@@ -55,6 +55,8 @@ public class NovelServiceImpl implements NovelService {
     @Autowired(required = false)
     private com.novel.service.PricingService pricingService;
 
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+
     @Override
     public PageResult<NovelVO> getNovelList(Integer page, Integer size, String category, Long userId) {
         page = page == null ? 1 : page;
@@ -116,8 +118,32 @@ public class NovelServiceImpl implements NovelService {
 
     @Override
     public NovelDetailVO getNovelDetail(Long id, Long userId) {
+        String detailCacheKey = "novel:detail:" + id;
+        if (userId == null && redisCacheUtil != null) {
+            try {
+                Object cached = redisCacheUtil.get(detailCacheKey);
+                if (cached != null) {
+                    if (redisCacheUtil.isNullCache(cached)) {
+                        throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
+                    }
+                    try {
+                        return objectMapper.convertValue(cached, NovelDetailVO.class);
+                    } catch (Exception e) {
+                        log.debug("详情缓存反序列化失败, id={}", id, e);
+                    }
+                }
+            } catch (BizException e) {
+                throw e;
+            } catch (Exception e) {
+                log.debug("读取小说详情缓存失败", e);
+            }
+        }
+
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
+            if (redisCacheUtil != null) {
+                redisCacheUtil.setNullCache(detailCacheKey, 5);
+            }
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
@@ -160,7 +186,7 @@ public class NovelServiceImpl implements NovelService {
         }
 
         final Novel novelRef = novel;
-        return NovelDetailVO.builder()
+        NovelDetailVO detailVO = NovelDetailVO.builder()
                 .id(novel.getId())
                 .title(novel.getTitle())
                 .cover(novel.getCover())
@@ -181,6 +207,16 @@ public class NovelServiceImpl implements NovelService {
                 .isPurchased(isPurchased)
                 .reviewReason(novel.getReviewReason())
                 .build();
+
+        if (userId == null && redisCacheUtil != null) {
+            try {
+                redisCacheUtil.set(detailCacheKey, detailVO, 10, TimeUnit.MINUTES);
+            } catch (Exception e) {
+                log.debug("写入小说详情缓存失败, id={}", id, e);
+            }
+        }
+
+        return detailVO;
     }
 
     private boolean hasPurchased(Long userId, Long novelId) {

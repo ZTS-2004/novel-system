@@ -151,9 +151,7 @@ public class ReaderServiceImpl implements ReaderService {
         wrapper.orderByDesc(Novel::getReadCount);
         wrapper.last("LIMIT " + limit);
 
-        List<NovelVO> result = novelMapper.selectList(wrapper).stream()
-                .map(this::toNovelVO)
-                .collect(Collectors.toList());
+        List<NovelVO> result = toNovelVOList(novelMapper.selectList(wrapper));
 
         redisCacheUtil.setCacheList(cacheKey, result, CACHE_MINUTES);
         return result;
@@ -174,9 +172,7 @@ public class ReaderServiceImpl implements ReaderService {
         wrapper.orderByDesc(Novel::getCreateTime);
         wrapper.last("LIMIT " + limit);
 
-        List<NovelVO> result = novelMapper.selectList(wrapper).stream()
-                .map(this::toNovelVO)
-                .collect(Collectors.toList());
+        List<NovelVO> result = toNovelVOList(novelMapper.selectList(wrapper));
 
         redisCacheUtil.setCacheList(cacheKey, result, CACHE_MINUTES);
         return result;
@@ -267,9 +263,21 @@ public class ReaderServiceImpl implements ReaderService {
 
         Page<Favorite> favResult = favoriteMapper.selectPage(favPage, wrapper);
 
+        if (favResult.getRecords().isEmpty()) {
+            return new PageResult<>(Collections.emptyList(), 0L, page, size);
+        }
+
+        Set<Long> novelIds = favResult.getRecords().stream()
+                .map(Favorite::getNovelId)
+                .collect(Collectors.toSet());
+        Map<Long, Novel> novelMap = new HashMap<>();
+        if (!novelIds.isEmpty()) {
+            novelMapper.selectBatchIds(novelIds).forEach(n -> novelMap.put(n.getId(), n));
+        }
+
         List<NovelVO> records = favResult.getRecords().stream()
                 .map(fav -> {
-                    Novel novel = novelMapper.selectById(fav.getNovelId());
+                    Novel novel = novelMap.get(fav.getNovelId());
                     if (novel == null || novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
                         return null;
                     }
@@ -338,10 +346,29 @@ public class ReaderServiceImpl implements ReaderService {
         
         Page<ReadingHistory> historyPage = readingHistoryMapper.selectPage(pageParam, wrapper);
 
+        if (historyPage.getRecords().isEmpty()) {
+            return new PageResult<>(new ArrayList<>(), 0L, page, size);
+        }
+
+        Set<Long> novelIds = historyPage.getRecords().stream()
+                .map(ReadingHistory::getNovelId).collect(Collectors.toSet());
+        Set<Long> chapterIds = historyPage.getRecords().stream()
+                .map(ReadingHistory::getChapterId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+
+        Map<Long, Novel> novelMap = new HashMap<>();
+        if (!novelIds.isEmpty()) {
+            novelMapper.selectBatchIds(novelIds).forEach(n -> novelMap.put(n.getId(), n));
+        }
+        Map<Long, Chapter> chapterMap = new HashMap<>();
+        if (!chapterIds.isEmpty()) {
+            chapterMapper.selectBatchIds(chapterIds).forEach(c -> chapterMap.put(c.getId(), c));
+        }
+
         List<ReadingHistoryVO> records = historyPage.getRecords().stream()
                 .map(history -> {
-                    Novel novel = novelMapper.selectById(history.getNovelId());
-                    Chapter chapter = chapterMapper.selectById(history.getChapterId());
+                    Novel novel = novelMap.get(history.getNovelId());
+                    Chapter chapter = chapterMap.get(history.getChapterId());
                     if (novel == null || novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
                         return null;
                     }
@@ -471,9 +498,7 @@ public class ReaderServiceImpl implements ReaderService {
         wrapper.orderByDesc(Novel::getReadCount);
         wrapper.last("LIMIT " + limit);
         
-        return novelMapper.selectList(wrapper).stream()
-                .map(this::toNovelVO)
-                .collect(Collectors.toList());
+        return toNovelVOList(novelMapper.selectList(wrapper));
     }
 
     private NovelVO toNovelVO(Novel novel) {
@@ -493,21 +518,40 @@ public class ReaderServiceImpl implements ReaderService {
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
                 .wordCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
-                .chapterCount(calculateChapterCount(novel.getId()))
+                .chapterCount(0)
                 .collectCount(0)
                 .createTime(novel.getCreateTime())
                 .updateTime(novel.getUpdateTime())
                 .build();
     }
 
-    private Integer calculateChapterCount(Long novelId) {
-        if (novelId == null) {
-            return 0;
+    private List<NovelVO> toNovelVOList(List<Novel> novels) {
+        if (novels == null || novels.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Set<Long> novelIds = novels.stream().map(Novel::getId).collect(Collectors.toSet());
+        Map<Long, Long> chapterCountMap = batchCountChapters(novelIds);
+
+        return novels.stream().map(novel -> {
+            NovelVO vo = toNovelVO(novel);
+            if (vo != null) {
+                vo.setChapterCount(chapterCountMap.getOrDefault(novel.getId(), 0L).intValue());
+            }
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
+    private Map<Long, Long> batchCountChapters(Set<Long> novelIds) {
+        if (novelIds == null || novelIds.isEmpty()) {
+            return Collections.emptyMap();
         }
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Chapter::getNovelId, novelId);
-        wrapper.eq(Chapter::getStatus, 1);
-        return Math.toIntExact(chapterMapper.selectCount(wrapper));
+        wrapper.in(Chapter::getNovelId, novelIds)
+               .eq(Chapter::getStatus, 1)
+               .select(Chapter::getNovelId);
+        List<Chapter> chapters = chapterMapper.selectList(wrapper);
+        return chapters.stream().collect(Collectors.groupingBy(Chapter::getNovelId, Collectors.counting()));
     }
 
     @Override

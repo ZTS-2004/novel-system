@@ -102,16 +102,12 @@ class PurchaseServiceImplTest {
         when(userMapper.selectById(TEST_USER_ID)).thenReturn(testUser);
         when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
         when(purchaseMapper.selectCount(any())).thenReturn(0L);
+        when(userMapper.update(any(), any(LambdaUpdateWrapper.class))).thenReturn(1);
+        when(purchaseMapper.insert(any(Purchase.class))).thenReturn(1);
 
-        try {
-            purchaseService.purchase(TEST_USER_ID, dto);
-        } catch (Exception e) {
-            if (!e.getMessage().contains("lambda cache")) {
-                throw e;
-            }
-        }
+        assertDoesNotThrow(() -> purchaseService.purchase(TEST_USER_ID, dto));
 
-        verify(userMapper, atLeastOnce()).selectById(TEST_USER_ID);
+        verify(purchaseMapper).insert(any(Purchase.class));
     }
 
     @Test
@@ -126,14 +122,10 @@ class PurchaseServiceImplTest {
         when(novelMapper.selectById(TEST_NOVEL_ID)).thenReturn(testNovel);
         when(chapterMapper.selectById(TEST_CHAPTER_ID)).thenReturn(testChapter);
         when(purchaseMapper.selectCount(any())).thenReturn(0L);
+        when(userMapper.update(any(), any(LambdaUpdateWrapper.class))).thenReturn(1);
+        when(purchaseMapper.insert(any(Purchase.class))).thenReturn(1);
 
-        try {
-            purchaseService.purchase(TEST_USER_ID, dto);
-        } catch (Exception e) {
-            if (!e.getMessage().contains("lambda cache")) {
-                throw e;
-            }
-        }
+        assertDoesNotThrow(() -> purchaseService.purchase(TEST_USER_ID, dto));
 
         verify(chapterMapper).selectById(TEST_CHAPTER_ID);
     }

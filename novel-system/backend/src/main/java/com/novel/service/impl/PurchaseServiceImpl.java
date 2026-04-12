@@ -24,6 +24,7 @@ import com.novel.service.IncomeService;
 import com.novel.service.NotificationService;
 import com.novel.service.PricingService;
 import com.novel.service.PurchaseService;
+import com.novel.utils.DistributedLockUtil;
 import com.novel.vo.NovelVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,7 +44,6 @@ public class PurchaseServiceImpl implements PurchaseService {
     private static final BigDecimal CHAPTER_PRICE_RATE = new BigDecimal("0.1");
     private static final BigDecimal CHAPTER_PRICE_MIN = new BigDecimal("10");
     private static final BigDecimal CHAPTER_PRICE_MAX = new BigDecimal("50");
-    private static final int MAX_RETRY_TIMES = 3;
 
     @Autowired
     private UserMapper userMapper;
@@ -64,6 +65,9 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Autowired(required = false)
     private PricingService pricingService;
+
+    @Autowired(required = false)
+    private DistributedLockUtil distributedLockUtil;
 
     @Override
     @Transactional
@@ -141,7 +145,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         BigDecimal newRechargeBalance = rechargeBalance.subtract(rechargeDeduction);
         BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
 
-        deductBalanceWithRetry(userId, rechargeBalance, giftBalance, newRechargeBalance, newGiftBalance);
+        deductBalanceWithLock(userId, rechargeBalance, giftBalance, newRechargeBalance, newGiftBalance);
 
         String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
 
@@ -223,10 +227,36 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
-    private void deductBalanceWithRetry(Long userId, BigDecimal rechargeBalance, BigDecimal giftBalance,
-                                         BigDecimal newRechargeBalance, BigDecimal newGiftBalance) {
-        int retryCount = 0;
-        while (retryCount < MAX_RETRY_TIMES) {
+    private void deductBalanceWithLock(Long userId, BigDecimal rechargeBalance, BigDecimal giftBalance,
+                                        BigDecimal newRechargeBalance, BigDecimal newGiftBalance) {
+        if (distributedLockUtil != null) {
+            String lockKey = "lock:balance:" + userId;
+            String lockValue = distributedLockUtil.tryLock(lockKey, 3, 10, TimeUnit.SECONDS);
+            if (lockValue == null) {
+                throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+            }
+            try {
+                User latestUser = userMapper.selectById(userId);
+                if (latestUser == null) {
+                    throw new BizException(ErrorCode.USER_NOT_FOUND);
+                }
+                BigDecimal latestRecharge = latestUser.getRechargeBalance() != null ? latestUser.getRechargeBalance() : BigDecimal.ZERO;
+                BigDecimal latestGift = latestUser.getGiftBalance() != null ? latestUser.getGiftBalance() : BigDecimal.ZERO;
+                if (latestRecharge.compareTo(rechargeBalance) != 0 || latestGift.compareTo(giftBalance) != 0) {
+                    throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                }
+                LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(User::getId, userId)
+                        .set(User::getRechargeBalance, newRechargeBalance)
+                        .set(User::getGiftBalance, newGiftBalance);
+                int updated = userMapper.update(null, updateWrapper);
+                if (updated <= 0) {
+                    throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                }
+            } finally {
+                distributedLockUtil.unlock(lockKey, lockValue);
+            }
+        } else {
             LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
             updateWrapper.eq(User::getId, userId)
                     .eq(User::getRechargeBalance, rechargeBalance)
@@ -234,20 +264,10 @@ public class PurchaseServiceImpl implements PurchaseService {
                     .set(User::getRechargeBalance, newRechargeBalance)
                     .set(User::getGiftBalance, newGiftBalance);
             int updated = userMapper.update(null, updateWrapper);
-            if (updated > 0) {
-                return;
-            }
-            retryCount++;
-            if (retryCount < MAX_RETRY_TIMES) {
-                try {
-                    Thread.sleep(50 * retryCount);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
-                }
+            if (updated <= 0) {
+                throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
             }
         }
-        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
     }
 
     private BigDecimal calculateFallbackChapterPrice(Novel novel) {

@@ -4,21 +4,16 @@ import { useUserStore } from '@/stores/user'
 import request from '@/utils/request'
 import Recharge from '@/views/Recharge.vue'
 
-vi.mock('@/utils/request')
+const mockPush = vi.fn()
 
-const mockRoute = {
-  query: {},
-  params: {},
-  path: '/recharge',
-  meta: {}
-}
-
-const mockRouter = {
-  push: vi.fn(),
-  replace: vi.fn(),
-  go: vi.fn(),
-  back: vi.fn()
-}
+vi.mock('vue-router', async () => {
+  const actual = await vi.importActual('vue-router')
+  return {
+    ...actual,
+    useRoute: () => ({ query: {}, params: {}, path: '/recharge', meta: {} }),
+    useRouter: () => ({ push: mockPush, replace: vi.fn(), go: vi.fn(), back: vi.fn() })
+  }
+})
 
 describe('Recharge.vue - 充值/支付流程组件', () => {
   let wrapper
@@ -28,12 +23,7 @@ describe('Recharge.vue - 充值/支付流程组件', () => {
     return mount(Recharge, {
       global: {
         stubs: {
-          'el-icon': true,
           'router-link': true
-        },
-        mocks: {
-          $route: mockRoute,
-          $router: mockRouter
         }
       }
     })

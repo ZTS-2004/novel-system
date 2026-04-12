@@ -4,31 +4,28 @@ import { useUserStore } from '@/stores/user'
 import request from '@/utils/request'
 import CustomerService from '@/components/CustomerService.vue'
 
-vi.mock('@/utils/request')
+const mockPush = vi.fn()
+
+vi.mock('vue-router', async () => {
+  const actual = await vi.importActual('vue-router')
+  return {
+    ...actual,
+    useRoute: () => ({ query: {}, params: {}, path: '/', meta: {} }),
+    useRouter: () => ({ push: mockPush, replace: vi.fn(), go: vi.fn(), back: vi.fn() })
+  }
+})
 
 describe('CustomerService.vue - AI客服对话组件', () => {
   let wrapper
   let userStore
 
   const createWrapper = () => {
-    return mount(CustomerService, {
-      global: {
-        stubs: {
-          'el-icon': true,
-          'router-link': true
-        }
-      }
-    })
+    return mount(CustomerService)
   }
 
   beforeEach(() => {
     vi.clearAllMocks()
     request.mockReset()
-    vi.useFakeTimers()
-  })
-
-  afterEach(() => {
-    vi.useRealTimers()
   })
 
   describe('组件渲染正确性', () => {
@@ -195,7 +192,6 @@ describe('CustomerService.vue - AI客服对话组件', () => {
         wrapper.vm.inputMessage = '你好'
         await wrapper.vm.sendMessage()
         await flushPromises()
-        vi.advanceTimersByTime(5000)
 
         if (wrapper.vm.messages) {
           const aiMessages = wrapper.vm.messages.filter(m => m.role === 'assistant')
@@ -251,7 +247,6 @@ describe('CustomerService.vue - AI客服对话组件', () => {
         wrapper.vm.inputMessage = '你好'
         await wrapper.vm.sendMessage()
         await flushPromises()
-        vi.advanceTimersByTime(5000)
       }
 
       expect(request).toHaveBeenCalled()

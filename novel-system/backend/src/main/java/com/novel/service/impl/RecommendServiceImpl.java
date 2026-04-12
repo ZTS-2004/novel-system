@@ -77,19 +77,31 @@ public class RecommendServiceImpl implements RecommendService {
         List<ReadingHistory> histories = readingHistoryMapper.selectList(
             new LambdaQueryWrapper<ReadingHistory>().eq(ReadingHistory::getUserId, userId)
         );
+
+        List<Favorite> favorites = favoriteMapper.selectList(
+            new LambdaQueryWrapper<Favorite>().eq(Favorite::getUserId, userId)
+        );
+
+        Set<Long> novelIds = new HashSet<>();
+        histories.forEach(h -> novelIds.add(h.getNovelId()));
+        favorites.forEach(f -> novelIds.add(f.getNovelId()));
+
+        Map<Long, Novel> novelMap = Collections.emptyMap();
+        if (!novelIds.isEmpty()) {
+            novelMap = novelMapper.selectBatchIds(novelIds).stream()
+                .collect(Collectors.toMap(Novel::getId, n -> n, (a, b) -> a));
+        }
+
         for (ReadingHistory history : histories) {
-            Novel novel = novelMapper.selectById(history.getNovelId());
+            Novel novel = novelMap.get(history.getNovelId());
             if (novel != null && novel.getCategory() != null) {
                 categoryWeight.merge(novel.getCategory(), 6, Integer::sum);
                 authorWeight.merge(novel.getAuthorId(), 6, Integer::sum);
             }
         }
 
-        List<Favorite> favorites = favoriteMapper.selectList(
-            new LambdaQueryWrapper<Favorite>().eq(Favorite::getUserId, userId)
-        );
         for (Favorite fav : favorites) {
-            Novel novel = novelMapper.selectById(fav.getNovelId());
+            Novel novel = novelMap.get(fav.getNovelId());
             if (novel != null) {
                 if (novel.getCategory() != null) {
                     categoryWeight.merge(novel.getCategory(), 4, Integer::sum);

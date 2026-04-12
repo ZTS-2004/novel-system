@@ -5,9 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -15,6 +18,8 @@ import java.util.concurrent.TimeUnit;
 public class RedisCacheUtil {
 
     private static final Logger logger = LoggerFactory.getLogger(RedisCacheUtil.class);
+
+    private static final String NULL_CACHE_VALUE = "NULL_CACHE";
 
     @Autowired(required = false)
     private RedisTemplate<String, Object> redisTemplate;
@@ -112,9 +117,9 @@ public class RedisCacheUtil {
     public Set<String> keys(String pattern) {
         if (redisTemplate != null) {
             try {
-                return redisTemplate.keys(pattern);
+                return scanKeys(pattern);
             } catch (Exception e) {
-                logger.warn("Redis keys查询失败, pattern={}: {}", pattern, e.getMessage());
+                logger.warn("Redis SCAN查询失败, pattern={}: {}", pattern, e.getMessage());
                 return null;
             }
         }
@@ -124,7 +129,7 @@ public class RedisCacheUtil {
     public void deleteByPattern(String pattern) {
         if (redisTemplate != null) {
             try {
-                Set<String> keys = redisTemplate.keys(pattern);
+                Set<String> keys = scanKeys(pattern);
                 if (keys != null && !keys.isEmpty()) {
                     redisTemplate.delete(keys);
                 }
@@ -132,6 +137,26 @@ public class RedisCacheUtil {
                 logger.warn("Redis模式删除失败, pattern={}: {}", pattern, e.getMessage());
             }
         }
+    }
+
+    private Set<String> scanKeys(String pattern) {
+        Set<String> keys = new HashSet<>();
+        if (redisTemplate == null) {
+            return keys;
+        }
+        try (Cursor<String> cursor = redisTemplate.scan(
+                ScanOptions.scanOptions().match(pattern).count(200).build())) {
+            while (cursor.hasNext()) {
+                keys.add(cursor.next());
+                if (keys.size() >= 10000) {
+                    logger.warn("SCAN结果超过10000条，截断处理, pattern={}", pattern);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            logger.warn("SCAN执行失败, pattern={}: {}", pattern, e.getMessage());
+        }
+        return keys;
     }
 
     public Long getExpire(String key, TimeUnit unit) {
@@ -144,5 +169,37 @@ public class RedisCacheUtil {
             }
         }
         return -1L;
+    }
+
+    public void setNullCache(String key, long timeoutMinutes) {
+        set(key, NULL_CACHE_VALUE, timeoutMinutes, TimeUnit.MINUTES);
+    }
+
+    public boolean isNullCache(Object value) {
+        return NULL_CACHE_VALUE.equals(value);
+    }
+
+    public <T> T getWithNullProtection(String key, Class<T> clazz, long nullCacheMinutes,
+                                        java.util.function.Supplier<T> dbLoader,
+                                        long cacheMinutes) {
+        Object cached = get(key);
+        if (cached != null) {
+            if (isNullCache(cached)) {
+                return null;
+            }
+            try {
+                return objectMapper.convertValue(cached, clazz);
+            } catch (Exception e) {
+                logger.warn("缓存反序列化失败, key={}: {}", key, e.getMessage());
+            }
+        }
+
+        T data = dbLoader.get();
+        if (data != null) {
+            set(key, data, cacheMinutes, TimeUnit.MINUTES);
+        } else {
+            setNullCache(key, nullCacheMinutes);
+        }
+        return data;
     }
 }

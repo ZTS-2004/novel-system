@@ -1,6 +1,7 @@
 package com.novel.security;
 
 import com.novel.common.Constants;
+import com.novel.common.enums.ErrorCode;
 import com.novel.exception.BizException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

@@ -16,7 +16,7 @@ export class RechargePage extends BasePage {
     this.balanceDisplay = page.locator('.balance-value, .balance-amount').first();
     this.packageCards = page.locator('.package-card, .recharge-package');
     this.customAmountInput = page.locator('input[placeholder*="金额"], input[placeholder*="自定义"]').first();
-    this.rechargeBtn = page.locator('button:has-text("充值"), button:has-text("支付"), .recharge-btn').first();
+    this.rechargeBtn = page.locator('button:has-text("立即充值"), button.recharge-submit-btn').first();
     this.rechargeHistory = page.locator('.recharge-history, .history-list').first();
     this.balanceDetail = page.locator('.balance-detail, .detail-item').first();
     this.homeBtn = page.locator('button:has-text("首页"), .nav-btn:has-text("首页")').first();

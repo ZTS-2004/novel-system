@@ -85,39 +85,42 @@ export const test = base.extend<TestFixtures>({
   authenticatedPage: async ({ page }, use) => {
     await page.goto(config.env.frontendUrl + '/login');
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500);
     const usernameField = page.locator('input[placeholder="请输入用户名"]').first();
     const passwordField = page.locator('input[placeholder="请输入密码"]').first();
     await usernameField.fill(config.users.normal.username);
     await passwordField.fill(config.users.normal.password);
-    const loginBtn = page.locator('button:has-text("登录")').first();
-    await loginBtn.click();
-    await page.waitForTimeout(2000);
+    const submitBtn = page.locator('.submit-btn').first();
+    await submitBtn.click();
+    await page.waitForTimeout(3000);
     await use(page);
   },
 
   authorAuthenticatedPage: async ({ page }, use) => {
     await page.goto(config.env.frontendUrl + '/login');
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500);
     const usernameField = page.locator('input[placeholder="请输入用户名"]').first();
     const passwordField = page.locator('input[placeholder="请输入密码"]').first();
     await usernameField.fill(config.users.author.username);
     await passwordField.fill(config.users.author.password);
-    const loginBtn = page.locator('button:has-text("登录")').first();
-    await loginBtn.click();
-    await page.waitForTimeout(2000);
+    const submitBtn = page.locator('.submit-btn').first();
+    await submitBtn.click();
+    await page.waitForTimeout(3000);
     await use(page);
   },
 
   adminAuthenticatedPage: async ({ page }, use) => {
     await page.goto(config.env.frontendUrl + '/admin/login');
     await page.waitForLoadState('networkidle');
-    const usernameField = page.locator('input[placeholder*="管理员"], input[placeholder*="用户名"]').first();
-    const passwordField = page.locator('input[type="password"], input[placeholder*="密码"]').first();
+    await page.waitForTimeout(500);
+    const usernameField = page.locator('input[placeholder="请输入管理员账号"]').first();
+    const passwordField = page.locator('input[placeholder="请输入密码"]').first();
     await usernameField.fill(config.users.admin.username);
     await passwordField.fill(config.users.admin.password);
     const loginBtn = page.locator('button:has-text("登录")').first();
     await loginBtn.click();
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
     await use(page);
   }
 });

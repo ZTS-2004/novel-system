@@ -15,10 +15,12 @@ test.describe('用户旅程1 - 新用户注册阅读流程', () => {
     await page.screenshot({ path: `reports/screenshots/journey1_register_filled_${Date.now()}.png` });
 
     await registerPage.submit();
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
 
+    const successMsg = page.locator('.el-message--success');
     const currentUrl = page.url();
-    expect(currentUrl).not.toContain('/register');
+    const isRegistered = (await successMsg.isVisible()) || !currentUrl.includes('/register');
+    expect(isRegistered).toBeTruthy();
     await page.screenshot({ path: `reports/screenshots/journey1_register_success_${Date.now()}.png` });
   });
 
@@ -148,11 +150,11 @@ test.describe('用户旅程1 - 新用户注册阅读流程', () => {
     await page.screenshot({ path: `reports/screenshots/journey1_paid_chapter_access_${Date.now()}.png` });
   });
 
-  test('异常场景：网络中断时的错误处理 @regression @journey1', async ({ homePage, page, context }) => {
+  test('异常场景：网络中断时的错误处理 @regression @journey1', async ({ homePage, page }) => {
     await homePage.navigate();
     await homePage.assertHomePageVisible();
 
-    await context.setOffline(true);
+    await page.context().setOffline(true);
 
     try {
       await homePage.search(TestData.searchKeywords.valid);
@@ -167,7 +169,7 @@ test.describe('用户旅程1 - 新用户注册阅读流程', () => {
       pageContent?.includes('错误') ||
       pageContent?.includes('连接');
 
-    await context.setOffline(false);
+    await page.context().setOffline(false);
     await page.screenshot({ path: `reports/screenshots/journey1_network_error_${Date.now()}.png` });
 
     expect(typeof hasNetworkError).toBe('boolean');

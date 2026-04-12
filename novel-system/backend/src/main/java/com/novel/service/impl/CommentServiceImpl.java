@@ -368,8 +368,18 @@ public class CommentServiceImpl implements CommentService {
         Page<Comment> replyPage = commentMapper.selectPage(new Page<>(page, size), wrapper);
         List<Comment> replies = replyPage.getRecords();
 
+        if (replies.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Set<Long> userIds = replies.stream().map(Comment::getUserId).collect(Collectors.toSet());
+        Map<Long, User> userMap = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            userMapper.selectBatchIds(userIds).forEach(u -> userMap.put(u.getId(), u));
+        }
+
         return replies.stream().map(reply -> {
-            User user = userMapper.selectById(reply.getUserId());
+            User user = userMap.get(reply.getUserId());
             return convertToVO(reply, user, false);
         }).collect(Collectors.toList());
     }

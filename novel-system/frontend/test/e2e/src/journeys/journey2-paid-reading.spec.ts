@@ -18,10 +18,11 @@ test.describe('用户旅程2 - 付费阅读流程', () => {
   });
 
   test('正常流程：选择充值金额并完成支付 @critical @journey2', async ({ authenticatedPage, page }) => {
-    const rechargePage = await page.goto(config.env.frontendUrl + '/user/recharge');
+    await page.goto(config.env.frontendUrl + '/user/recharge');
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2000);
 
-    const packageCards = page.locator('.package-card, .recharge-package');
+    const packageCards = page.locator('.package-card');
     const packageCount = await packageCards.count();
     expect(packageCount).toBeGreaterThan(0);
 
@@ -33,7 +34,7 @@ test.describe('用户旅程2 - 付费阅读流程', () => {
     }
     await page.waitForTimeout(500);
 
-    const rechargeBtn = page.locator('button:has-text("充值"), button:has-text("支付")').first();
+    const rechargeBtn = page.locator('button:has-text("立即充值"), button.recharge-submit-btn').first();
     if (await rechargeBtn.isVisible()) {
       await rechargeBtn.click();
       await page.waitForTimeout(2000);
@@ -169,7 +170,7 @@ test.describe('用户旅程2 - 付费阅读流程', () => {
     if (await packageCards.first().isVisible()) {
       await packageCards.first().click();
 
-      const rechargeBtn = page.locator('button:has-text("充值"), button:has-text("支付")').first();
+      const rechargeBtn = page.locator('button:has-text("立即充值"), button.recharge-submit-btn').first();
       if (await rechargeBtn.isVisible()) {
         await page.route('**/api/users/me/wallet/recharge', route => route.abort());
         await rechargeBtn.click();

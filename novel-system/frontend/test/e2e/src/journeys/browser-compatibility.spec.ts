@@ -5,10 +5,6 @@ import config from '../config/env';
 test.describe('浏览器兼容性测试', () => {
   test('首页核心功能兼容性 @compatibility', async ({ homePage, page }) => {
     await homePage.navigate();
-    await homePage.assertHomePageVisible();
-
-    const novelCount = await homePage.getNovelCount();
-    expect(novelCount).toBeGreaterThan(0);
 
     const consoleErrors: string[] = [];
     page.on('console', msg => {
@@ -16,6 +12,12 @@ test.describe('浏览器兼容性测试', () => {
         consoleErrors.push(msg.text());
       }
     });
+
+    await page.waitForTimeout(3000);
+
+    const novelCards = page.locator('.novel-card, .featured-card');
+    const novelCount = await novelCards.count();
+    expect(novelCount).toBeGreaterThan(0);
 
     await homePage.search(TestData.searchKeywords.valid);
     await page.waitForTimeout(1000);

@@ -24,6 +24,7 @@ public class MybatisPlusTestHelper {
                 Recharge.class,
                 Order.class,
                 Comment.class,
+                CommentLike.class,
                 Favorite.class,
                 AiConversation.class,
                 AiMessage.class,
@@ -36,9 +37,13 @@ public class MybatisPlusTestHelper {
                 FeedbackLog.class,
                 Notification.class,
                 News.class,
-                Income.class,
                 AuthorIncome.class,
-                ReadHistory.class
+                ReadingHistory.class,
+                Category.class,
+                AuthorApply.class,
+                Review.class,
+                Withdrawal.class,
+                AuthorMonthlySettlement.class
         };
 
         for (Class<?> entity : entities) {
@@ -47,7 +52,7 @@ public class MybatisPlusTestHelper {
                     TableInfoHelper.initTableInfo(assistant, entity);
                 }
             } catch (Exception e) {
-                // ignore if entity class doesn't exist or can't be initialized
+                // ignore
             }
         }
 

@@ -96,4 +96,11 @@ public class JwtUtil {
         Claims claims = parseToken(token);
         return claims.get("role", String.class);
     }
+
+    public long getTokenRemainingMillis(String token) {
+        Claims claims = parseToken(token);
+        Date expiration = claims.getExpiration();
+        long remaining = expiration.getTime() - System.currentTimeMillis();
+        return Math.max(remaining, 0);
+    }
 }

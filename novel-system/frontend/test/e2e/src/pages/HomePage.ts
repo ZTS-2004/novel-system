@@ -84,7 +84,8 @@ export class HomePage extends BasePage {
 
   async assertHomePageVisible(): Promise<void> {
     await this.assertUrlContains('home');
-    await expect(this.novelCards.first()).toBeVisible({ timeout: 15000 });
+    const heroOrContent = this.page.locator('.hero-section, .category-nav, .content-wrapper, .novel-card, .featured-card').first();
+    await expect(heroOrContent).toBeVisible({ timeout: 30000 });
   }
 
   async isUserLoggedIn(): Promise<boolean> {

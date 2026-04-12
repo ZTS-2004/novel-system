@@ -1,18 +1,19 @@
 spring:
   datasource:
-    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
-    url: jdbc:tc:mysql:8.0:///novel_system_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&TC_INITSCRIPT=classpath:schema.sql
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/novel_system_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
     username: test
     password: test
   sql:
     init:
       mode: always
+      schema-locations: classpath:schema.sql
       data-locations: classpath:data.sql
       continue-on-error: false
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      host: localhost
+      port: 6379
       database: 2
 
 mybatis-plus:

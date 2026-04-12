@@ -10,9 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -23,6 +26,9 @@ public class RateLimitFilter implements Filter {
 
     @Autowired(required = false)
     private RedisCacheUtil redisCacheUtil;
+
+    @Autowired(required = false)
+    private RedisTemplate<String, Object> redisTemplate;
 
     @Value("${rate-limit.enabled:true}")
     private boolean enabled;
@@ -45,13 +51,24 @@ public class RateLimitFilter implements Filter {
             "/admin/"
     );
 
+    private static final String RATE_LIMIT_LUA_SCRIPT =
+            "local current = redis.call('INCR', KEYS[1]) " +
+            "if current == 1 then " +
+            "    redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])) " +
+            "end " +
+            "return current";
+
+    private final DefaultRedisScript<Long> rateLimitScript = new DefaultRedisScript<>(
+            RATE_LIMIT_LUA_SCRIPT, Long.class
+    );
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         
-        if (!enabled || redisCacheUtil == null) {
+        if (!enabled || (redisCacheUtil == null && redisTemplate == null)) {
             chain.doFilter(request, response);
             return;
         }
@@ -79,13 +96,9 @@ public class RateLimitFilter implements Filter {
         String key = "rate_limit:" + limitType + ":" + clientIp;
 
         try {
-            Object countObj = redisCacheUtil.get(key);
-            int count = 0;
-            if (countObj != null) {
-                count = ((Number) countObj).intValue();
-            }
+            long count = atomicIncrement(key, 60);
 
-            if (count >= limit) {
+            if (count > limit) {
                 log.warn("请求频率超限 - IP: {}, 类型: {}, 限制: {}/min, 当前: {}", 
                         clientIp, limitType, limit, count);
                 httpResponse.setStatus(429);
@@ -95,17 +108,35 @@ public class RateLimitFilter implements Filter {
                 return;
             }
 
-            if (count == 0) {
-                redisCacheUtil.set(key, 1, 1, TimeUnit.MINUTES);
-            } else {
-                redisCacheUtil.set(key, count + 1, 1, TimeUnit.MINUTES);
-            }
-
             chain.doFilter(request, response);
         } catch (Exception e) {
             log.error("限流检查异常: {}", e.getMessage());
             chain.doFilter(request, response);
         }
+    }
+
+    private long atomicIncrement(String key, int windowSeconds) {
+        if (redisTemplate != null) {
+            try {
+                Long result = redisTemplate.execute(
+                        rateLimitScript,
+                        Collections.singletonList(key),
+                        String.valueOf(windowSeconds)
+                );
+                return result != null ? result : 1L;
+            } catch (Exception e) {
+                log.warn("Redis Lua限流执行失败，降级处理: {}", e.getMessage());
+            }
+        }
+
+        if (redisCacheUtil != null) {
+            Object countObj = redisCacheUtil.get(key);
+            int count = countObj != null ? ((Number) countObj).intValue() + 1 : 1;
+            redisCacheUtil.set(key, count, windowSeconds, TimeUnit.SECONDS);
+            return count;
+        }
+
+        return 1;
     }
 
     private String getClientIp(HttpServletRequest request) {

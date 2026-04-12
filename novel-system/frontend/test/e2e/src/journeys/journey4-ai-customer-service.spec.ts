@@ -115,7 +115,7 @@ test.describe('用户旅程4 - AI客服交互流程', () => {
     await page.screenshot({ path: `reports/screenshots/journey4_rate_service_${Date.now()}.png` });
   });
 
-  test('异常场景：网络连接失败时的消息发送 @regression @journey4', async ({ homePage, page, context }) => {
+  test('异常场景：网络连接失败时的消息发送 @regression @journey4', async ({ homePage, page }) => {
     await homePage.navigate();
     await homePage.assertHomePageVisible();
 
@@ -128,7 +128,7 @@ test.describe('用户旅程4 - AI客服交互流程', () => {
       if (await messageInput.isVisible()) {
         await messageInput.fill('测试网络断开消息');
 
-        await context.setOffline(true);
+        await page.context().setOffline(true);
 
         const sendBtn = page.locator('button:has-text("发送"), .send-btn').first();
         if (await sendBtn.isVisible()) {
@@ -136,7 +136,7 @@ test.describe('用户旅程4 - AI客服交互流程', () => {
           await page.waitForTimeout(3000);
         }
 
-        await context.setOffline(false);
+        await page.context().setOffline(false);
       }
     }
     await page.screenshot({ path: `reports/screenshots/journey4_network_error_message_${Date.now()}.png` });

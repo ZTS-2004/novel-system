@@ -14,93 +14,14 @@ const mockElMessageBox = {
   alert: vi.fn()
 }
 
-vi.mock('element-plus', () => {
-  const createStub = (name) => ({
-    name,
-    inheritAttrs: false,
-    template: `<div data-stub="${name}" v-bind="$attrs"><slot /></div>`
-  })
+vi.mock('element-plus', async () => {
+  const actual = await vi.importActual('element-plus')
   return {
+    ...actual,
     ElMessage: mockElMessage,
     ElMessageBox: mockElMessageBox,
-    ElButton: {
-      name: 'ElButton',
-      inheritAttrs: false,
-      props: ['loading', 'type', 'disabled'],
-      template: `<button v-bind="$attrs" :disabled="loading || disabled"><slot /></button>`
-    },
-    ElInput: {
-      name: 'ElInput',
-      inheritAttrs: false,
-      props: ['modelValue'],
-      emits: ['update:modelValue'],
-      template: `<input v-bind="$attrs" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)" />`
-    },
-    ElForm: {
-      name: 'ElForm',
-      inheritAttrs: false,
-      props: ['model', 'rules'],
-      methods: {
-        validate: vi.fn((cb) => {
-          if (cb) cb(true)
-          return Promise.resolve(true)
-        }),
-        resetFields: vi.fn(),
-        validateField: vi.fn()
-      },
-      template: `<form v-bind="$attrs"><slot /></form>`
-    },
-    ElFormItem: createStub('ElFormItem'),
-    ElIcon: createStub('ElIcon'),
-    ElPagination: createStub('ElPagination'),
-    ElDrawer: createStub('ElDrawer'),
-    ElDialog: createStub('ElDialog'),
-    ElTag: createStub('ElTag'),
-    ElEmpty: createStub('ElEmpty'),
-    ElSkeleton: createStub('ElSkeleton'),
-    ElBadge: createStub('ElBadge'),
-    ElRadioGroup: createStub('ElRadioGroup'),
-    ElRadioButton: createStub('ElRadioButton'),
-    ElSlider: createStub('ElSlider'),
-    ElTooltip: createStub('ElTooltip'),
-    ElAvatar: createStub('ElAvatar'),
-    ElSkeletonItem: createStub('ElSkeletonItem'),
-    ElUpload: createStub('ElUpload'),
-    ElSelect: createStub('ElSelect'),
-    ElOption: createStub('ElOption'),
-    ElSwitch: createStub('ElSwitch'),
-    ElTabs: createStub('ElTabs'),
-    ElTabPane: createStub('ElTabPane'),
-    ElDropdown: createStub('ElDropdown'),
-    ElDropdownMenu: createStub('ElDropdownMenu'),
-    ElDropdownItem: createStub('ElDropdownItem'),
-    ElCard: createStub('ElCard'),
-    ElImage: createStub('ElImage'),
-    ElProgress: createStub('ElProgress'),
-    ElRate: createStub('ElRate'),
-    ElCheckbox: createStub('ElCheckbox'),
-    ElPopover: createStub('ElPopover'),
-    ElAlert: createStub('ElAlert'),
-    ElDivider: createStub('ElDivider'),
-    ElSteps: createStub('ElSteps'),
-    ElStep: createStub('ElStep'),
-    ElTable: createStub('ElTable'),
-    ElTableColumn: createStub('ElTableColumn'),
-    ElCascader: createStub('ElCascader'),
-    ElDatePicker: createStub('ElDatePicker'),
-    ElTimePicker: createStub('ElTimePicker'),
-    ElInputNumber: createStub('ElInputNumber'),
-    ElCollapse: createStub('ElCollapse'),
-    ElCollapseItem: createStub('ElCollapseItem'),
-    ElCarousel: createStub('ElCarousel'),
-    ElCarouselItem: createStub('ElCarouselItem'),
-    ElTree: createStub('ElTree'),
-    ElTransfer: createStub('ElTransfer'),
-    ElColorPicker: createStub('ElColorPicker'),
-    ElAutocomplete: createStub('ElAutocomplete'),
-    ElScrollbar: createStub('ElScrollbar'),
-    ElBacktop: createStub('ElBacktop'),
-    ElLoading: { directive: vi.fn(), service: vi.fn() }
+    ElLoading: { directive: vi.fn(), service: vi.fn() },
+    ElNotification: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }
   }
 })
 
@@ -108,6 +29,9 @@ vi.mock('@element-plus/icons-vue', () => {
   return new Proxy({}, {
     get(_target, prop) {
       return { name: prop, template: `<i>${String(prop)}</i>` }
+    },
+    has(_target, prop) {
+      return true
     }
   })
 })
@@ -292,10 +216,7 @@ vi.mock('vue-router', async () => {
 
 Object.defineProperty(window, 'localStorage', {
   value: {
-    getItem: vi.fn((key) => {
-      const store = {}
-      return store[key] || null
-    }),
+    getItem: vi.fn(() => null),
     setItem: vi.fn(),
     removeItem: vi.fn(),
     clear: vi.fn()
@@ -352,25 +273,183 @@ Object.defineProperty(window, 'IntersectionObserver', {
   }))
 })
 
+const ElButtonStub = {
+  name: 'ElButton',
+  props: ['loading', 'type', 'disabled', 'text', 'size', 'icon', 'round', 'plain'],
+  template: `<button :class="[$attrs.class]" :disabled="loading || disabled" @click="$emit('click', $event)"><slot /></button>`
+}
+
+const ElInputStub = {
+  name: 'ElInput',
+  props: ['modelValue', 'placeholder', 'type', 'size', 'disabled', 'showPassword', 'maxlength', 'clearable'],
+  emits: ['update:modelValue', 'keyup.enter'],
+  template: `<input :class="[$attrs.class]" :value="modelValue" :placeholder="placeholder" :type="type" @input="$emit('update:modelValue', $event.target.value)" @keyup.enter="$emit('keyup.enter', $event)" />`
+}
+
+const ElFormStub = {
+  name: 'ElForm',
+  props: ['model', 'rules'],
+  methods: {
+    validate: vi.fn((cb) => {
+      if (cb) cb(true)
+      return Promise.resolve(true)
+    }),
+    resetFields: vi.fn(),
+    validateField: vi.fn()
+  },
+  template: `<form :class="[$attrs.class]"><slot /></form>`
+}
+
+const ElFormItemStub = {
+  name: 'ElFormItem',
+  props: ['prop', 'label'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElIconStub = {
+  name: 'ElIcon',
+  template: `<i><slot /></i>`
+}
+
+const ElPaginationStub = {
+  name: 'ElPagination',
+  props: ['total', 'pageSize', 'currentPage'],
+  template: `<div class="el-pagination" />`
+}
+
+const ElDrawerStub = {
+  name: 'ElDrawer',
+  props: ['modelValue', 'title', 'size', 'direction'],
+  emits: ['update:modelValue'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElDialogStub = {
+  name: 'ElDialog',
+  props: ['modelValue', 'title', 'width'],
+  emits: ['update:modelValue'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElTagStub = {
+  name: 'ElTag',
+  props: ['type', 'size', 'closable'],
+  template: `<span :class="[$attrs.class]"><slot /></span>`
+}
+
+const ElEmptyStub = {
+  name: 'ElEmpty',
+  props: ['description'],
+  template: `<div :class="[$attrs.class]"><slot />{{ description }}</div>`
+}
+
+const ElSliderStub = {
+  name: 'ElSlider',
+  props: ['modelValue', 'min', 'max', 'step'],
+  emits: ['update:modelValue'],
+  template: `<input type="range" :class="[$attrs.class]" />`
+}
+
+const ElTooltipStub = {
+  name: 'ElTooltip',
+  props: ['content', 'placement'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElAvatarStub = {
+  name: 'ElAvatar',
+  props: ['src', 'size', 'icon'],
+  template: `<img :class="[$attrs.class]" />`
+}
+
+const ElRadioGroupStub = {
+  name: 'ElRadioGroup',
+  props: ['modelValue'],
+  emits: ['update:modelValue'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElRadioButtonStub = {
+  name: 'ElRadioButton',
+  props: ['label'],
+  template: `<button :class="[$attrs.class]" />`
+}
+
+const ElBadgeStub = {
+  name: 'ElBadge',
+  props: ['value', 'max'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElSkeletonStub = {
+  name: 'ElSkeleton',
+  props: ['loading', 'rows'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElUploadStub = {
+  name: 'ElUpload',
+  props: ['action', 'accept'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElSelectStub = {
+  name: 'ElSelect',
+  props: ['modelValue', 'placeholder'],
+  emits: ['update:modelValue'],
+  template: `<select :class="[$attrs.class]"><slot /></select>`
+}
+
+const ElOptionStub = {
+  name: 'ElOption',
+  props: ['label', 'value'],
+  template: `<option :class="[$attrs.class]" />`
+}
+
+const ElSwitchStub = {
+  name: 'ElSwitch',
+  props: ['modelValue'],
+  emits: ['update:modelValue'],
+  template: `<input type="checkbox" :class="[$attrs.class]" />`
+}
+
+const ElTabsStub = {
+  name: 'ElTabs',
+  props: ['modelValue'],
+  emits: ['update:modelValue'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
+const ElTabPaneStub = {
+  name: 'ElTabPane',
+  props: ['label', 'name'],
+  template: `<div :class="[$attrs.class]"><slot /></div>`
+}
+
 config.global.stubs = {
-  'el-button': true,
-  'el-input': true,
-  'el-form': true,
-  'el-form-item': true,
-  'el-icon': true,
-  'el-message': true,
-  'el-pagination': true,
-  'el-drawer': true,
-  'el-dialog': true,
-  'el-tag': true,
-  'el-empty': true,
-  'el-skeleton': true,
-  'el-badge': true,
-  'el-radio-group': true,
-  'el-radio-button': true,
-  'el-slider': true,
-  'el-tooltip': true,
-  'el-avatar': true,
+  'el-button': ElButtonStub,
+  'el-input': ElInputStub,
+  'el-form': ElFormStub,
+  'el-form-item': ElFormItemStub,
+  'el-icon': ElIconStub,
+  'el-pagination': ElPaginationStub,
+  'el-drawer': ElDrawerStub,
+  'el-dialog': ElDialogStub,
+  'el-tag': ElTagStub,
+  'el-empty': ElEmptyStub,
+  'el-skeleton': ElSkeletonStub,
+  'el-badge': ElBadgeStub,
+  'el-radio-group': ElRadioGroupStub,
+  'el-radio-button': ElRadioButtonStub,
+  'el-slider': ElSliderStub,
+  'el-tooltip': ElTooltipStub,
+  'el-avatar': ElAvatarStub,
+  'el-upload': ElUploadStub,
+  'el-select': ElSelectStub,
+  'el-option': ElOptionStub,
+  'el-switch': ElSwitchStub,
+  'el-tabs': ElTabsStub,
+  'el-tab-pane': ElTabPaneStub,
   'router-link': true,
   'router-view': true
 }

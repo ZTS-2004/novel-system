@@ -122,7 +122,7 @@ test.describe('用户旅程3 - 作者创作流程', () => {
   test('正常流程：查看作品收益数据 @journey3', async ({ authorAuthenticatedPage, page }) => {
     await page.goto(config.env.frontendUrl + '/author/income');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
 
     const currentUrl = page.url();
     expect(currentUrl).toContain('author');
@@ -130,7 +130,7 @@ test.describe('用户旅程3 - 作者创作流程', () => {
 
     await page.goto(config.env.frontendUrl + '/author/stats');
     await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
     await page.screenshot({ path: `reports/screenshots/journey3_author_stats_${Date.now()}.png` });
   });
 

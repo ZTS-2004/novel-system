@@ -39,8 +39,10 @@ import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -1551,9 +1553,23 @@ public class AdminServiceImpl implements AdminService {
         Page<Comment> resultPage = commentMapper.selectPage(commentPage, wrapper);
         List<AdminCommentVO> voList = new ArrayList<>();
 
+        Set<Long> commentNovelIds = resultPage.getRecords().stream()
+                .map(Comment::getNovelId).filter(id -> id != null).collect(java.util.stream.Collectors.toSet());
+        Set<Long> commentUserIds = resultPage.getRecords().stream()
+                .map(Comment::getUserId).filter(id -> id != null).collect(java.util.stream.Collectors.toSet());
+        Set<Long> parentIds = resultPage.getRecords().stream()
+                .map(Comment::getParentId).filter(id -> id != null && id > 0).collect(java.util.stream.Collectors.toSet());
+
+        Map<Long, Novel> cNovelMap = commentNovelIds.isEmpty() ? new java.util.HashMap<>() :
+                novelMapper.selectBatchIds(commentNovelIds).stream().collect(java.util.stream.Collectors.toMap(Novel::getId, n -> n, (a, b) -> a));
+        Map<Long, User> cUserMap = commentUserIds.isEmpty() ? new java.util.HashMap<>() :
+                userMapper.selectBatchIds(commentUserIds).stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
+        Map<Long, Comment> parentCommentMap = parentIds.isEmpty() ? new java.util.HashMap<>() :
+                commentMapper.selectBatchIds(parentIds).stream().collect(java.util.stream.Collectors.toMap(Comment::getId, c -> c, (a, b) -> a));
+
         for (Comment comment : resultPage.getRecords()) {
-            Novel novel = novelMapper.selectById(comment.getNovelId());
-            User user = userMapper.selectById(comment.getUserId());
+            Novel novel = cNovelMap.get(comment.getNovelId());
+            User user = cUserMap.get(comment.getUserId());
 
             String novelTitle = novel != null ? novel.getTitle() : "";
             String username = user != null ? (user.getPenName() != null ? user.getPenName() : user.getUsername()) : "";
@@ -1576,7 +1592,7 @@ public class AdminServiceImpl implements AdminService {
                     .build();
 
             if (comment.getParentId() != null && comment.getParentId() > 0) {
-                Comment parentComment = commentMapper.selectById(comment.getParentId());
+                Comment parentComment = parentCommentMap.get(comment.getParentId());
                 if (parentComment != null) {
                     vo.setParentContent(parentComment.getContent());
                 }

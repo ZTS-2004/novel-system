@@ -4,7 +4,16 @@ import { useUserStore } from '@/stores/user'
 import request from '@/utils/request'
 import CommentSection from '@/components/CommentSection.vue'
 
-vi.mock('@/utils/request')
+const mockPush = vi.fn()
+
+vi.mock('vue-router', async () => {
+  const actual = await vi.importActual('vue-router')
+  return {
+    ...actual,
+    useRoute: () => ({ query: {}, params: {}, path: '/', meta: {} }),
+    useRouter: () => ({ push: mockPush, replace: vi.fn(), go: vi.fn(), back: vi.fn() })
+  }
+})
 
 describe('CommentSection.vue - 评论列表与回复组件', () => {
   let wrapper
@@ -43,17 +52,7 @@ describe('CommentSection.vue - 评论列表与回复组件', () => {
 
   const createWrapper = (propsData = { novelId: 1 }) => {
     return mount(CommentSection, {
-      props: propsData,
-      global: {
-        stubs: {
-          'el-icon': true,
-          'el-avatar': true,
-          'el-button': true,
-          'el-input': true,
-          'el-pagination': true,
-          'el-empty': true
-        }
-      }
+      props: propsData
     })
   }
 

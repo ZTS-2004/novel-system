@@ -5,6 +5,7 @@ import com.novel.dto.ChatRequest;
 import com.novel.entity.*;
 import com.novel.mapper.*;
 import com.novel.util.MybatisPlusTestHelper;
+import com.novel.utils.AesEncryptUtil;
 import com.novel.utils.RedisCacheUtil;
 import com.novel.vo.ChatResponse;
 import com.novel.vo.ConversationVO;
@@ -58,6 +59,9 @@ class CustomerServiceImplTest {
     @Mock
     private RedisCacheUtil redisCacheUtil;
 
+    @Mock
+    private AesEncryptUtil aesEncryptUtil;
+
     @InjectMocks
     private CustomerServiceImpl customerService;
 
@@ -95,6 +99,9 @@ class CustomerServiceImplTest {
         testQuickReply.setKeyword("充值");
         testQuickReply.setContent("充值请进入个人中心...");
         testQuickReply.setSortOrder(1);
+
+        when(aesEncryptUtil.encrypt(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(aesEncryptUtil.decrypt(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test

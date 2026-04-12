@@ -10,10 +10,10 @@ export class AdminLoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.usernameInput = page.locator('input[placeholder*="管理员"], input[placeholder*="用户名"]').first();
-    this.passwordInput = page.locator('input[type="password"], input[placeholder*="密码"]').first();
+    this.usernameInput = page.locator('input[placeholder="请输入管理员账号"]').first();
+    this.passwordInput = page.locator('input[placeholder="请输入密码"]').first();
     this.loginBtn = page.locator('button:has-text("登录")').first();
-    this.backToUserLoginBtn = page.locator('button:has-text("返回用户登录"), a:has-text("返回")').first();
+    this.backToUserLoginBtn = page.locator('button:has-text("返回用户登录")').first();
     this.pageTitle = page.locator('h2:has-text("管理员登录")').first();
   }
 

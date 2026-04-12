@@ -5,6 +5,7 @@ import com.novel.dto.LoginDTO;
 import com.novel.dto.RegisterDTO;
 import com.novel.dto.UpdatePasswordDTO;
 import com.novel.dto.UpdateProfileDTO;
+import com.novel.security.JwtInterceptor;
 import com.novel.service.AuthService;
 import com.novel.service.AuthorService;
 import com.novel.vo.LoginVO;
@@ -23,6 +24,9 @@ public class AuthController {
     @Autowired
     private AuthorService authorService;
 
+    @Autowired
+    private JwtInterceptor jwtInterceptor;
+
     @PostMapping("/register")
     public Result<LoginVO> register(@Valid @RequestBody RegisterDTO dto) {
         return Result.created(authService.register(dto));
@@ -31,6 +35,13 @@ public class AuthController {
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginDTO dto) {
         return Result.success(authService.login(dto));
+    }
+
+    @PostMapping("/logout")
+    public Result<Void> logout(@RequestAttribute("userId") Long userId,
+                               @RequestAttribute("rawToken") String rawToken) {
+        jwtInterceptor.blacklistToken(rawToken);
+        return Result.noContent();
     }
 
     @GetMapping("/me")
@@ -67,7 +78,9 @@ public class AuthController {
     }
 
     @PostMapping("/refresh-token")
-    public Result<LoginVO> refreshToken(@RequestAttribute("userId") Long userId) {
+    public Result<LoginVO> refreshToken(@RequestAttribute("userId") Long userId,
+                                        @RequestAttribute("rawToken") String rawToken) {
+        jwtInterceptor.blacklistToken(rawToken);
         return Result.success(authService.refreshToken(userId));
     }
 }

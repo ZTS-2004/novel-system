@@ -11,6 +11,8 @@ import com.novel.mapper.AuthorIncomeMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.mapper.WithdrawalMapper;
 import com.novel.service.NotificationService;
+import com.novel.util.MybatisPlusTestHelper;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,6 +54,11 @@ class IncomeServiceImplTest {
     private User testAuthor;
     private AuthorIncome testIncome;
     private static final Long TEST_AUTHOR_ID = 1L;
+
+    @BeforeAll
+    static void initMybatisPlusCache() {
+        MybatisPlusTestHelper.initCache();
+    }
 
     @BeforeEach
     void setUp() {
