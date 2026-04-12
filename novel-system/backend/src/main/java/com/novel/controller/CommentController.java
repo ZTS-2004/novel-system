@@ -2,6 +2,7 @@ package com.novel.controller;
 
 import com.novel.common.PageResult;
 import com.novel.common.Result;
+import com.novel.exception.BizException;
 import com.novel.service.CommentService;
 import com.novel.vo.CommentVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +22,9 @@ public class CommentController {
             @RequestBody AddCommentRequest request,
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
+            throw new BizException(401, "请先登录后再进行评论");
+        }
         commentService.addComment(userId, novelId, request.getContent(), request.getParentId());
         return Result.created(null);
     }
@@ -31,6 +35,9 @@ public class CommentController {
             @PathVariable Long commentId,
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
+            throw new BizException(401, "请先登录后再进行操作");
+        }
         commentService.deleteComment(userId, commentId);
         return Result.noContent();
     }
@@ -42,6 +49,9 @@ public class CommentController {
             @RequestBody UpdateCommentRequest request,
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
+            throw new BizException(401, "请先登录后再进行操作");
+        }
         commentService.updateComment(userId, commentId, request.getContent());
         return Result.success(null);
     }
@@ -52,6 +62,9 @@ public class CommentController {
             @PathVariable Long commentId,
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
+            throw new BizException(401, "请先登录后再进行操作");
+        }
         commentService.likeComment(userId, commentId);
         return Result.success(null);
     }
@@ -62,6 +75,9 @@ public class CommentController {
             @PathVariable Long commentId,
             HttpServletRequest httpRequest) {
         Long userId = (Long) httpRequest.getAttribute("userId");
+        if (userId == null) {
+            throw new BizException(401, "请先登录后再进行操作");
+        }
         commentService.unlikeComment(userId, commentId);
         return Result.success(null);
     }

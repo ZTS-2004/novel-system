@@ -46,7 +46,11 @@ public class WebConfig implements WebMvcConfigurer {
                         "/search",
                         "/categories",
                         "/news/**",
-                        "/ai/**",
+                        "/ai/chat",
+                        "/ai/expand",
+                        "/ai/config",
+                        "/ai/config/default",
+                        "/ai/config/default/{id}",
                         "/customer/quick-replies",
                         "/error",
                         "/upload/**"

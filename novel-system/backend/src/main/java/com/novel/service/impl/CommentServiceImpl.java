@@ -168,7 +168,11 @@ public class CommentServiceImpl implements CommentService {
             throw new BizException(400, "评论不存在");
         }
 
-        if (!comment.getUserId().equals(userId)) {
+        User user = userMapper.selectById(userId);
+        boolean isOwner = comment.getUserId().equals(userId);
+        boolean isAdmin = user != null && "ADMIN".equals(user.getRole());
+
+        if (!isOwner && !isAdmin) {
             throw new BizException(403, "无权修改此评论");
         }
 

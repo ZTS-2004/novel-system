@@ -53,6 +53,9 @@ public class ReaderController {
             @PathVariable Long novelId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            throw new com.novel.exception.BizException(401, "请先登录后再进行收藏");
+        }
         readerService.addFavorite(userId, novelId);
         return Result.created(null);
     }
@@ -62,6 +65,9 @@ public class ReaderController {
             @PathVariable Long novelId,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            throw new com.novel.exception.BizException(401, "请先登录后再进行操作");
+        }
         readerService.removeFavorite(userId, novelId);
         return Result.noContent();
     }
@@ -88,6 +94,9 @@ public class ReaderController {
             @RequestBody Map<String, Object> body,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
+        if (userId == null) {
+            throw new com.novel.exception.BizException(401, "请先登录后再进行操作");
+        }
         if (body == null || !body.containsKey("novelId") || !body.containsKey("chapterId") || !body.containsKey("chapterOrder")) {
             return com.novel.common.Result.badRequest("缺少必要参数：novelId、chapterId、chapterOrder");
         }
