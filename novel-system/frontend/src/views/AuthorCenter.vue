@@ -997,6 +997,7 @@ const getStatusText = (status) => {
 const getFullUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
+  if (path.startsWith('/default-cover')) return path
   if (path.startsWith('/upload')) return `/api${path}`
   return `/api/upload/${path}`
 }

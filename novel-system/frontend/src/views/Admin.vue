@@ -6451,6 +6451,7 @@ const getRoleText = (role) => ({ 'USER': '普通用户', 'AUTHOR': '作者', 'AD
 const getCoverUrl = (cover) => {
   if (!cover) return '/default-cover.svg'
   if (cover.startsWith('http')) return cover
+  if (cover.startsWith('/default-cover')) return cover
   if (cover.startsWith('/upload')) return `/api${cover}`
   const normalizedPath = cover.startsWith('/') ? cover.slice(1) : cover
   return `/api/upload/${normalizedPath}`

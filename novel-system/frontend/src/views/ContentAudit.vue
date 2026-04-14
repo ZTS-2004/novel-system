@@ -1201,6 +1201,7 @@ const handleBatchReject = async (type) => {
 const getCoverUrl = (path) => {
   if (!path) return '/default-cover.svg'
   if (path.startsWith('http')) return path
+  if (path.startsWith('/default-cover')) return path
   if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
   if (path.startsWith('/upload')) return `/api${path}`
   const normalizedPath = path.startsWith('/') ? path.slice(1) : path
