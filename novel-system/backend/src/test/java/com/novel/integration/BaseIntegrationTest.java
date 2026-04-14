@@ -20,7 +20,7 @@ import static org.hamcrest.Matchers.*;
 @ActiveProfiles("test")
 public class BaseIntegrationTest {
 
-    protected static final String BASE_URL = "http://localhost:8108/api";
+    protected static final String BASE_URL = "http://localhost:8107/api";
     protected static final String ADMIN_USERNAME = "admin";
     protected static final String ADMIN_PASSWORD = "admin123";
     protected static final String TEST_USERNAME_PREFIX = "itest_user_";
