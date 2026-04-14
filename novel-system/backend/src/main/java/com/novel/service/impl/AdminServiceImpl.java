@@ -702,7 +702,20 @@ public class AdminServiceImpl implements AdminService {
         LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Feedback::getType, "COMMENT");
         wrapper.eq(Feedback::getStatus, 0);
-        return Math.toIntExact(feedbackMapper.selectCount(wrapper));
+        List<Feedback> feedbacks = feedbackMapper.selectList(wrapper);
+        if (feedbacks.isEmpty()) {
+            return 0;
+        }
+        Set<Long> targetIds = feedbacks.stream()
+                .map(Feedback::getTargetId)
+                .filter(id -> id != null)
+                .collect(Collectors.toSet());
+        if (targetIds.isEmpty()) {
+            return 0;
+        }
+        LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+        commentWrapper.in(Comment::getId, targetIds);
+        return Math.toIntExact(commentMapper.selectCount(commentWrapper));
     }
 
     @Override
