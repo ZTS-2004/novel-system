@@ -1,7 +1,18 @@
+DELETE FROM `reading_history`;
+DELETE FROM `favorite`;
+DELETE FROM `purchase`;
+DELETE FROM `order`;
+DELETE FROM `comment`;
+DELETE FROM `chapter`;
+DELETE FROM `novel`;
+DELETE FROM `category`;
+DELETE FROM `user`;
+DELETE FROM `recharge_package`;
+
 INSERT INTO `user` (`id`, `username`, `password`, `role`, `balance`, `recharge_balance`, `gift_balance`, `status`, `pen_name`) VALUES
-(1, 'admin', '$2a$10$admin_hash', 2, 0.00, 0.00, 0.00, 1, NULL),
-(2, 'author1', '$2a$10$author_hash', 1, 100.00, 80.00, 20.00, 1, '天蚕土豆'),
-(3, 'reader1', '$2a$10$reader_hash', 0, 50.00, 30.00, 20.00, 1, NULL);
+(1, 'admin', '$2a$10$1WoYaOZFOio7G7uBT2UuzOGjQhJcekmZ0b.PJ4T4cYSVCi2loAyoK', 2, 0.00, 0.00, 0.00, 1, NULL),
+(2, 'author1', '$2a$10$POG.RkD8.bC78E6uTDyomewf8q41pRS/pBWEc4ya9o3W5VwFjhGWC', 1, 100.00, 80.00, 20.00, 1, '天蚕土豆'),
+(3, 'reader1', '$2a$10$POG.RkD8.bC78E6uTDyomewf8q41pRS/pBWEc4ya9o3W5VwFjhGWC', 0, 50.00, 30.00, 20.00, 1, NULL);
 
 INSERT INTO `category` (`id`, `name`, `description`, `sort_order`, `status`) VALUES
 (1, '玄幻', '玄幻小说', 1, 1),

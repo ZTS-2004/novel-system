@@ -4,9 +4,9 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.HashMap;
@@ -14,32 +14,45 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static io.restassured.RestAssured.given;
+import static io.restassured.parsing.Parser.JSON;
 import static org.hamcrest.Matchers.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 public class BaseIntegrationTest {
 
-    protected static final String BASE_URL = "http://localhost:8107/api";
+    @LocalServerPort
+    private int port;
+
+    protected String BASE_URL;
     protected static final String ADMIN_USERNAME = "admin";
     protected static final String ADMIN_PASSWORD = "admin123";
     protected static final String TEST_USERNAME_PREFIX = "itest_user_";
     protected static final String TEST_PASSWORD = "123456";
 
-    protected static String adminToken;
-    protected static String userToken;
-    protected static Long userUserId;
-    protected static String authorToken;
-    protected static Long authorUserId;
+    protected String adminToken;
+    protected String userToken;
+    protected Long userUserId;
+    protected String authorToken;
+    protected Long authorUserId;
 
     private static final AtomicInteger userCounter = new AtomicInteger(0);
+    private static boolean initialized = false;
+    private static String staticAdminToken;
 
-    @BeforeAll
-    static void setUpAll() {
+    @BeforeEach
+    void setUp() {
+        BASE_URL = "http://localhost:" + port + "/api";
         RestAssured.baseURI = BASE_URL;
+        RestAssured.defaultParser = JSON;
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
 
-        adminToken = loginAsAdmin();
+        if (!initialized) {
+            staticAdminToken = loginAsAdmin();
+            initialized = true;
+        }
+        adminToken = staticAdminToken;
+
         String[] userCredentials = registerAndLoginUser();
         userToken = userCredentials[0];
         userUserId = Long.parseLong(userCredentials[1]);
@@ -49,12 +62,7 @@ public class BaseIntegrationTest {
         authorUserId = Long.parseLong(authorCredentials[1]);
     }
 
-    @BeforeEach
-    void setUp() {
-        RestAssured.baseURI = BASE_URL;
-    }
-
-    protected static String loginAsAdmin() {
+    protected String loginAsAdmin() {
         Map<String, String> loginBody = new HashMap<>();
         loginBody.put("username", ADMIN_USERNAME);
         loginBody.put("password", ADMIN_PASSWORD);
@@ -80,12 +88,12 @@ public class BaseIntegrationTest {
         return null;
     }
 
-    protected static String[] registerAndLoginUser() {
+    protected String[] registerAndLoginUser() {
         String username = TEST_USERNAME_PREFIX + "reader_" + System.currentTimeMillis() + "_" + userCounter.getAndIncrement();
         return registerAndLogin(username, TEST_PASSWORD);
     }
 
-    protected static String[] registerAndLoginAuthor() {
+    protected String[] registerAndLoginAuthor() {
         String username = TEST_USERNAME_PREFIX + "author_" + System.currentTimeMillis() + "_" + userCounter.getAndIncrement();
         String[] credentials = registerAndLogin(username, TEST_PASSWORD);
 
@@ -140,7 +148,7 @@ public class BaseIntegrationTest {
         return credentials;
     }
 
-    protected static String[] registerAndLogin(String username, String password) {
+    protected String[] registerAndLogin(String username, String password) {
         Map<String, String> registerBody = new HashMap<>();
         registerBody.put("username", username);
         registerBody.put("password", password);
@@ -201,12 +209,12 @@ public class BaseIntegrationTest {
     protected Long getFirstChapterId(Long novelId) {
         Response response = given()
                 .when()
-                .get("/novels/{novelId}/chapters", novelId);
+                .get("/chapters?novelId=" + novelId + "&page=1&size=1");
 
         if (response.getStatusCode() == 200 && response.jsonPath().getInt("code") == 200) {
-            java.util.List<Map<String, Object>> data = response.jsonPath().getList("data");
-            if (data != null && !data.isEmpty()) {
-                Object id = data.get(0).get("id");
+            java.util.List<Map<String, Object>> records = response.jsonPath().getList("data.records");
+            if (records != null && !records.isEmpty()) {
+                Object id = records.get(0).get("id");
                 return id != null ? Long.parseLong(id.toString()) : 1L;
             }
         }
