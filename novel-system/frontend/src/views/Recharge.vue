@@ -3,15 +3,29 @@
     <!-- 页面头部导航 -->
     <header class="recharge-header">
       <div class="header-inner">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
         </div>
         <div class="header-actions">
-          <el-button text class="nav-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><HomeFilled /></el-icon>
             首页
           </el-button>
-          <el-button text class="nav-btn" @click="$router.push('/user')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/user')"
+          >
             <el-icon><User /></el-icon>
             个人中心
           </el-button>
@@ -31,21 +45,28 @@
               <span class="balance-value">{{ balance }}</span>
               <span class="balance-unit">书币</span>
             </div>
-            <div v-if="balanceDetail" class="balance-detail">
+            <div
+              v-if="balanceDetail"
+              class="balance-detail"
+            >
               <span class="detail-item">充值: {{ balanceDetail.rechargeBalance || 0 }}</span>
               <span class="detail-divider">|</span>
               <span class="detail-item">赠送: {{ balanceDetail.giftBalance || 0 }}</span>
             </div>
           </div>
           <div class="balance-icon">
-            <el-icon :size="48"><Wallet /></el-icon>
+            <el-icon :size="48">
+              <Wallet />
+            </el-icon>
           </div>
         </div>
       </section>
 
       <!-- 充值套餐选择 -->
       <section class="package-section">
-        <h2 class="section-title">选择充值金额</h2>
+        <h2 class="section-title">
+          选择充值金额
+        </h2>
         <div class="package-grid">
           <div
             v-for="pkg in rechargePackages"
@@ -53,7 +74,12 @@
             :class="['package-card', { selected: selectedPackage === pkg.amount, recommended: pkg.recommended }]"
             @click="selectPackage(pkg.amount)"
           >
-            <div v-if="pkg.recommended" class="recommend-tag">推荐</div>
+            <div
+              v-if="pkg.recommended"
+              class="recommend-tag"
+            >
+              推荐
+            </div>
             <div class="package-price">
               <span class="price-symbol">&yen;</span>
               <span class="price-value">{{ pkg.price }}</span>
@@ -62,10 +88,16 @@
               <span class="coins-value">{{ pkg.amount }}</span>
               <span class="coins-unit">书币</span>
             </div>
-            <div v-if="pkg.bonus > 0" class="package-bonus">
+            <div
+              v-if="pkg.bonus > 0"
+              class="package-bonus"
+            >
               +{{ pkg.bonus }} 赠送
             </div>
-            <div v-else class="package-no-bonus">
+            <div
+              v-else
+              class="package-no-bonus"
+            >
               无赠送
             </div>
           </div>
@@ -92,7 +124,10 @@
                 <span class="input-suffix">元</span>
               </template>
             </el-input>
-            <div class="amount-preview" v-if="customAmount && customAmount >= 6">
+            <div
+              v-if="customAmount && customAmount >= 6"
+              class="amount-preview"
+            >
               预计获得：<strong>{{ Math.floor(customAmount * 10) }}</strong> 书币
             </div>
           </div>
@@ -101,31 +136,49 @@
 
       <!-- 支付方式选择 -->
       <section class="payment-section">
-        <h2 class="section-title">选择支付方式</h2>
+        <h2 class="section-title">
+          选择支付方式
+        </h2>
         <div class="payment-options">
           <div
             :class="['payment-option', { selected: paymentMethod === 'alipay' }]"
             @click="paymentMethod = 'alipay'"
           >
             <div class="payment-icon alipay">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19.5 3h-15A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3zm-6.75 11.25c-2.49 0-4.5-2.01-4.5-4.5s2.01-4.5 4.5-4.5 4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5z"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M19.5 3h-15A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3zm-6.75 11.25c-2.49 0-4.5-2.01-4.5-4.5s2.01-4.5 4.5-4.5 4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5z" />
               </svg>
             </div>
             <span class="payment-name">支付宝</span>
-            <el-icon v-if="paymentMethod === 'alipay'" class="check-icon"><Check /></el-icon>
+            <el-icon
+              v-if="paymentMethod === 'alipay'"
+              class="check-icon"
+            >
+              <Check />
+            </el-icon>
           </div>
           <div
             :class="['payment-option', { selected: paymentMethod === 'wechat' }]"
             @click="paymentMethod = 'wechat'"
           >
             <div class="payment-icon wechat">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.32.32 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 01.598.082l1.584.926a.272.272 0 00.14.047c.134 0 .24-.111.24-.247 0-.06-.023-.118-.038-.177l-.327-1.233a.582.582 0 01-.023-.156.49.49 0 01.201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-7.062-6.122zm-2.036 2.84c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.97-.982zm4.072 0c.535 0 .969.44.969.982a.976.976 0 01-.97.983.976.976 0 01-.968-.983c0-.542.434-.982.969-.982z"/>
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.32.32 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 01.598.082l1.584.926a.272.272 0 00.14.047c.134 0 .24-.111.24-.247 0-.06-.023-.118-.038-.177l-.327-1.233a.582.582 0 01-.023-.156.49.49 0 01.201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-7.062-6.122zm-2.036 2.84c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.97-.982zm4.072 0c.535 0 .969.44.969.982a.976.976 0 01-.97.983.976.976 0 01-.968-.983c0-.542.434-.982.969-.982z" />
               </svg>
             </div>
             <span class="payment-name">微信支付</span>
-            <el-icon v-if="paymentMethod === 'wechat'" class="check-icon"><Check /></el-icon>
+            <el-icon
+              v-if="paymentMethod === 'wechat'"
+              class="check-icon"
+            >
+              <Check />
+            </el-icon>
           </div>
         </div>
       </section>
@@ -136,7 +189,10 @@
           <span class="summary-label">订单金额：</span>
           <span class="summary-price">&yen;{{ currentPrice }}</span>
           <span class="summary-coins">= {{ currentCoins }} 书币</span>
-          <span v-if="currentBonus > 0" class="summary-bonus">+{{ currentBonus }} 赠送</span>
+          <span
+            v-if="currentBonus > 0"
+            class="summary-bonus"
+          >+{{ currentBonus }} 赠送</span>
         </div>
         <el-button
           type="primary"
@@ -162,36 +218,71 @@
       <!-- 充值记录列表 -->
       <section class="history-section">
         <div class="history-header">
-          <h2 class="section-title">最近充值记录</h2>
-          <el-button text type="primary" size="small" @click="$router.push('/user')">
+          <h2 class="section-title">
+            最近充值记录
+          </h2>
+          <el-button
+            text
+            type="primary"
+            size="small"
+            @click="$router.push('/user')"
+          >
             查看全部
           </el-button>
         </div>
 
-        <div v-loading="historyLoading" class="history-content">
-          <div v-if="!historyLoading && rechargeHistory.length === 0" class="empty-state">
+        <div
+          v-loading="historyLoading"
+          class="history-content"
+        >
+          <div
+            v-if="!historyLoading && rechargeHistory.length === 0"
+            class="empty-state"
+          >
             <el-empty description="暂无充值记录">
-              <el-button type="primary" @click="scrollToPackages">去充值</el-button>
+              <el-button
+                type="primary"
+                @click="scrollToPackages"
+              >
+                去充值
+              </el-button>
             </el-empty>
           </div>
-          <div v-else class="history-list">
+          <div
+            v-else
+            class="history-list"
+          >
             <div
               v-for="record in rechargeHistory"
               :key="record.id"
               class="history-item"
             >
               <div class="history-left">
-                <div class="history-icon" :class="getStatusClass(record.status)">
-                  <el-icon v-if="record.status === 1"><SuccessFilled /></el-icon>
-                  <el-icon v-else-if="record.status === 0"><Loading /></el-icon>
-                  <el-icon v-else><CircleCloseFilled /></el-icon>
+                <div
+                  class="history-icon"
+                  :class="getStatusClass(record.status)"
+                >
+                  <el-icon v-if="record.status === 1">
+                    <SuccessFilled />
+                  </el-icon>
+                  <el-icon v-else-if="record.status === 0">
+                    <Loading />
+                  </el-icon>
+                  <el-icon v-else>
+                    <CircleCloseFilled />
+                  </el-icon>
                 </div>
                 <div class="history-info">
                   <div class="history-amount">
                     +{{ record.amount }} 书币
-                    <span v-if="record.bonus" class="history-bonus">(+{{ record.bonus }} 赠送)</span>
+                    <span
+                      v-if="record.bonus"
+                      class="history-bonus"
+                    >(+{{ record.bonus }} 赠送)</span>
                   </div>
-                  <div class="history-time">{{ formatTime(record.createTime) }}</div>
+                  <div class="history-time">
+                    {{ formatTime(record.createTime) }}
+                  </div>
                 </div>
               </div>
               <div class="history-right">
@@ -222,21 +313,42 @@
     >
       <div class="result-content">
         <div :class="['result-icon', rechargeResult.success ? 'success' : 'fail']">
-          <el-icon v-if="rechargeResult.success" :size="48"><CircleCheckFilled /></el-icon>
-          <el-icon v-else :size="48"><CircleCloseFilled /></el-icon>
+          <el-icon
+            v-if="rechargeResult.success"
+            :size="48"
+          >
+            <CircleCheckFilled />
+          </el-icon>
+          <el-icon
+            v-else
+            :size="48"
+          >
+            <CircleCloseFilled />
+          </el-icon>
         </div>
         <h3 class="result-title">
           {{ rechargeResult.success ? '恭喜！充值成功' : '抱歉，充值失败' }}
         </h3>
-        <div v-if="rechargeResult.success" class="result-detail">
+        <div
+          v-if="rechargeResult.success"
+          class="result-detail"
+        >
           <p>充值金额：&yen;{{ rechargeResult.price }} 元</p>
           <p>获得书币：+{{ rechargeResult.coins }} 书币</p>
-          <p v-if="rechargeResult.bonus > 0" class="bonus-text">
+          <p
+            v-if="rechargeResult.bonus > 0"
+            class="bonus-text"
+          >
             赠送书币：+{{ rechargeResult.bonus }} 书币
           </p>
-          <p class="new-balance">当前余额：<strong>{{ rechargeResult.newBalance }}</strong> 书币</p>
+          <p class="new-balance">
+            当前余额：<strong>{{ rechargeResult.newBalance }}</strong> 书币
+          </p>
         </div>
-        <div v-else class="result-detail fail-detail">
+        <div
+          v-else
+          class="result-detail fail-detail"
+        >
           <p>{{ rechargeResult.message || '支付过程中出现问题，请稍后重试' }}</p>
         </div>
       </div>

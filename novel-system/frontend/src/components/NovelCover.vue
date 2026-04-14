@@ -23,9 +23,18 @@
         class="cover-badge"
         :class="{ paid: price > 0 && !isPurchased }"
       >
-        <span v-if="price === 0" class="badge-text">免费</span>
-        <span v-else-if="isPurchased" class="badge-text">已购买</span>
-        <span v-else class="badge-text">{{ price }}币</span>
+        <span
+          v-if="price === 0"
+          class="badge-text"
+        >免费</span>
+        <span
+          v-else-if="isPurchased"
+          class="badge-text"
+        >已购买</span>
+        <span
+          v-else
+          class="badge-text"
+        >{{ price }}币</span>
       </div>
 
       <div

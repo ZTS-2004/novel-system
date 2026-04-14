@@ -1,5 +1,8 @@
 <template>
-  <div class="comment-section" ref="sectionRef">
+  <div
+    ref="sectionRef"
+    class="comment-section"
+  >
     <!-- 评论头部 -->
     <div class="comment-header">
       <h3 class="section-title">
@@ -11,15 +14,24 @@
           size="small"
           @change="handleSortChange"
         >
-          <el-radio-button value="hot">最热</el-radio-button>
-          <el-radio-button value="desc">最新</el-radio-button>
-          <el-radio-button value="asc">最早</el-radio-button>
+          <el-radio-button value="hot">
+            最热
+          </el-radio-button>
+          <el-radio-button value="desc">
+            最新
+          </el-radio-button>
+          <el-radio-button value="asc">
+            最早
+          </el-radio-button>
         </el-radio-group>
       </div>
     </div>
 
     <!-- 评论输入区域 -->
-    <div class="comment-input-wrapper" :class="{ 'mobile-fixed': isMobile && showMobileInput }">
+    <div
+      class="comment-input-wrapper"
+      :class="{ 'mobile-fixed': isMobile && showMobileInput }"
+    >
       <div class="user-avatar">
         <div
           v-if="!userStore.user?.avatar"
@@ -34,13 +46,25 @@
         />
       </div>
       <div class="input-area">
-        <div v-if="replyTo" class="reply-to-tag">
+        <div
+          v-if="replyTo"
+          class="reply-to-tag"
+        >
           <span>回复 @{{ replyToUsername }}</span>
-          <el-icon class="close-icon" @click="cancelReply"><Close /></el-icon>
+          <el-icon
+            class="close-icon"
+            @click="cancelReply"
+          >
+            <Close />
+          </el-icon>
         </div>
 
         <!-- 表情选择器 -->
-        <div class="emoji-picker" v-if="showEmojiPicker" ref="emojiPickerRef">
+        <div
+          v-if="showEmojiPicker"
+          ref="emojiPickerRef"
+          class="emoji-picker"
+        >
           <div class="emoji-grid">
             <span
               v-for="emoji in emojiList"
@@ -69,22 +93,25 @@
             <button
               class="tool-btn"
               :class="{ active: showEmojiPicker }"
-              @click.stop="toggleEmojiPicker"
               title="表情"
+              @click.stop="toggleEmojiPicker"
             >
               😊
             </button>
             <button
               v-if="commentContent.trim()"
               class="tool-btn preview-btn"
-              @click="togglePreview"
               title="预览"
+              @click="togglePreview"
             >
               👁️ 预览
             </button>
           </div>
           <div class="toolbar-right">
-            <span class="char-count" :class="{ warning: commentContent.length > 900 }">
+            <span
+              class="char-count"
+              :class="{ warning: commentContent.length > 900 }"
+            >
               {{ commentContent.length }}/1000
             </span>
             <el-button
@@ -106,27 +133,54 @@
         </div>
 
         <!-- 发布预览 -->
-        <div v-if="showPreview && commentContent.trim()" class="preview-box">
-          <div class="preview-label">预览内容：</div>
-          <div class="preview-content" v-html="formatPreviewContent(commentContent)" />
+        <div
+          v-if="showPreview && commentContent.trim()"
+          class="preview-box"
+        >
+          <div class="preview-label">
+            预览内容：
+          </div>
+          <div
+            class="preview-content"
+            v-html="formatPreviewContent(commentContent)"
+          />
         </div>
       </div>
     </div>
 
     <!-- 移动端底部固定输入按钮 -->
-    <div v-if="isMobile && !showMobileInput" class="mobile-input-trigger" @click="showMobileInput = true">
+    <div
+      v-if="isMobile && !showMobileInput"
+      class="mobile-input-trigger"
+      @click="showMobileInput = true"
+    >
       <el-icon><EditPen /></el-icon>
       <span>写评论...</span>
     </div>
 
     <!-- 加载骨架屏 -->
-    <div v-if="loading && comments.length === 0" class="comment-loading">
-      <el-skeleton :rows="5" animated />
-      <el-skeleton :rows="5" animated style="margin-top: 20px;" />
+    <div
+      v-if="loading && comments.length === 0"
+      class="comment-loading"
+    >
+      <el-skeleton
+        :rows="5"
+        animated
+      />
+      <el-skeleton
+        :rows="5"
+        animated
+        style="margin-top: 20px;"
+      />
     </div>
 
     <!-- 评论列表 -->
-    <div v-else-if="comments.length > 0" class="comment-list" ref="listRef" @scroll="handleScroll">
+    <div
+      v-else-if="comments.length > 0"
+      ref="listRef"
+      class="comment-list"
+      @scroll="handleScroll"
+    >
       <transition-group name="comment-fade">
         <div
           v-for="comment in comments"
@@ -160,10 +214,16 @@
             <div class="comment-meta">
               <span class="username">{{ comment.penName || comment.username }}</span>
               <span class="time">{{ formatFriendlyTime(comment.createTime) }}</span>
-              <span v-if="comment.isAuthor" class="author-tag">作者</span>
+              <span
+                v-if="comment.isAuthor"
+                class="author-tag"
+              >作者</span>
             </div>
 
-            <div class="comment-content" v-html="formatContent(comment.content)" />
+            <div
+              class="comment-content"
+              v-html="formatContent(comment.content)"
+            />
 
             <!-- 点赞与操作 -->
             <div class="comment-actions">
@@ -173,14 +233,21 @@
                 :disabled="likeCooldownMap[comment.id]"
                 @click="toggleLike(comment)"
               >
-                <svg class="heart-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                <svg
+                  class="heart-icon"
+                  viewBox="0 0 1024 1024"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
                   <path
                     :fill="comment.isLiked ? '#f56c6c' : '#909399'"
                     d="M923 283.6a260.04 260.04 0 00-369.6-44.6L512 280.6l-41.4-41.6a260.04 260.04 0 00-369.6 44.6 260.04 260.04 0 0044.6 369.6L512 746.9l366.4-366.4a260.04 260.04 0 0044.6-369.6z"
                   />
                 </svg>
                 <span class="like-count">{{ formatCount(comment.likeCount) }}</span>
-                <span v-if="animatingLikeId === comment.id && comment.isLiked" class="like-animation">+1</span>
+                <span
+                  v-if="animatingLikeId === comment.id && comment.isLiked"
+                  class="like-animation"
+                >+1</span>
               </button>
 
               <button
@@ -213,7 +280,10 @@
             </div>
 
             <!-- 回复区域 - 内联显示 -->
-            <div v-if="inlineReplyTo === comment.id" class="inline-reply-box">
+            <div
+              v-if="inlineReplyTo === comment.id"
+              class="inline-reply-box"
+            >
               <el-input
                 v-model="inlineReplyContent"
                 :placeholder="`回复 @${comment.penName || comment.username}...`"
@@ -225,15 +295,28 @@
                 @keyup.ctrl.enter="submitInlineReply(comment)"
               />
               <div class="inline-reply-actions">
-                <el-button size="small" @click="cancelInlineReply">取消</el-button>
-                <el-button size="small" type="primary" :loading="inlineSubmitting" @click="submitInlineReply(comment)">
+                <el-button
+                  size="small"
+                  @click="cancelInlineReply"
+                >
+                  取消
+                </el-button>
+                <el-button
+                  size="small"
+                  type="primary"
+                  :loading="inlineSubmitting"
+                  @click="submitInlineReply(comment)"
+                >
                   回复
                 </el-button>
               </div>
             </div>
 
             <!-- 子回复列表 -->
-            <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
+            <div
+              v-if="comment.replies && comment.replies.length > 0"
+              class="replies-section"
+            >
               <div class="replies-header">
                 <span class="replies-count">{{ comment.replies.length }} 条回复</span>
                 <button
@@ -241,12 +324,17 @@
                   @click="toggleRepliesExpand(comment.id)"
                 >
                   {{ expandedReplies.includes(comment.id) ? '收起' : '展开' }}
-                  <el-icon :class="{ rotated: expandedReplies.includes(comment.id) }"><ArrowDown /></el-icon>
+                  <el-icon :class="{ rotated: expandedReplies.includes(comment.id) }">
+                    <ArrowDown />
+                  </el-icon>
                 </button>
               </div>
 
               <transition name="expand">
-                <div v-show="expandedReplies.includes(comment.id)" class="replies-list">
+                <div
+                  v-show="expandedReplies.includes(comment.id)"
+                  class="replies-list"
+                >
                   <div
                     v-for="reply in displayReplies(comment.replies, comment.id)"
                     :key="reply.id"
@@ -269,12 +357,18 @@
                     <div class="reply-body">
                       <div class="comment-meta">
                         <span class="username">{{ reply.penName || reply.username }}</span>
-                        <span v-if="reply.replyToUser" class="reply-to-info">
+                        <span
+                          v-if="reply.replyToUser"
+                          class="reply-to-info"
+                        >
                           回复 <span class="reply-target">@{{ reply.replyToUser }}</span>
                         </span>
                         <span class="time">{{ formatFriendlyTime(reply.createTime) }}</span>
                       </div>
-                      <div class="comment-content" v-html="formatContent(reply.content)" />
+                      <div
+                        class="comment-content"
+                        v-html="formatContent(reply.content)"
+                      />
                       <div class="comment-actions">
                         <button
                           class="action-btn like-btn small"
@@ -282,7 +376,11 @@
                           :disabled="likeCooldownMap[reply.id]"
                           @click="toggleLike(reply)"
                         >
-                          <svg class="heart-icon small" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                          <svg
+                            class="heart-icon small"
+                            viewBox="0 0 1024 1024"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
                             <path
                               :fill="reply.isLiked ? '#f56c6c' : '#909399'"
                               d="M923 283.6a260.04 260.04 0 00-369.6-44.6L512 280.6l-41.4-41.6a260.04 260.04 0 00-369.6 44.6 260.04 260.04 0 0044.6 369.6L512 746.9l366.4-366.4a260.04 260.04 0 0044.6-369.6z"
@@ -307,14 +405,20 @@
                       </div>
 
                       <!-- 二级回复 -->
-                      <div v-if="reply.subReplies && reply.subReplies.length > 0" class="sub-replies-section">
+                      <div
+                        v-if="reply.subReplies && reply.subReplies.length > 0"
+                        class="sub-replies-section"
+                      >
                         <div
                           v-for="subReply in reply.subReplies"
                           :key="subReply.id"
                           class="sub-reply-item"
                         >
                           <span class="sub-reply-user">{{ subReply.penName || subReply.username }}</span>
-                          <span v-if="subReply.replyToUser" class="reply-chain">
+                          <span
+                            v-if="subReply.replyToUser"
+                            class="reply-chain"
+                          >
                             回复 <span class="reply-target">@{{ subReply.replyToUser }}</span>
                           </span>
                           <span class="sub-reply-content">: {{ subReply.content }}</span>
@@ -327,8 +431,8 @@
                   <!-- 查看更多回复 -->
                   <div
                     v-if="comment.replies.length > defaultReplyDisplayCount"
-                    class="view-more-replies"
                     v-show="expandedReplies.includes(comment.id) && !showAllRepliesMap[comment.id]"
+                    class="view-more-replies"
                   >
                     <button @click="showAllReplies(comment.id)">
                       查看全部 {{ comment.replies.length }} 条回复
@@ -342,35 +446,83 @@
       </transition-group>
 
       <!-- 滚动加载更多 -->
-      <div v-if="hasMore && !loadingMore" class="load-more-wrapper" ref="loadMoreRef">
-        <button class="load-more-btn" @click="loadMoreComments">
+      <div
+        v-if="hasMore && !loadingMore"
+        ref="loadMoreRef"
+        class="load-more-wrapper"
+      >
+        <button
+          class="load-more-btn"
+          @click="loadMoreComments"
+        >
           加载更多评论
         </button>
       </div>
 
-      <div v-if="loadingMore" class="loading-more">
-        <el-icon class="is-loading"><Loading /></el-icon>
+      <div
+        v-if="loadingMore"
+        class="loading-more"
+      >
+        <el-icon class="is-loading">
+          <Loading />
+        </el-icon>
         <span>加载中...</span>
       </div>
     </div>
 
     <!-- 空状态 -->
-    <el-empty v-else-if="!loading" description="暂无评论，来发表第一看法吧~">
+    <el-empty
+      v-else-if="!loading"
+      description="暂无评论，来发表第一看法吧~"
+    >
       <template #image>
         <div class="empty-illustration">
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="100" cy="100" r="80" fill="#f5f7fa"/>
-            <path d="M70 90 Q100 70 130 90" stroke="#dcdfe6" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <circle cx="75" cy="80" r="8" fill="#dcdfe6"/>
-            <circle cx="125" cy="80" r="8" fill="#dcdfe6"/>
-            <path d="M65 120 Q100 145 135 120" stroke="#dcdfe6" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <svg
+            viewBox="0 0 200 200"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="100"
+              cy="100"
+              r="80"
+              fill="#f5f7fa"
+            />
+            <path
+              d="M70 90 Q100 70 130 90"
+              stroke="#dcdfe6"
+              stroke-width="4"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <circle
+              cx="75"
+              cy="80"
+              r="8"
+              fill="#dcdfe6"
+            />
+            <circle
+              cx="125"
+              cy="80"
+              r="8"
+              fill="#dcdfe6"
+            />
+            <path
+              d="M65 120 Q100 145 135 120"
+              stroke="#dcdfe6"
+              stroke-width="4"
+              fill="none"
+              stroke-linecap="round"
+            />
           </svg>
         </div>
       </template>
     </el-empty>
 
     <!-- 传统分页（备用） -->
-    <div v-if="total > pageSize && !hasMore" class="pagination-wrapper">
+    <div
+      v-if="total > pageSize && !hasMore"
+      class="pagination-wrapper"
+    >
       <el-pagination
         v-model:current-page="currentPage"
         :page-size="pageSize"

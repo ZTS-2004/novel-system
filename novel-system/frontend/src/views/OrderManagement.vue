@@ -6,17 +6,33 @@
         <el-icon><ShoppingCart /></el-icon>
         订单管理
       </h2>
-      <p class="page-desc">管理平台所有购买订单，支持查看、退款、删除等操作</p>
+      <p class="page-desc">
+        管理平台所有购买订单，支持查看、退款、删除等操作
+      </p>
     </div>
 
     <!-- 订单统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+    <el-row
+      :gutter="20"
+      class="stats-row"
+    >
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.todayOrderCount || 0 }}</div>
-              <div class="stat-label">今日订单数</div>
+              <div class="stat-value">
+                {{ stats.todayOrderCount || 0 }}
+              </div>
+              <div class="stat-label">
+                今日订单数
+              </div>
             </div>
             <div class="stat-icon today">
               <el-icon><Calendar /></el-icon>
@@ -24,12 +40,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ (stats.todayIncome || 0).toFixed(2) }}</div>
-              <div class="stat-label">今日收入</div>
+              <div class="stat-value">
+                ¥{{ (stats.todayIncome || 0).toFixed(2) }}
+              </div>
+              <div class="stat-label">
+                今日收入
+              </div>
             </div>
             <div class="stat-icon income">
               <el-icon><Wallet /></el-icon>
@@ -37,12 +64,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ (stats.monthIncome || 0).toFixed(2) }}</div>
-              <div class="stat-label">本月收入</div>
+              <div class="stat-value">
+                ¥{{ (stats.monthIncome || 0).toFixed(2) }}
+              </div>
+              <div class="stat-label">
+                本月收入
+              </div>
             </div>
             <div class="stat-icon month">
               <el-icon><TrendCharts /></el-icon>
@@ -50,12 +88,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ orderList.length }}</div>
-              <div class="stat-label">当前页订单</div>
+              <div class="stat-value">
+                {{ orderList.length }}
+              </div>
+              <div class="stat-label">
+                当前页订单
+              </div>
             </div>
             <div class="stat-icon total">
               <el-icon><List /></el-icon>
@@ -66,7 +115,10 @@
     </el-row>
 
     <!-- 订单状态分布 -->
-    <el-row :gutter="20" class="status-distribution-row">
+    <el-row
+      :gutter="20"
+      class="status-distribution-row"
+    >
       <el-col :span="24">
         <el-card shadow="hover">
           <template #header>
@@ -81,7 +133,12 @@
               class="status-item"
             >
               <div class="status-info">
-                <el-tag :type="item.tagType" effect="dark">{{ item.label }}</el-tag>
+                <el-tag
+                  :type="item.tagType"
+                  effect="dark"
+                >
+                  {{ item.label }}
+                </el-tag>
                 <span class="status-count">{{ item.count }} 单</span>
               </div>
               <el-progress
@@ -97,7 +154,10 @@
     </el-row>
 
     <!-- 搜索和筛选区域 -->
-    <el-card shadow="never" class="filter-card">
+    <el-card
+      shadow="never"
+      class="filter-card"
+    >
       <div class="filter-container">
         <!-- 搜索框 -->
         <div class="search-box">
@@ -119,11 +179,26 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部状态" value="" />
-            <el-option label="待支付" value="PENDING" />
-            <el-option label="已支付" value="PAID" />
-            <el-option label="已取消" value="CANCELLED" />
-            <el-option label="已退款" value="REFUNDED" />
+            <el-option
+              label="全部状态"
+              value=""
+            />
+            <el-option
+              label="待支付"
+              value="PENDING"
+            />
+            <el-option
+              label="已支付"
+              value="PAID"
+            />
+            <el-option
+              label="已取消"
+              value="CANCELLED"
+            />
+            <el-option
+              label="已退款"
+              value="REFUNDED"
+            />
           </el-select>
         </div>
 
@@ -135,10 +210,22 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部方式" value="" />
-            <el-option label="余额支付" value="BALANCE" />
-            <el-option label="支付宝" value="ALIPAY" />
-            <el-option label="微信支付" value="WECHAT" />
+            <el-option
+              label="全部方式"
+              value=""
+            />
+            <el-option
+              label="余额支付"
+              value="BALANCE"
+            />
+            <el-option
+              label="支付宝"
+              value="ALIPAY"
+            />
+            <el-option
+              label="微信支付"
+              value="WECHAT"
+            />
           </el-select>
         </div>
 
@@ -157,8 +244,19 @@
 
         <!-- 操作按钮 -->
         <div class="action-buttons">
-          <el-button type="primary" icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button icon="Refresh" @click="resetFilters">重置</el-button>
+          <el-button
+            type="primary"
+            icon="Search"
+            @click="handleSearch"
+          >
+            搜索
+          </el-button>
+          <el-button
+            icon="Refresh"
+            @click="resetFilters"
+          >
+            重置
+          </el-button>
           <el-button
             type="danger"
             icon="Delete"
@@ -172,7 +270,10 @@
     </el-card>
 
     <!-- 订单列表表格 -->
-    <el-card shadow="never" class="table-card">
+    <el-card
+      shadow="never"
+      class="table-card"
+    >
       <el-table
         ref="tableRef"
         v-loading="loading"
@@ -182,33 +283,64 @@
         @selection-change="handleSelectionChange"
       >
         <!-- 多选列 -->
-        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column
+          type="selection"
+          width="50"
+          align="center"
+        />
 
         <!-- 订单号列 -->
-        <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip>
+        <el-table-column
+          prop="orderNo"
+          label="订单号"
+          min-width="200"
+          show-overflow-tooltip
+        >
           <template #default="{ row }">
-            <el-text type="primary" style="cursor: pointer" @click="showOrderDetail(row)">
+            <el-text
+              type="primary"
+              style="cursor: pointer"
+              @click="showOrderDetail(row)"
+            >
               {{ row.orderNo }}
             </el-text>
           </template>
         </el-table-column>
 
         <!-- 用户信息列 -->
-        <el-table-column label="用户" width="150" align="center">
+        <el-table-column
+          label="用户"
+          width="150"
+          align="center"
+        >
           <template #default="{ row }">
             <div class="user-cell">
-              <el-avatar :size="32" :src="getUserAvatar(row.userAvatar)" :icon="UserFilled" />
+              <el-avatar
+                :size="32"
+                :src="getUserAvatar(row.userAvatar)"
+                :icon="UserFilled"
+              />
               <span class="username">{{ row.username || '未知用户' }}</span>
             </div>
           </template>
         </el-table-column>
 
         <!-- 小说/章节信息列 -->
-        <el-table-column label="小说/章节" min-width="180" show-overflow-tooltip>
+        <el-table-column
+          label="小说/章节"
+          min-width="180"
+          show-overflow-tooltip
+        >
           <template #default="{ row }">
             <div class="novel-info">
-              <el-text type="primary">{{ row.novelTitle || '-' }}</el-text>
-              <el-text v-if="row.chapterTitle" type="info" size="small">
+              <el-text type="primary">
+                {{ row.novelTitle || '-' }}
+              </el-text>
+              <el-text
+                v-if="row.chapterTitle"
+                type="info"
+                size="small"
+              >
                 - {{ row.chapterTitle }}
               </el-text>
             </div>
@@ -216,42 +348,76 @@
         </el-table-column>
 
         <!-- 金额列 -->
-        <el-table-column prop="amount" label="金额" width="100" align="center">
+        <el-table-column
+          prop="amount"
+          label="金额"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
             <span class="amount">¥{{ (row.amount || 0).toFixed(2) }}</span>
           </template>
         </el-table-column>
 
         <!-- 支付方式列 -->
-        <el-table-column prop="paymentMethod" label="支付方式" width="110" align="center">
+        <el-table-column
+          prop="paymentMethod"
+          label="支付方式"
+          width="110"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getPaymentMethodTagType(row.paymentMethod)" size="small">
+            <el-tag
+              :type="getPaymentMethodTagType(row.paymentMethod)"
+              size="small"
+            >
               {{ getPaymentMethodLabel(row.paymentMethod) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" effect="dark">
+            <el-tag
+              :type="getStatusTagType(row.status)"
+              effect="dark"
+            >
               {{ getStatusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 时间列 -->
-        <el-table-column prop="createdAt" label="创建时间" width="170" align="center">
+        <el-table-column
+          prop="createdAt"
+          label="创建时间"
+          width="170"
+          align="center"
+        >
           <template #default="{ row }">
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
 
         <!-- 操作列 -->
-        <el-table-column label="操作" width="220" align="center" fixed="right">
+        <el-table-column
+          label="操作"
+          width="220"
+          align="center"
+          fixed="right"
+        >
           <template #default="{ row }">
             <div class="action-group">
-              <el-tooltip content="查看详情" placement="top">
+              <el-tooltip
+                content="查看详情"
+                placement="top"
+              >
                 <el-button
                   type="primary"
                   link
@@ -273,7 +439,10 @@
                   @click="handleRefund(row)"
                 />
               </el-tooltip>
-              <el-tooltip content="删除订单" placement="top">
+              <el-tooltip
+                content="删除订单"
+                placement="top"
+              >
                 <el-button
                   type="danger"
                   link
@@ -309,49 +478,98 @@
       width="650px"
       destroy-on-close
     >
-      <div v-if="currentOrder" class="order-detail">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="订单号" :span="2">
-            <el-text type="primary" tag="b">{{ currentOrder.orderNo }}</el-text>
+      <div
+        v-if="currentOrder"
+        class="order-detail"
+      >
+        <el-descriptions
+          :column="2"
+          border
+        >
+          <el-descriptions-item
+            label="订单号"
+            :span="2"
+          >
+            <el-text
+              type="primary"
+              tag="b"
+            >
+              {{ currentOrder.orderNo }}
+            </el-text>
           </el-descriptions-item>
-          <el-descriptions-item label="用户名">{{ currentOrder.username || '未知用户' }}</el-descriptions-item>
-          <el-descriptions-item label="手机号">{{ currentOrder.userPhone || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="小说名称" :span="2">
-            <el-text type="primary">{{ currentOrder.novelTitle || '-' }}</el-text>
+          <el-descriptions-item label="用户名">
+            {{ currentOrder.username || '未知用户' }}
           </el-descriptions-item>
-          <el-descriptions-item v-if="currentOrder.chapterTitle" label="章节名称" :span="2">
+          <el-descriptions-item label="手机号">
+            {{ currentOrder.userPhone || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item
+            label="小说名称"
+            :span="2"
+          >
+            <el-text type="primary">
+              {{ currentOrder.novelTitle || '-' }}
+            </el-text>
+          </el-descriptions-item>
+          <el-descriptions-item
+            v-if="currentOrder.chapterTitle"
+            label="章节名称"
+            :span="2"
+          >
             {{ currentOrder.chapterTitle }}
           </el-descriptions-item>
           <el-descriptions-item label="订单金额">
             <span class="amount-large">¥{{ (currentOrder.amount || 0).toFixed(2) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="支付方式">
-            <el-tag :type="getPaymentMethodTagType(currentOrder.paymentMethod)" size="small">
+            <el-tag
+              :type="getPaymentMethodTagType(currentOrder.paymentMethod)"
+              size="small"
+            >
               {{ getPaymentMethodLabel(currentOrder.paymentMethod) }}
             </el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="订单状态">
-            <el-tag :type="getStatusTagType(currentOrder.status)" effect="dark">
+            <el-tag
+              :type="getStatusTagType(currentOrder.status)"
+              effect="dark"
+            >
               {{ getStatusLabel(currentOrder.status) }}
             </el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
             {{ formatDateTime(currentOrder.createdAt) }}
           </el-descriptions-item>
-          <el-descriptions-item v-if="currentOrder.paidAt" label="支付时间" :span="2">
+          <el-descriptions-item
+            v-if="currentOrder.paidAt"
+            label="支付时间"
+            :span="2"
+          >
             {{ formatDateTime(currentOrder.paidAt) }}
           </el-descriptions-item>
-          <el-descriptions-item v-if="currentOrder.refundReason" label="退款原因" :span="2">
-            <el-text type="warning">{{ currentOrder.refundReason }}</el-text>
+          <el-descriptions-item
+            v-if="currentOrder.refundReason"
+            label="退款原因"
+            :span="2"
+          >
+            <el-text type="warning">
+              {{ currentOrder.refundReason }}
+            </el-text>
           </el-descriptions-item>
-          <el-descriptions-item v-if="currentOrder.remark" label="备注" :span="2">
+          <el-descriptions-item
+            v-if="currentOrder.remark"
+            label="备注"
+            :span="2"
+          >
             {{ currentOrder.remark }}
           </el-descriptions-item>
         </el-descriptions>
       </div>
 
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
+        <el-button @click="detailVisible = false">
+          关闭
+        </el-button>
         <el-button
           v-if="currentOrder && currentOrder.status === 'PAID'"
           type="warning"
@@ -369,7 +587,10 @@
       width="500px"
       destroy-on-close
     >
-      <div v-if="currentRefundOrder" class="refund-form">
+      <div
+        v-if="currentRefundOrder"
+        class="refund-form"
+      >
         <el-alert
           title="退款操作不可逆，请谨慎操作！"
           type="warning"
@@ -378,16 +599,30 @@
           style="margin-bottom: 20px"
         />
 
-        <el-descriptions :column="1" border style="margin-bottom: 20px">
-          <el-descriptions-item label="订单号">{{ currentRefundOrder.orderNo }}</el-descriptions-item>
-          <el-descriptions-item label="用户">{{ currentRefundOrder.username }}</el-descriptions-item>
+        <el-descriptions
+          :column="1"
+          border
+          style="margin-bottom: 20px"
+        >
+          <el-descriptions-item label="订单号">
+            {{ currentRefundOrder.orderNo }}
+          </el-descriptions-item>
+          <el-descriptions-item label="用户">
+            {{ currentRefundOrder.username }}
+          </el-descriptions-item>
           <el-descriptions-item label="金额">
             <span class="amount-large">¥{{ (currentRefundOrder.amount || 0).toFixed(2) }}</span>
           </el-descriptions-item>
         </el-descriptions>
 
-        <el-form :model="refundForm" label-width="80px">
-          <el-form-item label="退款原因" required>
+        <el-form
+          :model="refundForm"
+          label-width="80px"
+        >
+          <el-form-item
+            label="退款原因"
+            required
+          >
             <el-input
               v-model="refundForm.reason"
               type="textarea"
@@ -401,7 +636,9 @@
       </div>
 
       <template #footer>
-        <el-button @click="refundVisible = false">取消</el-button>
+        <el-button @click="refundVisible = false">
+          取消
+        </el-button>
         <el-button
           type="warning"
           :loading="submitLoading"

@@ -22,7 +22,10 @@
           <!-- 对话框头部 -->
           <div class="dialog-header">
             <div class="header-content">
-              <div class="dialog-icon" :class="`icon-${type}`">
+              <div
+                class="dialog-icon"
+                :class="`icon-${type}`"
+              >
                 <slot name="icon">
                   <el-icon>
                     <Warning v-if="type === 'warning'" />
@@ -101,7 +104,10 @@
               :disabled="loading || (showInput && !inputValue.trim())"
               @click="handleConfirm"
             >
-              <span v-if="loading" class="btn-loading">
+              <span
+                v-if="loading"
+                class="btn-loading"
+              >
                 <el-icon class="is-loading"><Loading /></el-icon>
               </span>
               <span>{{ confirmButtonText }}</span>

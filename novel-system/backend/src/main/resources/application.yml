@@ -94,10 +94,10 @@ springdoc:
     path: /swagger-ui.html
 
 rate-limit:
-  enabled: true
-  requests-per-minute: 300
-  login-requests-per-minute: 30
-  sensitive-requests-per-minute: 60
+  enabled: false
+  requests-per-minute: 600
+  login-requests-per-minute: 60
+  sensitive-requests-per-minute: 120
 
 logging:
   pattern:

@@ -112,7 +112,11 @@
             <!-- 消息操作栏 -->
             <div class="message-actions">
               <span class="message-time">{{ formatTime(msg.createdAt) }}</span>
-              <el-tooltip content="复制消息" placement="top" :show-after="500">
+              <el-tooltip
+                content="复制消息"
+                placement="top"
+                :show-after="500"
+              >
                 <el-button
                   link
                   size="small"
@@ -125,7 +129,9 @@
               <!-- 错误消息的重试按钮 -->
               <el-tooltip
                 v-if="msg.isError"
-                content="重新发送" placement="top" :show-after="500"
+                content="重新发送"
+                placement="top"
+                :show-after="500"
               >
                 <el-button
                   link
@@ -161,10 +167,14 @@
         >
           <div class="empty-animation">
             <div class="empty-icon-wrapper">
-              <el-icon class="empty-icon"><MagicStick /></el-icon>
+              <el-icon class="empty-icon">
+                <MagicStick />
+              </el-icon>
             </div>
           </div>
-          <p class="empty-title">您好！我是智能小助手</p>
+          <p class="empty-title">
+            您好！我是智能小助手
+          </p>
           <p class="empty-hint">
             我可以帮您：
           </p>
@@ -177,7 +187,9 @@
 
           <!-- 快捷问题建议按钮 -->
           <div class="quick-suggestions">
-            <div class="suggestions-title">快捷提问：</div>
+            <div class="suggestions-title">
+              快捷提问：
+            </div>
             <div class="suggestion-buttons">
               <el-button
                 v-for="(item, idx) in quickSuggestions"
@@ -187,7 +199,9 @@
                 class="quick-suggestion-btn"
                 @click="sendQuickSuggestion(item)"
               >
-                <el-icon class="btn-icon"><component :is="item.icon" /></el-icon>
+                <el-icon class="btn-icon">
+                  <component :is="item.icon" />
+                </el-icon>
                 {{ item.label }}
               </el-button>
             </div>
@@ -204,7 +218,9 @@
           v-if="statsLoading"
           class="stats-loading"
         >
-          <el-icon class="is-loading loading-icon"><Loading /></el-icon>
+          <el-icon class="is-loading loading-icon">
+            <Loading />
+          </el-icon>
           <span>加载数据中...</span>
         </div>
         <div

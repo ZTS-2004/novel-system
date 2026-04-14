@@ -409,11 +409,23 @@
             >
               <template #template>
                 <div class="skeleton-content">
-                  <el-skeleton-item variant="circle" style="width: 48px; height: 48px" />
+                  <el-skeleton-item
+                    variant="circle"
+                    style="width: 48px; height: 48px"
+                  />
                   <div class="skeleton-text">
-                    <el-skeleton-item variant="h3" style="width: 80px" />
-                    <el-skeleton-item variant="text" style="width: 60px; margin-top: 8px" />
-                    <el-skeleton-item variant="text" style="width: 100px; margin-top: 8px" />
+                    <el-skeleton-item
+                      variant="h3"
+                      style="width: 80px"
+                    />
+                    <el-skeleton-item
+                      variant="text"
+                      style="width: 60px; margin-top: 8px"
+                    />
+                    <el-skeleton-item
+                      variant="text"
+                      style="width: 100px; margin-top: 8px"
+                    />
                   </div>
                 </div>
               </template>
@@ -436,7 +448,9 @@
                   class="trend-badge"
                   :class="stats.todayNewUsers > 0 ? 'up' : 'neutral'"
                 >
-                  <el-icon v-if="stats.todayNewUsers > 0"><Top /></el-icon>
+                  <el-icon v-if="stats.todayNewUsers > 0">
+                    <Top />
+                  </el-icon>
                   <span>{{ stats.todayNewUsers > 0 ? '+' : '' }}{{ stats.todayNewUsers }}</span>
                 </div>
               </div>
@@ -459,7 +473,9 @@
                   class="trend-badge"
                   :class="stats.todayNewNovels > 0 ? 'up' : 'neutral'"
                 >
-                  <el-icon v-if="stats.todayNewNovels > 0"><Top /></el-icon>
+                  <el-icon v-if="stats.todayNewNovels > 0">
+                    <Top />
+                  </el-icon>
                   <span>{{ stats.todayNewNovels > 0 ? '+' : '' }}{{ stats.todayNewNovels }}</span>
                 </div>
               </div>
@@ -686,7 +702,9 @@
                       <span class="pending-count">{{ stats.pendingNovels || 0 }}</span>
                       <span class="pending-label">待审小说</span>
                     </div>
-                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                    <el-icon class="pending-arrow">
+                      <ArrowRight />
+                    </el-icon>
                   </div>
                   <div
                     class="pending-item"
@@ -699,7 +717,9 @@
                       <span class="pending-count">{{ stats.pendingChaptersCount || 0 }}</span>
                       <span class="pending-label">待审章节</span>
                     </div>
-                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                    <el-icon class="pending-arrow">
+                      <ArrowRight />
+                    </el-icon>
                   </div>
                   <div
                     class="pending-item"
@@ -712,7 +732,9 @@
                       <span class="pending-count">{{ stats.pendingCommentsCount || 0 }}</span>
                       <span class="pending-label">待审评论</span>
                     </div>
-                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                    <el-icon class="pending-arrow">
+                      <ArrowRight />
+                    </el-icon>
                   </div>
                   <div
                     class="pending-item"
@@ -725,7 +747,9 @@
                       <span class="pending-count">{{ stats.pendingAuthorAppliesCount || 0 }}</span>
                       <span class="pending-label">作者申请</span>
                     </div>
-                    <el-icon class="pending-arrow"><ArrowRight /></el-icon>
+                    <el-icon class="pending-arrow">
+                      <ArrowRight />
+                    </el-icon>
                   </div>
                 </div>
               </div>
@@ -754,7 +778,10 @@
                     :key="user.id"
                     class="list-item"
                   >
-                    <div class="item-rank" :class="{ top3: index < 3 }">
+                    <div
+                      class="item-rank"
+                      :class="{ top3: index < 3 }"
+                    >
                       {{ index + 1 }}
                     </div>
                     <el-avatar
@@ -822,7 +849,10 @@
                     :key="novel.id"
                     class="list-item novel-item"
                   >
-                    <div class="item-rank" :class="{ top3: index < 3 }">
+                    <div
+                      class="item-rank"
+                      :class="{ top3: index < 3 }"
+                    >
                       {{ index + 1 }}
                     </div>
                     <div class="novel-cover-wrapper">
@@ -1399,10 +1429,17 @@
               >
                 <template #default="{ row }">
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <el-avatar :size="32" :src="getUserAvatar(row.avatar)" />
+                    <el-avatar
+                      :size="32"
+                      :src="getUserAvatar(row.avatar)"
+                    />
                     <div>
-                      <div style="font-weight: 500;">{{ row.username }}</div>
-                      <div style="font-size: 12px; color: #999;">{{ row.penName || '未设置笔名' }}</div>
+                      <div style="font-weight: 500;">
+                        {{ row.username }}
+                      </div>
+                      <div style="font-size: 12px; color: #999;">
+                        {{ row.penName || '未设置笔名' }}
+                      </div>
                     </div>
                   </div>
                 </template>
@@ -3395,8 +3432,14 @@
       >
         <div class="detail-item">
           <span class="label">申请人：</span>
-          <div class="value" style="display: flex; align-items: center; gap: 8px;">
-            <el-avatar :size="32" :src="getUserAvatar(currentApplyDetail.avatar)" />
+          <div
+            class="value"
+            style="display: flex; align-items: center; gap: 8px;"
+          >
+            <el-avatar
+              :size="32"
+              :src="getUserAvatar(currentApplyDetail.avatar)"
+            />
             <span>{{ currentApplyDetail.username }}</span>
           </div>
         </div>

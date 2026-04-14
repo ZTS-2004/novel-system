@@ -898,7 +898,7 @@ const loadChapters = async (novelId) => {
       method: 'GET',
       url: API.chapters.list(novelId).path
     })
-    chapters.value = res.data.filter(c => c.status === 1)
+    chapters.value = res.data.list.filter(c => c.status === 1)
   } catch (error) {
     console.error('加载章节列表失败', error)
   }
@@ -1301,7 +1301,7 @@ const downloadAllChapters = async () => {
       url: API.chapters.list(novelId).path
     })
 
-    const chaptersList = res.data
+    const chaptersList = res.data.list
     const downloadPromises = chaptersList.map(async (ch) => {
       const chapterRes = await request({
         method: 'GET',

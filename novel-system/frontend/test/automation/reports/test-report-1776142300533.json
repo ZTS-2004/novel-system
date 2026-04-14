@@ -1,0 +1,674 @@
+{
+  "timestamp": "2026-04-14T04:51:40.533Z",
+  "summary": {
+    "total": 72,
+    "passed": 58,
+    "failed": 14,
+    "skipped": 0,
+    "passRate": "80.56"
+  },
+  "testResults": [
+    {
+      "name": "首页加载测试",
+      "status": "PASS",
+      "duration": 3545,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:13.430Z"
+    },
+    {
+      "name": "首页导航栏测试",
+      "status": "PASS",
+      "duration": 1432,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:16.976Z"
+    },
+    {
+      "name": "热门小说模块测试",
+      "status": "PASS",
+      "duration": 2425,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:18.408Z"
+    },
+    {
+      "name": "最新小说模块测试",
+      "status": "PASS",
+      "duration": 3422,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:20.833Z"
+    },
+    {
+      "name": "小说列表展示测试",
+      "status": "PASS",
+      "duration": 1956,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:24.255Z"
+    },
+    {
+      "name": "小说卡片点击测试",
+      "status": "PASS",
+      "duration": 3761,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:26.211Z"
+    },
+    {
+      "name": "导航到热门榜",
+      "status": "PASS",
+      "duration": 2242,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:29.972Z"
+    },
+    {
+      "name": "导航到最新榜",
+      "status": "PASS",
+      "duration": 2246,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:32.214Z"
+    },
+    {
+      "name": "导航到搜索页",
+      "status": "PASS",
+      "duration": 3011,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:34.460Z"
+    },
+    {
+      "name": "导航到登录页",
+      "status": "PASS",
+      "duration": 1964,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:37.471Z"
+    },
+    {
+      "name": "通知铃铛显示测试",
+      "status": "PASS",
+      "duration": 1408,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:39.435Z"
+    },
+    {
+      "name": "登录页面加载测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:41.894Z"
+    },
+    {
+      "name": "登录表单元素存在测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:42.945Z"
+    },
+    {
+      "name": "登录按钮存在测试",
+      "status": "PASS",
+      "duration": 21,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:44.021Z"
+    },
+    {
+      "name": "空用户名登录测试",
+      "status": "PASS",
+      "duration": 1061,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:45.097Z"
+    },
+    {
+      "name": "空密码登录测试",
+      "status": "PASS",
+      "duration": 1062,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:47.212Z"
+    },
+    {
+      "name": "错误密码登录测试",
+      "status": "PASS",
+      "duration": 4073,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:49.331Z"
+    },
+    {
+      "name": "正确账号登录测试",
+      "status": "PASS",
+      "duration": 4092,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:54.451Z"
+    },
+    {
+      "name": "注册Tab切换测试",
+      "status": "PASS",
+      "duration": 547,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:48:59.587Z"
+    },
+    {
+      "name": "记住我复选框测试",
+      "status": "PASS",
+      "duration": 1051,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:01.188Z"
+    },
+    {
+      "name": "登录后控制台错误检测",
+      "status": "PASS",
+      "duration": 5102,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:03.281Z"
+    },
+    {
+      "name": "小说详情页加载测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:09.735Z"
+    },
+    {
+      "name": "小说标题显示测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:10.897Z"
+    },
+    {
+      "name": "作者信息显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:12.049Z"
+    },
+    {
+      "name": "小说分类显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:13.200Z"
+    },
+    {
+      "name": "小说简介显示测试",
+      "status": "PASS",
+      "duration": 33,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:14.354Z"
+    },
+    {
+      "name": "章节目录加载测试",
+      "status": "PASS",
+      "duration": 13,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:15.559Z"
+    },
+    {
+      "name": "章节点击测试",
+      "status": "PASS",
+      "duration": 44,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:16.710Z"
+    },
+    {
+      "name": "阅读按钮功能测试",
+      "status": "PASS",
+      "duration": 1145,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:17.953Z"
+    },
+    {
+      "name": "收藏按钮测试",
+      "status": "PASS",
+      "duration": 1120,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:20.241Z"
+    },
+    {
+      "name": "目录滚动测试",
+      "status": "PASS",
+      "duration": 1680,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:22.535Z"
+    },
+    {
+      "name": "小说信息完整性测试",
+      "status": "PASS",
+      "duration": 25,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:25.348Z"
+    },
+    {
+      "name": "章节页加载测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:26.488Z"
+    },
+    {
+      "name": "章节标题显示测试",
+      "status": "PASS",
+      "duration": 21,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:27.593Z"
+    },
+    {
+      "name": "章节内容显示测试",
+      "status": "PASS",
+      "duration": 17,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:28.718Z"
+    },
+    {
+      "name": "章节内容完整性测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:29.832Z"
+    },
+    {
+      "name": "上一章按钮测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:30.938Z"
+    },
+    {
+      "name": "下一章按钮测试",
+      "status": "PASS",
+      "duration": 17,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:32.045Z"
+    },
+    {
+      "name": "目录按钮测试",
+      "status": "PASS",
+      "duration": 1059,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:33.152Z"
+    },
+    {
+      "name": "设置按钮测试",
+      "status": "PASS",
+      "duration": 8,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:35.301Z"
+    },
+    {
+      "name": "字体放大测试",
+      "status": "PASS",
+      "duration": 312,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:36.405Z"
+    },
+    {
+      "name": "字体缩小测试",
+      "status": "PASS",
+      "duration": 312,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:37.806Z"
+    },
+    {
+      "name": "搜索页面加载测试",
+      "status": "PASS",
+      "duration": 527,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:39.189Z"
+    },
+    {
+      "name": "搜索输入框测试",
+      "status": "PASS",
+      "duration": 19,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:40.777Z"
+    },
+    {
+      "name": "搜索按钮测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:41.862Z"
+    },
+    {
+      "name": "搜索功能测试-书名",
+      "status": "PASS",
+      "duration": 5372,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:42.933Z"
+    },
+    {
+      "name": "搜索功能测试-作者",
+      "status": "PASS",
+      "duration": 5364,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:49.351Z"
+    },
+    {
+      "name": "搜索结果展示测试",
+      "status": "PASS",
+      "duration": 5367,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:49:55.776Z"
+    },
+    {
+      "name": "空关键词搜索测试",
+      "status": "PASS",
+      "duration": 3367,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:02.184Z"
+    },
+    {
+      "name": "搜索结果点击测试",
+      "status": "PASS",
+      "duration": 5371,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:06.605Z"
+    },
+    {
+      "name": "回车键搜索测试",
+      "status": "PASS",
+      "duration": 5026,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:13.031Z"
+    },
+    {
+      "name": "未登录用户中心访问测试",
+      "status": "PASS",
+      "duration": 3059,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:18.058Z"
+    },
+    {
+      "name": "登录后访问用户中心测试",
+      "status": "PASS",
+      "duration": 9180,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:21.117Z"
+    },
+    {
+      "name": "用户信息展示测试",
+      "status": "PASS",
+      "duration": 8188,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:30.297Z"
+    },
+    {
+      "name": "充值入口测试",
+      "status": "PASS",
+      "duration": 8186,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:38.485Z"
+    },
+    {
+      "name": "收藏入口测试",
+      "status": "PASS",
+      "duration": 15713,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:50:46.671Z"
+    },
+    {
+      "name": "历史记录入口测试",
+      "status": "PASS",
+      "duration": 15701,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:02.384Z"
+    },
+    {
+      "name": "反馈入口测试",
+      "status": "PASS",
+      "duration": 16045,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:18.085Z"
+    },
+    {
+      "name": "API测试: 获取分类列表",
+      "status": "FAIL",
+      "duration": 327,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/categories\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/categories\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:48)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:34.131Z"
+    },
+    {
+      "name": "API测试: 获取热门小说",
+      "status": "FAIL",
+      "duration": 312,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/hot?limit=6\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/hot?limit=6\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:34.458Z"
+    },
+    {
+      "name": "API测试: 获取最新小说",
+      "status": "FAIL",
+      "duration": 309,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/new?limit=6\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/new?limit=6\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:34.770Z"
+    },
+    {
+      "name": "API测试: 获取最近更新",
+      "status": "FAIL",
+      "duration": 313,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/recent?limit=10\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/recent?limit=10\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:35.079Z"
+    },
+    {
+      "name": "API测试: 获取小说列表",
+      "status": "FAIL",
+      "duration": 311,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels?page=1&size=12\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels?page=1&size=12\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:35.392Z"
+    },
+    {
+      "name": "API测试: 获取小说详情",
+      "status": "FAIL",
+      "duration": 312,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/15\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/15\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:35.703Z"
+    },
+    {
+      "name": "API测试: 获取小说章节列表",
+      "status": "FAIL",
+      "duration": 311,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/15/chapters\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/15/chapters\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:36.015Z"
+    },
+    {
+      "name": "API测试: 获取轮播图",
+      "status": "FAIL",
+      "duration": 311,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/news/carousel\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/news/carousel\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:21:49)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:36.326Z"
+    },
+    {
+      "name": "API测试: 用户登录接口",
+      "status": "FAIL",
+      "duration": 311,
+      "error": {
+        "message": "apiRequestContext.post: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → POST http://localhost:8106/api/users/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 42\u001b[22m\n",
+        "stack": "apiRequestContext.post: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → POST http://localhost:8106/api/users/login\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\u001b[2m    - Content-Type: application/json\u001b[22m\n\u001b[2m    - content-length: 42\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:30:45)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:36.637Z"
+    },
+    {
+      "name": "API测试: 用户注册接口",
+      "status": "FAIL",
+      "duration": 2337,
+      "error": {
+        "message": "注册接口调用失败: 0",
+        "stack": "Error: 注册接口调用失败: 0\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:72:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:36.948Z"
+    },
+    {
+      "name": "API测试: 获取章节内容(需认证)",
+      "status": "FAIL",
+      "duration": 311,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/chapters/593\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/chapters/593\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:77:45)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:39.285Z"
+    },
+    {
+      "name": "API测试: 搜索小说",
+      "status": "FAIL",
+      "duration": 310,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/search?keyword=%E6%96%97%E7%A0%B4\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/search?keyword=%E6%96%97%E7%A0%B4\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:83:45)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:39.596Z"
+    },
+    {
+      "name": "API测试: 获取热门榜单",
+      "status": "FAIL",
+      "duration": 310,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/hot-rank\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/hot-rank\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:89:45)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:39.906Z"
+    },
+    {
+      "name": "API测试: 获取最新榜单",
+      "status": "FAIL",
+      "duration": 311,
+      "error": {
+        "message": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/new-rank\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n",
+        "stack": "apiRequestContext.get: connect ECONNREFUSED ::1:8106\nCall log:\n\u001b[2m  - → GET http://localhost:8106/api/novels/new-rank\u001b[22m\n\u001b[2m    - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36\u001b[22m\n\u001b[2m    - accept: */*\u001b[22m\n\u001b[2m    - accept-encoding: gzip,deflate,br\u001b[22m\n\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:95:45)\n    at TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:44)\n    at TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:24)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T04:51:40.216Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "type": "console_error",
+      "message": "加载章节列表失败 TypeError: res.data.filter is not a function\n    at loadChapters (http://localhost:5173/src/views/ChapterContent.vue:215:31)",
+      "location": {
+        "url": "http://localhost:5173/src/views/ChapterContent.vue",
+        "lineNumber": 216,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T04:49:36.790Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "location": {
+        "url": "http://localhost:8106/api/users/register",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T04:51:39.284Z"
+    }
+  ],
+  "networkErrors": [
+    {
+      "type": "network_error",
+      "url": "http://localhost:8106/api/users/register",
+      "method": "POST",
+      "resourceType": "fetch",
+      "errorText": "net::ERR_CONNECTION_REFUSED",
+      "timestamp": "2026-04-14T04:51:39.284Z"
+    }
+  ],
+  "config": {
+    "frontendUrl": "http://localhost:5173",
+    "backendUrl": "http://localhost:8106/api",
+    "headless": true,
+    "browser": "chromium",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "timeout": 30000,
+    "retries": 3
+  }
+}

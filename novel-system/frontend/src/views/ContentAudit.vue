@@ -49,8 +49,15 @@
     </div>
 
     <!-- 主内容区 - Tabs切换 -->
-    <div class="audit-content animate-fadeInUp" style="animation-delay: 0.1s">
-      <el-tabs v-model="activeTab" type="border-card" class="audit-tabs">
+    <div
+      class="audit-content animate-fadeInUp"
+      style="animation-delay: 0.1s"
+    >
+      <el-tabs
+        v-model="activeTab"
+        type="border-card"
+        class="audit-tabs"
+      >
         <!-- 小说审核 Tab -->
         <el-tab-pane name="novels">
           <template #label>
@@ -93,12 +100,30 @@
                 class="filter-select"
                 @change="loadNovelList(true)"
               >
-                <el-option label="全部" value="" />
-                <el-option label="待审核" :value="0" />
-                <el-option label="已通过" :value="1" />
-                <el-option label="已驳回" :value="2" />
-                <el-option label="已下架" :value="3" />
-                <el-option label="已上架" :value="4" />
+                <el-option
+                  label="全部"
+                  value=""
+                />
+                <el-option
+                  label="待审核"
+                  :value="0"
+                />
+                <el-option
+                  label="已通过"
+                  :value="1"
+                />
+                <el-option
+                  label="已驳回"
+                  :value="2"
+                />
+                <el-option
+                  label="已下架"
+                  :value="3"
+                />
+                <el-option
+                  label="已上架"
+                  :value="4"
+                />
               </el-select>
               <el-select
                 v-model="novelFilter.category"
@@ -107,7 +132,10 @@
                 class="filter-select"
                 @change="loadNovelList(true)"
               >
-                <el-option label="全部" value="" />
+                <el-option
+                  label="全部"
+                  value=""
+                />
                 <el-option
                   v-for="cat in categoryList"
                   :key="cat.name"
@@ -138,7 +166,11 @@
                 </template>
               </el-input>
             </div>
-            <el-button type="primary" class="search-btn" @click="loadNovelList(true)">
+            <el-button
+              type="primary"
+              class="search-btn"
+              @click="loadNovelList(true)"
+            >
               <el-icon><Search /></el-icon>
               搜索
             </el-button>
@@ -153,9 +185,19 @@
               class="modern-table"
               @selection-change="handleNovelSelectionChange"
             >
-              <el-table-column type="selection" width="55" />
-              <el-table-column prop="id" label="ID" width="80" />
-              <el-table-column label="小说信息" min-width="240">
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                label="小说信息"
+                min-width="240"
+              >
                 <template #default="{ row }">
                   <div class="novel-cell">
                     <img
@@ -171,17 +213,34 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column prop="category" label="分类" width="100">
+              <el-table-column
+                prop="category"
+                label="分类"
+                width="100"
+              >
                 <template #default="{ row }">
-                  <el-tag size="small" type="info">{{ row.category || '-' }}</el-tag>
+                  <el-tag
+                    size="small"
+                    type="info"
+                  >
+                    {{ row.category || '-' }}
+                  </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="createTime" label="提交时间" width="170">
+              <el-table-column
+                prop="createTime"
+                label="提交时间"
+                width="170"
+              >
                 <template #default="{ row }">
                   {{ formatTime(row.createTime) }}
                 </template>
               </el-table-column>
-              <el-table-column prop="status" label="状态" width="100">
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="100"
+              >
                 <template #default="{ row }">
                   <el-tag
                     :type="getReviewStatusType(row.status)"
@@ -192,9 +251,18 @@
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="320" fixed="right">
+              <el-table-column
+                label="操作"
+                width="320"
+                fixed="right"
+              >
                 <template #default="{ row }">
-                  <el-button type="primary" size="small" link @click="viewNovelDetail(row)">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    link
+                    @click="viewNovelDetail(row)"
+                  >
                     查看详情
                   </el-button>
                   <el-button
@@ -295,11 +363,26 @@
                 class="filter-select"
                 @change="loadChapterList(true)"
               >
-                <el-option label="全部" value="" />
-                <el-option label="待审核" :value="0" />
-                <el-option label="已通过" :value="1" />
-                <el-option label="已驳回" :value="2" />
-                <el-option label="已下架" :value="3" />
+                <el-option
+                  label="全部"
+                  value=""
+                />
+                <el-option
+                  label="待审核"
+                  :value="0"
+                />
+                <el-option
+                  label="已通过"
+                  :value="1"
+                />
+                <el-option
+                  label="已驳回"
+                  :value="2"
+                />
+                <el-option
+                  label="已下架"
+                  :value="3"
+                />
               </el-select>
               <el-date-picker
                 v-model="chapterFilter.dateRange"
@@ -324,7 +407,11 @@
                 </template>
               </el-input>
             </div>
-            <el-button type="primary" class="search-btn" @click="loadChapterList(true)">
+            <el-button
+              type="primary"
+              class="search-btn"
+              @click="loadChapterList(true)"
+            >
               <el-icon><Search /></el-icon>
               搜索
             </el-button>
@@ -339,9 +426,19 @@
               class="modern-table"
               @selection-change="handleChapterSelectionChange"
             >
-              <el-table-column type="selection" width="55" />
-              <el-table-column prop="id" label="ID" width="80" />
-              <el-table-column label="章节信息" min-width="240">
+              <el-table-column
+                type="selection"
+                width="55"
+              />
+              <el-table-column
+                prop="id"
+                label="ID"
+                width="80"
+              />
+              <el-table-column
+                label="章节信息"
+                min-width="240"
+              >
                 <template #default="{ row }">
                   <div class="chapter-cell">
                     <div class="chapter-info">
@@ -352,17 +449,29 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column prop="wordCount" label="字数" width="90">
+              <el-table-column
+                prop="wordCount"
+                label="字数"
+                width="90"
+              >
                 <template #default="{ row }">
                   {{ row.wordCount || 0 }}字
                 </template>
               </el-table-column>
-              <el-table-column prop="createTime" label="提交时间" width="170">
+              <el-table-column
+                prop="createTime"
+                label="提交时间"
+                width="170"
+              >
                 <template #default="{ row }">
                   {{ formatTime(row.createTime) }}
                 </template>
               </el-table-column>
-              <el-table-column prop="status" label="状态" width="100">
+              <el-table-column
+                prop="status"
+                label="状态"
+                width="100"
+              >
                 <template #default="{ row }">
                   <el-tag
                     :type="getChapterStatusType(row.status)"
@@ -373,9 +482,18 @@
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="320" fixed="right">
+              <el-table-column
+                label="操作"
+                width="320"
+                fixed="right"
+              >
                 <template #default="{ row }">
-                  <el-button type="primary" size="small" link @click="viewChapterDetail(row)">
+                  <el-button
+                    type="primary"
+                    size="small"
+                    link
+                    @click="viewChapterDetail(row)"
+                  >
                     查看详情
                   </el-button>
                   <el-button
@@ -435,8 +553,14 @@
       class="detail-dialog"
       destroy-on-close
     >
-      <div v-loading="detailLoading" class="detail-content">
-        <div v-if="currentNovel" class="novel-detail">
+      <div
+        v-loading="detailLoading"
+        class="detail-content"
+      >
+        <div
+          v-if="currentNovel"
+          class="novel-detail"
+        >
           <div class="detail-header">
             <img
               :src="getCoverUrl(currentNovel.cover)"
@@ -451,7 +575,10 @@
               </div>
               <div class="meta-row">
                 <span>提交时间：{{ formatTime(currentNovel.createTime) }}</span>
-                <el-tag :type="getReviewStatusType(currentNovel.status)" effect="dark">
+                <el-tag
+                  :type="getReviewStatusType(currentNovel.status)"
+                  effect="dark"
+                >
                   {{ getReviewStatusText(currentNovel.status) }}
                 </el-tag>
               </div>
@@ -461,9 +588,14 @@
           <div class="detail-body">
             <div class="detail-section">
               <h4>简介</h4>
-              <p class="description">{{ currentNovel.description || '暂无简介' }}</p>
+              <p class="description">
+                {{ currentNovel.description || '暂无简介' }}
+              </p>
             </div>
-            <div v-if="currentNovel.tags" class="detail-section">
+            <div
+              v-if="currentNovel.tags"
+              class="detail-section"
+            >
               <h4>标签</h4>
               <div class="tags-list">
                 <el-tag
@@ -480,7 +612,9 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="novelDetailVisible = false">关闭</el-button>
+        <el-button @click="novelDetailVisible = false">
+          关闭
+        </el-button>
         <el-button
           v-if="currentNovel && (currentNovel.status === 'PENDING' || currentNovel.status === 0)"
           type="success"
@@ -506,8 +640,14 @@
       class="detail-dialog"
       destroy-on-close
     >
-      <div v-loading="detailLoading" class="detail-content">
-        <div v-if="currentChapter" class="chapter-detail">
+      <div
+        v-loading="detailLoading"
+        class="detail-content"
+      >
+        <div
+          v-if="currentChapter"
+          class="chapter-detail"
+        >
           <div class="detail-header">
             <div class="detail-meta full-width">
               <h3>{{ currentChapter.title }}</h3>
@@ -518,7 +658,10 @@
               <div class="meta-row">
                 <span>字数：{{ currentChapter.wordCount || 0 }}字</span>
                 <span>提交时间：{{ formatTime(currentChapter.createTime) }}</span>
-                <el-tag :type="getReviewStatusType(currentChapter.status)" effect="dark">
+                <el-tag
+                  :type="getReviewStatusType(currentChapter.status)"
+                  effect="dark"
+                >
                   {{ getReviewStatusText(currentChapter.status) }}
                 </el-tag>
               </div>
@@ -534,7 +677,9 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="chapterDetailVisible = false">关闭</el-button>
+        <el-button @click="chapterDetailVisible = false">
+          关闭
+        </el-button>
         <el-button
           v-if="currentChapter && (currentChapter.status === 'PENDING' || currentChapter.status === 0)"
           type="success"
@@ -569,7 +714,10 @@
         <el-form-item label="驳回对象">
           <span class="reject-target">{{ rejectTargetName }}</span>
         </el-form-item>
-        <el-form-item label="驳回原因" prop="reason">
+        <el-form-item
+          label="驳回原因"
+          prop="reason"
+        >
           <el-input
             v-model="rejectForm.reason"
             type="textarea"
@@ -581,8 +729,14 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="rejectDialogVisible = false">取消</el-button>
-        <el-button type="danger" :loading="rejectLoading" @click="confirmReject">
+        <el-button @click="rejectDialogVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="danger"
+          :loading="rejectLoading"
+          @click="confirmReject"
+        >
           确认驳回
         </el-button>
       </template>

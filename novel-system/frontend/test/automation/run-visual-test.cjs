@@ -16,7 +16,7 @@ async function main() {
     console.log('  • 每个操作之间有延迟，方便观察');
     console.log('  • 所有错误都会被记录并截图');
     console.log('  • 请确保前端服务已启动 (http://localhost:5173)');
-    console.log('  • 请确保后端服务已启动 (http://localhost:8106)\n');
+    console.log('  • 请确保后端服务已启动 (http://localhost:8107)\n');
     
     const runner = new VisualTestRunner();
     const testResults = [];

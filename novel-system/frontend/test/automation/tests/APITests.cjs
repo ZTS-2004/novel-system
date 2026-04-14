@@ -1,6 +1,6 @@
 const { TestRunner, Assert } = require('../core/TestRunner.cjs');
 
-const API_BASE = process.env.API_BASE || 'http://localhost:8106/api';
+const API_BASE = process.env.API_BASE || 'http://localhost:8107/api';
 
 async function runAPITests(page, browserManager, consoleMonitor) {
     const runner = TestRunner.Instance;

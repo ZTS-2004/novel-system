@@ -3,20 +3,38 @@
     <!-- 顶部导航栏 -->
     <header class="header">
       <div class="header-inner">
-        <div class="logo" @click="$router.push('/home')">
-          <AppLogo title="墨韵" subtitle="书阁" />
+        <div
+          class="logo"
+          @click="$router.push('/home')"
+        >
+          <AppLogo
+            title="墨韵"
+            subtitle="书阁"
+          />
         </div>
         <span class="page-tag">数据统计</span>
         <div class="header-actions">
-          <el-button text class="nav-btn" @click="$router.push('/author')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/author')"
+          >
             <el-icon><Back /></el-icon>
             返回作者中心
           </el-button>
-          <el-button text class="nav-btn" @click="$router.push('/home')">
+          <el-button
+            text
+            class="nav-btn"
+            @click="$router.push('/home')"
+          >
             <el-icon><HomeFilled /></el-icon>
             首页
           </el-button>
-          <el-button text class="nav-btn logout-btn" @click="handleLogout">
+          <el-button
+            text
+            class="nav-btn logout-btn"
+            @click="handleLogout"
+          >
             <el-icon><SwitchButton /></el-icon>
             退出
           </el-button>
@@ -27,19 +45,29 @@
     <main class="main-content">
       <!-- 骨架屏加载状态 -->
       <template v-if="loading">
-        <el-skeleton :rows="5" animated />
+        <el-skeleton
+          :rows="5"
+          animated
+        />
         <div class="skeleton-grid">
-          <el-skeleton :rows="4" animated v-for="i in 6" :key="i" />
+          <el-skeleton
+            v-for="i in 6"
+            :key="i"
+            :rows="4"
+            animated
+          />
         </div>
       </template>
 
       <template v-else>
         <!-- 数据概览卡片区域 -->
         <section class="overview-section">
-          <h2 class="section-title">数据概览</h2>
+          <h2 class="section-title">
+            数据概览
+          </h2>
           <div class="overview-cards">
             <div class="stat-card card-novels">
-              <div class="card-bg"></div>
+              <div class="card-bg" />
               <div class="card-content">
                 <div class="card-icon">
                   <el-icon><Notebook /></el-icon>
@@ -55,7 +83,7 @@
             </div>
 
             <div class="stat-card card-words">
-              <div class="card-bg"></div>
+              <div class="card-bg" />
               <div class="card-content">
                 <div class="card-icon">
                   <el-icon><EditPen /></el-icon>
@@ -71,7 +99,7 @@
             </div>
 
             <div class="stat-card card-reads">
-              <div class="card-bg"></div>
+              <div class="card-bg" />
               <div class="card-content">
                 <div class="card-icon">
                   <el-icon><View /></el-icon>
@@ -87,7 +115,7 @@
             </div>
 
             <div class="stat-card card-income">
-              <div class="card-bg"></div>
+              <div class="card-bg" />
               <div class="card-content">
                 <div class="card-icon">
                   <el-icon><Coin /></el-icon>
@@ -115,7 +143,10 @@
                   近7天阅读量趋势
                 </h3>
               </div>
-              <div class="chart-body" ref="readTrendChartRef"></div>
+              <div
+                ref="readTrendChartRef"
+                class="chart-body"
+              />
             </div>
 
             <!-- 近30天收入趋势 -->
@@ -126,7 +157,10 @@
                   近30天收入趋势
                 </h3>
               </div>
-              <div class="chart-body" ref="incomeChartRef"></div>
+              <div
+                ref="incomeChartRef"
+                class="chart-body"
+              />
             </div>
 
             <!-- 分类占比饼图 -->
@@ -137,7 +171,10 @@
                   作品分类占比
                 </h3>
               </div>
-              <div class="chart-body" ref="categoryPieRef"></div>
+              <div
+                ref="categoryPieRef"
+                class="chart-body"
+              />
             </div>
           </div>
         </section>
@@ -154,7 +191,11 @@
                 </h3>
               </div>
               <div class="rank-list">
-                <div v-for="(item, index) in topReadNovels" :key="item.id" class="rank-item">
+                <div
+                  v-for="(item, index) in topReadNovels"
+                  :key="item.id"
+                  class="rank-item"
+                >
                   <span :class="['rank-index', `rank-${index + 1}`]">{{ index + 1 }}</span>
                   <div class="rank-info">
                     <span class="rank-name">{{ item.title }}</span>
@@ -162,7 +203,11 @@
                   </div>
                   <span class="rank-value">{{ formatNumber(item.readCount || 0) }}</span>
                 </div>
-                <el-empty v-if="topReadNovels.length === 0" description="暂无数据" :image-size="60" />
+                <el-empty
+                  v-if="topReadNovels.length === 0"
+                  description="暂无数据"
+                  :image-size="60"
+                />
               </div>
             </div>
 
@@ -175,7 +220,11 @@
                 </h3>
               </div>
               <div class="rank-list">
-                <div v-for="(item, index) in topIncomeNovels" :key="item.id" class="rank-item">
+                <div
+                  v-for="(item, index) in topIncomeNovels"
+                  :key="item.id"
+                  class="rank-item"
+                >
                   <span :class="['rank-index', `rank-${index + 1}`]">{{ index + 1 }}</span>
                   <div class="rank-info">
                     <span class="rank-name">{{ item.title }}</span>
@@ -183,7 +232,11 @@
                   </div>
                   <span class="rank-value income-value">{{ (item.revenue || 0).toFixed(2) }}</span>
                 </div>
-                <el-empty v-if="topIncomeNovels.length === 0" description="暂无数据" :image-size="60" />
+                <el-empty
+                  v-if="topIncomeNovels.length === 0"
+                  description="暂无数据"
+                  :image-size="60"
+                />
               </div>
             </div>
 
@@ -196,18 +249,35 @@
                 </h3>
               </div>
               <div class="rank-list">
-                <div v-for="item in recentNovels" :key="item.id" class="rank-item recent-item">
+                <div
+                  v-for="item in recentNovels"
+                  :key="item.id"
+                  class="rank-item recent-item"
+                >
                   <div class="recent-cover">
-                    <img v-if="item.cover" :src="getFullUrl(item.cover)" alt="" />
+                    <img
+                      v-if="item.cover"
+                      :src="getFullUrl(item.cover)"
+                      alt=""
+                    >
                     <span v-else>{{ item.title?.charAt(0) || '书' }}</span>
                   </div>
                   <div class="recent-info">
                     <span class="recent-name">{{ item.title }}</span>
                     <span class="recent-time">{{ formatTime(item.updatedAt || item.createdAt) }}</span>
                   </div>
-                  <el-tag size="small" type="primary">{{ item.status === 4 ? '连载中' : '其他' }}</el-tag>
+                  <el-tag
+                    size="small"
+                    type="primary"
+                  >
+                    {{ item.status === 4 ? '连载中' : '其他' }}
+                  </el-tag>
                 </div>
-                <el-empty v-if="recentNovels.length === 0" description="暂无数据" :image-size="60" />
+                <el-empty
+                  v-if="recentNovels.length === 0"
+                  description="暂无数据"
+                  :image-size="60"
+                />
               </div>
             </div>
 
@@ -240,16 +310,29 @@
                 </div>
               </div>
               <div class="region-distribution">
-                <h4 class="sub-title">读者地域分布 TOP5</h4>
+                <h4 class="sub-title">
+                  读者地域分布 TOP5
+                </h4>
                 <div class="region-list">
-                  <div v-for="(region, index) in readerData.topRegions || []" :key="index" class="region-item">
+                  <div
+                    v-for="(region, index) in readerData.topRegions || []"
+                    :key="index"
+                    class="region-item"
+                  >
                     <span class="region-name">{{ region.name }}</span>
                     <div class="region-bar-wrapper">
-                      <div class="region-bar" :style="{ width: region.percentage + '%' }"></div>
+                      <div
+                        class="region-bar"
+                        :style="{ width: region.percentage + '%' }"
+                      />
                     </div>
                     <span class="region-count">{{ region.count }}人</span>
                   </div>
-                  <el-empty v-if="!readerData.topRegions?.length" description="暂无数据" :image-size="60" />
+                  <el-empty
+                    v-if="!readerData.topRegions?.length"
+                    description="暂无数据"
+                    :image-size="60"
+                  />
                 </div>
               </div>
             </div>

@@ -6,17 +6,33 @@
         <el-icon><Bell /></el-icon>
         公告/资讯管理
       </h2>
-      <p class="page-desc">管理系统公告和资讯内容，支持发布、编辑、上下线和轮播设置</p>
+      <p class="page-desc">
+        管理系统公告和资讯内容，支持发布、编辑、上下线和轮播设置
+      </p>
     </div>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+    <el-row
+      :gutter="20"
+      class="stats-row"
+    >
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.totalNews || 0 }}</div>
-              <div class="stat-label">总资讯数</div>
+              <div class="stat-value">
+                {{ stats.totalNews || 0 }}
+              </div>
+              <div class="stat-label">
+                总资讯数
+              </div>
             </div>
             <div class="stat-icon total">
               <el-icon><Document /></el-icon>
@@ -24,12 +40,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.onlineCount || 0 }}</div>
-              <div class="stat-label">已上线</div>
+              <div class="stat-value">
+                {{ stats.onlineCount || 0 }}
+              </div>
+              <div class="stat-label">
+                已上线
+              </div>
             </div>
             <div class="stat-icon online">
               <el-icon><CircleCheck /></el-icon>
@@ -37,12 +64,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.carouselCount || 0 }}</div>
-              <div class="stat-label">轮播资讯</div>
+              <div class="stat-value">
+                {{ stats.carouselCount || 0 }}
+              </div>
+              <div class="stat-label">
+                轮播资讯
+              </div>
             </div>
             <div class="stat-icon carousel">
               <el-icon><PictureRounded /></el-icon>
@@ -50,12 +88,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.todayNew || 0 }}</div>
-              <div class="stat-label">今日新增</div>
+              <div class="stat-value">
+                {{ stats.todayNew || 0 }}
+              </div>
+              <div class="stat-label">
+                今日新增
+              </div>
             </div>
             <div class="stat-icon today">
               <el-icon><Calendar /></el-icon>
@@ -66,7 +115,10 @@
     </el-row>
 
     <!-- 搜索和筛选区域 -->
-    <el-card shadow="never" class="filter-card">
+    <el-card
+      shadow="never"
+      class="filter-card"
+    >
       <div class="filter-container">
         <!-- 搜索框 -->
         <div class="search-box">
@@ -88,9 +140,18 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部状态" value="" />
-            <el-option label="已上线" value="1" />
-            <el-option label="已下线" value="0" />
+            <el-option
+              label="全部状态"
+              value=""
+            />
+            <el-option
+              label="已上线"
+              value="1"
+            />
+            <el-option
+              label="已下线"
+              value="0"
+            />
           </el-select>
         </div>
 
@@ -102,9 +163,18 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部" value="" />
-            <el-option label="是轮播" value="1" />
-            <el-option label="非轮播" value="0" />
+            <el-option
+              label="全部"
+              value=""
+            />
+            <el-option
+              label="是轮播"
+              value="1"
+            />
+            <el-option
+              label="非轮播"
+              value="0"
+            />
           </el-select>
         </div>
 
@@ -116,7 +186,10 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部分类" value="" />
+            <el-option
+              label="全部分类"
+              value=""
+            />
             <el-option
               v-for="cat in categoryOptions"
               :key="cat.value"
@@ -128,25 +201,60 @@
 
         <!-- 操作按钮 -->
         <div class="action-buttons">
-          <el-button type="primary" icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button icon="Refresh" @click="resetFilters">重置</el-button>
-          <el-button type="success" icon="Plus" @click="showCreateDialog">新建资讯</el-button>
+          <el-button
+            type="primary"
+            icon="Search"
+            @click="handleSearch"
+          >
+            搜索
+          </el-button>
+          <el-button
+            icon="Refresh"
+            @click="resetFilters"
+          >
+            重置
+          </el-button>
+          <el-button
+            type="success"
+            icon="Plus"
+            @click="showCreateDialog"
+          >
+            新建资讯
+          </el-button>
           <el-dropdown
             :disabled="selectedIds.length === 0"
             trigger="click"
             @command="handleBatchCommand"
           >
-            <el-button type="warning" :disabled="selectedIds.length === 0">
+            <el-button
+              type="warning"
+              :disabled="selectedIds.length === 0"
+            >
               批量操作 ({{ selectedIds.length }})
-              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+              <el-icon class="el-icon--right">
+                <ArrowDown />
+              </el-icon>
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="batchOnline">批量上线</el-dropdown-item>
-                <el-dropdown-item command="batchOffline">批量下线</el-dropdown-item>
-                <el-dropdown-item command="batchSetCarousel">设为轮播</el-dropdown-item>
-                <el-dropdown-item command="batchUnsetCarousel">取消轮播</el-dropdown-item>
-                <el-dropdown-item command="batchDelete" divided>批量删除</el-dropdown-item>
+                <el-dropdown-item command="batchOnline">
+                  批量上线
+                </el-dropdown-item>
+                <el-dropdown-item command="batchOffline">
+                  批量下线
+                </el-dropdown-item>
+                <el-dropdown-item command="batchSetCarousel">
+                  设为轮播
+                </el-dropdown-item>
+                <el-dropdown-item command="batchUnsetCarousel">
+                  取消轮播
+                </el-dropdown-item>
+                <el-dropdown-item
+                  command="batchDelete"
+                  divided
+                >
+                  批量删除
+                </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -155,7 +263,10 @@
     </el-card>
 
     <!-- 资讯列表表格 -->
-    <el-card shadow="never" class="table-card">
+    <el-card
+      shadow="never"
+      class="table-card"
+    >
       <el-table
         ref="tableRef"
         v-loading="loading"
@@ -165,31 +276,61 @@
         @selection-change="handleSelectionChange"
       >
         <!-- 多选列 -->
-        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column
+          type="selection"
+          width="50"
+          align="center"
+        />
 
         <!-- ID列 -->
-        <el-table-column prop="id" label="ID" width="80" align="center" />
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+          align="center"
+        />
 
         <!-- 标题列 -->
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip>
+        <el-table-column
+          prop="title"
+          label="标题"
+          min-width="200"
+          show-overflow-tooltip
+        >
           <template #default="{ row }">
-            <el-text type="primary" style="cursor: pointer" @click="showDetailDialog(row)">
+            <el-text
+              type="primary"
+              style="cursor: pointer"
+              @click="showDetailDialog(row)"
+            >
               {{ row.title }}
             </el-text>
           </template>
         </el-table-column>
 
         <!-- 分类列 -->
-        <el-table-column prop="category" label="分类" width="120" align="center">
+        <el-table-column
+          prop="category"
+          label="分类"
+          width="120"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getCategoryTagType(row.category)" size="small">
+            <el-tag
+              :type="getCategoryTagType(row.category)"
+              size="small"
+            >
               {{ getCategoryLabel(row.category) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 封面图列 -->
-        <el-table-column label="封面图" width="100" align="center">
+        <el-table-column
+          label="封面图"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
             <el-image
               v-if="row.coverImage"
@@ -199,21 +340,37 @@
               fit="cover"
               preview-teleported
             />
-            <span v-else class="no-image">无封面</span>
+            <span
+              v-else
+              class="no-image"
+            >无封面</span>
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'info'" effect="dark">
+            <el-tag
+              :type="row.status === 1 ? 'success' : 'info'"
+              effect="dark"
+            >
               {{ row.status === 1 ? '已上线' : '已下线' }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 是否轮播列 -->
-        <el-table-column prop="isCarousel" label="轮播" width="80" align="center">
+        <el-table-column
+          prop="isCarousel"
+          label="轮播"
+          width="80"
+          align="center"
+        >
           <template #default="{ row }">
             <el-switch
               :model-value="row.isCarousel === 1"
@@ -225,17 +382,30 @@
         </el-table-column>
 
         <!-- 发布时间列 -->
-        <el-table-column prop="createdAt" label="发布时间" width="170" align="center">
+        <el-table-column
+          prop="createdAt"
+          label="发布时间"
+          width="170"
+          align="center"
+        >
           <template #default="{ row }">
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
 
         <!-- 操作列 -->
-        <el-table-column label="操作" width="280" align="center" fixed="right">
+        <el-table-column
+          label="操作"
+          width="280"
+          align="center"
+          fixed="right"
+        >
           <template #default="{ row }">
             <div class="action-group">
-              <el-tooltip content="查看详情" placement="top">
+              <el-tooltip
+                content="查看详情"
+                placement="top"
+              >
                 <el-button
                   type="primary"
                   link
@@ -244,7 +414,10 @@
                   @click="showDetailDialog(row)"
                 />
               </el-tooltip>
-              <el-tooltip content="编辑" placement="top">
+              <el-tooltip
+                content="编辑"
+                placement="top"
+              >
                 <el-button
                   type="primary"
                   link
@@ -253,7 +426,10 @@
                   @click="showEditDialog(row)"
                 />
               </el-tooltip>
-              <el-tooltip :content="row.status === 1 ? '下线' : '上线'" placement="top">
+              <el-tooltip
+                :content="row.status === 1 ? '下线' : '上线'"
+                placement="top"
+              >
                 <el-button
                   :type="row.status === 1 ? 'warning' : 'success'"
                   link
@@ -262,7 +438,10 @@
                   @click="toggleStatus(row)"
                 />
               </el-tooltip>
-              <el-tooltip content="删除" placement="top">
+              <el-tooltip
+                content="删除"
+                placement="top"
+              >
                 <el-button
                   type="danger"
                   link
@@ -308,7 +487,10 @@
       >
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="标题" prop="title">
+            <el-form-item
+              label="标题"
+              prop="title"
+            >
               <el-input
                 v-model="formData.title"
                 placeholder="请输入资讯标题"
@@ -321,8 +503,15 @@
 
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="分类" prop="category">
-              <el-select v-model="formData.category" placeholder="请选择分类" style="width: 100%">
+            <el-form-item
+              label="分类"
+              prop="category"
+            >
+              <el-select
+                v-model="formData.category"
+                placeholder="请选择分类"
+                style="width: 100%"
+              >
                 <el-option
                   v-for="cat in categoryOptions"
                   :key="cat.value"
@@ -345,7 +534,10 @@
 
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="摘要" prop="summary">
+            <el-form-item
+              label="摘要"
+              prop="summary"
+            >
               <el-input
                 v-model="formData.summary"
                 type="textarea"
@@ -367,11 +559,22 @@
                   action="/api/admin/upload"
                   :show-file-list="false"
                   :on-success="handleCoverSuccess"
+                  :on-error="handleCoverError"
                   :before-upload="beforeCoverUpload"
+                  :headers="{ Authorization: userStore.token }"
                   accept="image/*"
                 >
-                  <img v-if="formData.coverImage" :src="getCoverImageUrl(formData.coverImage)" class="cover-preview" />
-                  <el-icon v-else class="cover-uploader-icon"><Plus /></el-icon>
+                  <img
+                    v-if="formData.coverImage"
+                    :src="getCoverImageUrl(formData.coverImage)"
+                    class="cover-preview"
+                  >
+                  <el-icon
+                    v-else
+                    class="cover-uploader-icon"
+                  >
+                    <Plus />
+                  </el-icon>
                 </el-upload>
                 <div class="upload-tip">
                   <p>建议尺寸：750 x 400 像素</p>
@@ -384,7 +587,10 @@
 
         <el-row :gutter="20">
           <el-col :span="24">
-            <el-form-item label="内容" prop="content">
+            <el-form-item
+              label="内容"
+              prop="content"
+            >
               <el-input
                 v-model="formData.content"
                 type="textarea"
@@ -397,11 +603,14 @@
           </el-col>
         </el-row>
 
-        <el-row v-if="formData.content" :gutter="20">
+        <el-row
+          v-if="formData.content"
+          :gutter="20"
+        >
           <el-col :span="24">
             <el-form-item label="内容预览">
               <div class="content-preview">
-                <div v-html="formData.content"></div>
+                <div v-html="formData.content" />
               </div>
             </el-form-item>
           </el-col>
@@ -409,8 +618,14 @@
       </el-form>
 
       <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="submitForm">
+        <el-button @click="formVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="submitLoading"
+          @click="submitForm"
+        >
           {{ isEditing ? '保存修改' : '创建资讯' }}
         </el-button>
       </template>
@@ -423,17 +638,32 @@
       width="700px"
       destroy-on-close
     >
-      <div v-if="currentNews" class="news-detail">
+      <div
+        v-if="currentNews"
+        class="news-detail"
+      >
         <div class="detail-header">
           <h3>{{ currentNews.title }}</h3>
           <div class="detail-meta">
-            <el-tag :type="getCategoryTagType(currentNews.category)" size="small">
+            <el-tag
+              :type="getCategoryTagType(currentNews.category)"
+              size="small"
+            >
               {{ getCategoryLabel(currentNews.category) }}
             </el-tag>
-            <el-tag :type="currentNews.status === 1 ? 'success' : 'info'" effect="dark" size="small">
+            <el-tag
+              :type="currentNews.status === 1 ? 'success' : 'info'"
+              effect="dark"
+              size="small"
+            >
               {{ currentNews.status === 1 ? '已上线' : '已下线' }}
             </el-tag>
-            <el-tag v-if="currentNews.isCarousel === 1" type="warning" effect="dark" size="small">
+            <el-tag
+              v-if="currentNews.isCarousel === 1"
+              type="warning"
+              effect="dark"
+              size="small"
+            >
               轮播
             </el-tag>
           </div>
@@ -441,7 +671,10 @@
 
         <el-divider />
 
-        <div v-if="currentNews.coverImage" class="detail-cover">
+        <div
+          v-if="currentNews.coverImage"
+          class="detail-cover"
+        >
           <el-image
             :src="getCoverImageUrl(currentNews.coverImage)"
             fit="contain"
@@ -450,29 +683,52 @@
           />
         </div>
 
-        <div v-if="currentNews.summary" class="detail-summary">
+        <div
+          v-if="currentNews.summary"
+          class="detail-summary"
+        >
           <h4>摘要</h4>
           <p>{{ currentNews.summary }}</p>
         </div>
 
         <div class="detail-content">
           <h4>正文内容</h4>
-          <div class="content-body" v-html="currentNews.content"></div>
+          <div
+            class="content-body"
+            v-html="currentNews.content"
+          />
         </div>
 
         <el-divider />
 
-        <el-descriptions :column="2" border size="small">
-          <el-descriptions-item label="发布时间">{{ formatDateTime(currentNews.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="更新时间">{{ formatDateTime(currentNews.updatedAt) || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="浏览次数">{{ currentNews.viewCount || 0 }} 次</el-descriptions-item>
-          <el-descriptions-item label="ID">{{ currentNews.id }}</el-descriptions-item>
+        <el-descriptions
+          :column="2"
+          border
+          size="small"
+        >
+          <el-descriptions-item label="发布时间">
+            {{ formatDateTime(currentNews.createdAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="更新时间">
+            {{ formatDateTime(currentNews.updatedAt) || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="浏览次数">
+            {{ currentNews.viewCount || 0 }} 次
+          </el-descriptions-item>
+          <el-descriptions-item label="ID">
+            {{ currentNews.id }}
+          </el-descriptions-item>
         </el-descriptions>
       </div>
 
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
-        <el-button type="primary" @click="showEditDialog(currentNews); detailVisible = false">
+        <el-button @click="detailVisible = false">
+          关闭
+        </el-button>
+        <el-button
+          type="primary"
+          @click="showEditDialog(currentNews); detailVisible = false"
+        >
           编辑资讯
         </el-button>
       </template>
@@ -500,6 +756,9 @@ import {
   Refresh
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
 
 // ==================== 响应式数据 ====================
 const loading = ref(false)
@@ -1019,6 +1278,14 @@ const handleCoverSuccess = (response) => {
   } else {
     ElMessage.error(response.message || '上传失败')
   }
+}
+
+/**
+ * 封面上传失败回调
+ */
+const handleCoverError = (err) => {
+  console.error('上传失败', err)
+  ElMessage.error('上传失败，请重试')
 }
 
 /**

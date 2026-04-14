@@ -163,10 +163,10 @@ const API = {
     chapterOrder: (novelId) => ({ method: 'PUT', path: `/authors/novels/${novelId}/chapters/order` }),
     stats: { method: 'GET', path: '/authors/stats' },
     income: {
-      stats: { method: 'GET', path: '/authors/income/stats' },
-      records: { method: 'GET', path: '/authors/income/records' },
-      withdrawals: { method: 'GET', path: '/authors/income/withdrawals' },
-      withdraw: { method: 'POST', path: '/authors/income/withdraw' }
+      stats: { method: 'GET', path: '/authors/me/income/stats' },
+      records: { method: 'GET', path: '/authors/me/income/records' },
+      withdrawals: { method: 'GET', path: '/authors/me/income/withdrawals' },
+      withdraw: { method: 'POST', path: '/authors/me/income/withdrawals' }
     }
   },
   admin: {

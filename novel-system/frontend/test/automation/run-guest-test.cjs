@@ -18,7 +18,7 @@ async function main() {
     console.log('  • 会测试访问受限制页面时的行为');
     console.log('  • 每个操作之间有延迟，方便观察');
     console.log('  • 请确保前端服务已启动 (http://localhost:5173)');
-    console.log('  • 请确保后端服务已启动 (http://localhost:8106)');
+    console.log('  • 请确保后端服务已启动 (http://localhost:8107)');
     console.log('\n📋 游客可测试的功能:');
     console.log('  ✅ 首页浏览（轮播图、分类导航）');
     console.log('  ✅ 搜索小说');

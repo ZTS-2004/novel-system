@@ -63,7 +63,10 @@
                 style="display: none"
                 @change="handleAvatarChange"
               >
-              <div class="avatar-uploader" @click="triggerAvatarUpload">
+              <div
+                class="avatar-uploader"
+                @click="triggerAvatarUpload"
+              >
                 <el-avatar
                   :size="64"
                   class="avatar"
@@ -808,12 +811,30 @@
                     style="width: 140px"
                     @change="loadNotifications"
                   >
-                    <el-option label="全部类型" value="" />
-                    <el-option label="系统通知" value="SYSTEM" />
-                    <el-option label="审核通知" value="REVIEW" />
-                    <el-option label="购买通知" value="PURCHASE" />
-                    <el-option label="作者申请" value="AUTHOR_APPLY" />
-                    <el-option label="其他" value="OTHER" />
+                    <el-option
+                      label="全部类型"
+                      value=""
+                    />
+                    <el-option
+                      label="系统通知"
+                      value="SYSTEM"
+                    />
+                    <el-option
+                      label="审核通知"
+                      value="REVIEW"
+                    />
+                    <el-option
+                      label="购买通知"
+                      value="PURCHASE"
+                    />
+                    <el-option
+                      label="作者申请"
+                      value="AUTHOR_APPLY"
+                    />
+                    <el-option
+                      label="其他"
+                      value="OTHER"
+                    />
                   </el-select>
                   <el-button
                     v-if="notificationUnreadCount > 0"

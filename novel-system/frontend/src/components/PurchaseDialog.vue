@@ -9,29 +9,50 @@
   >
     <div class="purchase-dialog">
       <!-- 小说信息 -->
-      <div class="novel-info" v-if="purchaseInfo">
+      <div
+        v-if="purchaseInfo"
+        class="novel-info"
+      >
         <h3>{{ purchaseInfo.novelTitle }}</h3>
-        <p class="chapter-info" v-if="purchaseInfo.chapterTitle">
+        <p
+          v-if="purchaseInfo.chapterTitle"
+          class="chapter-info"
+        >
           {{ purchaseInfo.chapterOrder ? '第' + purchaseInfo.chapterOrder + '章' : '' }} 
           {{ purchaseInfo.chapterTitle }}
         </p>
       </div>
 
       <!-- 已购买提示 -->
-      <div class="already-purchased" v-if="purchaseInfo && (purchaseInfo.hasPurchasedWhole || purchaseInfo.canRead)">
-        <el-result icon="success" title="已购买" sub-title="您已拥有该内容的阅读权限">
+      <div
+        v-if="purchaseInfo && (purchaseInfo.hasPurchasedWhole || purchaseInfo.canRead)"
+        class="already-purchased"
+      >
+        <el-result
+          icon="success"
+          title="已购买"
+          sub-title="您已拥有该内容的阅读权限"
+        >
           <template #extra>
-            <el-button type="primary" @click="startReading">开始阅读</el-button>
+            <el-button
+              type="primary"
+              @click="startReading"
+            >
+              开始阅读
+            </el-button>
           </template>
         </el-result>
       </div>
 
       <!-- 购买选项 -->
-      <div v-else class="purchase-options">
+      <div
+        v-else
+        class="purchase-options"
+      >
         <!-- 单章购买 -->
         <div 
-          class="purchase-option chapter-option"
           v-if="purchaseInfo && purchaseInfo.chapterPrice && !purchaseInfo.isFreeChapter"
+          class="purchase-option chapter-option"
           :class="{ selected: purchaseType === 'CHAPTER' }"
           @click="selectPurchaseType('CHAPTER')"
         >
@@ -41,14 +62,24 @@
           </div>
           
           <!-- 章节预览 -->
-          <div class="chapter-preview" v-if="showPreview && purchaseInfo.previewContent">
+          <div
+            v-if="showPreview && purchaseInfo.previewContent"
+            class="chapter-preview"
+          >
             <div class="preview-header">
               <span>📖 章节预览（前500字）</span>
-              <el-button text size="small" @click.stop="togglePreview">
+              <el-button
+                text
+                size="small"
+                @click.stop="togglePreview"
+              >
                 {{ showPreview ? '收起' : '展开' }}
               </el-button>
             </div>
-            <div class="preview-content" v-show="showPreview">
+            <div
+              v-show="showPreview"
+              class="preview-content"
+            >
               {{ purchaseInfo.previewContent }}
             </div>
           </div>
@@ -56,15 +87,18 @@
 
         <!-- 整本购买 -->
         <div 
-          class="purchase-option whole-book-option"
           v-if="purchaseInfo && purchaseInfo.wholeBookDiscountPrice != null"
+          class="purchase-option whole-book-option"
           :class="{ selected: purchaseType === 'WHOLE_BOOK' }"
           @click="selectPurchaseType('WHOLE_BOOK')"
         >
           <div class="option-header">
             <span class="option-title">整本购买</span>
             <div class="price-info">
-              <span class="original-price" v-if="purchaseInfo.wholeBookOriginalPrice !== purchaseInfo.wholeBookDiscountPrice">
+              <span
+                v-if="purchaseInfo.wholeBookOriginalPrice !== purchaseInfo.wholeBookDiscountPrice"
+                class="original-price"
+              >
                 原价 {{ purchaseInfo.wholeBookOriginalPrice }} 书币
               </span>
               <span class="discount-price">{{ purchaseInfo.wholeBookDiscountPrice }} 书币</span>
@@ -72,23 +106,39 @@
           </div>
           
           <!-- 优惠信息 -->
-          <div class="discount-info" v-if="purchaseInfo.wholeBookSavings > 0">
-            <el-tag type="success" size="small">
+          <div
+            v-if="purchaseInfo.wholeBookSavings > 0"
+            class="discount-info"
+          >
+            <el-tag
+              type="success"
+              size="small"
+            >
               立省 {{ purchaseInfo.wholeBookSavings }} 书币
               <template v-if="purchaseInfo.savingsPercent">
                 ({{ purchaseInfo.savingsPercent.toFixed(1) }}% OFF)
               </template>
             </el-tag>
-            <span class="upgrade-hint" v-if="purchaseInfo.purchasedChapterCount > 0">
+            <span
+              v-if="purchaseInfo.purchasedChapterCount > 0"
+              class="upgrade-hint"
+            >
               已购{{ purchaseInfo.purchasedChapterCount }}章，仅需补差价
             </span>
           </div>
 
           <!-- 权益说明 -->
           <div class="benefits-list">
-            <div class="benefit-item">✅ 永久阅读权限</div>
-            <div class="benefit-item">✅ 后续更新章节自动解锁</div>
-            <div class="benefit-item" v-if="purchaseInfo.totalPaidChapters > 0">
+            <div class="benefit-item">
+              ✅ 永久阅读权限
+            </div>
+            <div class="benefit-item">
+              ✅ 后续更新章节自动解锁
+            </div>
+            <div
+              v-if="purchaseInfo.totalPaidChapters > 0"
+              class="benefit-item"
+            >
               📚 共{{ purchaseInfo.totalPaidChapters }}个付费章节
             </div>
           </div>
@@ -96,14 +146,20 @@
       </div>
 
       <!-- 余额信息 -->
-      <div class="balance-info" v-if="selectedPrice > 0">
+      <div
+        v-if="selectedPrice > 0"
+        class="balance-info"
+      >
         <div class="balance-row">
           <span class="label">当前余额：</span>
           <span class="value">{{ balance }} 书币</span>
         </div>
         
         <!-- 余额不足提示 -->
-        <div class="insufficient-balance" v-if="balance < selectedPrice">
+        <div
+          v-if="balance < selectedPrice"
+          class="insufficient-balance"
+        >
           <el-alert
             type="warning"
             :closable="false"
@@ -124,10 +180,17 @@
                   >
                     <span class="package-price">¥{{ pkg.price }}</span>
                     <span class="package-coins">{{ pkg.totalCoins }}书币</span>
-                    <span v-if="pkg.bonusCoins > 0" class="package-bonus">+{{ pkg.bonusCoins }}赠送</span>
+                    <span
+                      v-if="pkg.bonusCoins > 0"
+                      class="package-bonus"
+                    >+{{ pkg.bonusCoins }}赠送</span>
                   </div>
                 </div>
-                <el-button type="primary" link @click="goToRecharge">
+                <el-button
+                  type="primary"
+                  link
+                  @click="goToRecharge"
+                >
                   查看更多充值选项 →
                 </el-button>
               </div>
@@ -138,7 +201,9 @@
 
       <!-- 支付按钮 -->
       <div class="action-buttons">
-        <el-button @click="$emit('update:visible', false)">取消</el-button>
+        <el-button @click="$emit('update:visible', false)">
+          取消
+        </el-button>
         <el-button
           type="primary"
           :loading="purchasing"

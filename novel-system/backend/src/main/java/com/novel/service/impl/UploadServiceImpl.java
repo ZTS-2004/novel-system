@@ -36,8 +36,7 @@ public class UploadServiceImpl implements UploadService {
 
     @Override
     public String uploadCover(MultipartFile file, Long userId, String role) {
-        Integer roleValue = role != null ? Integer.parseInt(role) : null;
-        if ((roleValue == null || RoleEnum.AUTHOR.getValue() != roleValue) && (roleValue == null || RoleEnum.ADMIN.getValue() != roleValue)) {
+        if (role == null || (!"AUTHOR".equals(role) && !"ADMIN".equals(role))) {
             throw new BizException(403, "无权限，仅作者或管理员可上传封面");
         }
 
@@ -158,5 +157,43 @@ public class UploadServiceImpl implements UploadService {
         }
 
         return "/upload/feedbacks/" + newFilename;
+    }
+
+    @Override
+    public String uploadNewsImage(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BizException(400, "请选择要上传的文件");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new BizException(400, "文件格式不正确，仅支持JPG/PNG格式");
+        }
+
+        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
+        if (!ALLOWED_TYPES.contains(extension)) {
+            throw new BizException(400, "文件格式不支持，仅支持JPG/PNG格式");
+        }
+
+        if (file.getSize() > MAX_SIZE) {
+            throw new BizException(400, "文件大小超过限制，最大支持2MB");
+        }
+
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        String newFilename = "news_" + timestamp + "." + extension;
+
+        File newsDir = new File(uploadPath, "news");
+        if (!newsDir.exists()) {
+            newsDir.mkdirs();
+        }
+
+        File destFile = new File(newsDir, newFilename);
+        try {
+            file.transferTo(destFile);
+        } catch (IOException e) {
+            throw new BizException(500, "文件上传失败，请稍后重试");
+        }
+
+        return "/upload/news/" + newFilename;
     }
 }

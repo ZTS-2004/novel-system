@@ -6,17 +6,33 @@
         <el-icon><Money /></el-icon>
         财务管理
       </h2>
-      <p class="page-desc">平台财务数据总览、充值记录管理、提现审核与财务报表</p>
+      <p class="page-desc">
+        平台财务数据总览、充值记录管理、提现审核与财务报表
+      </p>
     </div>
 
     <!-- 财务概览卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+    <el-row
+      :gutter="20"
+      class="stats-row"
+    >
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.totalIncome) }}</div>
-              <div class="stat-label">总收入</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.totalIncome) }}
+              </div>
+              <div class="stat-label">
+                总收入
+              </div>
             </div>
             <div class="stat-icon total">
               <el-icon><Coin /></el-icon>
@@ -24,12 +40,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.todayIncome) }}</div>
-              <div class="stat-label">今日收入</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.todayIncome) }}
+              </div>
+              <div class="stat-label">
+                今日收入
+              </div>
             </div>
             <div class="stat-icon today">
               <el-icon><Calendar /></el-icon>
@@ -37,12 +64,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.monthIncome) }}</div>
-              <div class="stat-label">本月收入</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.monthIncome) }}
+              </div>
+              <div class="stat-label">
+                本月收入
+              </div>
             </div>
             <div class="stat-icon month">
               <el-icon><TrendCharts /></el-icon>
@@ -50,12 +88,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.pendingSettlement) }}</div>
-              <div class="stat-label">待结算金额</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.pendingSettlement) }}
+              </div>
+              <div class="stat-label">
+                待结算金额
+              </div>
             </div>
             <div class="stat-icon pending">
               <el-icon><Clock /></el-icon>
@@ -66,13 +115,27 @@
     </el-row>
 
     <!-- 第二行财务概览 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="hover" class="stat-card">
+    <el-row
+      :gutter="20"
+      class="stats-row"
+    >
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="8"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.withdrawnAmount) }}</div>
-              <div class="stat-label">已提现金额</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.withdrawnAmount) }}
+              </div>
+              <div class="stat-label">
+                已提现金额
+              </div>
             </div>
             <div class="stat-icon withdrawn">
               <el-icon><Postcard /></el-icon>
@@ -80,12 +143,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="8"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.totalRecharge) }}</div>
-              <div class="stat-label">充值总额</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.totalRecharge) }}
+              </div>
+              <div class="stat-label">
+                充值总额
+              </div>
             </div>
             <div class="stat-icon recharge">
               <el-icon><Wallet /></el-icon>
@@ -93,12 +167,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="8"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">¥{{ formatMoney(stats.totalRefund) }}</div>
-              <div class="stat-label">退款总额</div>
+              <div class="stat-value">
+                ¥{{ formatMoney(stats.totalRefund) }}
+              </div>
+              <div class="stat-label">
+                退款总额
+              </div>
             </div>
             <div class="stat-icon refund">
               <el-icon><RefreshLeft /></el-icon>
@@ -109,7 +194,11 @@
     </el-row>
 
     <!-- 主内容区 - Tabs切换 -->
-    <el-tabs v-model="activeTab" type="border-card" class="main-tabs">
+    <el-tabs
+      v-model="activeTab"
+      type="border-card"
+      class="main-tabs"
+    >
       <!-- 充值记录 Tab -->
       <el-tab-pane name="recharge">
         <template #label>
@@ -142,11 +231,26 @@
               style="width: 140px"
               @change="loadRechargeList"
             >
-              <el-option label="全部状态" value="" />
-              <el-option label="待支付" value="PENDING" />
-              <el-option label="已支付" value="PAID" />
-              <el-option label="已失败" value="FAILED" />
-              <el-option label="已退款" value="REFUNDED" />
+              <el-option
+                label="全部状态"
+                value=""
+              />
+              <el-option
+                label="待支付"
+                value="PENDING"
+              />
+              <el-option
+                label="已支付"
+                value="PAID"
+              />
+              <el-option
+                label="已失败"
+                value="FAILED"
+              />
+              <el-option
+                label="已退款"
+                value="REFUNDED"
+              />
             </el-select>
             <el-select
               v-model="rechargeFilters.paymentMethod"
@@ -155,9 +259,18 @@
               style="width: 130px"
               @change="loadRechargeList"
             >
-              <el-option label="全部方式" value="" />
-              <el-option label="支付宝" value="ALIPAY" />
-              <el-option label="微信支付" value="WECHAT" />
+              <el-option
+                label="全部方式"
+                value=""
+              />
+              <el-option
+                label="支付宝"
+                value="ALIPAY"
+              />
+              <el-option
+                label="微信支付"
+                value="WECHAT"
+              />
             </el-select>
             <el-date-picker
               v-model="rechargeDateRange"
@@ -171,8 +284,19 @@
             />
           </div>
           <div class="filter-right">
-            <el-button type="primary" icon="Search" @click="loadRechargeList">查询</el-button>
-            <el-button icon="Refresh" @click="resetRechargeFilters">重置</el-button>
+            <el-button
+              type="primary"
+              icon="Search"
+              @click="loadRechargeList"
+            >
+              查询
+            </el-button>
+            <el-button
+              icon="Refresh"
+              @click="resetRechargeFilters"
+            >
+              重置
+            </el-button>
           </div>
         </div>
 
@@ -184,41 +308,83 @@
           stripe
           style="margin-top: 16px"
         >
-          <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip>
+          <el-table-column
+            prop="orderNo"
+            label="订单号"
+            min-width="200"
+            show-overflow-tooltip
+          >
             <template #default="{ row }">
-              <el-text type="primary">{{ row.orderNo }}</el-text>
+              <el-text type="primary">
+                {{ row.orderNo }}
+              </el-text>
             </template>
           </el-table-column>
-          <el-table-column label="用户" width="140" align="center">
+          <el-table-column
+            label="用户"
+            width="140"
+            align="center"
+          >
             <template #default="{ row }">
               {{ row.username || '未知用户' }}
             </template>
           </el-table-column>
-          <el-table-column prop="amount" label="金额" width="100" align="center">
+          <el-table-column
+            prop="amount"
+            label="金额"
+            width="100"
+            align="center"
+          >
             <template #default="{ row }">
               <span class="amount">¥{{ (row.amount || 0).toFixed(2) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="paymentMethod" label="支付方式" width="110" align="center">
+          <el-table-column
+            prop="paymentMethod"
+            label="支付方式"
+            width="110"
+            align="center"
+          >
             <template #default="{ row }">
-              <el-tag :type="getPaymentMethodTagType(row.paymentMethod)" size="small">
+              <el-tag
+                :type="getPaymentMethodTagType(row.paymentMethod)"
+                size="small"
+              >
                 {{ getPaymentMethodLabel(row.paymentMethod) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="status" label="状态" width="100" align="center">
+          <el-table-column
+            prop="status"
+            label="状态"
+            width="100"
+            align="center"
+          >
             <template #default="{ row }">
-              <el-tag :type="getRechargeStatusTagType(row.status)" effect="dark">
+              <el-tag
+                :type="getRechargeStatusTagType(row.status)"
+                effect="dark"
+              >
                 {{ getRechargeStatusLabel(row.status) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="createdAt" label="时间" width="170" align="center">
+          <el-table-column
+            prop="createdAt"
+            label="时间"
+            width="170"
+            align="center"
+          >
             <template #default="{ row }">
               {{ formatDateTime(row.createdAt) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="120" align="center" fixed="right">
+          <el-table-column
+            label="操作"
+            width="120"
+            align="center"
+            fixed="right"
+          >
             <template #default="{ row }">
               <el-button
                 v-if="row.status === 'PAID'"
@@ -264,23 +430,38 @@
         </template>
 
         <!-- 提现统计卡片 -->
-        <el-row :gutter="16" class="withdrawal-stats-row">
+        <el-row
+          :gutter="16"
+          class="withdrawal-stats-row"
+        >
           <el-col :span="8">
             <div class="withdrawal-stat-item pending-stat">
-              <div class="stat-num">{{ withdrawalStats.pendingCount || 0 }}</div>
-              <div class="stat-text">待审核</div>
+              <div class="stat-num">
+                {{ withdrawalStats.pendingCount || 0 }}
+              </div>
+              <div class="stat-text">
+                待审核
+              </div>
             </div>
           </el-col>
           <el-col :span="8">
             <div class="withdrawal-stat-item approved-stat">
-              <div class="stat-num">{{ withdrawalStats.approvedCount || 0 }}</div>
-              <div class="stat-text">已通过</div>
+              <div class="stat-num">
+                {{ withdrawalStats.approvedCount || 0 }}
+              </div>
+              <div class="stat-text">
+                已通过
+              </div>
             </div>
           </el-col>
           <el-col :span="8">
             <div class="withdrawal-stat-item rejected-stat">
-              <div class="stat-num">{{ withdrawalStats.rejectedCount || 0 }}</div>
-              <div class="stat-text">已驳回</div>
+              <div class="stat-num">
+                {{ withdrawalStats.rejectedCount || 0 }}
+              </div>
+              <div class="stat-text">
+                已驳回
+              </div>
             </div>
           </el-col>
         </el-row>
@@ -304,15 +485,38 @@
               style="width: 140px"
               @change="loadWithdrawalList"
             >
-              <el-option label="全部状态" value="" />
-              <el-option label="待审核" value="PENDING" />
-              <el-option label="已通过" value="APPROVED" />
-              <el-option label="已驳回" value="REJECTED" />
+              <el-option
+                label="全部状态"
+                value=""
+              />
+              <el-option
+                label="待审核"
+                value="PENDING"
+              />
+              <el-option
+                label="已通过"
+                value="APPROVED"
+              />
+              <el-option
+                label="已驳回"
+                value="REJECTED"
+              />
             </el-select>
           </div>
           <div class="filter-right">
-            <el-button type="primary" icon="Search" @click="loadWithdrawalList">查询</el-button>
-            <el-button icon="Refresh" @click="resetWithdrawalFilters">重置</el-button>
+            <el-button
+              type="primary"
+              icon="Search"
+              @click="loadWithdrawalList"
+            >
+              查询
+            </el-button>
+            <el-button
+              icon="Refresh"
+              @click="resetWithdrawalFilters"
+            >
+              重置
+            </el-button>
           </div>
         </div>
 
@@ -324,37 +528,73 @@
           stripe
           style="margin-top: 16px"
         >
-          <el-table-column label="申请人" width="140" align="center">
+          <el-table-column
+            label="申请人"
+            width="140"
+            align="center"
+          >
             <template #default="{ row }">
               <div class="user-cell">
-                <el-avatar :size="32" :src="getUserAvatar(row.avatar)" :icon="UserFilled" />
+                <el-avatar
+                  :size="32"
+                  :src="getUserAvatar(row.avatar)"
+                  :icon="UserFilled"
+                />
                 <span>{{ row.username || '未知用户' }}</span>
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="amount" label="提现金额" width="110" align="center">
+          <el-table-column
+            prop="amount"
+            label="提现金额"
+            width="110"
+            align="center"
+          >
             <template #default="{ row }">
               <span class="amount">¥{{ (row.amount || 0).toFixed(2) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="bankName" label="银行/账户" min-width="150" show-overflow-tooltip>
+          <el-table-column
+            prop="bankName"
+            label="银行/账户"
+            min-width="150"
+            show-overflow-tooltip
+          >
             <template #default="{ row }">
               {{ row.bankName || '-' }} / {{ row.accountNo ? maskAccountNo(row.accountNo) : '-' }}
             </template>
           </el-table-column>
-          <el-table-column prop="status" label="状态" width="100" align="center">
+          <el-table-column
+            prop="status"
+            label="状态"
+            width="100"
+            align="center"
+          >
             <template #default="{ row }">
-              <el-tag :type="getWithdrawalStatusTagType(row.status)" effect="dark">
+              <el-tag
+                :type="getWithdrawalStatusTagType(row.status)"
+                effect="dark"
+              >
                 {{ getWithdrawalStatusLabel(row.status) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="createdAt" label="申请时间" width="170" align="center">
+          <el-table-column
+            prop="createdAt"
+            label="申请时间"
+            width="170"
+            align="center"
+          >
             <template #default="{ row }">
               {{ formatDateTime(row.createdAt) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="200" align="center" fixed="right">
+          <el-table-column
+            label="操作"
+            width="200"
+            align="center"
+            fixed="right"
+          >
             <template #default="{ row }">
               <template v-if="row.status === 'PENDING'">
                 <el-button
@@ -376,7 +616,13 @@
                   驳回
                 </el-button>
               </template>
-              <el-text v-else type="info" size="small">-</el-text>
+              <el-text
+                v-else
+                type="info"
+                size="small"
+              >
+                -
+              </el-text>
             </template>
           </el-table-column>
         </el-table>
@@ -408,43 +654,72 @@
           <el-row :gutter="20">
             <!-- 月度收支趋势图 -->
             <el-col :span="24">
-              <el-card shadow="hover" class="chart-card">
+              <el-card
+                shadow="hover"
+                class="chart-card"
+              >
                 <template #header>
                   <div class="card-header">
                     <span>月度收支趋势</span>
-                    <el-radio-group v-model="trendRange" size="small" @change="loadTrendChart">
-                      <el-radio-button label="6">近6个月</el-radio-button>
-                      <el-radio-button label="12">近12个月</el-radio-button>
+                    <el-radio-group
+                      v-model="trendRange"
+                      size="small"
+                      @change="loadTrendChart"
+                    >
+                      <el-radio-button label="6">
+                        近6个月
+                      </el-radio-button>
+                      <el-radio-button label="12">
+                        近12个月
+                      </el-radio-button>
                     </el-radio-group>
                   </div>
                 </template>
-                <div ref="trendChartRef" class="chart-box" />
+                <div
+                  ref="trendChartRef"
+                  class="chart-box"
+                />
               </el-card>
             </el-col>
           </el-row>
 
-          <el-row :gutter="20" style="margin-top: 20px">
+          <el-row
+            :gutter="20"
+            style="margin-top: 20px"
+          >
             <!-- 支付方式占比饼图 -->
             <el-col :span="12">
-              <el-card shadow="hover" class="chart-card">
+              <el-card
+                shadow="hover"
+                class="chart-card"
+              >
                 <template #header>
                   <div class="card-header">
                     <span>支付方式占比</span>
                   </div>
                 </template>
-                <div ref="pieChartRef" class="chart-box" />
+                <div
+                  ref="pieChartRef"
+                  class="chart-box"
+                />
               </el-card>
             </el-col>
 
             <!-- 收支对比柱状图 -->
             <el-col :span="12">
-              <el-card shadow="hover" class="chart-card">
+              <el-card
+                shadow="hover"
+                class="chart-card"
+              >
                 <template #header>
                   <div class="card-header">
                     <span>收支对比</span>
                   </div>
                 </template>
-                <div ref="barChartRef" class="chart-box" />
+                <div
+                  ref="barChartRef"
+                  class="chart-box"
+                />
               </el-card>
             </el-col>
           </el-row>
@@ -459,7 +734,10 @@
       width="480px"
       destroy-on-close
     >
-      <div v-if="currentRejectWithdrawal" class="reject-form">
+      <div
+        v-if="currentRejectWithdrawal"
+        class="reject-form"
+      >
         <el-alert
           title="驳回后需重新提交申请，请谨慎操作！"
           type="warning"
@@ -468,15 +746,27 @@
           style="margin-bottom: 20px"
         />
 
-        <el-descriptions :column="1" border style="margin-bottom: 20px">
-          <el-descriptions-item label="申请人">{{ currentRejectWithdrawal.username }}</el-descriptions-item>
+        <el-descriptions
+          :column="1"
+          border
+          style="margin-bottom: 20px"
+        >
+          <el-descriptions-item label="申请人">
+            {{ currentRejectWithdrawal.username }}
+          </el-descriptions-item>
           <el-descriptions-item label="提现金额">
             <span class="amount-large">¥{{ (currentRejectWithdrawal.amount || 0).toFixed(2) }}</span>
           </el-descriptions-item>
         </el-descriptions>
 
-        <el-form :model="rejectForm" label-width="80px">
-          <el-form-item label="驳回原因" required>
+        <el-form
+          :model="rejectForm"
+          label-width="80px"
+        >
+          <el-form-item
+            label="驳回原因"
+            required
+          >
             <el-input
               v-model="rejectForm.reason"
               type="textarea"
@@ -490,7 +780,9 @@
       </div>
 
       <template #footer>
-        <el-button @click="rejectVisible = false">取消</el-button>
+        <el-button @click="rejectVisible = false">
+          取消
+        </el-button>
         <el-button
           type="danger"
           :loading="submitLoading"

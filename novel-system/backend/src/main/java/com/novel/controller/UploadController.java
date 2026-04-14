@@ -38,4 +38,14 @@ public class UploadController {
             @RequestAttribute("userId") Long userId) {
         return Result.created(uploadService.uploadFeedbackImage(file, userId));
     }
+
+    @PostMapping("/admin/upload")
+    public Result<String> adminUpload(
+            @RequestParam("file") MultipartFile file,
+            @RequestAttribute("role") String role) {
+        if (!"ADMIN".equals(role)) {
+            throw new BizException(403, "只有管理员才能上传");
+        }
+        return Result.created(uploadService.uploadNewsImage(file));
+    }
 }

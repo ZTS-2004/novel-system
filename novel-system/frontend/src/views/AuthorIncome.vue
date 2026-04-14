@@ -46,7 +46,9 @@
       <!-- 收益概览卡片 -->
       <section class="overview-section">
         <div class="section-header">
-          <h2 class="section-title">收益概览</h2>
+          <h2 class="section-title">
+            收益概览
+          </h2>
           <el-button
             :icon="Refresh"
             size="small"
@@ -178,8 +180,8 @@
             <!-- 收益记录列表 -->
             <div class="records-list">
               <el-table
-                :data="incomeRecords"
                 v-loading="recordsLoading"
+                :data="incomeRecords"
                 stripe
                 style="width: 100%"
               >
@@ -318,10 +320,12 @@
 
             <!-- 提现记录列表 -->
             <div class="withdrawal-list">
-              <h3 class="sub-title">提现记录</h3>
+              <h3 class="sub-title">
+                提现记录
+              </h3>
               <el-table
-                :data="withdrawalRecords"
                 v-loading="withdrawalsLoading"
+                :data="withdrawalRecords"
                 stripe
                 style="width: 100%"
               >
@@ -439,7 +443,9 @@
             <div class="report-grid">
               <!-- 月度收益柱状图 -->
               <div class="chart-card">
-                <h3 class="sub-title">近6个月收益趋势</h3>
+                <h3 class="sub-title">
+                  近6个月收益趋势
+                </h3>
                 <div
                   ref="monthlyChartRef"
                   class="chart-container"
@@ -447,7 +453,9 @@
               </div>
               <!-- 收入构成饼图 -->
               <div class="chart-card">
-                <h3 class="sub-title">收入构成分析</h3>
+                <h3 class="sub-title">
+                  收入构成分析
+                </h3>
                 <div
                   ref="pieChartRef"
                   class="chart-container"
@@ -492,7 +500,9 @@
             style="width: 100%"
             placeholder="请输入提现金额"
           />
-          <div class="form-tip">最低提现 ￥100，手续费 1%</div>
+          <div class="form-tip">
+            最低提现 ￥100，手续费 1%
+          </div>
         </el-form-item>
         <el-form-item
           label="真实姓名"
@@ -545,7 +555,9 @@
       title="驳回原因"
       width="420px"
     >
-      <p class="reject-reason-text">{{ currentRejectReason }}</p>
+      <p class="reject-reason-text">
+        {{ currentRejectReason }}
+      </p>
       <template #footer>
         <el-button @click="showRejectDialog = false">
           知道了

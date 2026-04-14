@@ -1,0 +1,1022 @@
+{
+  "timestamp": "2026-04-14T05:12:09.335Z",
+  "summary": {
+    "total": 72,
+    "passed": 52,
+    "failed": 20,
+    "skipped": 0,
+    "passRate": "72.22"
+  },
+  "testResults": [
+    {
+      "name": "首页加载测试",
+      "status": "PASS",
+      "duration": 3192,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:08:51.495Z"
+    },
+    {
+      "name": "首页导航栏测试",
+      "status": "PASS",
+      "duration": 1365,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:08:54.687Z"
+    },
+    {
+      "name": "热门小说模块测试",
+      "status": "FAIL",
+      "duration": 2380,
+      "error": {
+        "message": "热门小说模块为空或未找到",
+        "stack": "Error: 热门小说模块为空或未找到\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:30:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:08:56.052Z"
+    },
+    {
+      "name": "最新小说模块测试",
+      "status": "PASS",
+      "duration": 3355,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:08:58.432Z"
+    },
+    {
+      "name": "小说列表展示测试",
+      "status": "FAIL",
+      "duration": 1864,
+      "error": {
+        "message": "小说列表为空",
+        "stack": "Error: 小说列表为空\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:45:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:01.787Z"
+    },
+    {
+      "name": "小说卡片点击测试",
+      "status": "FAIL",
+      "duration": 2871,
+      "error": {
+        "message": "无法点击小说卡片",
+        "stack": "Error: 无法点击小说卡片\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\HomeTests.cjs:51:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:60:33)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:03.651Z"
+    },
+    {
+      "name": "导航到热门榜",
+      "status": "PASS",
+      "duration": 2197,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:06.522Z"
+    },
+    {
+      "name": "导航到最新榜",
+      "status": "PASS",
+      "duration": 2172,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:08.719Z"
+    },
+    {
+      "name": "导航到搜索页",
+      "status": "PASS",
+      "duration": 2895,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:10.892Z"
+    },
+    {
+      "name": "导航到登录页",
+      "status": "PASS",
+      "duration": 1924,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:13.786Z"
+    },
+    {
+      "name": "通知铃铛显示测试",
+      "status": "PASS",
+      "duration": 1353,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:15.710Z"
+    },
+    {
+      "name": "登录页面加载测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:18.127Z"
+    },
+    {
+      "name": "登录表单元素存在测试",
+      "status": "PASS",
+      "duration": 21,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:19.186Z"
+    },
+    {
+      "name": "登录按钮存在测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:20.249Z"
+    },
+    {
+      "name": "空用户名登录测试",
+      "status": "PASS",
+      "duration": 1094,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:21.310Z"
+    },
+    {
+      "name": "空密码登录测试",
+      "status": "PASS",
+      "duration": 1081,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:23.440Z"
+    },
+    {
+      "name": "错误密码登录测试",
+      "status": "PASS",
+      "duration": 4085,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:25.577Z"
+    },
+    {
+      "name": "正确账号登录测试",
+      "status": "PASS",
+      "duration": 4089,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:30.721Z"
+    },
+    {
+      "name": "注册Tab切换测试",
+      "status": "PASS",
+      "duration": 553,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:35.857Z"
+    },
+    {
+      "name": "记住我复选框测试",
+      "status": "PASS",
+      "duration": 1055,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:37.467Z"
+    },
+    {
+      "name": "登录后控制台错误检测",
+      "status": "PASS",
+      "duration": 5072,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:39.574Z"
+    },
+    {
+      "name": "小说详情页加载测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:46.047Z"
+    },
+    {
+      "name": "小说标题显示测试",
+      "status": "PASS",
+      "duration": 14,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:47.154Z"
+    },
+    {
+      "name": "作者信息显示测试",
+      "status": "FAIL",
+      "duration": 7,
+      "error": {
+        "message": "作者信息为空",
+        "stack": "Error: 作者信息为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:26:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:48.231Z"
+    },
+    {
+      "name": "小说分类显示测试",
+      "status": "FAIL",
+      "duration": 7,
+      "error": {
+        "message": "小说分类为空",
+        "stack": "Error: 小说分类为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:31:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:49.308Z"
+    },
+    {
+      "name": "小说简介显示测试",
+      "status": "FAIL",
+      "duration": 8,
+      "error": {
+        "message": "小说简介为空",
+        "stack": "Error: 小说简介为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:36:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:50.390Z"
+    },
+    {
+      "name": "章节目录加载测试",
+      "status": "FAIL",
+      "duration": 11,
+      "error": {
+        "message": "章节目录为空",
+        "stack": "Error: 章节目录为空\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:41:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:51.459Z"
+    },
+    {
+      "name": "章节点击测试",
+      "status": "FAIL",
+      "duration": 9,
+      "error": {
+        "message": "无法点击章节",
+        "stack": "Error: 无法点击章节\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:46:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:52.541Z"
+    },
+    {
+      "name": "阅读按钮功能测试",
+      "status": "PASS",
+      "duration": 1073,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:53.632Z"
+    },
+    {
+      "name": "收藏按钮测试",
+      "status": "PASS",
+      "duration": 1072,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:55.772Z"
+    },
+    {
+      "name": "目录滚动测试",
+      "status": "PASS",
+      "duration": 1574,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:09:57.924Z"
+    },
+    {
+      "name": "小说信息完整性测试",
+      "status": "FAIL",
+      "duration": 18,
+      "error": {
+        "message": "作者名为空",
+        "stack": "Error: 作者名为空\n    at Assert.isNotNull (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:194:58)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\NovelDetailTests.cjs:76:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:76:34)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:00.576Z"
+    },
+    {
+      "name": "章节页加载测试",
+      "status": "FAIL",
+      "duration": 16,
+      "error": {
+        "message": "章节页未正确加载",
+        "stack": "Error: 章节页未正确加载\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\ChapterTests.cjs:18:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:84:36)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:01.672Z"
+    },
+    {
+      "name": "章节标题显示测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:02.780Z"
+    },
+    {
+      "name": "章节内容显示测试",
+      "status": "FAIL",
+      "duration": 15,
+      "error": {
+        "message": "章节内容过短",
+        "stack": "Error: 章节内容过短\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\ChapterTests.cjs:29:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:84:36)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:03.871Z"
+    },
+    {
+      "name": "章节内容完整性测试",
+      "status": "FAIL",
+      "duration": 18,
+      "error": {
+        "message": "章节内容不完整或为空",
+        "stack": "Error: 章节内容不完整或为空\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\ChapterTests.cjs:34:16)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:84:36)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:04.953Z"
+    },
+    {
+      "name": "上一章按钮测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:06.034Z"
+    },
+    {
+      "name": "下一章按钮测试",
+      "status": "PASS",
+      "duration": 16,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:07.140Z"
+    },
+    {
+      "name": "目录按钮测试",
+      "status": "PASS",
+      "duration": 1062,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:08.231Z"
+    },
+    {
+      "name": "设置按钮测试",
+      "status": "PASS",
+      "duration": 9,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:10.374Z"
+    },
+    {
+      "name": "字体放大测试",
+      "status": "PASS",
+      "duration": 313,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:11.444Z"
+    },
+    {
+      "name": "字体缩小测试",
+      "status": "PASS",
+      "duration": 314,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:12.853Z"
+    },
+    {
+      "name": "搜索页面加载测试",
+      "status": "PASS",
+      "duration": 521,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:14.232Z"
+    },
+    {
+      "name": "搜索输入框测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:15.799Z"
+    },
+    {
+      "name": "搜索按钮测试",
+      "status": "PASS",
+      "duration": 15,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:16.858Z"
+    },
+    {
+      "name": "搜索功能测试-书名",
+      "status": "PASS",
+      "duration": 5373,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:17.935Z"
+    },
+    {
+      "name": "搜索功能测试-作者",
+      "status": "PASS",
+      "duration": 5365,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:24.356Z"
+    },
+    {
+      "name": "搜索结果展示测试",
+      "status": "PASS",
+      "duration": 5373,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:30.777Z"
+    },
+    {
+      "name": "空关键词搜索测试",
+      "status": "PASS",
+      "duration": 3355,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:37.194Z"
+    },
+    {
+      "name": "搜索结果点击测试",
+      "status": "PASS",
+      "duration": 5364,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:41.606Z"
+    },
+    {
+      "name": "回车键搜索测试",
+      "status": "PASS",
+      "duration": 5036,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:48.021Z"
+    },
+    {
+      "name": "未登录用户中心访问测试",
+      "status": "PASS",
+      "duration": 3070,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:53.058Z"
+    },
+    {
+      "name": "登录后访问用户中心测试",
+      "status": "PASS",
+      "duration": 9206,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:10:56.128Z"
+    },
+    {
+      "name": "用户信息展示测试",
+      "status": "PASS",
+      "duration": 8253,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:11:05.334Z"
+    },
+    {
+      "name": "充值入口测试",
+      "status": "PASS",
+      "duration": 8193,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:11:13.587Z"
+    },
+    {
+      "name": "收藏入口测试",
+      "status": "PASS",
+      "duration": 15675,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:11:21.780Z"
+    },
+    {
+      "name": "历史记录入口测试",
+      "status": "PASS",
+      "duration": 16026,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:11:37.455Z"
+    },
+    {
+      "name": "反馈入口测试",
+      "status": "PASS",
+      "duration": 15729,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:11:53.481Z"
+    },
+    {
+      "name": "API测试: 获取分类列表",
+      "status": "FAIL",
+      "duration": 20,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.211Z"
+    },
+    {
+      "name": "API测试: 获取热门小说",
+      "status": "FAIL",
+      "duration": 2,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.231Z"
+    },
+    {
+      "name": "API测试: 获取最新小说",
+      "status": "FAIL",
+      "duration": 1,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.233Z"
+    },
+    {
+      "name": "API测试: 获取最近更新",
+      "status": "FAIL",
+      "duration": 1,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.235Z"
+    },
+    {
+      "name": "API测试: 获取小说列表",
+      "status": "FAIL",
+      "duration": 1,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.236Z"
+    },
+    {
+      "name": "API测试: 获取小说详情",
+      "status": "FAIL",
+      "duration": 2,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.237Z"
+    },
+    {
+      "name": "API测试: 获取小说章节列表",
+      "status": "FAIL",
+      "duration": 1,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.239Z"
+    },
+    {
+      "name": "API测试: 获取轮播图",
+      "status": "FAIL",
+      "duration": 1,
+      "error": {
+        "message": "HTTP状态码异常: 429",
+        "stack": "Error: HTTP状态码异常: 429\n    at Assert.isTrue (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:172:31)\n    at Object.fn (D:\\code\\novel-system\\frontend\\test\\automation\\tests\\APITests.cjs:23:20)\n    at async TestRunner.runTest (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:112:17)\n    at async TestRunner.run (D:\\code\\novel-system\\frontend\\test\\automation\\core\\TestRunner.cjs:80:13)\n    at async AutomationTestSuite.runTests (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:108:32)\n    at async AutomationTestSuite.run (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:177:13)\n    at async main (D:\\code\\novel-system\\frontend\\test\\automation\\run-tests.cjs:189:20)"
+      },
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.240Z"
+    },
+    {
+      "name": "API测试: 用户登录接口",
+      "status": "PASS",
+      "duration": 66,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.241Z"
+    },
+    {
+      "name": "API测试: 用户注册接口",
+      "status": "PASS",
+      "duration": 19,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.307Z"
+    },
+    {
+      "name": "API测试: 获取章节内容(需认证)",
+      "status": "PASS",
+      "duration": 2,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.326Z"
+    },
+    {
+      "name": "API测试: 搜索小说",
+      "status": "PASS",
+      "duration": 2,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.328Z"
+    },
+    {
+      "name": "API测试: 获取热门榜单",
+      "status": "PASS",
+      "duration": 1,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.330Z"
+    },
+    {
+      "name": "API测试: 获取最新榜单",
+      "status": "PASS",
+      "duration": 1,
+      "error": null,
+      "screenshot": null,
+      "timestamp": "2026-04-14T05:12:09.331Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/news/carousel",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:09:15.767Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载轮播新闻失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadNews (http://localhost:5173/src/components/NewsCarousel.vue?t=1776141794270:37:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadNews (http://localhost:5173/src/components/NewsCarousel.vue?t=1776141794270:37:17)",
+      "location": {
+        "url": "http://localhost:5173/src/components/NewsCarousel.vue?t=1776141794270",
+        "lineNumber": 51,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:09:15.768Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/categories",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:09:16.042Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载分类失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadCategories (http://localhost:5173/src/views/Home.vue?t=1776141794270:26:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadCategories (http://localhost:5173/src/views/Home.vue?t=1776141794270:26:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue?t=1776141794270",
+        "lineNumber": 31,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:09:16.042Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels/hot?limit=6",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:09:16.043Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载热门小说失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadHotNovels (http://localhost:5173/src/views/Home.vue?t=1776141794270:48:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadHotNovels (http://localhost:5173/src/views/Home.vue?t=1776141794270:48:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue?t=1776141794270",
+        "lineNumber": 54,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:09:16.043Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels?page=1&size=12",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:09:16.044Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载小说列表失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadNovels (http://localhost:5173/src/views/Home.vue?t=1776141794270:90:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadNovels (http://localhost:5173/src/views/Home.vue?t=1776141794270:90:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue?t=1776141794270",
+        "lineNumber": 101,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:09:16.044Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels/recent?limit=10",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:09:16.046Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载最近更新失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadRecentUpdates (http://localhost:5173/src/views/Home.vue?t=1776141794270:65:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadRecentUpdates (http://localhost:5173/src/views/Home.vue?t=1776141794270:65:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Home.vue?t=1776141794270",
+        "lineNumber": 71,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:09:16.046Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels/15",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:09:59.553Z"
+    },
+    {
+      "type": "console_error",
+      "message": "加载小说详情失败: Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadNovelDetail (http://localhost:5173/src/views/NovelDetail.vue?t=1776141794270:88:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadNovelDetail (http://localhost:5173/src/views/NovelDetail.vue?t=1776141794270:88:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/NovelDetail.vue?t=1776141794270",
+        "lineNumber": 94,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:09:59.554Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/novels/15/chapters/593",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:11.844Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "console_error",
+      "message": "搜索失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Search.vue",
+        "lineNumber": 61,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "console_error",
+      "message": "搜索失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Search.vue",
+        "lineNumber": 61,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "console_error",
+      "message": "搜索失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Search.vue",
+        "lineNumber": 61,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "console_error",
+      "message": "搜索失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Search.vue",
+        "lineNumber": 61,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "console_error",
+      "message": "搜索失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Search.vue",
+        "lineNumber": 61,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "location": {
+        "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "console_error",
+      "message": "搜索失败 Error: 请求过于频繁，请稍后再试\n    at http://localhost:5173/src/utils/request.js?t=1776141794270:332:21\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2324:14)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)\n    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=24c38edf:2328:41)\n    at async loadSearchResult (http://localhost:5173/src/views/Search.vue:54:17)",
+      "location": {
+        "url": "http://localhost:5173/src/views/Search.vue",
+        "lineNumber": 61,
+        "columnNumber": 12
+      },
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "console_error",
+      "message": "Failed to load resource: the server responded with a status of 400 ()",
+      "location": {
+        "url": "http://localhost:8107/api/users/register",
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "timestamp": "2026-04-14T05:12:09.326Z"
+    }
+  ],
+  "networkErrors": [
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/news/carousel",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:09:15.767Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/categories",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:09:16.042Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels/hot?limit=6",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:09:16.043Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels?page=1&size=12",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:09:16.044Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels/recent?limit=10",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:09:16.046Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels/15",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:09:59.553Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/novels/15/chapters/593",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:11.844Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:48.049Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:5173/api/search?keyword=%E6%96%97%E7%A0%B4&page=1&size=20",
+      "status": 429,
+      "statusText": "Too Many Requests",
+      "timestamp": "2026-04-14T05:10:48.052Z"
+    },
+    {
+      "type": "http_error",
+      "url": "http://localhost:8107/api/users/register",
+      "status": 400,
+      "statusText": "",
+      "timestamp": "2026-04-14T05:12:09.326Z"
+    }
+  ],
+  "config": {
+    "frontendUrl": "http://localhost:5173",
+    "backendUrl": "http://localhost:8107/api",
+    "headless": true,
+    "browser": "chromium",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "timeout": 30000,
+    "retries": 3
+  }
+}

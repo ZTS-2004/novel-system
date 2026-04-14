@@ -6,17 +6,33 @@
         <el-icon><ChatDotRound /></el-icon>
         反馈处理
       </h2>
-      <p class="page-desc">管理用户反馈，及时响应并解决问题，提升用户体验</p>
+      <p class="page-desc">
+        管理用户反馈，及时响应并解决问题，提升用户体验
+      </p>
     </div>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="hover" class="stat-card">
+    <el-row
+      :gutter="20"
+      class="stats-row"
+    >
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="8"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.pendingCount || 0 }}</div>
-              <div class="stat-label">待处理</div>
+              <div class="stat-value">
+                {{ stats.pendingCount || 0 }}
+              </div>
+              <div class="stat-label">
+                待处理
+              </div>
             </div>
             <div class="stat-icon pending">
               <el-icon><Clock /></el-icon>
@@ -24,12 +40,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="8"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.todayNew || 0 }}</div>
-              <div class="stat-label">今日新增</div>
+              <div class="stat-value">
+                {{ stats.todayNew || 0 }}
+              </div>
+              <div class="stat-label">
+                今日新增
+              </div>
             </div>
             <div class="stat-icon today">
               <el-icon><Calendar /></el-icon>
@@ -37,12 +64,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="8">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="8"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.avgHandleTime || '-' }}</div>
-              <div class="stat-label">平均处理时长</div>
+              <div class="stat-value">
+                {{ stats.avgHandleTime || '-' }}
+              </div>
+              <div class="stat-label">
+                平均处理时长
+              </div>
             </div>
             <div class="stat-icon avg-time">
               <el-icon><Timer /></el-icon>
@@ -53,31 +91,55 @@
     </el-row>
 
     <!-- 统计图表 -->
-    <el-row :gutter="20" class="chart-row">
-      <el-col :xs="24" :lg="12">
-        <el-card shadow="hover" class="chart-card">
+    <el-row
+      :gutter="20"
+      class="chart-row"
+    >
+      <el-col
+        :xs="24"
+        :lg="12"
+      >
+        <el-card
+          shadow="hover"
+          class="chart-card"
+        >
           <template #header>
             <div class="card-header">
               <span>反馈类型分布</span>
             </div>
           </template>
-          <div ref="typeChartRef" class="chart-container"></div>
+          <div
+            ref="typeChartRef"
+            class="chart-container"
+          />
         </el-card>
       </el-col>
-      <el-col :xs="24" :lg="12">
-        <el-card shadow="hover" class="chart-card">
+      <el-col
+        :xs="24"
+        :lg="12"
+      >
+        <el-card
+          shadow="hover"
+          class="chart-card"
+        >
           <template #header>
             <div class="card-header">
               <span>处理状态分布</span>
             </div>
           </template>
-          <div ref="statusChartRef" class="chart-container"></div>
+          <div
+            ref="statusChartRef"
+            class="chart-container"
+          />
         </el-card>
       </el-col>
     </el-row>
 
     <!-- 搜索和筛选区域 -->
-    <el-card shadow="never" class="filter-card">
+    <el-card
+      shadow="never"
+      class="filter-card"
+    >
       <div class="filter-container">
         <!-- 搜索框 -->
         <div class="search-box">
@@ -99,7 +161,10 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部类型" value="" />
+            <el-option
+              label="全部类型"
+              value=""
+            />
             <el-option
               v-for="type in typeOptions"
               :key="type.value"
@@ -117,10 +182,22 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部优先级" value="" />
-            <el-option label="高优先级" value="HIGH" />
-            <el-option label="中优先级" value="MEDIUM" />
-            <el-option label="低优先级" value="LOW" />
+            <el-option
+              label="全部优先级"
+              value=""
+            />
+            <el-option
+              label="高优先级"
+              value="HIGH"
+            />
+            <el-option
+              label="中优先级"
+              value="MEDIUM"
+            />
+            <el-option
+              label="低优先级"
+              value="LOW"
+            />
           </el-select>
         </div>
 
@@ -132,7 +209,10 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部状态" value="" />
+            <el-option
+              label="全部状态"
+              value=""
+            />
             <el-option
               v-for="status in statusOptions"
               :key="status.value"
@@ -144,8 +224,19 @@
 
         <!-- 操作按钮 -->
         <div class="action-buttons">
-          <el-button type="primary" icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button icon="Refresh" @click="resetFilters">重置</el-button>
+          <el-button
+            type="primary"
+            icon="Search"
+            @click="handleSearch"
+          >
+            搜索
+          </el-button>
+          <el-button
+            icon="Refresh"
+            @click="resetFilters"
+          >
+            重置
+          </el-button>
           <el-button
             type="danger"
             icon="Delete"
@@ -159,7 +250,10 @@
     </el-card>
 
     <!-- 反馈列表表格 -->
-    <el-card shadow="never" class="table-card">
+    <el-card
+      shadow="never"
+      class="table-card"
+    >
       <el-table
         ref="tableRef"
         v-loading="loading"
@@ -169,69 +263,134 @@
         @selection-change="handleSelectionChange"
       >
         <!-- 多选列 -->
-        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column
+          type="selection"
+          width="50"
+          align="center"
+        />
 
         <!-- ID列 -->
-        <el-table-column prop="id" label="ID" width="80" align="center" />
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+          align="center"
+        />
 
         <!-- 用户列 -->
-        <el-table-column label="用户" width="130" align="center">
+        <el-table-column
+          label="用户"
+          width="130"
+          align="center"
+        >
           <template #default="{ row }">
             <div class="user-cell">
-              <el-avatar :size="32" :src="getUserAvatar(row.userAvatar)" :icon="UserFilled" />
+              <el-avatar
+                :size="32"
+                :src="getUserAvatar(row.userAvatar)"
+                :icon="UserFilled"
+              />
               <span class="username">{{ row.username || '未知用户' }}</span>
             </div>
           </template>
         </el-table-column>
 
         <!-- 类型列 -->
-        <el-table-column prop="type" label="类型" width="100" align="center">
+        <el-table-column
+          prop="type"
+          label="类型"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getTypeTagType(row.type)" effect="dark" size="small">
+            <el-tag
+              :type="getTypeTagType(row.type)"
+              effect="dark"
+              size="small"
+            >
               {{ getTypeLabel(row.type) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 标题列 -->
-        <el-table-column prop="title" label="标题" min-width="180" show-overflow-tooltip>
+        <el-table-column
+          prop="title"
+          label="标题"
+          min-width="180"
+          show-overflow-tooltip
+        >
           <template #default="{ row }">
-            <el-text type="primary" style="cursor: pointer" @click="showDetailDialog(row)">
+            <el-text
+              type="primary"
+              style="cursor: pointer"
+              @click="showDetailDialog(row)"
+            >
               {{ row.title }}
             </el-text>
           </template>
         </el-table-column>
 
         <!-- 优先级列 -->
-        <el-table-column prop="priority" label="优先级" width="100" align="center">
+        <el-table-column
+          prop="priority"
+          label="优先级"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getPriorityTagType(row.priority)" size="small">
+            <el-tag
+              :type="getPriorityTagType(row.priority)"
+              size="small"
+            >
               {{ getPriorityLabel(row.priority) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" width="110" align="center">
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="110"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" effect="dark" size="small">
+            <el-tag
+              :type="getStatusTagType(row.status)"
+              effect="dark"
+              size="small"
+            >
               {{ getStatusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 提交时间列 -->
-        <el-table-column prop="createdAt" label="提交时间" width="170" align="center">
+        <el-table-column
+          prop="createdAt"
+          label="提交时间"
+          width="170"
+          align="center"
+        >
           <template #default="{ row }">
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
 
         <!-- 操作列 -->
-        <el-table-column label="操作" width="240" align="center" fixed="right">
+        <el-table-column
+          label="操作"
+          width="240"
+          align="center"
+          fixed="right"
+        >
           <template #default="{ row }">
             <div class="action-group">
-              <el-tooltip content="查看详情" placement="top">
+              <el-tooltip
+                content="查看详情"
+                placement="top"
+              >
                 <el-button
                   type="primary"
                   link
@@ -266,7 +425,10 @@
                   @click="handleCloseFeedback(row)"
                 />
               </el-tooltip>
-              <el-tooltip content="删除" placement="top">
+              <el-tooltip
+                content="删除"
+                placement="top"
+              >
                 <el-button
                   type="danger"
                   link
@@ -302,18 +464,32 @@
       width="750px"
       destroy-on-close
     >
-      <div v-if="currentFeedback" class="feedback-detail">
+      <div
+        v-if="currentFeedback"
+        class="feedback-detail"
+      >
         <!-- 基本信息 -->
         <div class="detail-header">
           <h3>{{ currentFeedback.title }}</h3>
           <div class="detail-meta">
-            <el-tag :type="getTypeTagType(currentFeedback.type)" effect="dark" size="small">
+            <el-tag
+              :type="getTypeTagType(currentFeedback.type)"
+              effect="dark"
+              size="small"
+            >
               {{ getTypeLabel(currentFeedback.type) }}
             </el-tag>
-            <el-tag :type="getPriorityTagType(currentFeedback.priority)" size="small">
+            <el-tag
+              :type="getPriorityTagType(currentFeedback.priority)"
+              size="small"
+            >
               {{ getPriorityLabel(currentFeedback.priority) }}
             </el-tag>
-            <el-tag :type="getStatusTagType(currentFeedback.status)" effect="dark" size="small">
+            <el-tag
+              :type="getStatusTagType(currentFeedback.status)"
+              effect="dark"
+              size="small"
+            >
               {{ getStatusLabel(currentFeedback.status) }}
             </el-tag>
           </div>
@@ -322,26 +498,46 @@
         <el-divider />
 
         <!-- 用户信息 -->
-        <el-descriptions :column="2" border size="small" class="detail-descriptions">
+        <el-descriptions
+          :column="2"
+          border
+          size="small"
+          class="detail-descriptions"
+        >
           <el-descriptions-item label="提交用户">
             <div class="user-cell-inline">
-              <el-avatar :size="28" :src="getUserAvatar(currentFeedback.userAvatar)" :icon="UserFilled" />
+              <el-avatar
+                :size="28"
+                :src="getUserAvatar(currentFeedback.userAvatar)"
+                :icon="UserFilled"
+              />
               <span>{{ currentFeedback.username || '未知用户' }}</span>
             </div>
           </el-descriptions-item>
-          <el-descriptions-item label="联系方式">{{ currentFeedback.contact || '未提供' }}</el-descriptions-item>
-          <el-descriptions-item label="提交时间">{{ formatDateTime(currentFeedback.createdAt) }}</el-descriptions-item>
-          <el-descriptions-item label="最后更新">{{ formatDateTime(currentFeedback.updatedAt) || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="联系方式">
+            {{ currentFeedback.contact || '未提供' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="提交时间">
+            {{ formatDateTime(currentFeedback.createdAt) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="最后更新">
+            {{ formatDateTime(currentFeedback.updatedAt) || '-' }}
+          </el-descriptions-item>
         </el-descriptions>
 
         <!-- 反馈内容 -->
         <div class="detail-section">
           <h4>反馈内容</h4>
-          <div class="content-body">{{ currentFeedback.content }}</div>
+          <div class="content-body">
+            {{ currentFeedback.content }}
+          </div>
         </div>
 
         <!-- 截图展示 -->
-        <div v-if="currentFeedback.images && currentFeedback.images.length > 0" class="detail-section">
+        <div
+          v-if="currentFeedback.images && currentFeedback.images.length > 0"
+          class="detail-section"
+        >
           <h4>相关截图</h4>
           <div class="image-list">
             <el-image
@@ -357,14 +553,27 @@
         </div>
 
         <!-- 处理记录 -->
-        <div v-if="currentFeedback.handleResult || currentFeedback.handleStatus" class="detail-section">
+        <div
+          v-if="currentFeedback.handleResult || currentFeedback.handleStatus"
+          class="detail-section"
+        >
           <el-divider />
           <h4>处理记录</h4>
-          <el-descriptions :column="1" border size="small">
-            <el-descriptions-item v-if="currentFeedback.handleResult" label="处理结果">
+          <el-descriptions
+            :column="1"
+            border
+            size="small"
+          >
+            <el-descriptions-item
+              v-if="currentFeedback.handleResult"
+              label="处理结果"
+            >
               {{ currentFeedback.handleResult }}
             </el-descriptions-item>
-            <el-descriptions-item v-if="currentFeedback.handledAt" label="处理时间">
+            <el-descriptions-item
+              v-if="currentFeedback.handledAt"
+              label="处理时间"
+            >
               {{ formatDateTime(currentFeedback.handledAt) }}
             </el-descriptions-item>
           </el-descriptions>
@@ -372,7 +581,9 @@
       </div>
 
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
+        <el-button @click="detailVisible = false">
+          关闭
+        </el-button>
         <el-button
           v-if="currentFeedback && currentFeedback.status !== 'CLOSED' && currentFeedback.status !== 'RESOLVED'"
           type="success"
@@ -390,7 +601,10 @@
       width="600px"
       destroy-on-close
     >
-      <div v-if="currentHandleFeedback" class="handle-form">
+      <div
+        v-if="currentHandleFeedback"
+        class="handle-form"
+      >
         <el-alert
           :title="`正在处理反馈「${currentHandleFeedback.title}」`"
           type="info"
@@ -407,20 +621,42 @@
           label-position="right"
         >
           <el-form-item label="当前状态">
-            <el-tag :type="getStatusTagType(currentHandleFeedback.status)" effect="dark">
+            <el-tag
+              :type="getStatusTagType(currentHandleFeedback.status)"
+              effect="dark"
+            >
               {{ getStatusLabel(currentHandleFeedback.status) }}
             </el-tag>
           </el-form-item>
 
-          <el-form-item label="处理状态" prop="status">
-            <el-select v-model="handleForm.status" placeholder="请选择处理状态" style="width: 100%">
-              <el-option label="处理中" value="PROCESSING" />
-              <el-option label="已解决" value="RESOLVED" />
-              <el-option label="已关闭" value="CLOSED" />
+          <el-form-item
+            label="处理状态"
+            prop="status"
+          >
+            <el-select
+              v-model="handleForm.status"
+              placeholder="请选择处理状态"
+              style="width: 100%"
+            >
+              <el-option
+                label="处理中"
+                value="PROCESSING"
+              />
+              <el-option
+                label="已解决"
+                value="RESOLVED"
+              />
+              <el-option
+                label="已关闭"
+                value="CLOSED"
+              />
             </el-select>
           </el-form-item>
 
-          <el-form-item label="处理结果" prop="result">
+          <el-form-item
+            label="处理结果"
+            prop="result"
+          >
             <el-input
               v-model="handleForm.result"
               type="textarea"
@@ -434,8 +670,14 @@
       </div>
 
       <template #footer>
-        <el-button @click="handleVisible = false">取消</el-button>
-        <el-button type="success" :loading="submitLoading" @click="confirmHandle">
+        <el-button @click="handleVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="success"
+          :loading="submitLoading"
+          @click="confirmHandle"
+        >
           确认处理
         </el-button>
       </template>

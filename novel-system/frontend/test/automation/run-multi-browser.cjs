@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const ReportGenerator = require('./utils/ReportGenerator.cjs');
 
-const API_BASE = process.env.API_BASE || 'http://localhost:8106/api';
+const API_BASE = process.env.API_BASE || 'http://localhost:8107/api';
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 
 class ConsoleMonitor {

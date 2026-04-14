@@ -6,17 +6,33 @@
         <el-icon><UserFilled /></el-icon>
         用户管理
       </h2>
-      <p class="page-desc">管理系统所有注册用户，包括普通用户、作者和管理员</p>
+      <p class="page-desc">
+        管理系统所有注册用户，包括普通用户、作者和管理员
+      </p>
     </div>
 
     <!-- 统计卡片 -->
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+    <el-row
+      :gutter="20"
+      class="stats-row"
+    >
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.totalUsers || 0 }}</div>
-              <div class="stat-label">总用户数</div>
+              <div class="stat-value">
+                {{ stats.totalUsers || 0 }}
+              </div>
+              <div class="stat-label">
+                总用户数
+              </div>
             </div>
             <div class="stat-icon total">
               <el-icon><User /></el-icon>
@@ -24,12 +40,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.todayNew || 0 }}</div>
-              <div class="stat-label">今日新增</div>
+              <div class="stat-value">
+                {{ stats.todayNew || 0 }}
+              </div>
+              <div class="stat-label">
+                今日新增
+              </div>
             </div>
             <div class="stat-icon today">
               <el-icon><Calendar /></el-icon>
@@ -37,12 +64,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.monthNew || 0 }}</div>
-              <div class="stat-label">本月新增</div>
+              <div class="stat-value">
+                {{ stats.monthNew || 0 }}
+              </div>
+              <div class="stat-label">
+                本月新增
+              </div>
             </div>
             <div class="stat-icon month">
               <el-icon><TrendCharts /></el-icon>
@@ -50,12 +88,23 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
+      <el-col
+        :xs="24"
+        :sm="12"
+        :md="6"
+      >
+        <el-card
+          shadow="hover"
+          class="stat-card"
+        >
           <div class="stat-content">
             <div class="stat-info">
-              <div class="stat-value">{{ stats.activeUsers || 0 }}</div>
-              <div class="stat-label">活跃用户</div>
+              <div class="stat-value">
+                {{ stats.activeUsers || 0 }}
+              </div>
+              <div class="stat-label">
+                活跃用户
+              </div>
             </div>
             <div class="stat-icon active">
               <el-icon><Star /></el-icon>
@@ -66,7 +115,10 @@
     </el-row>
 
     <!-- 角色分布 -->
-    <el-row :gutter="20" class="role-distribution-row">
+    <el-row
+      :gutter="20"
+      class="role-distribution-row"
+    >
       <el-col :span="24">
         <el-card shadow="hover">
           <template #header>
@@ -81,7 +133,12 @@
               class="role-item"
             >
               <div class="role-info">
-                <el-tag :type="role.tagType" effect="dark">{{ role.label }}</el-tag>
+                <el-tag
+                  :type="role.tagType"
+                  effect="dark"
+                >
+                  {{ role.label }}
+                </el-tag>
                 <span class="role-count">{{ role.count }} 人</span>
               </div>
               <el-progress
@@ -97,7 +154,10 @@
     </el-row>
 
     <!-- 搜索和筛选区域 -->
-    <el-card shadow="never" class="filter-card">
+    <el-card
+      shadow="never"
+      class="filter-card"
+    >
       <div class="filter-container">
         <!-- 搜索框 -->
         <div class="search-box">
@@ -119,10 +179,22 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部角色" value="" />
-            <el-option label="管理员" value="ADMIN" />
-            <el-option label="作者" value="AUTHOR" />
-            <el-option label="普通用户" value="USER" />
+            <el-option
+              label="全部角色"
+              value=""
+            />
+            <el-option
+              label="管理员"
+              value="ADMIN"
+            />
+            <el-option
+              label="作者"
+              value="AUTHOR"
+            />
+            <el-option
+              label="普通用户"
+              value="USER"
+            />
           </el-select>
         </div>
 
@@ -134,9 +206,18 @@
             clearable
             @change="handleFilterChange"
           >
-            <el-option label="全部状态" value="" />
-            <el-option label="正常" value="1" />
-            <el-option label="禁用" value="0" />
+            <el-option
+              label="全部状态"
+              value=""
+            />
+            <el-option
+              label="正常"
+              value="1"
+            />
+            <el-option
+              label="禁用"
+              value="0"
+            />
           </el-select>
         </div>
 
@@ -147,17 +228,40 @@
             placeholder="排序方式"
             @change="handleSortChange"
           >
-            <el-option label="注册时间降序" value="createdAt_desc" />
-            <el-option label="注册时间升序" value="createdAt_asc" />
-            <el-option label="最后登录降序" value="lastLogin_desc" />
-            <el-option label="最后登录升序" value="lastLogin_asc" />
+            <el-option
+              label="注册时间降序"
+              value="createdAt_desc"
+            />
+            <el-option
+              label="注册时间升序"
+              value="createdAt_asc"
+            />
+            <el-option
+              label="最后登录降序"
+              value="lastLogin_desc"
+            />
+            <el-option
+              label="最后登录升序"
+              value="lastLogin_asc"
+            />
           </el-select>
         </div>
 
         <!-- 操作按钮 -->
         <div class="action-buttons">
-          <el-button type="primary" icon="Search" @click="handleSearch">搜索</el-button>
-          <el-button icon="Refresh" @click="resetFilters">重置</el-button>
+          <el-button
+            type="primary"
+            icon="Search"
+            @click="handleSearch"
+          >
+            搜索
+          </el-button>
+          <el-button
+            icon="Refresh"
+            @click="resetFilters"
+          >
+            重置
+          </el-button>
           <el-button
             type="danger"
             icon="Delete"
@@ -171,7 +275,10 @@
     </el-card>
 
     <!-- 用户列表表格 -->
-    <el-card shadow="never" class="table-card">
+    <el-card
+      shadow="never"
+      class="table-card"
+    >
       <el-table
         ref="tableRef"
         v-loading="loading"
@@ -182,13 +289,26 @@
         @sort-change="handleTableSort"
       >
         <!-- 多选列 -->
-        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column
+          type="selection"
+          width="50"
+          align="center"
+        />
 
         <!-- ID列 -->
-        <el-table-column prop="id" label="ID" width="80" align="center" sortable="custom" />
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="80"
+          align="center"
+          sortable="custom"
+        />
 
         <!-- 用户信息列 -->
-        <el-table-column label="用户信息" min-width="220">
+        <el-table-column
+          label="用户信息"
+          min-width="220"
+        >
           <template #default="{ row }">
             <div class="user-cell">
               <el-avatar
@@ -197,50 +317,90 @@
                 :icon="UserFilled"
               />
               <div class="user-info">
-                <div class="username">{{ row.username }}</div>
-                <div class="nickname">{{ row.nickname || '未设置昵称' }}</div>
+                <div class="username">
+                  {{ row.username }}
+                </div>
+                <div class="nickname">
+                  {{ row.nickname || '未设置昵称' }}
+                </div>
               </div>
             </div>
           </template>
         </el-table-column>
 
         <!-- 角色列 -->
-        <el-table-column prop="role" label="角色" width="120" align="center">
+        <el-table-column
+          prop="role"
+          label="角色"
+          width="120"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="getRoleTagType(row.role)" effect="dark">
+            <el-tag
+              :type="getRoleTagType(row.role)"
+              effect="dark"
+            >
               {{ getRoleLabel(row.role) }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 状态列 -->
-        <el-table-column prop="status" label="状态" width="100" align="center">
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+          align="center"
+        >
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'info'" effect="light">
+            <el-tag
+              :type="row.status === 1 ? 'success' : 'info'"
+              effect="light"
+            >
               {{ row.status === 1 ? '正常' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
 
         <!-- 注册时间列 -->
-        <el-table-column prop="createdAt" label="注册时间" width="170" align="center" sortable="custom">
+        <el-table-column
+          prop="createdAt"
+          label="注册时间"
+          width="170"
+          align="center"
+          sortable="custom"
+        >
           <template #default="{ row }">
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
 
         <!-- 最后登录时间列 -->
-        <el-table-column prop="lastLoginTime" label="最后登录" width="170" align="center" sortable="custom">
+        <el-table-column
+          prop="lastLoginTime"
+          label="最后登录"
+          width="170"
+          align="center"
+          sortable="custom"
+        >
           <template #default="{ row }">
             {{ row.lastLoginTime ? formatDateTime(row.lastLoginTime) : '从未登录' }}
           </template>
         </el-table-column>
 
         <!-- 操作列 -->
-        <el-table-column label="操作" width="280" align="center" fixed="right">
+        <el-table-column
+          label="操作"
+          width="280"
+          align="center"
+          fixed="right"
+        >
           <template #default="{ row }">
             <div class="action-group">
-              <el-tooltip content="查看详情" placement="top">
+              <el-tooltip
+                content="查看详情"
+                placement="top"
+              >
                 <el-button
                   type="primary"
                   link
@@ -249,7 +409,10 @@
                   @click="showUserDetail(row)"
                 />
               </el-tooltip>
-              <el-tooltip :content="row.status === 1 ? '禁用账号' : '启用账号'" placement="top">
+              <el-tooltip
+                :content="row.status === 1 ? '禁用账号' : '启用账号'"
+                placement="top"
+              >
                 <el-button
                   :type="row.status === 1 ? 'warning' : 'success'"
                   link
@@ -258,7 +421,10 @@
                   @click="toggleUserStatus(row)"
                 />
               </el-tooltip>
-              <el-tooltip content="修改角色" placement="top">
+              <el-tooltip
+                content="修改角色"
+                placement="top"
+              >
                 <el-button
                   type="primary"
                   link
@@ -267,7 +433,10 @@
                   @click="showRoleDialog(row)"
                 />
               </el-tooltip>
-              <el-tooltip content="删除用户" placement="top">
+              <el-tooltip
+                content="删除用户"
+                placement="top"
+              >
                 <el-button
                   type="danger"
                   link
@@ -303,13 +472,24 @@
       width="600px"
       destroy-on-close
     >
-      <div v-if="currentUser" class="user-detail">
+      <div
+        v-if="currentUser"
+        class="user-detail"
+      >
         <div class="detail-header">
-          <el-avatar :size="80" :src="getUserAvatar(currentUser.avatar)" :icon="UserFilled" />
+          <el-avatar
+            :size="80"
+            :src="getUserAvatar(currentUser.avatar)"
+            :icon="UserFilled"
+          />
           <div class="detail-basic">
             <h3>{{ currentUser.username }}</h3>
             <p>{{ currentUser.nickname || '未设置昵称' }}</p>
-            <el-tag :type="getRoleTagType(currentUser.role)" effect="dark" size="large">
+            <el-tag
+              :type="getRoleTagType(currentUser.role)"
+              effect="dark"
+              size="large"
+            >
               {{ getRoleLabel(currentUser.role) }}
             </el-tag>
           </div>
@@ -317,28 +497,50 @@
 
         <el-divider />
 
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="用户ID">{{ currentUser.id }}</el-descriptions-item>
+        <el-descriptions
+          :column="2"
+          border
+        >
+          <el-descriptions-item label="用户ID">
+            {{ currentUser.id }}
+          </el-descriptions-item>
           <el-descriptions-item label="状态">
-            <el-tag :type="currentUser.status === 1 ? 'success' : 'info'" size="small">
+            <el-tag
+              :type="currentUser.status === 1 ? 'success' : 'info'"
+              size="small"
+            >
               {{ currentUser.status === 1 ? '正常' : '禁用' }}
             </el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="注册时间">{{ formatDateTime(currentUser.createdAt) }}</el-descriptions-item>
+          <el-descriptions-item label="注册时间">
+            {{ formatDateTime(currentUser.createdAt) }}
+          </el-descriptions-item>
           <el-descriptions-item label="最后登录">
             {{ currentUser.lastLoginTime ? formatDateTime(currentUser.lastLoginTime) : '从未登录' }}
           </el-descriptions-item>
           <el-descriptions-item label="作品数量">
-            <el-text type="primary" tag="b">{{ currentUser.novelCount || 0 }} 部</el-text>
+            <el-text
+              type="primary"
+              tag="b"
+            >
+              {{ currentUser.novelCount || 0 }} 部
+            </el-text>
           </el-descriptions-item>
           <el-descriptions-item label="评论数量">
-            <el-text type="primary" tag="b">{{ currentUser.commentCount || 0 }} 条</el-text>
+            <el-text
+              type="primary"
+              tag="b"
+            >
+              {{ currentUser.commentCount || 0 }} 条
+            </el-text>
           </el-descriptions-item>
         </el-descriptions>
       </div>
 
       <template #footer>
-        <el-button @click="detailVisible = false">关闭</el-button>
+        <el-button @click="detailVisible = false">
+          关闭
+        </el-button>
       </template>
     </el-dialog>
 
@@ -349,7 +551,10 @@
       width="400px"
       destroy-on-close
     >
-      <div v-if="currentEditUser" class="role-edit">
+      <div
+        v-if="currentEditUser"
+        class="role-edit"
+      >
         <el-alert
           :title="`确定要修改用户「${currentEditUser.username}」的角色吗？`"
           type="warning"
@@ -360,12 +565,19 @@
 
         <el-form label-width="80px">
           <el-form-item label="当前角色">
-            <el-tag :type="getRoleTagType(currentEditUser.role)" effect="dark">
+            <el-tag
+              :type="getRoleTagType(currentEditUser.role)"
+              effect="dark"
+            >
               {{ getRoleLabel(currentEditUser.role) }}
             </el-tag>
           </el-form-item>
           <el-form-item label="新角色">
-            <el-select v-model="newRole" placeholder="请选择新角色" style="width: 100%">
+            <el-select
+              v-model="newRole"
+              placeholder="请选择新角色"
+              style="width: 100%"
+            >
               <el-option
                 v-for="role in roleOptions"
                 :key="role.value"
@@ -379,8 +591,16 @@
       </div>
 
       <template #footer>
-        <el-button @click="roleVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="confirmUpdateRole">确认修改</el-button>
+        <el-button @click="roleVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="submitLoading"
+          @click="confirmUpdateRole"
+        >
+          确认修改
+        </el-button>
       </template>
     </el-dialog>
   </div>

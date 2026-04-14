@@ -6,4 +6,5 @@ public interface UploadService {
     String uploadCover(MultipartFile file, Long userId, String role);
     String uploadAvatar(MultipartFile file, Long userId);
     String uploadFeedbackImage(MultipartFile file, Long userId);
+    String uploadNewsImage(MultipartFile file);
 }
