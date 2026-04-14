@@ -71,7 +71,7 @@
 import { ref, computed } from 'vue'
 import { getFileUrl } from '@/utils/request'
 
-const DEFAULT_COVER = '/default-cover.jpg'
+const DEFAULT_COVER = '/default-cover.svg'
 
 const props = defineProps({
   src: {

@@ -33,7 +33,7 @@
                   >
                   <img
                     v-else
-                    src="/default-cover.jpg"
+                    src="/default-cover.svg"
                     alt=""
                     class="cover-img"
                   >

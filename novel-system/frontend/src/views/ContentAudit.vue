@@ -1199,7 +1199,7 @@ const handleBatchReject = async (type) => {
 
 /** 获取封面URL */
 const getCoverUrl = (path) => {
-  if (!path) return '/default-cover.jpg'
+  if (!path) return '/default-cover.svg'
   if (path.startsWith('http')) return path
   if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
   if (path.startsWith('/upload')) return `/api${path}`
@@ -1209,7 +1209,7 @@ const getCoverUrl = (path) => {
 
 /** 图片加载错误处理 */
 const handleImageError = (e) => {
-  e.target.src = '/default-cover.jpg'
+  e.target.src = '/default-cover.svg'
 }
 
 /** 格式化时间 */

@@ -309,7 +309,7 @@
                   >
                   <img
                     v-else
-                    src="/default-cover.jpg"
+                    src="/default-cover.svg"
                     :alt="novel.title"
                     class="cover-img"
                     loading="lazy"
@@ -380,7 +380,7 @@
                   >
                   <img
                     v-else
-                    src="/default-cover.jpg"
+                    src="/default-cover.svg"
                     :alt="novel.title"
                     class="cover-img"
                     loading="lazy"
@@ -444,7 +444,7 @@
                   >
                   <img
                     v-else
-                    src="/default-cover.jpg"
+                    src="/default-cover.svg"
                     :alt="item.novelTitle"
                     class="cover-img"
                     loading="lazy"
@@ -519,7 +519,7 @@
                   >
                   <img
                     v-else
-                    src="/default-cover.jpg"
+                    src="/default-cover.svg"
                     :alt="novel.title"
                     class="cover-img"
                     loading="lazy"

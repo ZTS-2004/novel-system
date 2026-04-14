@@ -170,7 +170,7 @@
               >
               <img
                 v-else
-                src="/default-cover.jpg"
+                src="/default-cover.svg"
                 class="cover-img"
               >
               <span :class="['status-badge', `status-${novel.status}`]">
