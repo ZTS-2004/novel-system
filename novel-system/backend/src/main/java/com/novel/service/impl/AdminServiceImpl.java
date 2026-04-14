@@ -16,24 +16,17 @@ import com.novel.mapper.*;
 import com.novel.security.JwtUtil;
 import com.novel.service.AdminService;
 import com.novel.service.IncomeService;
+import com.novel.service.NovelService;
 import com.novel.service.NotificationService;
-import com.novel.vo.AuthorApplyVO;
-import com.novel.vo.ChapterVO;
-import com.novel.vo.DashboardStatsVO;
-import com.novel.vo.LoginVO;
-import com.novel.vo.NovelRankVO;
-import com.novel.vo.NovelPurchaseRankVO;
-import com.novel.vo.NovelVO;
-import com.novel.vo.PurchaseVO;
-import com.novel.vo.RechargeVO;
-import com.novel.vo.UserVO;
-import com.novel.vo.AdminCommentVO;
+import com.novel.vo.*;
 import com.novel.utils.PasswordEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -561,7 +554,29 @@ public class AdminServiceImpl implements AdminService {
             purchaseMapper.delete(purchaseWrapper);
         } catch (Exception ignored) {
         }
+
         novelMapper.deleteById(id);
+
+        if (novelService instanceof NovelServiceImpl) {
+            ((NovelServiceImpl) novelService).clearNovelCache(id, novel.getCategory());
+            ((NovelServiceImpl) novelService).clearNovelDetailCache(id);
+        }
+
+        if (novel.getCover() != null && !novel.getCover().isEmpty()) {
+            String coverUrl = novel.getCover();
+            if (coverUrl.startsWith("/upload/")) {
+                String coverPath = uploadPath + coverUrl.substring(7);
+                File coverFile = new File(coverPath);
+                if (coverFile.exists()) {
+                    boolean deleted = coverFile.delete();
+                    if (deleted) {
+                        logger.info("已删除小说封面文件: {}", coverPath);
+                    } else {
+                        logger.warn("删除小说封面文件失败: {}", coverPath);
+                    }
+                }
+            }
+        }
     }
 
     @Override
@@ -848,6 +863,12 @@ public class AdminServiceImpl implements AdminService {
 
     @Autowired(required = false)
     private NotificationService notificationService;
+
+    @Autowired(required = false)
+    private NovelService novelService;
+
+    @Value("${upload.path}")
+    private String uploadPath;
 
     @Override
     public PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder) {

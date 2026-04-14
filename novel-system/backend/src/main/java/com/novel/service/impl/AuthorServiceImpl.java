@@ -26,9 +26,11 @@ import com.novel.vo.StatsVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -66,6 +68,12 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Autowired
     private com.novel.service.NovelService novelService;
+
+    @Autowired(required = false)
+    private FavoriteMapper favoriteMapper;
+
+    @Value("${upload.path}")
+    private String uploadPath;
 
     @Override
     @Transactional
@@ -350,10 +358,48 @@ public class AuthorServiceImpl implements AuthorService {
         chapterWrapper.eq(Chapter::getNovelId, novelId);
         chapterMapper.delete(chapterWrapper);
 
+        try {
+            LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+            commentWrapper.eq(Comment::getNovelId, novelId);
+            commentMapper.delete(commentWrapper);
+        } catch (Exception ignored) {
+        }
+        try {
+            if (favoriteMapper != null) {
+                LambdaQueryWrapper<Favorite> favoriteWrapper = new LambdaQueryWrapper<>();
+                favoriteWrapper.eq(Favorite::getNovelId, novelId);
+                favoriteMapper.delete(favoriteWrapper);
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+            purchaseWrapper.eq(Purchase::getNovelId, novelId);
+            purchaseMapper.delete(purchaseWrapper);
+        } catch (Exception ignored) {
+        }
+
         novelMapper.deleteById(novelId);
 
         if (novelService instanceof com.novel.service.impl.NovelServiceImpl) {
-            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, null);
+            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, novel.getCategory());
+            ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelDetailCache(novelId);
+        }
+
+        if (novel.getCover() != null && !novel.getCover().isEmpty()) {
+            String coverUrl = novel.getCover();
+            if (coverUrl.startsWith("/upload/")) {
+                String coverPath = uploadPath + coverUrl.substring(7);
+                File coverFile = new File(coverPath);
+                if (coverFile.exists()) {
+                    boolean deleted = coverFile.delete();
+                    if (deleted) {
+                        logger.info("已删除小说封面文件: {}", coverPath);
+                    } else {
+                        logger.warn("删除小说封面文件失败: {}", coverPath);
+                    }
+                }
+            }
         }
     }
 
