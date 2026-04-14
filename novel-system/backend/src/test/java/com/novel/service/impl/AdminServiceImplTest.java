@@ -288,6 +288,11 @@ class AdminServiceImplTest {
     @Test
     @DisplayName("获取待审核评论数量 - 成功")
     void testGetPendingCommentsCount() {
+        Feedback fb1 = new Feedback();
+        fb1.setTargetId(1L);
+        Feedback fb2 = new Feedback();
+        fb2.setTargetId(2L);
+        when(feedbackMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(fb1, fb2));
         when(commentMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(3L);
 
         Integer count = adminService.getPendingCommentsCount();
