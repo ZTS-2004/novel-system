@@ -2392,10 +2392,18 @@
               </el-table-column>
               <el-table-column
                 label="操作"
-                width="120"
+                width="180"
                 fixed="right"
               >
                 <template #default="{ row }">
+                  <el-button
+                    type="info"
+                    size="small"
+                    @click="handleViewCommentDetail(row)"
+                  >
+                    <el-icon><View /></el-icon>
+                    查看详细
+                  </el-button>
                   <el-button
                     type="danger"
                     size="small"
@@ -4317,6 +4325,64 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <el-dialog
+      v-model="showCommentDetailDialog"
+      title="评论详情"
+      width="600px"
+      class="modern-dialog"
+    >
+      <div
+        v-if="currentCommentDetail"
+        class="apply-detail-content"
+      >
+        <div class="detail-item">
+          <span class="label">关联小说：</span>
+          <span class="value">{{ currentCommentDetail.novelTitle || '未知小说' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">小说ID：</span>
+          <span class="value">{{ currentCommentDetail.novelId }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">用户名：</span>
+          <span class="value">{{ currentCommentDetail.username || '未知用户' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">用户ID：</span>
+          <span class="value">{{ currentCommentDetail.userId }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">点赞数：</span>
+          <span class="value">{{ currentCommentDetail.likeCount || 0 }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">评论时间：</span>
+          <span class="value">{{ formatTime(currentCommentDetail.createTime) }}</span>
+        </div>
+        <el-divider />
+        <div class="detail-item">
+          <span class="label">评论内容：</span>
+          <div class="chapter-content-preview">
+            {{ currentCommentDetail.content || '暂无内容' }}
+          </div>
+        </div>
+        <div
+          v-if="currentCommentDetail.isReply && currentCommentDetail.parentContent"
+          class="detail-item"
+        >
+          <span class="label">原评论：</span>
+          <div class="chapter-content-preview parent-comment">
+            {{ currentCommentDetail.parentContent }}
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="showCommentDetailDialog = false">
+          关闭
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -4544,6 +4610,9 @@ const commentsLoading = ref(false)
 const batchDeleteLoading = ref(false)
 const commentFilter = ref({ page: 1, keyword: '', sortOrder: 'desc', pageSize: 10 })
 const commentSearchHistory = ref([])
+const showCommentDetailDialog = ref(false)
+const currentCommentDetail = ref(null)
+const commentDetailLoading = ref(false)
 const showRefundDialogModal = ref(false)
 const currentRefundOrder = ref(null)
 const refundReason = ref('')
@@ -5488,6 +5557,11 @@ const loadComments = async (resetPage = false) => {
   } finally {
     commentsLoading.value = false
   }
+}
+
+const handleViewCommentDetail = (comment) => {
+  currentCommentDetail.value = { ...comment }
+  showCommentDetailDialog.value = true
 }
 
 const handleCommentSelectionChange = (selection) => {
@@ -9183,6 +9257,14 @@ onUnmounted(() => {
 .reject-dialog-content,
 .apply-detail-content {
   padding: 8px 0;
+}
+
+.apply-detail-content .parent-comment {
+  background: var(--bg-secondary);
+  padding: 12px;
+  border-radius: var(--border-radius);
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
 .apply-preview {

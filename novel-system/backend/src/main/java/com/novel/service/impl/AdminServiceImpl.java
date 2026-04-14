@@ -697,9 +697,10 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public Integer getPendingCommentsCount() {
-        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Comment::getStatus, 1);
-        return Math.toIntExact(commentMapper.selectCount(wrapper));
+        LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Feedback::getType, "COMMENT");
+        wrapper.eq(Feedback::getStatus, 0);
+        return Math.toIntExact(feedbackMapper.selectCount(wrapper));
     }
 
     @Override
@@ -1496,25 +1497,40 @@ public class AdminServiceImpl implements AdminService {
         size = size == null || size < 1 ? 10 : size;
         order = order == null || order.isEmpty() ? "desc" : order;
 
+        LambdaQueryWrapper<Feedback> feedbackWrapper = new LambdaQueryWrapper<>();
+        feedbackWrapper.eq(Feedback::getType, "COMMENT");
+        feedbackWrapper.eq(Feedback::getStatus, 0);
+        List<Feedback> reportedFeedbacks = feedbackMapper.selectList(feedbackWrapper);
+
+        if (reportedFeedbacks.isEmpty()) {
+            PageResult<AdminCommentVO> emptyResult = new PageResult<>();
+            emptyResult.setList(new ArrayList<>());
+            emptyResult.setTotal(0L);
+            emptyResult.setPage(page);
+            emptyResult.setSize(size);
+            return emptyResult;
+        }
+
+        Set<Long> reportedCommentIds = reportedFeedbacks.stream()
+                .map(Feedback::getTargetId)
+                .filter(id -> id != null)
+                .collect(Collectors.toSet());
+
+        final Set<Long> finalReportedCommentIds = reportedCommentIds;
+
         Page<Comment> commentPage = new Page<>(page, size);
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(Comment::getId, finalReportedCommentIds);
 
         if (keyword != null && !keyword.trim().isEmpty()) {
             String trimmedKeyword = keyword.trim();
             String likeKeyword = "%" + trimmedKeyword + "%";
-            
+
             boolean isNumeric = trimmedKeyword.matches("\\d+");
-            Long commentId = null;
-            if (isNumeric) {
-                try {
-                    commentId = Long.parseLong(trimmedKeyword);
-                } catch (NumberFormatException e) {
-                    isNumeric = false;
-                }
-            }
-            
-            if (isNumeric && commentId != null) {
-                wrapper.eq(Comment::getId, commentId);
+            final Long numericCommentId = isNumeric ? Long.parseLong(trimmedKeyword) : null;
+
+            if (isNumeric && numericCommentId != null) {
+                wrapper.and(w -> w.eq(Comment::getId, numericCommentId).in(Comment::getId, finalReportedCommentIds));
             } else {
                 List<Long> novelIds = new ArrayList<>();
                 LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
@@ -1523,7 +1539,7 @@ public class AdminServiceImpl implements AdminService {
                 for (Novel novel : novels) {
                     novelIds.add(novel.getId());
                 }
-                
+
                 List<Long> userIds = new ArrayList<>();
                 LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
                 userWrapper.like(User::getUsername, likeKeyword).or().like(User::getPenName, likeKeyword);
@@ -1531,7 +1547,7 @@ public class AdminServiceImpl implements AdminService {
                 for (User user : users) {
                     userIds.add(user.getId());
                 }
-                
+
                 wrapper.and(w -> {
                     w.like(Comment::getContent, likeKeyword);
                     if (!novelIds.isEmpty()) {
