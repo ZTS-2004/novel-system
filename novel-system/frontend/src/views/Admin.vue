@@ -3726,15 +3726,17 @@
         <CoverUpload
           v-model="tempCoverUrl"
           placeholder="上传新封面"
+          @success="handleCoverUploadSuccess"
         />
       </div>
       <template #footer>
-        <el-button @click="showCoverUploadDialog = false">
+        <el-button @click="cancelCoverUpload">
           取消
         </el-button>
         <el-button
           type="primary"
           :loading="coverUploadLoading"
+          :disabled="!tempCoverUrl"
           @click="handleUpdateCover"
         >
           确认更换
@@ -5930,6 +5932,32 @@ const deleteNovel = async (novel) => {
   } catch (error) {
     if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
   }
+}
+
+const handleCoverUploadSuccess = async (coverUrl) => {
+  if (!coverUrl || !currentNovelDetail.value?.id) return
+  coverUploadLoading.value = true
+  try {
+    await request({
+      method: 'PATCH',
+      url: API.admin.updateNovelCover(currentNovelDetail.value.id).path,
+      data: { cover: coverUrl }
+    })
+    ElMessage.success('封面更新成功')
+    currentNovelDetail.value.cover = coverUrl
+    showCoverUploadDialog.value = false
+    tempCoverUrl.value = ''
+    loadNovels()
+  } catch (error) {
+    ElMessage.error(error.message || '封面更新失败')
+  } finally {
+    coverUploadLoading.value = false
+  }
+}
+
+const cancelCoverUpload = () => {
+  showCoverUploadDialog.value = false
+  tempCoverUrl.value = ''
 }
 
 const handleUpdateCover = async () => {
