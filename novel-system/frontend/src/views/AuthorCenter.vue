@@ -464,10 +464,18 @@
             <el-button
               type="primary"
               size="small"
+              @click="openAiCreationPanel"
+            >
+              <el-icon><MagicStick /></el-icon>
+              AI 帮写
+            </el-button>
+            <el-button
+              type="primary"
+              size="small"
               @click="openAiWriting"
             >
               <el-icon><Star /></el-icon>
-              AI写作
+              AI 扩写
             </el-button>
             <el-button
               v-if="showRevertButton"
@@ -616,6 +624,19 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- AI 创作面板对话框 -->
+    <el-dialog
+      v-model="aiCreationPanelVisible"
+      title="AI 创作助手"
+      width="900px"
+      destroy-on-close
+    >
+      <AiCreationPanel
+        @apply-expand="handleApplyExpand"
+        @apply-polish="handleApplyPolish"
+      />
+    </el-dialog>
   </div>
 </template>
 
@@ -623,12 +644,13 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom } from '@element-plus/icons-vue'
+import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom, MagicStick } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
 import AppLogo from '@/components/AppLogo.vue'
 import CoverUpload from '@/components/CoverUpload.vue'
+import AiCreationPanel from '@/components/AiCreationPanel.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -679,6 +701,9 @@ const aiWritingLoading = ref(false)
 const showAiResultDialog = ref(false)
 const previousChapterContent = ref('')
 const showRevertButton = ref(false)
+
+// AI 创作面板相关
+const aiCreationPanelVisible = ref(false)
 
 const novelRules = {
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
@@ -921,6 +946,25 @@ const openAiWriting = () => {
   aiWritingForm.originalText = chapterForm.content
   aiWritingResult.value = ''
   aiWritingDialogVisible.value = true
+}
+
+const openAiCreationPanel = () => {
+  aiCreationPanelVisible.value = true
+}
+
+const handleApplyExpand = (content) => {
+  if (content) {
+    chapterForm.content = content
+    showRevertButton.value = true
+    ElMessage.success('已应用 AI 扩写内容')
+  }
+}
+
+const handleApplyPolish = (content) => {
+  if (content) {
+    chapterForm.content = content
+    ElMessage.success('已应用 AI 润色内容')
+  }
 }
 
 const handleAiExpand = async () => {
