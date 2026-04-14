@@ -168,10 +168,11 @@
                 :src="getFullUrl(novel.cover)"
                 class="cover-img"
               >
-              <span
+              <img
                 v-else
-                class="cover-text"
-              >{{ novel.title?.charAt(0) || '书' }}</span>
+                src="/default-cover.jpg"
+                class="cover-img"
+              >
               <span :class="['status-badge', `status-${novel.status}`]">
                 {{ getStatusText(novel.status) }}
               </span>

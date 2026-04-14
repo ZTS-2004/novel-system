@@ -260,7 +260,11 @@
                       :src="getFullUrl(item.cover)"
                       alt=""
                     >
-                    <span v-else>{{ item.title?.charAt(0) || '书' }}</span>
+                    <img
+                      v-else
+                      src="/default-cover.jpg"
+                      alt=""
+                    >
                   </div>
                   <div class="recent-info">
                     <span class="recent-name">{{ item.title }}</span>

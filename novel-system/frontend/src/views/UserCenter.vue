@@ -307,10 +307,13 @@
                     loading="lazy"
                     @error="novel._coverError = true"
                   >
-                  <span
-                    v-if="!novel.cover || novel._coverError"
-                    class="cover-text"
-                  >{{ novel.title?.charAt(0) || '书' }}</span>
+                  <img
+                    v-else
+                    src="/default-cover.jpg"
+                    :alt="novel.title"
+                    class="cover-img"
+                    loading="lazy"
+                  >
                 </div>
                 <div class="novel-info">
                   <h3 class="novel-title">
@@ -375,10 +378,13 @@
                     loading="lazy"
                     @error="novel._coverError = true"
                   >
-                  <span
-                    v-if="!novel.cover || novel._coverError"
-                    class="cover-text"
-                  >{{ novel.title?.charAt(0) || '书' }}</span>
+                  <img
+                    v-else
+                    src="/default-cover.jpg"
+                    :alt="novel.title"
+                    class="cover-img"
+                    loading="lazy"
+                  >
                   <span class="purchased-badge">已购</span>
                 </div>
                 <div class="novel-info">
@@ -436,10 +442,13 @@
                     loading="lazy"
                     @error="item._coverError = true"
                   >
-                  <span
-                    v-if="!item.cover || item._coverError"
-                    class="cover-text"
-                  >{{ item.novelTitle?.charAt(0) || '书' }}</span>
+                  <img
+                    v-else
+                    src="/default-cover.jpg"
+                    :alt="item.novelTitle"
+                    class="cover-img"
+                    loading="lazy"
+                  >
                   <div class="reading-progress-bar">
                     <div
                       class="reading-progress-fill"
@@ -508,10 +517,13 @@
                     loading="lazy"
                     @error="novel._coverError = true"
                   >
-                  <span
-                    v-if="!novel.cover || novel._coverError"
-                    class="cover-text"
-                  >{{ novel.title?.charAt(0) || '书' }}</span>
+                  <img
+                    v-else
+                    src="/default-cover.jpg"
+                    :alt="novel.title"
+                    class="cover-img"
+                    loading="lazy"
+                  >
                 </div>
                 <div class="novel-info">
                   <h3 class="novel-title">
