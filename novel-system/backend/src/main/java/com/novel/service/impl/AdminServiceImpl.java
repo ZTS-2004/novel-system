@@ -1497,7 +1497,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order) {
+    public PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order, Integer status) {
         page = page == null || page < 1 ? 1 : page;
         size = size == null || size < 1 ? 10 : size;
         order = order == null || order.isEmpty() ? "desc" : order;
@@ -1507,25 +1507,23 @@ public class AdminServiceImpl implements AdminService {
         feedbackWrapper.eq(Feedback::getStatus, 0);
         List<Feedback> reportedFeedbacks = feedbackMapper.selectList(feedbackWrapper);
 
-        if (reportedFeedbacks.isEmpty()) {
-            PageResult<AdminCommentVO> emptyResult = new PageResult<>();
-            emptyResult.setList(new ArrayList<>());
-            emptyResult.setTotal(0L);
-            emptyResult.setPage(page);
-            emptyResult.setSize(size);
-            return emptyResult;
-        }
-
         Set<Long> reportedCommentIds = reportedFeedbacks.stream()
                 .map(Feedback::getTargetId)
                 .filter(id -> id != null)
                 .collect(Collectors.toSet());
 
-        final Set<Long> finalReportedCommentIds = reportedCommentIds;
+        final Set<Long> filterReportedIds = reportedCommentIds;
 
         Page<Comment> commentPage = new Page<>(page, size);
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
-        wrapper.in(Comment::getId, finalReportedCommentIds);
+
+        if (status != null && status == 1) {
+            wrapper.notIn(Comment::getId, filterReportedIds);
+        } else if (status != null && status == 2) {
+            wrapper.in(Comment::getId, filterReportedIds);
+        } else {
+            wrapper.and(w -> w.in(Comment::getId, filterReportedIds).or().notIn(Comment::getId, filterReportedIds));
+        }
 
         if (keyword != null && !keyword.trim().isEmpty()) {
             String trimmedKeyword = keyword.trim();
@@ -1535,7 +1533,7 @@ public class AdminServiceImpl implements AdminService {
             final Long numericCommentId = isNumeric ? Long.parseLong(trimmedKeyword) : null;
 
             if (isNumeric && numericCommentId != null) {
-                wrapper.and(w -> w.eq(Comment::getId, numericCommentId).in(Comment::getId, finalReportedCommentIds));
+                wrapper.and(w -> w.eq(Comment::getId, numericCommentId));
             } else {
                 List<Long> novelIds = new ArrayList<>();
                 LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();

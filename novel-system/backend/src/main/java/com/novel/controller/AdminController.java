@@ -261,9 +261,10 @@ public class AdminController {
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false, defaultValue = "createTime") String sort,
-            @RequestParam(required = false, defaultValue = "desc") String order) {
+            @RequestParam(required = false, defaultValue = "desc") String order,
+            @RequestParam(required = false) Integer status) {
         checkAdmin(role);
-        return Result.success(adminService.getCommentList(page, size, keyword, sort, order));
+        return Result.success(adminService.getCommentList(page, size, keyword, sort, order, status));
     }
 
     @DeleteMapping("/comments/{id}")

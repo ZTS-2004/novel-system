@@ -69,7 +69,7 @@ public interface AdminService {
     List<NovelRankVO> getHotNovels(Integer days);
     List<NovelPurchaseRankVO> getPurchaseRanking(Integer days);
 
-    PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order);
+    PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order, Integer status);
     void deleteComment(Long id);
     void batchDeleteComments(List<Long> ids);
 

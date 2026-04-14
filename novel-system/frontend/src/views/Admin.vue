@@ -2228,6 +2228,26 @@
                 />
               </el-select>
               <el-select
+                v-model="commentFilter.status"
+                placeholder="评论状态"
+                clearable
+                class="filter-select"
+                @change="loadComments(true)"
+              >
+                <el-option
+                  label="全部"
+                  :value="0"
+                />
+                <el-option
+                  label="正常"
+                  :value="1"
+                />
+                <el-option
+                  label="被举报"
+                  :value="2"
+                />
+              </el-select>
+              <el-select
                 v-model="commentFilter.pageSize"
                 placeholder="每页条数"
                 class="filter-select"
@@ -4608,7 +4628,7 @@ const selectedComments = ref([])
 const commentsTotal = ref(0)
 const commentsLoading = ref(false)
 const batchDeleteLoading = ref(false)
-const commentFilter = ref({ page: 1, keyword: '', sortOrder: 'desc', pageSize: 10 })
+const commentFilter = ref({ page: 1, keyword: '', sortOrder: 'desc', pageSize: 10, status: 0 })
 const commentSearchHistory = ref([])
 const showCommentDetailDialog = ref(false)
 const currentCommentDetail = ref(null)
@@ -5543,6 +5563,9 @@ const loadComments = async (resetPage = false) => {
     }
     if (commentFilter.value.keyword) {
       params.keyword = commentFilter.value.keyword
+    }
+    if (commentFilter.value.status && commentFilter.value.status !== 0) {
+      params.status = commentFilter.value.status
     }
     const res = await request({
       method: 'GET',
