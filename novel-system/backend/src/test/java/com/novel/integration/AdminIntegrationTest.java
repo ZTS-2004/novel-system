@@ -28,14 +28,14 @@ class AdminIntegrationTest extends BaseIntegrationTest {
         }
 
         @Test
-        @DisplayName("管理员接口 - 普通用户Token返回400")
+        @DisplayName("管理员接口 - 普通用户Token返回403")
         void testAdminEndpointWithUserRole() {
             Response res = requestWithToken(userToken)
                     .when()
                     .get("/admin/stats");
             System.out.println("User token response: " + res.statusCode() + " " + res.getBody().asString());
             res.then()
-                    .statusCode(400);
+                    .statusCode(403);
         }
 
         @Test
@@ -545,7 +545,7 @@ class AdminIntegrationTest extends BaseIntegrationTest {
                     .when()
                     .post("/admin/news")
                     .then()
-                    .statusCode(400);
+                    .statusCode(403);
         }
     }
 

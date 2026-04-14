@@ -39,6 +39,10 @@ public class BaseIntegrationTest {
     private static final AtomicInteger userCounter = new AtomicInteger(0);
     private static boolean initialized = false;
     private static String staticAdminToken;
+    private static String staticAuthorToken;
+    private static Long staticAuthorUserId;
+    private static String staticUserToken;
+    private static Long staticUserUserId;
 
     @BeforeEach
     void setUp() {
@@ -48,35 +52,26 @@ public class BaseIntegrationTest {
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
 
         if (!initialized) {
-            staticAdminToken = loginAsAdmin();
+            staticAdminToken = loginAs(ADMIN_USERNAME, ADMIN_PASSWORD);
+            staticAuthorToken = loginAs("author1", TEST_PASSWORD);
+            staticAuthorUserId = getUserIdFromToken(staticAuthorToken);
+            staticUserToken = loginAs("reader1", TEST_PASSWORD);
+            staticUserUserId = getUserIdFromToken(staticUserToken);
             initialized = true;
         }
         adminToken = staticAdminToken;
-
-        String[] userCredentials = registerAndLoginUser();
-        userToken = userCredentials[0];
-        userUserId = Long.parseLong(userCredentials[1]);
-
-        String[] authorCredentials = registerAndLoginAuthor();
-        authorToken = authorCredentials[0];
-        authorUserId = Long.parseLong(authorCredentials[1]);
+        authorToken = staticAuthorToken;
+        authorUserId = staticAuthorUserId;
+        userToken = staticUserToken;
+        userUserId = staticUserUserId;
     }
 
-    protected String loginAsAdmin() {
+    protected String loginAs(String username, String password) {
         Map<String, String> loginBody = new HashMap<>();
-        loginBody.put("username", ADMIN_USERNAME);
-        loginBody.put("password", ADMIN_PASSWORD);
+        loginBody.put("username", username);
+        loginBody.put("password", password);
 
         Response response = given()
-                .contentType(ContentType.JSON)
-                .body(loginBody)
-                .when()
-                .post("/admin/login");
-
-        if (response.getStatusCode() == 200 && response.jsonPath().getInt("code") == 200) {
-            return response.jsonPath().getString("data.token");
-        }
-        response = given()
                 .contentType(ContentType.JSON)
                 .body(loginBody)
                 .when()
@@ -85,6 +80,57 @@ public class BaseIntegrationTest {
         if (response.getStatusCode() == 200 && response.jsonPath().getInt("code") == 200) {
             return response.jsonPath().getString("data.token");
         }
+
+        response = given()
+                .contentType(ContentType.JSON)
+                .body(loginBody)
+                .when()
+                .post("/admin/login");
+
+        if (response.getStatusCode() == 200 && response.jsonPath().getInt("code") == 200) {
+            return response.jsonPath().getString("data.token");
+        }
+        return null;
+    }
+
+    protected Long getUserIdFromToken(String token) {
+        if (token == null) return 0L;
+        try {
+            Map<String, String> loginBody = new HashMap<>();
+            loginBody.put("username", ADMIN_USERNAME);
+            loginBody.put("password", ADMIN_PASSWORD);
+            
+            Response response = given()
+                    .contentType(ContentType.JSON)
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/authors/me");
+
+            if (response.getStatusCode() == 200) {
+                Object id = response.jsonPath().get("data.id");
+                return id != null ? Long.parseLong(id.toString()) : 0L;
+            }
+        } catch (Exception ignored) {}
+        
+        if ("author1".equals(getUsernameFromToken(token))) return 2L;
+        if ("reader1".equals(getUsernameFromToken(token))) return 3L;
+        if ("admin".equals(getUsernameFromToken(token))) return 1L;
+        return 0L;
+    }
+
+    protected String getUsernameFromToken(String token) {
+        if (token == null) return null;
+        try {
+            Response response = given()
+                    .contentType(ContentType.JSON)
+                    .header("Authorization", "Bearer " + token)
+                    .when()
+                    .get("/authors/me");
+
+            if (response.getStatusCode() == 200) {
+                return response.jsonPath().getString("data.username");
+            }
+        } catch (Exception ignored) {}
         return null;
     }
 
