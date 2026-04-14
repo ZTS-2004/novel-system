@@ -642,6 +642,291 @@
         </div>
       </el-tab-pane>
 
+      <!-- 充值套餐管理 Tab -->
+      <el-tab-pane name="packages">
+        <template #label>
+          <span class="tab-label">
+            充值套餐
+            <el-badge
+              :value="packageList.length"
+              :max="999"
+              class="tab-badge"
+            />
+          </span>
+        </template>
+
+        <!-- 工具栏 -->
+        <div class="filter-bar">
+          <div class="filter-left">
+            <el-input
+              v-model="packageSearchQuery"
+              placeholder="搜索套餐名称"
+              clearable
+              prefix-icon="Search"
+              style="width: 260px"
+              @clear="loadPackageList"
+              @keyup.enter="loadPackageList"
+            />
+            <el-select
+              v-model="packageFilters.status"
+              placeholder="状态筛选"
+              clearable
+              style="width: 140px"
+              @change="loadPackageList"
+            >
+              <el-option
+                label="全部状态"
+                value=""
+              />
+              <el-option
+                label="上架"
+                value="1"
+              />
+              <el-option
+                label="下架"
+                value="0"
+              />
+            </el-select>
+            <el-select
+              v-model="packageFilters.isRecommended"
+              placeholder="推荐筛选"
+              clearable
+              style="width: 140px"
+              @change="loadPackageList"
+            >
+              <el-option
+                label="全部套餐"
+                value=""
+              />
+              <el-option
+                label="推荐套餐"
+                value="true"
+              />
+            </el-select>
+          </div>
+          <div class="filter-right">
+            <el-button
+              type="primary"
+              icon="Search"
+              @click="loadPackageList"
+            >
+              查询
+            </el-button>
+            <el-button
+              icon="Refresh"
+              @click="resetPackageFilters"
+            >
+              重置
+            </el-button>
+            <el-button
+              type="success"
+              icon="Plus"
+              @click="handleCreatePackage"
+            >
+              新增套餐
+            </el-button>
+            <el-button
+              type="danger"
+              icon="Delete"
+              :disabled="selectedPackages.length === 0"
+              @click="handleBatchDelete"
+            >
+              批量删除
+            </el-button>
+          </div>
+        </div>
+
+        <!-- 套餐列表表格 -->
+        <el-table
+          v-loading="packageLoading"
+          :data="packageList"
+          border
+          stripe
+          style="margin-top: 16px"
+          @selection-change="handlePackageSelectionChange"
+        >
+          <el-table-column
+            type="selection"
+            width="55"
+            align="center"
+          />
+          <el-table-column
+            prop="packageName"
+            label="套餐名称"
+            min-width="150"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="price"
+            label="价格"
+            width="100"
+            align="center"
+          >
+            <template #default="{ row }">
+              <span class="amount">¥{{ (row.price || 0).toFixed(2) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="coins"
+            label="书币数量"
+            width="100"
+            align="center"
+          >
+            <template #default="{ row }">
+              {{ row.coins }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="bonusCoins"
+            label="赠送书币"
+            width="100"
+            align="center"
+          >
+            <template #default="{ row }">
+              <span v-if="row.bonusCoins > 0" style="color: #67c23a">
+                +{{ row.bonusCoins }}
+              </span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="isRecommended"
+            label="推荐"
+            width="80"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-tag
+                v-if="row.isRecommended"
+                type="warning"
+                size="small"
+                effect="dark"
+              >
+                推荐
+              </el-tag>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="sortOrder"
+            label="排序"
+            width="80"
+            align="center"
+          >
+            <template #default="{ row }">
+              {{ row.sortOrder }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="status"
+            label="状态"
+            width="80"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-tag
+                :type="row.status === 1 ? 'success' : 'info'"
+                size="small"
+                effect="dark"
+              >
+                {{ row.status === 1 ? '上架' : '下架' }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="createdAt"
+            label="创建时间"
+            width="170"
+            align="center"
+          >
+            <template #default="{ row }">
+              {{ formatDateTime(row.createdAt) }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="操作"
+            width="220"
+            align="center"
+            fixed="right"
+          >
+            <template #default="{ row }">
+              <el-button
+                type="primary"
+                link
+                size="small"
+                icon="Edit"
+                @click="handleEditPackage(row)"
+              >
+                编辑
+              </el-button>
+              <el-button
+                v-if="row.status === 1"
+                type="warning"
+                link
+                size="small"
+                icon="Download"
+                @click="handleUpdatePackageStatus(row, 0)"
+              >
+                下架
+              </el-button>
+              <el-button
+                v-else
+                type="success"
+                link
+                size="small"
+                icon="Upload"
+                @click="handleUpdatePackageStatus(row, 1)"
+              >
+                上架
+              </el-button>
+              <el-button
+                v-if="!row.isRecommended"
+                type="warning"
+                link
+                size="small"
+                icon="Star"
+                @click="handleSetRecommended(row, true)"
+              >
+                推荐
+              </el-button>
+              <el-button
+                v-else
+                type="info"
+                link
+                size="small"
+                icon="Star"
+                @click="handleSetRecommended(row, false)"
+              >
+                取消推荐
+              </el-button>
+              <el-button
+                type="danger"
+                link
+                size="small"
+                icon="Delete"
+                @click="handleDeletePackage(row)"
+              >
+                删除
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+
+        <!-- 分页 -->
+        <div class="pagination-wrapper">
+          <el-pagination
+            v-model:current-page="packagePagination.currentPage"
+            v-model:page-size="packagePagination.pageSize"
+            :page-sizes="[15, 30, 50]"
+            :total="packagePagination.total"
+            layout="total, sizes, prev, pager, next"
+            background
+            @size-change="handlePackageSizeChange"
+            @current-change="handlePackageCurrentChange"
+          />
+        </div>
+      </el-tab-pane>
+
       <!-- 财务报表 Tab -->
       <el-tab-pane name="report">
         <template #label>
@@ -793,6 +1078,119 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- 套餐创建/编辑弹窗 -->
+    <el-dialog
+      v-model="packageDialogVisible"
+      :title="packageDialogTitle"
+      width="600px"
+      destroy-on-close
+    >
+      <el-form
+        ref="packageFormRef"
+        :model="packageForm"
+        :rules="packageFormRules"
+        label-width="100px"
+      >
+        <el-form-item
+          label="套餐名称"
+          prop="packageName"
+        >
+          <el-input
+            v-model="packageForm.packageName"
+            placeholder="请输入套餐名称（如：VIP 套餐）"
+            maxlength="50"
+            show-word-limit
+          />
+        </el-form-item>
+        <el-form-item
+          label="套餐价格"
+          prop="price"
+        >
+          <el-input-number
+            v-model="packageForm.price"
+            :min="0.01"
+            :max="999999"
+            :precision="2"
+            :step="1"
+            placeholder="请输入价格"
+            style="width: 100%"
+          />
+          <span style="margin-left: 10px; color: #909399">元</span>
+        </el-form-item>
+        <el-form-item
+          label="书币数量"
+          prop="coins"
+        >
+          <el-input-number
+            v-model="packageForm.coins"
+            :min="1"
+            :max="9999999"
+            :step="100"
+            placeholder="请输入书币数量"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item
+          label="赠送书币"
+          prop="bonusCoins"
+        >
+          <el-input-number
+            v-model="packageForm.bonusCoins"
+            :min="0"
+            :max="9999999"
+            :step="100"
+            placeholder="可选，赠送的书币数量"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item
+          label="排序"
+          prop="sortOrder"
+        >
+          <el-input-number
+            v-model="packageForm.sortOrder"
+            :min="0"
+            :max="999"
+            :step="1"
+            placeholder="数字越小越靠前"
+            style="width: 100%"
+          />
+        </el-form-item>
+        <el-form-item
+          label="是否推荐"
+          prop="isRecommended"
+        >
+          <el-switch
+            v-model="packageForm.isRecommended"
+            active-text="推荐套餐"
+            inactive-text="普通套餐"
+          />
+        </el-form-item>
+        <el-form-item
+          label="状态"
+          prop="status"
+        >
+          <el-radio-group v-model="packageForm.status">
+            <el-radio :label="1">上架</el-radio>
+            <el-radio :label="0">下架</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+
+      <template #footer>
+        <el-button @click="packageDialogVisible = false">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="packageSubmitLoading"
+          @click="submitPackageForm"
+        >
+          确定
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -811,7 +1209,13 @@ import {
   UserFilled,
   Search,
   Select,
-  CloseBold
+  CloseBold,
+  Plus,
+  Delete,
+  Edit,
+  Download,
+  Upload,
+  Star
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request from '@/utils/request'
@@ -869,6 +1273,50 @@ const submitLoading = ref(false)
 const currentRejectWithdrawal = ref(null)
 const rejectForm = reactive({
   reason: ''
+})
+
+// 充值套餐管理相关
+const packageLoading = ref(false)
+const packageList = ref([])
+const packageSearchQuery = ref('')
+const packageFilters = reactive({
+  status: '',
+  isRecommended: ''
+})
+const packagePagination = reactive({
+  currentPage: 1,
+  pageSize: 15,
+  total: 0
+})
+const selectedPackages = ref([])
+
+// 套餐表单相关
+const packageDialogVisible = ref(false)
+const packageDialogTitle = ref('新增套餐')
+const packageSubmitLoading = ref(false)
+const packageFormRef = ref(null)
+const packageForm = reactive({
+  id: null,
+  packageName: '',
+  price: 0,
+  coins: 0,
+  bonusCoins: 0,
+  sortOrder: 0,
+  isRecommended: false,
+  status: 1
+})
+
+const packageFormRules = reactive({
+  packageName: [
+    { required: true, message: '请输入套餐名称', trigger: 'blur' },
+    { min: 2, max: 50, message: '长度在 2 到 50 个字符', trigger: 'blur' }
+  ],
+  price: [
+    { required: true, message: '请输入套餐价格', trigger: 'blur' }
+  ],
+  coins: [
+    { required: true, message: '请输入书币数量', trigger: 'blur' }
+  ]
 })
 
 // 图表相关
@@ -1617,6 +2065,252 @@ const handleResize = () => {
   trendChartInstance?.resize()
   pieChartInstance?.resize()
   barChartInstance?.resize()
+}
+
+// ==================== 套餐管理相关方法 ====================
+
+/**
+ * 加载套餐列表
+ */
+const loadPackageList = async () => {
+  packageLoading.value = true
+  try {
+    const params = {
+      page: packagePagination.currentPage,
+      size: packagePagination.pageSize,
+      keyword: packageSearchQuery.value || undefined,
+      status: packageFilters.status !== '' ? Number(packageFilters.status) : undefined,
+      isRecommended: packageFilters.isRecommended !== '' ? packageFilters.isRecommended === 'true' : undefined,
+      sort: 'sortOrder',
+      order: 'asc'
+    }
+
+    const res = await request.get('/admin/recharge-packages', { params })
+
+    if (res.code === 200 && res.data) {
+      packageList.value = res.data.records || res.data.list || []
+      packagePagination.total = res.data.total || 0
+    }
+  } catch (error) {
+    console.error('加载套餐列表失败:', error)
+    ElMessage.error('加载套餐列表失败，请稍后重试')
+  } finally {
+    packageLoading.value = false
+  }
+}
+
+/**
+ * 重置套餐筛选
+ */
+const resetPackageFilters = () => {
+  packageSearchQuery.value = ''
+  packageFilters.status = ''
+  packageFilters.isRecommended = ''
+  packagePagination.currentPage = 1
+  loadPackageList()
+}
+
+/**
+ * 套餐分页大小变化
+ */
+const handlePackageSizeChange = (size) => {
+  packagePagination.pageSize = size
+  packagePagination.currentPage = 1
+  loadPackageList()
+}
+
+/**
+ * 套餐当前页变化
+ */
+const handlePackageCurrentChange = (page) => {
+  packagePagination.currentPage = page
+  loadPackageList()
+}
+
+/**
+ * 处理套餐选择变化
+ */
+const handlePackageSelectionChange = (selection) => {
+  selectedPackages.value = selection.map(item => item.id)
+}
+
+/**
+ * 处理创建套餐
+ */
+const handleCreatePackage = () => {
+  packageForm.id = null
+  packageForm.packageName = ''
+  packageForm.price = 0
+  packageForm.coins = 0
+  packageForm.bonusCoins = 0
+  packageForm.sortOrder = 0
+  packageForm.isRecommended = false
+  packageForm.status = 1
+  packageDialogTitle.value = '新增套餐'
+  packageDialogVisible.value = true
+}
+
+/**
+ * 处理编辑套餐
+ */
+const handleEditPackage = (row) => {
+  packageForm.id = row.id
+  packageForm.packageName = row.packageName
+  packageForm.price = row.price
+  packageForm.coins = row.coins
+  packageForm.bonusCoins = row.bonusCoins || 0
+  packageForm.sortOrder = row.sortOrder || 0
+  packageForm.isRecommended = row.isRecommended || false
+  packageForm.status = row.status || 1
+  packageDialogTitle.value = '编辑套餐'
+  packageDialogVisible.value = true
+}
+
+/**
+ * 提交套餐表单
+ */
+const submitPackageForm = async () => {
+  if (!packageFormRef.value) return
+
+  await packageFormRef.value.validate(async (valid) => {
+    if (!valid) return
+
+    try {
+      packageSubmitLoading.value = true
+
+      const data = {
+        packageName: packageForm.packageName,
+        price: packageForm.price,
+        coins: packageForm.coins,
+        bonusCoins: packageForm.bonusCoins,
+        sortOrder: packageForm.sortOrder,
+        isRecommended: packageForm.isRecommended,
+        status: packageForm.status
+      }
+
+      let res
+      if (packageForm.id) {
+        res = await request.put(`/admin/recharge-packages/${packageForm.id}`, data)
+      } else {
+        res = await request.post('/admin/recharge-packages', data)
+      }
+
+      if (res.code === 200 || res.code === 201) {
+        ElMessage.success(packageForm.id ? '修改成功' : '创建成功')
+        packageDialogVisible.value = false
+        loadPackageList()
+      }
+    } catch (error) {
+      console.error('保存套餐失败:', error)
+      ElMessage.error('保存失败，请稍后重试')
+    } finally {
+      packageSubmitLoading.value = false
+    }
+  })
+}
+
+/**
+ * 处理删除套餐
+ */
+const handleDeletePackage = async (row) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除套餐「${row.packageName}」吗？`,
+      '删除套餐',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+
+    const res = await request.delete(`/admin/recharge-packages/${row.id}`)
+
+    if (res.code === 200 || res.code === 204) {
+      ElMessage.success('删除成功')
+      loadPackageList()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除失败:', error)
+      ElMessage.error('删除失败，请稍后重试')
+    }
+  }
+}
+
+/**
+ * 处理批量删除
+ */
+const handleBatchDelete = async () => {
+  if (selectedPackages.value.length === 0) {
+    ElMessage.warning('请选择要删除的套餐')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除选中的 ${selectedPackages.value.length} 个套餐吗？`,
+      '批量删除',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+
+    const res = await request.delete('/admin/recharge-packages', {
+      data: selectedPackages.value
+    })
+
+    if (res.code === 200 || res.code === 204) {
+      ElMessage.success('批量删除成功')
+      selectedPackages.value = []
+      loadPackageList()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('批量删除失败:', error)
+      ElMessage.error('批量删除失败，请稍后重试')
+    }
+  }
+}
+
+/**
+ * 处理更新套餐状态
+ */
+const handleUpdatePackageStatus = async (row, status) => {
+  try {
+    const res = await request.patch(`/admin/recharge-packages/${row.id}/status`, {
+      status
+    })
+
+    if (res.code === 200 || res.code === 204) {
+      ElMessage.success(status === 1 ? '上架成功' : '下架成功')
+      loadPackageList()
+    }
+  } catch (error) {
+    console.error('更新状态失败:', error)
+    ElMessage.error('更新状态失败，请稍后重试')
+  }
+}
+
+/**
+ * 处理设置推荐
+ */
+const handleSetRecommended = async (row, isRecommended) => {
+  try {
+    const res = await request.post(`/admin/recharge-packages/${row.id}/recommend`, {
+      isRecommended
+    })
+
+    if (res.code === 200 || res.code === 204) {
+      ElMessage.success(isRecommended ? '已设为推荐套餐' : '已取消推荐')
+      loadPackageList()
+    }
+  } catch (error) {
+    console.error('设置推荐失败:', error)
+    ElMessage.error('设置推荐失败，请稍后重试')
+  }
 }
 
 // ==================== 生命周期 ====================
