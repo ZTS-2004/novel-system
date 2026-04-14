@@ -83,7 +83,7 @@ aes:
   secret: ${AES_SECRET:}
 
 upload:
-  path: ${UPLOAD_PATH:./uploads}
+  path: ${UPLOAD_PATH:C:\upload}
 
 springdoc:
   api-docs:
