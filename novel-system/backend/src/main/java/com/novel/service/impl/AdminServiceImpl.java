@@ -581,8 +581,10 @@ public class AdminServiceImpl implements AdminService {
         }
 
         Integer oldRole = user.getRole();
-        user.setRole(RoleEnum.AUTHOR.getValue());
-        userMapper.updateById(user);
+        LambdaUpdateWrapper<User> userUpdateWrapper = new LambdaUpdateWrapper<>();
+        userUpdateWrapper.eq(User::getId, userId);
+        userUpdateWrapper.set(User::getRole, RoleEnum.AUTHOR.getValue());
+        userMapper.update(null, userUpdateWrapper);
         logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR", userId, user.getUsername(), oldRole, RoleEnum.AUTHOR.getDescription());
 
         LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
@@ -781,11 +783,14 @@ public class AdminServiceImpl implements AdminService {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             if (user != null) {
                 Integer oldRole = user.getRole();
-                user.setRole(RoleEnum.AUTHOR.getValue());
+                LambdaUpdateWrapper<User> userUpdateWrapper = new LambdaUpdateWrapper<>();
+                userUpdateWrapper.eq(User::getId, user.getId());
+                userUpdateWrapper.set(User::getRole, RoleEnum.AUTHOR.getValue());
                 if (apply.getPenName() != null && !apply.getPenName().isEmpty()) {
-                    user.setPenName(apply.getPenName());
+                    userUpdateWrapper.set(User::getPenName, apply.getPenName());
                 }
-                int userUpdateResult = userMapper.updateById(user);
+                int userUpdateResult = userMapper.update(null, userUpdateWrapper);
+                user.setRole(RoleEnum.AUTHOR.getValue());
                 logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR, 审批管理员ID:{}", user.getId(), user.getUsername(), oldRole, adminId);
                 logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
                 newToken = jwtUtil.generateToken(user.getId(), Constants.ROLE_AUTHOR);
