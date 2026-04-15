@@ -11,6 +11,8 @@ import java.util.List;
 public class DashboardStatsVO {
     private Long totalUsers;
     private Long authorCount;
+    private Long adminCount;
+    private Long userCount;
     private Long todayNewUsers;
     private Long monthNewUsers;
     private Long activeUsers;

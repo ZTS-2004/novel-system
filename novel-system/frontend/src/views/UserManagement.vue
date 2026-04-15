@@ -650,6 +650,9 @@ const pagination = reactive({
 // 统计数据
 const stats = reactive({
   totalUsers: 0,
+  authorCount: 0,
+  adminCount: 0,
+  userCount: 0,
   todayNew: 0,
   monthNew: 0,
   activeUsers: 0
@@ -671,10 +674,20 @@ const roleOptions = [
 
 // 角色分布计算属性
 const roleDistribution = computed(() => {
-  const distribution = roleOptions.map(role => ({
-    ...role,
-    count: userList.value.filter(user => user.role === role.value).length
-  }))
+  const distribution = roleOptions.map(role => {
+    let count = 0
+    if (role.value === 'USER') {
+      count = stats.userCount || 0
+    } else if (role.value === 'AUTHOR') {
+      count = stats.authorCount || 0
+    } else if (role.value === 'ADMIN') {
+      count = stats.adminCount || 0
+    }
+    return {
+      ...role,
+      count
+    }
+  })
   return distribution
 })
 
@@ -775,6 +788,9 @@ const loadStats = async () => {
     const res = await request.get('/admin/stats')
     if (res.code === 200 && res.data) {
       stats.totalUsers = res.data.totalUsers || 0
+      stats.authorCount = res.data.authorCount || 0
+      stats.adminCount = res.data.adminCount || 0
+      stats.userCount = res.data.userCount || 0
       stats.todayNew = res.data.todayNewUsers || 0
       stats.monthNew = res.data.monthNewUsers || 0
       stats.activeUsers = res.data.activeUsers || 0

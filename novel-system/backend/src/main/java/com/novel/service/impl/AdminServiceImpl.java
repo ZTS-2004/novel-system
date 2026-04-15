@@ -620,6 +620,14 @@ public class AdminServiceImpl implements AdminService {
         authorWrapper.eq(User::getRole, RoleEnum.AUTHOR.getValue());
         Long authorCount = userMapper.selectCount(authorWrapper);
 
+        LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
+        adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
+        Long adminCount = userMapper.selectCount(adminWrapper);
+
+        LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+        userWrapper.eq(User::getRole, RoleEnum.USER.getValue());
+        Long userCount = userMapper.selectCount(userWrapper);
+
         LambdaQueryWrapper<User> todayUserWrapper = new LambdaQueryWrapper<>();
         todayUserWrapper.ge(User::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
         Long todayNewUsers = userMapper.selectCount(todayUserWrapper);
@@ -689,6 +697,8 @@ public class AdminServiceImpl implements AdminService {
         return DashboardStatsVO.builder()
                 .totalUsers(totalUsers)
                 .authorCount(authorCount)
+                .adminCount(adminCount)
+                .userCount(userCount)
                 .todayNewUsers(todayNewUsers)
                 .monthNewUsers(monthNewUsers)
                 .activeUsers(activeUsers)
