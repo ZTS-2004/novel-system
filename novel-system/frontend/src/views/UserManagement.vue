@@ -703,7 +703,7 @@ const getRoleLabel = (role) => {
 
 // 获取用户头像URL
 const getUserAvatar = (avatar) => {
-  if (!avatar) return ''
+  if (!avatar) return '/default-avatar.svg'
   if (avatar.startsWith('http')) return avatar
   if (avatar.startsWith('/uploads')) return avatar.replace('/uploads', '/api/upload')
   if (avatar.startsWith('/upload')) return `/api${avatar}`

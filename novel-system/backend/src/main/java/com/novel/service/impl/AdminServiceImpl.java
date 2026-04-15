@@ -624,6 +624,14 @@ public class AdminServiceImpl implements AdminService {
         todayUserWrapper.ge(User::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
         Long todayNewUsers = userMapper.selectCount(todayUserWrapper);
 
+        LambdaQueryWrapper<User> monthUserWrapper = new LambdaQueryWrapper<>();
+        monthUserWrapper.ge(User::getCreateTime, LocalDateTime.of(LocalDate.now().withDayOfMonth(1), LocalTime.MIN));
+        Long monthNewUsers = userMapper.selectCount(monthUserWrapper);
+
+        LambdaQueryWrapper<User> activeUserWrapper = new LambdaQueryWrapper<>();
+        activeUserWrapper.ge(User::getLastLoginTime, LocalDateTime.now().minusDays(7));
+        Long activeUsers = userMapper.selectCount(activeUserWrapper);
+
         Long totalNovels = novelMapper.selectCount(null);
 
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
@@ -682,6 +690,8 @@ public class AdminServiceImpl implements AdminService {
                 .totalUsers(totalUsers)
                 .authorCount(authorCount)
                 .todayNewUsers(todayNewUsers)
+                .monthNewUsers(monthNewUsers)
+                .activeUsers(activeUsers)
                 .totalNovels(totalNovels)
                 .onlineNovels(onlineNovels)
                 .pendingNovels(pendingNovels)

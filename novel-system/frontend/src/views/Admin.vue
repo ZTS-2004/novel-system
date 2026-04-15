@@ -6425,7 +6425,7 @@ const viewAuthorNovels = (userId) => {
 const getApplyStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[status] || 'info')
 
 const getUserAvatar = (avatar) => {
-  if (!avatar) return ''
+  if (!avatar) return '/default-avatar.svg'
   if (avatar.startsWith('http')) return avatar
   if (avatar.startsWith('/uploads')) return avatar.replace('/uploads', '/api/upload')
   if (avatar.startsWith('/upload')) return `/api${avatar}`

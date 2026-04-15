@@ -12,6 +12,8 @@ public class DashboardStatsVO {
     private Long totalUsers;
     private Long authorCount;
     private Long todayNewUsers;
+    private Long monthNewUsers;
+    private Long activeUsers;
     private Long totalNovels;
     private Long onlineNovels;
     private Long pendingNovels;
