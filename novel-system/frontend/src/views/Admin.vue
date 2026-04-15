@@ -388,6 +388,7 @@
                   :size="80"
                   :src="getFileUrl(userStore.user?.avatar)"
                   class="banner-avatar"
+                  @error="(e) => { e.target.src = null }"
                 >
                   {{ userStore.user?.username?.charAt(0)?.toUpperCase() }}
                 </el-avatar>
