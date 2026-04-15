@@ -307,3 +307,64 @@ CREATE TABLE IF NOT EXISTS `feedback_log` (
     PRIMARY KEY (`id`),
     KEY `idx_feedback_id` (`feedback_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `author_income` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `author_id` BIGINT NOT NULL,
+    `novel_id` BIGINT DEFAULT NULL,
+    `order_id` BIGINT DEFAULT NULL,
+    `amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `type` VARCHAR(50) DEFAULT NULL COMMENT '收入类型：CHAPTER_PURCHASE-单章购买，NOVEL_PURCHASE-整本购买，TIP-打赏，MONTHLY_TICKET-月票，WITHDRAWAL_DEDUCTION-提现扣减',
+    `status` INT NOT NULL DEFAULT 1 COMMENT '状态：1-有效，0-无效',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_author_id` (`author_id`),
+    KEY `idx_novel_id` (`novel_id`),
+    KEY `idx_order_id` (`order_id`),
+    KEY `idx_type` (`type`),
+    KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `withdrawal` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `user_id` BIGINT NOT NULL,
+    `amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `fee` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `real_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `bank_name` VARCHAR(100) DEFAULT NULL COMMENT '开户银行',
+    `bank_account` VARCHAR(50) DEFAULT NULL COMMENT '银行账号',
+    `real_name` VARCHAR(50) DEFAULT NULL COMMENT '真实姓名',
+    `status` INT NOT NULL DEFAULT 0 COMMENT '状态：0-待审核，1-已通过，2-已拒绝',
+    `reason` VARCHAR(500) DEFAULT NULL COMMENT '拒绝原因',
+    `admin_id` BIGINT DEFAULT NULL COMMENT '处理管理员ID',
+    `order_no` VARCHAR(64) DEFAULT NULL COMMENT '提现订单号',
+    `complete_time` DATETIME DEFAULT NULL COMMENT '完成时间',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_status` (`status`),
+    KEY `idx_order_no` (`order_no`),
+    KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `author_monthly_settlement` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `author_id` BIGINT NOT NULL,
+    `author_name` VARCHAR(50) DEFAULT NULL,
+    `settlement_month` VARCHAR(20) DEFAULT NULL COMMENT '结算月份，格式2026-04',
+    `total_income` DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT '当月总收入',
+    `subscribe_income` DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT '订阅收入',
+    `reward_income` DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT '打赏收入',
+    `other_income` DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT '其他收入',
+    `novel_count` INT NOT NULL DEFAULT 0 COMMENT '结算作品数',
+    `order_count` INT NOT NULL DEFAULT 0 COMMENT '订单数量',
+    `status` INT NOT NULL DEFAULT 0 COMMENT '状态：0-待结算，1-已结算，2-已打款',
+    `settle_time` DATETIME DEFAULT NULL COMMENT '结算时间',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_author_id` (`author_id`),
+    KEY `idx_settlement_month` (`settlement_month`),
+    KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -16,5 +16,7 @@ public class AuthorIncome {
     private BigDecimal amount;
     private String type;
     private Integer status;
+    @TableLogic
+    private Integer deleted;
     private LocalDateTime createTime;
 }
