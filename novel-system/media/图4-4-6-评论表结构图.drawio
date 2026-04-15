@@ -1,0 +1,83 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="comment-table">
+    <mxGraphModel dx="800" dy="400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="750" pageHeight="400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图4-4-6 评论表结构图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="250" y="15" width="250" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 表名 -->
+        <mxCell id="table_name" value="comment 评论表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#3F51B5;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="210" y="60" width="330" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 表头 -->
+        <mxCell id="header" value="字段名&#xa;──────&#xa;数据类型&#xa;──────&#xa;约束&#xa;──────&#xa;说明" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C5CAE9;strokeColor=#3F51B5;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="210" y="95" width="90" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- 字段 -->
+        <mxCell id="f1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3F51B5;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="95" width="240" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_t" value="BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="113" width="240" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_c" value="PK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="300" y="129" width="240" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_d" value="评论ID" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="300" y="145" width="240" height="16" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f2" value="novel_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3F51B5;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="162" width="240" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_t" value="BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="180" width="240" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_c" value="FK, NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="300" y="196" width="240" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_d" value="小说ID" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="300" y="212" width="240" height="16" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f3" value="parent_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3F51B5;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="229" width="240" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_t" value="BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="247" width="240" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_c" value="FK (自关联)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="300" y="263" width="240" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_d" value="父评论ID (用于回复)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="300" y="279" width="240" height="16" as="geometry" />
+        </mxCell>
+
+        <!-- 关系说明 -->
+        <mxCell id="note_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="310" width="330" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note_title" value="关系说明" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="220" y="315" width="60" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note1" value="comment.novel_id → novel.id (多对一)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="220" y="335" width="300" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note2" value="comment.parent_id → comment.id (自关联)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="220" y="355" width="300" height="18" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

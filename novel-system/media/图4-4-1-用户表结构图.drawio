@@ -1,0 +1,114 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="user-table">
+    <mxGraphModel dx="900" dy="500" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图4-4-1 用户表结构图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="300" y="15" width="250" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 表名 -->
+        <mxCell id="table_name" value="user 用户表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="250" y="60" width="350" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 表头 -->
+        <mxCell id="header" value="字段名&#xa;─────────────&#xa;数据类型&#xa;─────────────&#xa;约束&#xa;─────────────&#xa;说明" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="250" y="95" width="120" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- 字段1 -->
+        <mxCell id="f1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="370" y="95" width="230" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_type" value="BIGINT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="370" y="120" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_const" value="PK, AUTO_INCREMENT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="370" y="140" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_desc" value="用户ID，主键自增" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="370" y="160" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- 字段2 -->
+        <mxCell id="f2" value="username" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="370" y="180" width="230" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_type" value="VARCHAR(50)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="370" y="205" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_const" value="NOT NULL, UNIQUE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFECB3;strokeColor=#FF9800;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="370" y="225" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_desc" value="用户名，唯一" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="370" y="245" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- 字段3 -->
+        <mxCell id="f3" value="password" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="370" y="265" width="230" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_type" value="VARCHAR(255)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="370" y="290" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_const" value="NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFECB3;strokeColor=#FF9800;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="370" y="310" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_desc" value="密码，BCrypt加密" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="370" y="330" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- 省略号 -->
+        <mxCell id="dots" value="... 更多字段详见代码" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="370" y="350" width="230" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 图例 -->
+        <mxCell id="legend_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="650" y="60" width="180" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_title" value="图例" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="660" y="65" width="50" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pk_legend" value="PK - 主键" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="660" y="90" width="80" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pk_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="92" width="70" height="14" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fk_legend" value="FK - 外键" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="660" y="112" width="80" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fk_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="114" width="70" height="14" as="geometry" />
+        </mxCell>
+
+        <mxCell id="not_null_legend" value="NOT NULL - 非空" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="660" y="134" width="120" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="nn_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFECB3;strokeColor=#FF9800;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="136" width="70" height="14" as="geometry" />
+        </mxCell>
+
+        <mxCell id="unique_legend" value="UNIQUE - 唯一" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#9C27B0;" vertex="1" parent="1">
+          <mxGeometry x="660" y="156" width="80" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="unique_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#9C27B0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="158" width="70" height="14" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

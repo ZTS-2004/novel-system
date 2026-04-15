@@ -84,6 +84,66 @@
         </el-button>
       </section>
 
+      <section class="nav-section">
+        <h2 class="section-title">
+          作者功能
+        </h2>
+        <div class="nav-grid">
+          <div
+            class="nav-card"
+            @click="$router.push('/author')"
+          >
+            <div class="nav-icon novels">
+              <el-icon><Notebook /></el-icon>
+            </div>
+            <div class="nav-info">
+              <span class="nav-title">我的作品</span>
+              <span class="nav-desc">管理小说、发布新书</span>
+            </div>
+            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+          </div>
+          <div
+            class="nav-card"
+            @click="$router.push('/author/stats')"
+          >
+            <div class="nav-icon stats">
+              <el-icon><DataLine /></el-icon>
+            </div>
+            <div class="nav-info">
+              <span class="nav-title">数据统计</span>
+              <span class="nav-desc">阅读量、收藏量分析</span>
+            </div>
+            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+          </div>
+          <div
+            class="nav-card"
+            @click="$router.push('/author/income')"
+          >
+            <div class="nav-icon income">
+              <el-icon><Coin /></el-icon>
+            </div>
+            <div class="nav-info">
+              <span class="nav-title">收益管理</span>
+              <span class="nav-desc">收益明细、提现记录</span>
+            </div>
+            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+          </div>
+          <div
+            class="nav-card"
+            @click="$router.push('/user/feedback')"
+          >
+            <div class="nav-icon feedback">
+              <el-icon><ChatDotRound /></el-icon>
+            </div>
+            <div class="nav-info">
+              <span class="nav-title">意见反馈</span>
+              <span class="nav-desc">提交问题、查看回复</span>
+            </div>
+            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+          </div>
+        </div>
+      </section>
+
       <section class="stats-section">
         <div class="stat-card">
           <div class="stat-icon novels">
@@ -644,7 +704,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom, MagicStick } from '@element-plus/icons-vue'
+import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom, MagicStick, ArrowRight, DataLine, ChatDotRound, Bell } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -1136,6 +1196,93 @@ onMounted(() => {
   max-width: 1000px;
   margin: 0 auto;
   padding: 20px;
+}
+
+.nav-section {
+  margin-bottom: 16px;
+}
+
+.nav-section .section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.nav-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(255, 77, 79, 0.1);
+}
+
+.nav-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.nav-icon.novels {
+  background: rgba(255, 77, 79, 0.1);
+  color: var(--primary-color);
+}
+
+.nav-icon.stats {
+  background: rgba(24, 144, 255, 0.1);
+  color: var(--info-color);
+}
+
+.nav-icon.income {
+  background: rgba(250, 173, 20, 0.1);
+  color: var(--warning-color);
+}
+
+.nav-icon.feedback {
+  background: rgba(82, 196, 26, 0.1);
+  color: var(--success-color);
+}
+
+.nav-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nav-desc {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.nav-arrow {
+  font-size: 16px;
+  color: var(--text-tertiary);
 }
 
 .welcome-section {

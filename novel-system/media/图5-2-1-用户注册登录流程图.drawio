@@ -1,0 +1,263 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="register-login">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图5-2-1 用户注册登录流程图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="300" y="15" width="300" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 开始 -->
+        <mxCell id="start" value="开始" style="ellipse;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="400" y="50" width="80" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 注册流程 -->
+        <mxCell id="reg_title" value="注册流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="130" width="320" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg1" value="输入用户名/密码" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="150" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg2" value="验证用户名非空" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="210" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg3" value="检查用户名是否存在" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="270" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg4" value="BCrypt加密密码" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="330" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg5" value="创建用户记录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="390" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg6" value="生成JWT Token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="450" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reg7" value="返回Token给前端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="510" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 注册判断 -->
+        <mxCell id="reg_judge" value="用户名已存在?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="115" y="235" width="100" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 否 -->
+        <mxCell id="reg_no" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#F57C00;" vertex="1" parent="1">
+          <mxGeometry x="270" y="250" width="30" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- 登录流程 -->
+        <mxCell id="login_title" value="登录流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="500" y="100" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="480" y="130" width="370" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login1" value="输入用户名/密码" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="580" y="150" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login2" value="根据用户名查询用户" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="580" y="210" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login3" value="验证密码" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="580" y="270" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login4" value="检查账号状态" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="580" y="330" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login5" value="根据角色生成&#xa;JWT Token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="580" y="390" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login6" value="返回Token给前端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="580" y="460" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 登录判断1 -->
+        <mxCell id="login_judge1" value="用户存在?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="605" y="180" width="90" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 登录判断2 -->
+        <mxCell id="login_judge2" value="密码正确?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="605" y="240" width="90" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 登录判断3 -->
+        <mxCell id="login_judge3" value="账号正常?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFE082;strokeColor=#F57C00;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="605" y="300" width="90" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 失败流程 -->
+        <mxCell id="fail_login" value="返回错误信息" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#C62828;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="750" y="260" width="90" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fail_reg" value="返回错误信息" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#C62828;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="20" y="270" width="90" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 结束 -->
+        <mxCell id="end" value="结束" style="ellipse;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="400" y="560" width="80" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 注册 -->
+        <mxCell id="c_reg1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="start" target="reg1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_reg2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg1" target="reg2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_reg3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg2" target="reg_judge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_reg4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg_judge" target="reg3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="265" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_reg5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg3" target="reg4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_reg6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg4" target="reg5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_reg7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg5" target="reg6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_reg8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg6" target="reg7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 登录 -->
+        <mxCell id="c_login1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="start" target="login1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="650" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_login2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login1" target="login_judge1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_login3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login_judge1" target="login2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="205" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_login4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login2" target="login_judge2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_login5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login_judge2" target="login3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="265" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_login6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login3" target="login_judge3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_login7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login_judge3" target="login4">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="325" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_login8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login4" target="login5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_login9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="login5" target="login6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 失败分支 -->
+        <mxCell id="c_fail1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#C62828;endArrow=classic;endFill=1;" edge="1" parent="1" source="login_judge1" target="fail_login">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="205" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_fail2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#C62828;endArrow=classic;endFill=1;" edge="1" parent="1" source="login_judge2" target="fail_login">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="265" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_fail3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#C62828;endArrow=classic;endFill=1;" edge="1" parent="1" source="login_judge3" target="fail_login">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="740" y="325" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_fail_reg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#C62828;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg_judge" target="fail_reg">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="115" y="265" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 汇聚到结束 -->
+        <mxCell id="c_end1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#4CAF50;endArrow=classic;endFill=1;" edge="1" parent="1" source="reg7" target="end">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="c_end2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#4CAF50;endArrow=classic;endFill=1;" edge="1" parent="1" source="login6" target="end">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 判断标注 -->
+        <mxCell id="yes1" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="650" y="190" width="30" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes2" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="650" y="250" width="30" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes3" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="650" y="310" width="30" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

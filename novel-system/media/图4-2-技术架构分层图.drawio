@@ -1,0 +1,280 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="tech-layers">
+    <mxGraphModel dx="1500" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图4-2 技术架构分层图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=22;fontColor=#1A237E;" vertex="1" parent="1">
+          <mxGeometry x="450" y="15" width="300" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subtitle" value="三层架构设计" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="530" y="55" width="140" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 表现层 ===== -->
+        <mxCell id="ui_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1120" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui_title" value="表现层（Presentation Layer）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="105" width="300" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui_desc" value="负责页面展示和用户交互" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="110" width="150" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 表现层组件 -->
+        <mxCell id="ui1_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="150" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui1_title" value="Vue3 + Composition API" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="155" width="180" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui1_c1" value="• 响应式数据绑定" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="80" y="185" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui2_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="270" y="150" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui2_title" value="Element Plus 组件库" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="155" width="180" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui2_c1" value="• 表单验证&#xa;• 表格组件&#xa;• 弹窗/抽屉&#xa;• 导航菜单" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="280" y="185" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui3_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="470" y="150" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui3_title" value="Pinia 状态管理" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="470" y="155" width="180" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui3_c1" value="• 用户状态&#xa;• 小说缓存&#xa;• 购物车&#xa;• 主题设置" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="480" y="185" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui4_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="670" y="150" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui4_title" value="Vue-Router 路由" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="670" y="155" width="180" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui4_c1" value="• 路由守卫&#xa;• 动态路由&#xa;• 懒加载&#xa;• 路由参数" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="680" y="185" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui5_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="870" y="150" width="180" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui5_title" value="Axios 请求封装" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="870" y="155" width="180" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui5_c1" value="• 请求拦截器&#xa;• 响应拦截器&#xa;• Token 自动携带&#xa;• 统一错误处理" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="880" y="185" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui6_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="150" width="70" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui6_title" value="ECharts" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=10;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="155" width="70" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui6_c1" value="图表统计" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="200" width="70" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 业务逻辑层 ===== -->
+        <mxCell id="biz_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="1120" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz_title" value="业务逻辑层（Business Logic Layer）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="40" y="305" width="380" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz_desc" value="处理核心业务逻辑和数据处理" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="310" width="150" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 核心服务 -->
+        <mxCell id="biz1_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="350" width="160" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz1_title" value="UserService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="70" y="355" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz1_c" value="用户注册/登录&#xa;个人信息修改&#xa;密码修改&#xa;头像上传&#xa;角色变更" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="80" y="385" width="140" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz2_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="250" y="350" width="160" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz2_title" value="NovelService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="250" y="355" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz2_c" value="小说CRUD&#xa;分类查询&#xa;排行榜&#xa;搜索功能&#xa;审核管理" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="260" y="385" width="140" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz3_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="350" width="160" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz3_title" value="ChapterService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="430" y="355" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz3_c" value="章节CRUD&#xa;内容管理&#xa;批量发布&#xa;章节排序&#xa;敏感词过滤" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="385" width="140" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz4_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="610" y="350" width="160" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz4_title" value="OrderService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="610" y="355" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz4_c" value="订单创建&#xa;支付处理&#xa;余额扣减&#xa;购买记录&#xa;退款处理" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="620" y="385" width="140" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz5_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="790" y="350" width="160" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz5_title" value="CommentService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="790" y="355" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz5_c" value="评论发布&#xa;回复管理&#xa;点赞功能&#xa;敏感词过滤&#xa;评论审核" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="800" y="385" width="140" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz6_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="970" y="350" width="170" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz6_title" value="AuthService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="970" y="355" width="170" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="biz6_c" value="JWT Token生成&#xa;Token 验证&#xa;权限校验&#xa;角色管理&#xa;会话管理" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="980" y="385" width="150" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 数据访问层 ===== -->
+        <mxCell id="dao_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="570" width="1120" height="180" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao_title" value="数据访问层（Data Access Layer）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="40" y="575" width="360" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao_desc" value="提供统一的数据操作接口" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="580" width="150" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- MyBatis-Plus -->
+        <mxCell id="dao1_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="620" width="200" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao1_title" value="MyBatis-Plus" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="70" y="625" width="200" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao1_c" value="• CRUD 自动生成&#xa;• 条件构造器&#xa;• 分页插件&#xa;• 逻辑删除&#xa;• 自动填充" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="80" y="655" width="180" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Redis -->
+        <mxCell id="dao2_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="290" y="620" width="200" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao2_title" value="Redis Cache" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="290" y="625" width="200" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao2_c" value="• 热门榜单缓存&#xa;• Token 会话存储&#xa;• 验证码存储&#xa;• 分布式锁&#xa;• 数据同步" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="300" y="655" width="180" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Mapper -->
+        <mxCell id="dao3_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="510" y="620" width="300" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao3_title" value="Mapper 接口层" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="510" y="625" width="300" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao3_c" value="UserMapper · NovelMapper · ChapterMapper · OrderMapper&#xa;CommentMapper · PurchaseMapper · AuthorIncomeMapper · NewsMapper" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="520" y="660" width="280" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Entity -->
+        <mxCell id="dao4_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="830" y="620" width="310" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao4_title" value="Entity 实体类" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="830" y="625" width="310" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dao4_c" value="User · Novel · Chapter · Order · Comment · Purchase&#xa;AuthorIncome · News · Category · Recharge · SystemConfig" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="840" y="660" width="290" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 层间关系箭头 ===== -->
+        <mxCell id="arrow1" value="HTTP/REST" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=11;fontColor=#1565C0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="280" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow_line1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="270" as="sourcePoint" />
+            <mxPoint x="600" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow2" value="方法调用" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=11;fontColor=#2E7D32;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="545" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow_line2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="600" y="535" as="sourcePoint" />
+            <mxPoint x="600" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

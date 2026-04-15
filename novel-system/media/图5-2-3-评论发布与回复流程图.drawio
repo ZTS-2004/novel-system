@@ -1,0 +1,521 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="comment-flow">
+    <mxGraphModel dx="1500" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图5-2-3 评论发布与回复流程图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=22;fontColor=#1A237E;" vertex="1" parent="1">
+          <mxGeometry x="380" y="15" width="340" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subtitle" value="评论发布、回复与点赞完整流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="440" y="55" width="220" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 发布评论流程 ===== -->
+        <mxCell id="pub_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="480" height="340" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pub_title" value="📝 发布评论流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=15;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="105" width="480" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 开始 -->
+        <mxCell id="start" value="开始" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#388E3C;strokeWidth=2;align=center;verticalAlign=middle;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="145" width="80" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 登录验证 -->
+        <mxCell id="login_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="220" y="195" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login" value="用户是否&#xa;已登录?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="200" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 未登录提示 -->
+        <mxCell id="no_login" value="❌ 请先登录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="380" y="200" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 输入框 -->
+        <mxCell id="input_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="210" y="270" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input" value="用户输入评论内容" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="210" y="275" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 购买验证 -->
+        <mxCell id="check_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="220" y="335" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="check" value="是否已购买&#xa;该小说?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="340" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 否 -->
+        <mxCell id="no1" value="❌ 提示：购买后&#xa;可评论" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="380" y="335" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 敏感词检测 -->
+        <mxCell id="filter_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="220" y="410" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="filter" value="敏感词&#xa;检测?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="415" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 失败 -->
+        <mxCell id="fail1" value="❌ 评论失败" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="220" y="485" width="120" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 创建评论 -->
+        <mxCell id="create_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="210" y="530" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="create" value="创建 Comment 记录" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="210" y="535" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 更新评论数 -->
+        <mxCell id="update_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="210" y="595" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="update" value="更新小说评论数" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="210" y="600" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 结束 -->
+        <mxCell id="end1" value="✅ 评论成功" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#388E3C;strokeWidth=2;align=center;verticalAlign=middle;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="230" y="655" width="100" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 箭头 -->
+        <mxCell id="arrow0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="180" as="sourcePoint" />
+            <mxPoint x="280" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="225" as="sourcePoint" />
+            <mxPoint x="380" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="255" as="sourcePoint" />
+            <mxPoint x="280" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="365" as="sourcePoint" />
+            <mxPoint x="380" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="395" as="sourcePoint" />
+            <mxPoint x="280" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="440" as="sourcePoint" />
+            <mxPoint x="380" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="470" as="sourcePoint" />
+            <mxPoint x="280" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="595" as="sourcePoint" />
+            <mxPoint x="280" y="655" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 否标签 -->
+        <mxCell id="no_label0" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="350" y="203" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="no_label1" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="350" y="343" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes_label1" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="260" y="260" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes_label2" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="260" y="400" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes_label3" value="通过" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="260" y="475" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="no_label2" value="不通过" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="345" y="418" width="40" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 回复评论流程 ===== -->
+        <mxCell id="reply_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="540" y="100" width="520" height="340" as="geometry" />
+        </mxCell>
+
+        <mxCell id="reply_title" value="💬 回复评论流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=15;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="540" y="105" width="520" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 开始 -->
+        <mxCell id="start2" value="开始" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#388E3C;strokeWidth=2;align=center;verticalAlign=middle;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="770" y="145" width="80" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 登录验证 -->
+        <mxCell id="login2_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="195" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="login2" value="用户是否&#xa;已登录?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="200" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 未登录提示 -->
+        <mxCell id="no_login2" value="❌ 请先登录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="910" y="200" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 输入框 -->
+        <mxCell id="input2_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="740" y="270" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input2" value="用户输入回复内容" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="740" y="275" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 选择父评论 -->
+        <mxCell id="select_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="740" y="335" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="select" value="选择父评论 (parent_id)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="740" y="340" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 父评论验证 -->
+        <mxCell id="parent_check_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="400" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="parent_check" value="父评论&#xa;是否有效?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="405" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 父评论无效 -->
+        <mxCell id="parent_invalid" value="❌ 父评论不存在&#xa;或已删除" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=9;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="910" y="405" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 敏感词检测 -->
+        <mxCell id="filter2_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="750" y="475" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="filter2" value="敏感词&#xa;检测?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="480" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 创建回复 -->
+        <mxCell id="create2_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="740" y="555" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="create2" value="创建回复记录&#xa;(parent_id 自关联)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="740" y="560" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 结束 -->
+        <mxCell id="end2" value="✅ 回复成功" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#388E3C;strokeWidth=2;align=center;verticalAlign=middle;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="620" width="100" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 失败 -->
+        <mxCell id="fail2" value="❌ 回复失败" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="910" y="480" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 箭头 -->
+        <mxCell id="arrow8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="180" as="sourcePoint" />
+            <mxPoint x="810" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="870" y="225" as="sourcePoint" />
+            <mxPoint x="910" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="255" as="sourcePoint" />
+            <mxPoint x="810" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="320" as="sourcePoint" />
+            <mxPoint x="810" y="335" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="385" as="sourcePoint" />
+            <mxPoint x="810" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="870" y="430" as="sourcePoint" />
+            <mxPoint x="910" y="425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="460" as="sourcePoint" />
+            <mxPoint x="810" y="475" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="870" y="505" as="sourcePoint" />
+            <mxPoint x="910" y="495" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="535" as="sourcePoint" />
+            <mxPoint x="810" y="555" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="arrow17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="810" y="605" as="sourcePoint" />
+            <mxPoint x="810" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 标签 -->
+        <mxCell id="no_label4" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="880" y="203" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes_label4" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="790" y="260" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes_label5" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="790" y="465" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="no_label5" value="不通过" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="875" y="483" width="40" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="yes_label6" value="通过" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="790" y="540" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="no_label6" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="880" y="408" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 点赞流程 ===== -->
+        <mxCell id="like_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="480" height="260" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_title" value="👍 点赞评论流程" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=15;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="40" y="465" width="480" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_service" value="CommentLikeService" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="505" width="480" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 开始 -->
+        <mxCell id="like_start" value="开始" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#388E3C;strokeWidth=2;align=center;verticalAlign=middle;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="540" width="80" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 登录验证 -->
+        <mxCell id="like_login_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFCC80;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="210" y="590" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_login" value="用户是否&#xa;已登录?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="595" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 未登录提示 -->
+        <mxCell id="like_no_login" value="❌ 请先登录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#D32F2F;strokeWidth=2;align=center;verticalAlign=middle;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="370" y="595" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 判断是否已点赞 -->
+        <mxCell id="like_check_bg" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFCC80;strokeColor=#E65100;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="210" y="665" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_check" value="是否已点赞?" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="670" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 已点赞 -> 取消 -->
+        <mxCell id="unlike_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="670" width="110" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="unlike" value="取消点赞" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="80" y="675" width="110" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 未点赞 -> 添加 -->
+        <mxCell id="add_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="350" y="670" width="110" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="add" value="添加点赞" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="350" y="675" width="110" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 更新点赞数 -->
+        <mxCell id="update_like_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="200" y="740" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="update_like" value="更新评论点赞数" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="200" y="745" width="140" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 结束 -->
+        <mxCell id="like_end" value="✅ 操作成功" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#388E3C;strokeWidth=2;align=center;verticalAlign=middle;fontSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="230" y="800" width="100" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 箭头 -->
+        <mxCell id="like_arrow1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="575" as="sourcePoint" />
+            <mxPoint x="280" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="620" as="sourcePoint" />
+            <mxPoint x="370" y="615" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="650" as="sourcePoint" />
+            <mxPoint x="280" y="665" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="695" as="sourcePoint" />
+            <mxPoint x="135" y="695" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="695" as="sourcePoint" />
+            <mxPoint x="350" y="695" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="135" y="720" as="sourcePoint" />
+            <mxPoint x="270" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="720" as="sourcePoint" />
+            <mxPoint x="270" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="like_arrow8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#455A64;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="270" y="780" as="sourcePoint" />
+            <mxPoint x="270" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 标签 -->
+        <mxCell id="like_no_label1" value="否" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#D32F2F;" vertex="1" parent="1">
+          <mxGeometry x="350" y="598" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_yes_label1" value="是" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="260" y="655" width="25" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_yes_label2" value="已点赞" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#4CAF50;" vertex="1" parent="1">
+          <mxGeometry x="140" y="655" width="40" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="like_yes_label3" value="未点赞" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=9;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="360" y="655" width="40" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,383 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="use-case">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图3-2 功能性需求用例图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="480" y="15" width="340" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 系统边界 -->
+        <mxCell id="system_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#666666;strokeWidth=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="1220" height="680" as="geometry" />
+        </mxCell>
+
+        <mxCell id="system_label" value="小说阅读平台系统" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=16;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="550" y="75" width="200" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 普通用户区域 -->
+        <mxCell id="user_actor" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="100" y="200" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_label" value="普通用户" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="70" y="280" width="100" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 用户用例椭圆 -->
+        <mxCell id="uc1" value="注册登录" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="140" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc2" value="浏览小说" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="330" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc3" value="搜索小说" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="330" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc4" value="查看小说详情" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="390" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc5" value="在线阅读" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="390" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc6" value="充值书币" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="450" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc7" value="购买章节" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="450" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc8" value="发表评论" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="510" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc9" value="收藏小说" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="510" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc10" value="充值套餐" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="570" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc11" value="查看充值记录" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="570" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc12" value="个人信息管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="630" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="uc13" value="阅读历史" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="630" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 用户用例连线 -->
+        <mxCell id="line_u1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_u13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#1565C0;endArrow=none;endFill=0;" edge="1" parent="1" source="user_actor" target="uc13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 作者区域 -->
+        <mxCell id="author_actor" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="480" y="200" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="author_label" value="作者" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="455" y="280" width="90" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 作者用例 -->
+        <mxCell id="ac1" value="申请成为作者" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="140" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ac2" value="创建小说" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="330" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ac3" value="发布章节" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="390" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ac4" value="编辑章节" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="450" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ac5" value="查看收益" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="510" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ac6" value="收益提现" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="570" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ac7" value="作品管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="630" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 作者用例连线 -->
+        <mxCell id="line_a1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_a2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_a3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_a4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_a5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_a6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_a7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#2E7D32;endArrow=none;endFill=0;" edge="1" parent="1" source="author_actor" target="ac7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 管理员区域 -->
+        <mxCell id="admin_actor" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="860" y="200" width="40" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_label" value="管理员" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="835" y="280" width="90" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 管理员用例 -->
+        <mxCell id="ad1" value="审核作者申请" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="140" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad2" value="审核小说" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="330" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad3" value="审核章节" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="950" y="330" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad4" value="审核评论" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="390" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad5" value="用户管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="950" y="390" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad6" value="发布公告" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="450" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad7" value="数据统计" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="950" y="450" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad8" value="财务管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="510" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad9" value="系统配置" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="950" y="510" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad10" value="内容管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="570" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad11" value="运营管理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="950" y="570" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad12" value="AI配置" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="630" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ad13" value="反馈处理" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="950" y="630" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 管理员用例连线 -->
+        <mxCell id="line_ad1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="line_ad13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1;strokeColor=#E65100;endArrow=none;endFill=0;" edge="1" parent="1" source="admin_actor" target="ad13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 分隔线 -->
+        <mxCell id="divider1" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#CCCCCC;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="100" as="sourcePoint" />
+            <mxPoint x="380" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="divider2" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#CCCCCC;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="100" as="sourcePoint" />
+            <mxPoint x="760" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 分区标签 -->
+        <mxCell id="user_partition" value="用户模块" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="75" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="author_partition" value="作者模块" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="550" y="75" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="admin_partition" value="管理模块" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="930" y="75" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 图例 -->
+        <mxCell id="legend_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="140" width="170" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_title" value="图例" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="145" width="50" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_user" value="普通用户角色" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="175" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_actor_user" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="165" width="20" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_author" value="作者角色" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="205" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_actor_author" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="195" width="20" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_admin" value="管理员角色" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="235" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_actor_admin" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="225" width="20" height="35" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

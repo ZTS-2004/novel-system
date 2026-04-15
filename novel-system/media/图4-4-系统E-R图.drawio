@@ -1,0 +1,517 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="er-diagram">
+    <mxGraphModel dx="1500" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图4-4 系统E-R图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=22;fontColor=#1A237E;" vertex="1" parent="1">
+          <mxGeometry x="550" y="15" width="300" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subtitle" value="小说阅读平台核心数据模型" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="550" y="55" width="300" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 用户表 ===== -->
+        <mxCell id="user_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="50" y="120" width="200" height="260" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_header" value="user 用户表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1565C0;strokeColor=#0D47A1;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="50" y="120" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="50" y="155" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="user_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#1565C0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="155" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_field2" value="username" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="180" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_field3" value="password" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="202" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_field4" value="role" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="224" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_field5" value="balance" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="246" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_field6" value="pen_name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#90CAF9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="268" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_field7" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="90" y="290" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user_label" value="读者/作者/管理员" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="50" y="360" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 小说表 ===== -->
+        <mxCell id="novel_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="320" y="120" width="200" height="260" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_header" value="novel 小说表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#2E7D32;strokeColor=#1B5E20;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="320" y="120" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="320" y="155" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="novel_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#2E7D32;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="155" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_fk" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="180" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="novel_field2" value="author_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="180" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_field3" value="title" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="205" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_field4" value="cover" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="227" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_field5" value="category" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="249" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_field6" value="price" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A5D6A7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="271" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_field7" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="360" y="293" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="novel_label" value="小说作品" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="320" y="360" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 章节表 ===== -->
+        <mxCell id="chapter_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#9C27B0;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="590" y="120" width="200" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_header" value="chapter 章节表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9C27B0;strokeColor=#7B1FA2;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="590" y="120" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="590" y="155" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="chapter_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CE93D8;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#9C27B0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="630" y="155" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_fk" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="590" y="180" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="chapter_field2" value="novel_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CE93D8;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="180" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_field3" value="title" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CE93D8;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="205" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_field4" value="content" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CE93D8;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="227" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_field5" value="chapter_order" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CE93D8;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="249" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_field6" value="price" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CE93D8;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="271" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_field7" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="630" y="293" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="chapter_label" value="章节内容" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="590" y="320" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 订单表 ===== -->
+        <mxCell id="order_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="860" y="120" width="200" height="260" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_header" value="order 订单表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E65100;strokeColor=#BF360C;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="860" y="120" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="860" y="155" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="order_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="155" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_uq" value="uq" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#9C27B0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9C27B0;" vertex="1" parent="1">
+          <mxGeometry x="860" y="180" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="order_field2" value="order_no" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="180" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_fk1" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="860" y="205" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="order_field3" value="user_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="205" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_field4" value="novel_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="230" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_field5" value="chapter_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="252" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_field6" value="total_amount" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FFCC80;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="274" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_field7" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="900" y="296" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_label" value="交易订单" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="860" y="360" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 购买记录表 ===== -->
+        <mxCell id="purchase_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#7B1FA2;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="50" y="420" width="200" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_header" value="purchase 购买记录表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#7B1FA2;strokeColor=#4A148C;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="50" y="420" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="50" y="455" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="purchase_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E1BEE7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#7B1FA2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="455" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_fk1" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="480" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="purchase_field2" value="user_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E1BEE7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="480" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_field3" value="novel_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E1BEE7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="505" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_field4" value="chapter_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E1BEE7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="527" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_field5" value="amount" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E1BEE7;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="90" y="549" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_field6" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="90" y="571" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="purchase_label" value="购买凭证" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="50" y="600" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 评论表 ===== -->
+        <mxCell id="comment_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#3F51B5;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="320" y="420" width="200" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_header" value="comment 评论表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#3F51B5;strokeColor=#1A237E;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="320" y="420" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="320" y="455" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="comment_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C5CAE9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#3F51B5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="455" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_fk1" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="480" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="comment_field2" value="novel_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C5CAE9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="480" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_fk2" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="505" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="comment_field3" value="user_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C5CAE9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="505" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_fk3" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="320" y="530" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="comment_field4" value="parent_id (自关联)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C5CAE9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="530" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_field5" value="content" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C5CAE9;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="360" y="555" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_field6" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="360" y="577" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="comment_label" value="评论与回复" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="320" y="600" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 作者收入表 ===== -->
+        <mxCell id="income_entity" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#C2185B;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="590" y="420" width="200" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_header" value="author_income 作者收入表" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C2185B;strokeColor=#880E4F;strokeWidth=2;align=center;verticalAlign=middle;fontStyle=1;fontSize=12;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="590" y="420" width="200" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_pk" value="pk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="590" y="455" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="income_field1" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F48FB1;strokeWidth=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#C2185B;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="630" y="455" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_fk1" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="590" y="480" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="income_field2" value="author_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F48FB1;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="480" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_fk2" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="590" y="505" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="income_field3" value="novel_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F48FB1;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="505" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_fk3" value="fk" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="590" y="530" width="40" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="income_field4" value="order_id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F48FB1;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="530" width="160" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_field5" value="amount" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F48FB1;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="630" y="555" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_field6" value="..." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#CCCCCC;strokeWidth=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="630" y="577" width="160" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="income_label" value="作者收益记录" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="590" y="600" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 图例 ===== -->
+        <mxCell id="legend_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#BDBDBD;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="860" y="420" width="200" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_title" value="图例" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="860" y="425" width="200" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_pk_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#4CAF50;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="880" y="460" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_pk_text" value="pk 主键" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="925" y="458" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_fk_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="880" y="490" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_fk_text" value="fk 外键" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="925" y="488" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg_uq_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#9C27B0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="880" y="520" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_uq_text" value="uq 唯一" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#9C27B0;" vertex="1" parent="1">
+          <mxGeometry x="925" y="518" width="80" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ===== 关系连线 ===== -->
+
+        <!-- user -> novel (作者发布小说) -->
+        <mxCell id="r1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#1565C0;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="240" as="sourcePoint" />
+            <mxPoint x="320" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r1_label" value="1:N&#xa;作者发布" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#1565C0;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="200" width="60" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- novel -> chapter (小说包含章节) -->
+        <mxCell id="r2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#2E7D32;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="240" as="sourcePoint" />
+            <mxPoint x="590" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r2_label" value="1:N&#xa;包含" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#2E7D32;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="200" width="50" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- user -> order (用户下单) -->
+        <mxCell id="r3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#E65100;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="300" as="sourcePoint" />
+            <mxPoint x="860" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r3_label" value="1:N&#xa;用户下单" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="250" width="60" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- order -> purchase (订单关联购买) -->
+        <mxCell id="r4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#7B1FA2;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="860" y="320" as="sourcePoint" />
+            <mxPoint x="250" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r4_label" value="1:1&#xa;订单凭证" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#7B1FA2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="350" width="60" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- novel -> comment (小说被评论) -->
+        <mxCell id="r5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#3F51B5;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470" y="320" as="sourcePoint" />
+            <mxPoint x="470" y="420" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r5_label" value="1:N&#xa;被评论" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#3F51B5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="355" width="60" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- user -> comment (用户评论) -->
+        <mxCell id="r6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#3F51B5;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="350" as="sourcePoint" />
+            <mxPoint x="320" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r6_label" value="1:N&#xa;用户评论" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#3F51B5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="400" width="60" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- comment -> comment (自关联回复) -->
+        <mxCell id="r7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#3F51B5;endArrow=classic;endFill=1;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="comment_entity" target="comment_entity">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="520" as="sourcePoint" />
+            <mxPoint x="320" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r7_label" value="自关联&#xa;回复" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=9;fontColor=#3F51B5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="395" width="45" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- user -> author_income (作者收益) -->
+        <mxCell id="r8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#C2185B;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="180" as="sourcePoint" />
+            <mxPoint x="590" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r8_label" value="1:N&#xa;作者收益" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#C2185B;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="380" width="60" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- novel -> author_income -->
+        <mxCell id="r9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#C2185B;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="320" as="sourcePoint" />
+            <mxPoint x="590" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- order -> author_income -->
+        <mxCell id="r10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#C2185B;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="340" as="sourcePoint" />
+            <mxPoint x="790" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- novel -> order -->
+        <mxCell id="r11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#E65100;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="520" y="200" as="sourcePoint" />
+            <mxPoint x="860" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- chapter -> order -->
+        <mxCell id="r12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#E65100;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="230" as="sourcePoint" />
+            <mxPoint x="860" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- novel -> purchase -->
+        <mxCell id="r13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#7B1FA2;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="420" y="300" as="sourcePoint" />
+            <mxPoint x="250" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- chapter -> purchase -->
+        <mxCell id="r14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#7B1FA2;endArrow=classic;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="250" as="sourcePoint" />
+            <mxPoint x="250" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

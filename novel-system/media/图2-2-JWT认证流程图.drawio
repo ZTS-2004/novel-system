@@ -1,0 +1,231 @@
+<mxfile host="app.diagrams.net" modified="2026-04-15T00:00:00.000Z" agent="5.0" version="21.0.0" type="device">
+  <diagram name="第1页" id="jwt-flow">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="图2-2 JWT认证流程图" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="350" y="20" width="300" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 客户端区域 -->
+        <mxCell id="client_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;strokeWidth=2;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="80" width="280" height="540" as="geometry" />
+        </mxCell>
+
+        <mxCell id="client_label" value="客户端 (Client)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="130" y="90" width="120" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 用户 -->
+        <mxCell id="user" value="用户&#xa;(User)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1976D2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="150" y="140" width="80" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 浏览器 -->
+        <mxCell id="browser" value="浏览器&#xa;(Browser)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#90CAF9;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="150" y="230" width="80" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 前端应用 -->
+        <mxCell id="frontend" value="Vue3&#xa;前端应用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#64B5F6;strokeColor=#1565C0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="150" y="320" width="80" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Token存储 -->
+        <mxCell id="token_storage" value="Token存储&#xa;(localStorage)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CE93D8;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="430" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 请求拦截器 -->
+        <mxCell id="interceptor" value="请求&#xa;拦截器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CE93D8;strokeColor=#7B1FA2;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="210" y="430" width="80" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- HTTP请求 -->
+        <mxCell id="http_request" value="HTTP请求&#xa;+ Token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#6A1B9A;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="520" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 服务器端区域 -->
+        <mxCell id="server_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#388E3C;strokeWidth=2;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="450" y="80" width="500" height="540" as="geometry" />
+        </mxCell>
+
+        <mxCell id="server_label" value="服务器端 (Server)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=14;fontColor=#388E3C;" vertex="1" parent="1">
+          <mxGeometry x="580" y="90" width="140" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 网关/拦截器 -->
+        <mxCell id="gateway" value="JWT网关&#xa;(Gateway)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#A5D6A7;strokeColor=#2E7D32;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="620" y="140" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 验证组件 -->
+        <mxCell id="validator" value="Token&#xa;验证器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#81C784;strokeColor=#1B5E20;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="620" y="230" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 用户服务 -->
+        <mxCell id="user_service" value="用户服务&#xa;(UserService)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#1B5E20;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="480" y="330" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 业务处理 -->
+        <mxCell id="business" value="业务处理&#xa;(Business)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="620" y="330" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 资源服务 -->
+        <mxCell id="resource" value="资源服务&#xa;(Resource)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#4CAF50;strokeColor=#1B5E20;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="330" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 数据库 -->
+        <mxCell id="database" value="MySQL&#xa;数据库" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E8F5E9;strokeColor=#388E3C;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="500" y="440" width="100" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Redis缓存 -->
+        <mxCell id="redis_cache" value="Redis&#xa;缓存" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFEBEE;strokeColor=#C62828;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="640" y="440" width="100" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- JWT密钥 -->
+        <mxCell id="jwt_secret" value="JWT密钥&#xa;(Secret)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#B71C1C;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="780" y="440" width="100" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 流程步骤标签 -->
+        <mxCell id="step1" value="① 登录请求&#xa;(用户名/密码)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="260" y="260" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step2" value="② 验证 credentials" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="300" y="200" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step3" value="③ 生成Token&#xa;返回客户端" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#7B1FA2;" vertex="1" parent="1">
+          <mxGeometry x="300" y="400" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step4" value="④ 存储Token" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#6A1B9A;" vertex="1" parent="1">
+          <mxGeometry x="60" y="480" width="80" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step5" value="⑤ 携带Token&#xa;请求资源" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="500" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step6" value="⑥ 验证Token&#xa;解析Claims" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="550" y="240" width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step7" value="⑦ 验证通过&#xa;返回资源" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="300" y="560" width="80" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 用户到浏览器 -->
+        <mxCell id="conn1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1976D2;endArrow=classic;endFill=1;" edge="1" parent="1" source="user" target="browser">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 浏览器到前端 -->
+        <mxCell id="conn2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1565C0;endArrow=classic;endFill=1;" edge="1" parent="1" source="browser" target="frontend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 前端到Token存储 -->
+        <mxCell id="conn3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#7B1FA2;endArrow=classic;endFill=1;" edge="1" parent="1" source="frontend" target="token_storage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 前端到拦截器 -->
+        <mxCell id="conn4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#7B1FA2;endArrow=classic;endFill=1;" edge="1" parent="1" source="frontend" target="interceptor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 - 拦截器到HTTP请求 -->
+        <mxCell id="conn5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#6A1B9A;endArrow=classic;endFill=1;" edge="1" parent="1" source="interceptor" target="http_request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 登录请求箭头 (客户端到服务器) -->
+        <mxCell id="login_arrow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#FF5722;endArrow=classic;endFill=1;" edge="1" parent="1" source="browser" target="gateway">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Token返回箭头 (服务器到客户端) -->
+        <mxCell id="token_arrow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#4CAF50;endArrow=classic;endFill=1;dashed=1;" edge="1" parent="1" source="gateway" target="frontend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 资源请求箭头 (客户端到服务器) -->
+        <mxCell id="resource_arrow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#2196F3;endArrow=classic;endFill=1;" edge="1" parent="1" source="http_request" target="gateway">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 资源返回箭头 (服务器到客户端) -->
+        <mxCell id="response_arrow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#4CAF50;endArrow=classic;endFill=1;dashed=1;" edge="1" parent="1" source="gateway" target="http_request">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 网关到验证器 -->
+        <mxCell id="conn_gateway_validator" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2E7D32;endArrow=classic;endFill=1;" edge="1" parent="1" source="gateway" target="validator">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 验证器到业务 -->
+        <mxCell id="conn_validator_business" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1B5E20;endArrow=classic;endFill=1;" edge="1" parent="1" source="validator" target="business">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 业务到资源 -->
+        <mxCell id="conn_business_resource" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1B5E20;endArrow=classic;endFill=1;" edge="1" parent="1" source="business" target="resource">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 业务到用户服务 -->
+        <mxCell id="conn_business_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1B5E20;endArrow=classic;endFill=1;" edge="1" parent="1" source="business" target="user_service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 用户服务到数据库 -->
+        <mxCell id="conn_user_db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#388E3C;endArrow=classic;endFill=1;" edge="1" parent="1" source="user_service" target="database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 业务到Redis -->
+        <mxCell id="conn_business_redis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#C62828;endArrow=classic;endFill=1;dashed=1;" edge="1" parent="1" source="business" target="redis_cache">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 验证器到JWT密钥 -->
+        <mxCell id="conn_validator_secret" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#B71C1C;endArrow=classic;endFill=1;dashed=1;" edge="1" parent="1" source="validator" target="jwt_secret">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Token有效期标注 -->
+        <mxCell id="token_exp" value="普通用户: 24小时&#xa;管理员: 8小时" style="text;html=1;strokeColor=#EF9A9A;fillColor=#FFEBEE;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="850" y="150" width="90" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- JWT Claims说明 -->
+        <mxCell id="jwt_claims" value="Token包含:&#xa;• userId&#xa;• role&#xa;• expiration" style="text;html=1;strokeColor=#E1BEE7;fillColor=#F3E5F5;align=left;verticalAlign=top;whiteSpace=wrap;rounded=1;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="850" y="250" width="90" height="60" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
