@@ -1,7 +1,7 @@
 module.exports = {
     test: {
         frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-        backendUrl: process.env.API_BASE || 'http://localhost:8107/api',
+        backendUrl: process.env.API_BASE || 'http://localhost:8109/api',
         headless: process.env.HEADLESS !== 'false',
         browser: process.env.BROWSER || 'chromium',
         viewport: {

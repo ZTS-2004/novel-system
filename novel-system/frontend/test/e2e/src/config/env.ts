@@ -41,7 +41,7 @@ interface TestConfig {
 const config: TestConfig = {
   env: {
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-    apiBaseUrl: process.env.API_BASE_URL || 'http://localhost:8107/api',
+    apiBaseUrl: process.env.API_BASE_URL || 'http://localhost:8109/api',
     headless: process.env.HEADLESS !== 'false',
     testTimeout: parseInt(process.env.TEST_TIMEOUT || '60000', 10)
   },
