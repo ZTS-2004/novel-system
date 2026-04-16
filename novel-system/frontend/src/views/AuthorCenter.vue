@@ -808,6 +808,7 @@ const loadStats = async () => {
     }
   } catch (error) {
     console.error('加载统计数据失败', error)
+    ElMessage.error('加载统计数据失败')
   }
 }
 
@@ -925,6 +926,7 @@ const openChapterManager = async (novel) => {
     stats.totalChapters = chapters.value.length
   } catch (error) {
     console.error('加载章节失败', error)
+    ElMessage.error('加载章节失败')
   }
   showChapterDialog.value = true
 }
@@ -971,6 +973,7 @@ const handleSubmitChapter = async () => {
     chapters.value = res.data
   } catch (error) {
     if (error !== 'cancel') {
+      console.error('章节操作失败', error)
       ElMessage.error(error.message || '操作失败')
     }
   } finally {

@@ -279,17 +279,35 @@ request.interceptors.request.use(
       delete config.headers['Content-Type']
     }
     config._isGetRequest = config.method === 'GET' || config.method === 'get'
+    config._requestId = generateRequestId()
+    config._startTime = Date.now()
+    console.log(`[API请求:${config._requestId}] ${config.method?.toUpperCase()} ${config.url}`, {
+      params: config.params,
+      data: config.data instanceof FormData ? '[FormData]' : config.data
+    })
     return config
   },
   (error) => {
+    console.error('[API请求配置错误]', error)
     return Promise.reject(error)
   }
 )
+
+const generateRequestId = () => {
+  return `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+}
 
 const SILENT_ERROR_CODES = [404, 409, 410, 422]
 
 request.interceptors.response.use(
   (response) => {
+    const config = response.config
+    const duration = Date.now() - (config._startTime || Date.now())
+    console.log(`[API响应:${config._requestId}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
+      code: response.data?.code,
+      message: response.data?.message
+    })
+
     const res = response.data
     const isGetRequest = response.config._isGetRequest
     if (res.code === 401) {
@@ -298,12 +316,14 @@ request.interceptors.response.use(
       if (!isPublicPath()) {
         router.push('/login')
       }
+      ElMessage.warning('登录已过期，请重新登录')
       return Promise.reject(new Error(res.message || '登录已过期'))
     }
     if (res.code !== 200 && res.code !== 201 && res.code !== 204) {
       if (!isGetRequest || !SILENT_ERROR_CODES.includes(res.code)) {
         ElMessage.error(res.message || '请求失败')
       }
+      console.warn(`[API业务错误:${config._requestId}] code=${res.code}, message=${res.message}`)
       const err = new Error(res.message || '请求失败')
       err.code = res.code
       return Promise.reject(err)
@@ -311,6 +331,14 @@ request.interceptors.response.use(
     return res
   },
   (error) => {
+    const config = error.config || {}
+    const duration = Date.now() - (config._startTime || Date.now())
+    console.error(`[API响应错误:${config._requestId || 'unknown'}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
+      status: error.response?.status,
+      message: error.message,
+      data: error.response?.data
+    })
+
     const isGetRequest = error.config?._isGetRequest
     if (error.response) {
       const status = error.response.status
@@ -321,25 +349,35 @@ request.interceptors.response.use(
         if (!isPublicPath()) {
           router.push('/login')
         }
+        ElMessage.warning('登录已过期，请重新登录')
       } else if (status === 403) {
-        ElMessage.error('没有权限访问')
+        ElMessage.error(data?.message || '没有权限访问此资源')
       } else if (status >= 500) {
-        ElMessage.error('服务器错误，请稍后再试')
-      } else if (status === 404 && !isGetRequest) {
-        ElMessage.error('请求的资源不存在')
+        ElMessage.error('服务器繁忙，请稍后再试')
+        console.error(`[API服务端错误] status=${status}, url=${config.url}`, data)
+      } else if (status === 404) {
+        if (!isGetRequest) {
+          ElMessage.error(data?.message || '请求的资源不存在')
+        }
+      } else if (status === 429) {
+        ElMessage.warning('操作过于频繁，请稍后再试')
+      } else {
+        ElMessage.error(data?.message || `请求失败 (${status})`)
       }
       if (data && data.code !== undefined) {
         const err = new Error(data.message || '请求失败')
         err.code = data.code
         return Promise.reject(err)
       } else {
-        const err = new Error('系统内部错误')
+        const err = new Error(data?.message || '系统内部错误')
         err.code = status
         return Promise.reject(err)
       }
     } else if (error.request) {
-      ElMessage.error('网络错误，请检查您的网络连接')
+      console.error('[API网络错误] 请求未收到响应', error.request)
+      ElMessage.error('网络连接失败，请检查您的网络')
     } else {
+      console.error('[API请求错误]', error.message)
       if (!isGetRequest) {
         ElMessage.error(error.message || '请求失败')
       }

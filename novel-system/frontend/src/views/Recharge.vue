@@ -525,6 +525,7 @@ const loadBalance = async () => {
     }
   } catch (error) {
     console.error('加载余额失败', error)
+    ElMessage.error('加载余额失败，请刷新页面重试')
     // 如果 detail 接口失败，尝试使用基础接口
     try {
       const basicRes = await request({
@@ -534,6 +535,7 @@ const loadBalance = async () => {
       balance.value = basicRes.data || 0
     } catch (e) {
       console.error('加载基础余额也失败', e)
+      ElMessage.error('加载余额失败')
     }
   }
 }
