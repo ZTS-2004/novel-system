@@ -16,6 +16,8 @@ public class Recharge {
     private Long userId;
     private Long packageId;
     private BigDecimal amount;
+    private BigDecimal rechargeAmount;
+    private BigDecimal giftAmount;
     private BigDecimal actualAmount;
     private BigDecimal bonus;
     private String paymentMethod;

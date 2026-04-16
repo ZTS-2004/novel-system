@@ -24,6 +24,15 @@ public class AuthorMonthlySettlement {
     /** 结算月份，格式"2026-04" */
     private String settlementMonth;
 
+    /** 充值订阅收入（用户充值余额支付部分） */
+    private BigDecimal rechargeIncome;
+
+    /** 赠送补贴收入（平台月末补贴70%部分） */
+    private BigDecimal giftSubsidy;
+
+    /** 平台抽成（30%平台收益） */
+    private BigDecimal platformDeduction;
+
     /** 当月总收入 */
     private BigDecimal totalIncome;
 

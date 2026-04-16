@@ -23,6 +23,8 @@ public class Purchase {
     private String paymentMethod;
     private String thirdPartyOrderNo;
     private Integer status;
+    private Integer isWaived;
+    private Long waiveId;
     private String cancelReason;
     private Long operateId;
     private LocalDateTime paymentTime;

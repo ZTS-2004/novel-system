@@ -11,7 +11,11 @@ import com.novel.dto.RechargeDTO;
 import com.novel.entity.Recharge;
 import com.novel.entity.RechargePackage;
 import com.novel.entity.User;
+import com.novel.entity.PlatformIncome;
+import com.novel.entity.PlatformWallet;
 import com.novel.exception.BizException;
+import com.novel.mapper.PlatformIncomeMapper;
+import com.novel.mapper.PlatformWalletMapper;
 import com.novel.mapper.RechargeMapper;
 import com.novel.mapper.RechargePackageMapper;
 import com.novel.mapper.UserMapper;
@@ -27,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -43,6 +48,12 @@ public class WalletServiceImpl implements WalletService {
 
     @Autowired
     private RechargePackageMapper rechargePackageMapper;
+
+    @Autowired
+    private PlatformIncomeMapper platformIncomeMapper;
+
+    @Autowired
+    private PlatformWalletMapper platformWalletMapper;
 
     @Autowired(required = false)
     private NotificationService notificationService;
@@ -296,6 +307,48 @@ public class WalletServiceImpl implements WalletService {
 
             BigDecimal currentRechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
             BigDecimal currentGiftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+
+            LambdaQueryWrapper<PlatformIncome> incomeQueryWrapper = new LambdaQueryWrapper<>();
+            incomeQueryWrapper.eq(PlatformIncome::getUserId, recharge.getUserId())
+                    .eq(PlatformIncome::getSource, "RECHARGE")
+                    .eq(PlatformIncome::getStatus, 1);
+            List<PlatformIncome> relatedIncomes = platformIncomeMapper.selectList(incomeQueryWrapper);
+
+            if (relatedIncomes != null && !relatedIncomes.isEmpty()) {
+                logger.info("[退款] 找到{}条相关平台收益记录需要撤销 - rechargeId={}, userId={}",
+                        relatedIncomes.size(), rechargeId, recharge.getUserId());
+
+                for (PlatformIncome income : relatedIncomes) {
+                    LambdaUpdateWrapper<PlatformIncome> incomeUpdateWrapper = new LambdaUpdateWrapper<>();
+                    incomeUpdateWrapper.eq(PlatformIncome::getId, income.getId())
+                            .eq(PlatformIncome::getStatus, 1)
+                            .set(PlatformIncome::getStatus, 0);
+                    int incomeUpdated = platformIncomeMapper.update(null, incomeUpdateWrapper);
+                    if (incomeUpdated > 0) {
+                        PlatformWallet wallet = platformWalletMapper.selectOne(
+                                new LambdaQueryWrapper<PlatformWallet>().last("LIMIT 1")
+                        );
+                        if (wallet != null) {
+                            BigDecimal newPlatformIncome = (wallet.getTotalIncome() != null ? wallet.getTotalIncome() : BigDecimal.ZERO)
+                                    .subtract(income.getAmount());
+                            BigDecimal newRechargePart = (wallet.getRechargeIncome() != null ? wallet.getRechargeIncome() : BigDecimal.ZERO)
+                                    .subtract(income.getRechargeAmount());
+                            BigDecimal newGiftPart = (wallet.getGiftIncome() != null ? wallet.getGiftIncome() : BigDecimal.ZERO)
+                                    .subtract(income.getGiftAmount());
+
+                            LambdaUpdateWrapper<PlatformWallet> walletUpdateWrapper = new LambdaUpdateWrapper<>();
+                            walletUpdateWrapper.eq(PlatformWallet::getId, wallet.getId())
+                                    .set(PlatformWallet::getTotalIncome, newPlatformIncome.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newPlatformIncome)
+                                    .set(PlatformWallet::getRechargeIncome, newRechargePart.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newRechargePart)
+                                    .set(PlatformWallet::getGiftIncome, newGiftPart.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newGiftPart);
+                            platformWalletMapper.update(null, walletUpdateWrapper);
+
+                            logger.info("[退款] 平台收益已撤销 - incomeId={}, amount={}, rechargeAmount={}, giftAmount={}",
+                                    income.getId(), income.getAmount(), income.getRechargeAmount(), income.getGiftAmount());
+                        }
+                    }
+                }
+            }
 
             BigDecimal newRechargeBalance = currentRechargeBalance.subtract(refundRechargeAmount);
             BigDecimal newGiftBalance = currentGiftBalance.subtract(refundGiftAmount);

@@ -22,6 +22,7 @@ import com.novel.mapper.PurchaseMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.IncomeService;
 import com.novel.service.NotificationService;
+import com.novel.service.PlatformIncomeService;
 import com.novel.service.PricingService;
 import com.novel.service.PurchaseService;
 import com.novel.utils.DistributedLockUtil;
@@ -42,6 +43,11 @@ import java.util.stream.Collectors;
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
 
+    private static final BigDecimal AUTHOR_RATE = new BigDecimal("0.70");
+    private static final BigDecimal PLATFORM_RATE = new BigDecimal("0.30");
+    private static final int PURCHASE_TYPE_WHOLE_BOOK = 1;
+    private static final int PURCHASE_TYPE_SINGLE_CHAPTER = 2;
+
     @Autowired
     private UserMapper userMapper;
 
@@ -59,6 +65,9 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Autowired(required = false)
     private IncomeService incomeService;
+
+    @Autowired(required = false)
+    private PlatformIncomeService platformIncomeService;
 
     @Autowired(required = false)
     private PricingService pricingService;
@@ -92,8 +101,9 @@ public class PurchaseServiceImpl implements PurchaseService {
         Integer purchaseType = dto.getPurchaseType();
         BigDecimal price;
         Long chapterId = null;
+        boolean isWholeBookPurchase = false;
 
-        if (purchaseType != null && purchaseType == 2 && dto.getChapterId() != null) {
+        if (purchaseType != null && purchaseType == PURCHASE_TYPE_SINGLE_CHAPTER && dto.getChapterId() != null) {
             chapterId = dto.getChapterId();
             Chapter chapter = chapterMapper.selectById(chapterId);
             if (chapter == null) {
@@ -128,6 +138,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             }
 
             price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
+            isWholeBookPurchase = true;
             log.debug("[购买] 计算整本价格 - novelId={}, price={}", dto.getNovelId(), price);
         }
 
@@ -159,45 +170,105 @@ public class PurchaseServiceImpl implements PurchaseService {
         purchase.setUserId(userId);
         purchase.setNovelId(dto.getNovelId());
         purchase.setChapterId(chapterId);
+        purchase.setPurchaseType(isWholeBookPurchase ? PURCHASE_TYPE_WHOLE_BOOK : PURCHASE_TYPE_SINGLE_CHAPTER);
         purchase.setAmount(price);
         purchase.setRechargeAmount(rechargeDeduction);
         purchase.setGiftAmount(giftDeduction);
+        purchase.setIsWaived(0);
         purchase.setStatus(StatusEnum.PURCHASE_PAID);
         purchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(purchase);
-        log.info("[购买] 购买记录创建成功 - userId={}, orderNo={}, novelId={}, chapterId={}, price={}",
-                userId, orderNo, dto.getNovelId(), chapterId, price);
+        log.info("[购买] 购买记录创建成功 - userId={}, orderNo={}, novelId={}, chapterId={}, price={}, purchaseType={}",
+                userId, orderNo, dto.getNovelId(), chapterId, price, purchase.getPurchaseType());
 
-        if (notificationService != null && novel.getAuthorId() != null && incomeService != null) {
-            BigDecimal authorIncome = rechargeDeduction.multiply(new BigDecimal("0.7"));
-            log.debug("[购买] 作者收益计算 - authorId={}, income={}", novel.getAuthorId(), authorIncome);
+        if (isWholeBookPurchase) {
+            waivePreviousChapterPurchases(userId, dto.getNovelId(), purchase.getId());
+            log.info("[购买] 整本购买完成，豁免已购章节 - userId={}, novelId={}, purchaseId={}", userId, dto.getNovelId(), purchase.getId());
+        } else {
+            checkAndTriggerAutoUnlock(userId, novel);
+        }
 
-            incomeService.addIncome(
+        if (novel.getAuthorId() != null) {
+            settleAuthorAndPlatformIncome(purchase, novel, userId, chapterId);
+        }
+
+        log.info("[购买] 购买流程完成 - userId={}, novelId={}, chapterId={}, price={}", userId, dto.getNovelId(), chapterId, price);
+    }
+
+    private void settleAuthorAndPlatformIncome(Purchase purchase, Novel novel, Long userId, Long chapterId) {
+        BigDecimal rechargeAmount = purchase.getRechargeAmount() != null ? purchase.getRechargeAmount() : BigDecimal.ZERO;
+        BigDecimal giftAmount = purchase.getGiftAmount() != null ? purchase.getGiftAmount() : BigDecimal.ZERO;
+
+        BigDecimal authorIncome = rechargeAmount.multiply(AUTHOR_RATE);
+        BigDecimal platformIncome = rechargeAmount.multiply(PLATFORM_RATE);
+
+        String incomeType = purchase.getChapterId() != null ? "CHAPTER_PURCHASE" : "NOVEL_PURCHASE";
+        String source = rechargeAmount.compareTo(BigDecimal.ZERO) > 0 ? "RECHARGE" : "GIFT";
+
+        if (incomeService != null) {
+            incomeService.addIncomeDetailed(
                 novel.getAuthorId(),
                 novel.getId(),
                 purchase.getId(),
                 authorIncome,
-                chapterId != null ? "CHAPTER_PURCHASE" : "NOVEL_PURCHASE"
+                platformIncome,
+                userId,
+                novel.getTitle(),
+                chapterId,
+                incomeType,
+                source
             );
-
-            String content = chapterId != null ? "单章购买" : "整本购买";
-            notificationService.sendNotification(
-                    novel.getAuthorId(),
-                    "INCOME",
-                    "收益到账",
-                    "您的小说《" + novel.getTitle() + "》获得新" + content + "，收益+" + authorIncome + "元",
-                    novel.getId(),
-                    "NOVEL"
-            );
+            log.info("[收益] 作者收益记录 - authorId={}, income={}, platformIncome={}", novel.getAuthorId(), authorIncome, platformIncome);
         }
 
-        log.info("[购买] 购买流程完成 - userId={}, novelId={}, chapterId={}, price={}", userId, dto.getNovelId(), chapterId, price);
-        if (chapterId != null) {
+        if (platformIncomeService != null && platformIncome.compareTo(BigDecimal.ZERO) > 0) {
+            platformIncomeService.recordIncome(
+                purchase.getId(),
+                userId,
+                novel.getAuthorId(),
+                novel.getId(),
+                chapterId,
+                rechargeAmount,
+                giftAmount,
+                incomeType
+            );
+            log.info("[平台收益] 记录成功 - purchaseId={}, platformIncome={}", purchase.getId(), platformIncome);
+        }
+
+        if (notificationService != null) {
+            String contentType = purchase.getChapterId() != null ? "单章购买" : "整本购买";
+            notificationService.sendNotification(
+                novel.getAuthorId(),
+                "INCOME",
+                "收益到账",
+                "您的小说《" + novel.getTitle() + "》获得新" + contentType + "，收益+" + authorIncome + "元",
+                novel.getId(),
+                "NOVEL"
+            );
+        }
+    }
+
+    private void waivePreviousChapterPurchases(Long userId, Long novelId, Long waivePurchaseId) {
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Purchase::getUserId, userId)
+                .eq(Purchase::getNovelId, novelId)
+                .isNotNull(Purchase::getChapterId)
+                .eq(Purchase::getIsWaived, 0)
+                .eq(Purchase::getStatus, StatusEnum.PURCHASE_PAID);
+        List<Purchase> chapterPurchases = purchaseMapper.selectList(wrapper);
+
+        if (chapterPurchases != null && !chapterPurchases.isEmpty()) {
+            for (Purchase p : chapterPurchases) {
+                p.setIsWaived(1);
+                p.setWaiveId(waivePurchaseId);
+                purchaseMapper.updateById(p);
+            }
+            log.info("[豁免] 豁免{}个已购章节 - userId={}, novelId={}, waivePurchaseId={}",
+                    chapterPurchases.size(), userId, novelId, waivePurchaseId);
         }
     }
 
     private void checkAndTriggerAutoUnlock(Long userId, Novel novel) {
-        log.debug("[自动解锁] 检查是否满足全本解锁条件 - userId={}, novelId={}", userId, novel.getId());
         BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
         if (wholeBookPrice.compareTo(BigDecimal.ZERO) <= 0) {
             log.debug("[自动解锁] 小说无定价，跳过检查 - novelId={}", novel.getId());
@@ -207,6 +278,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, novel.getId());
         log.debug("[自动解锁] 累计付费金额 - userId={}, novelId={}, cumulativePaid={}, wholeBookPrice={}",
                 userId, novel.getId(), cumulativePaid, wholeBookPrice);
+
         if (cumulativePaid.compareTo(wholeBookPrice) >= 0) {
             if (!hasPurchased(userId, novel.getId())) {
                 log.info("[自动解锁] 满足条件，触发全本解锁 - userId={}, novelId={}", userId, novel.getId());
@@ -222,22 +294,26 @@ public class PurchaseServiceImpl implements PurchaseService {
         unlockPurchase.setUserId(userId);
         unlockPurchase.setNovelId(novel.getId());
         unlockPurchase.setChapterId(null);
+        unlockPurchase.setPurchaseType(PURCHASE_TYPE_WHOLE_BOOK);
         unlockPurchase.setAmount(BigDecimal.ZERO);
         unlockPurchase.setRechargeAmount(BigDecimal.ZERO);
         unlockPurchase.setGiftAmount(BigDecimal.ZERO);
+        unlockPurchase.setIsWaived(0);
         unlockPurchase.setStatus(StatusEnum.PURCHASE_PAID);
         unlockPurchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(unlockPurchase);
         log.info("[自动解锁] 全本解锁记录创建 - userId={}, novelId={}, orderNo={}", userId, novel.getId(), orderNo);
 
+        waivePreviousChapterPurchases(userId, novel.getId(), unlockPurchase.getId());
+
         if (notificationService != null) {
             notificationService.sendNotification(
-                    userId,
-                    "SYSTEM",
-                    "全本自动解锁",
-                    "恭喜！您已累计付费满" + novel.getPrice() + "书币，已自动解锁《" + novel.getTitle() + "》全本所有章节，后续新增章节可免费阅读",
-                    novel.getId(),
-                    "NOVEL"
+                userId,
+                "SYSTEM",
+                "全本自动解锁",
+                "恭喜！您已累计付费满" + novel.getPrice() + "书币，已自动解锁《" + novel.getTitle() + "》全本所有章节，后续新增章节可免费阅读",
+                novel.getId(),
+                "NOVEL"
             );
             log.debug("[自动解锁] 发送解锁通知 - userId={}", userId);
         }
@@ -315,6 +391,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         wrapper.eq(Purchase::getUserId, userId);
         wrapper.eq(Purchase::getNovelId, novelId);
         wrapper.eq(Purchase::getChapterId, chapterId);
+        wrapper.eq(Purchase::getIsWaived, 0);
         return purchaseMapper.selectCount(wrapper) > 0;
     }
 
@@ -361,6 +438,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         wrapper.eq(Purchase::getUserId, userId);
         wrapper.eq(Purchase::getNovelId, novelId);
         wrapper.isNotNull(Purchase::getChapterId);
+        wrapper.eq(Purchase::getIsWaived, 0);
         List<Purchase> purchases = purchaseMapper.selectList(wrapper);
         return purchases.stream()
                 .map(Purchase::getChapterId)

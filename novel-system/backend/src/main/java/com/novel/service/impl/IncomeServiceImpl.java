@@ -38,23 +38,35 @@ public class IncomeServiceImpl implements IncomeService {
 
     @Override
     public void addIncome(Long authorId, Long novelId, Long orderId, BigDecimal amount, String type) {
-        log.info("[收益] 添加收益记录 - authorId={}, novelId={}, orderId={}, amount={}, type={}", authorId, novelId, orderId, amount, type);
-        
+        addIncomeDetailed(authorId, novelId, orderId, amount, BigDecimal.ZERO, null, null, null, type, "RECHARGE");
+    }
+
+    @Override
+    @Transactional
+    public void addIncomeDetailed(Long authorId, Long novelId, Long orderId, BigDecimal amount, BigDecimal platformAmount,
+                                  Long userId, String novelTitle, Long chapterId, String type, String source) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             log.warn("[收益] 收益金额无效，跳过 - authorId={}, amount={}", authorId, amount);
             return;
         }
+
         AuthorIncome income = new AuthorIncome();
         income.setAuthorId(authorId);
         income.setNovelId(novelId);
         income.setOrderId(orderId);
         income.setAmount(amount);
+        income.setPlatformAmount(platformAmount != null ? platformAmount : BigDecimal.ZERO);
         income.setType(type);
         income.setStatus(1);
+        income.setUserId(userId);
+        income.setNovelTitle(novelTitle);
+        income.setChapterId(chapterId);
+        income.setSource(source);
+        income.setSettleStatus(0);
         income.setCreateTime(LocalDateTime.now());
         authorIncomeMapper.insert(income);
         log.debug("[收益] 收益记录创建成功 - incomeId={}", income.getId());
-        
+
         User author = userMapper.selectById(authorId);
         if (author != null) {
             BigDecimal currentBalance = author.getBalance() != null ? author.getBalance() : BigDecimal.ZERO;
@@ -73,6 +85,7 @@ public class IncomeServiceImpl implements IncomeService {
     public BigDecimal getTotalIncome(Long authorId) {
         LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AuthorIncome::getAuthorId, authorId);
+        wrapper.eq(AuthorIncome::getStatus, 1);
         return authorIncomeMapper.selectList(wrapper).stream()
                 .map(AuthorIncome::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -103,10 +116,10 @@ public class IncomeServiceImpl implements IncomeService {
     @Transactional
     public void applyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName) {
         log.info("[提现] 申请提现请求 - userId={}, amount={}, bankName={}, realName={}", userId, amount, bankName, realName);
-        
+
         BigDecimal available = getAvailableIncome(userId);
         log.debug("[提现] 可用余额查询 - userId={}, available={}", userId, available);
-        
+
         if (available.compareTo(amount) < 0) {
             log.warn("[提现] 可提现余额不足 - userId={}, available={}, requested={}", userId, available, amount);
             throw new BizException(4001, "可提现余额不足");

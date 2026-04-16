@@ -8,6 +8,10 @@ import java.util.Map;
 
 public interface IncomeService {
     void addIncome(Long authorId, Long novelId, Long orderId, BigDecimal amount, String type);
+
+    void addIncomeDetailed(Long authorId, Long novelId, Long orderId, BigDecimal amount, BigDecimal platformAmount,
+                           Long userId, String novelTitle, Long chapterId, String type, String source);
+
     BigDecimal getTotalIncome(Long authorId);
     BigDecimal getAvailableIncome(Long authorId);
     Page<AuthorIncome> getIncomeList(Long authorId, int page, int size);
