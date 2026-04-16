@@ -32,6 +32,9 @@ backend/.env
 backend/.env.local
 backend/.env.production
 
+# Uploads
+backend/uploads/
+
 # Docker volumes (local)
 mysql_data/
 redis_data/
