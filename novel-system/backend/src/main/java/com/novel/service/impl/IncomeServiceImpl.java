@@ -13,12 +13,14 @@ import com.novel.mapper.UserMapper;
 import com.novel.mapper.WithdrawalMapper;
 import com.novel.service.IncomeService;
 import com.novel.service.NotificationService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Slf4j
 @Service
 public class IncomeServiceImpl implements IncomeService {
 
@@ -36,7 +38,10 @@ public class IncomeServiceImpl implements IncomeService {
 
     @Override
     public void addIncome(Long authorId, Long novelId, Long orderId, BigDecimal amount, String type) {
+        log.info("[收益] 添加收益记录 - authorId={}, novelId={}, orderId={}, amount={}, type={}", authorId, novelId, orderId, amount, type);
+        
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            log.warn("[收益] 收益金额无效，跳过 - authorId={}, amount={}", authorId, amount);
             return;
         }
         AuthorIncome income = new AuthorIncome();
@@ -48,13 +53,19 @@ public class IncomeServiceImpl implements IncomeService {
         income.setStatus(1);
         income.setCreateTime(LocalDateTime.now());
         authorIncomeMapper.insert(income);
+        log.debug("[收益] 收益记录创建成功 - incomeId={}", income.getId());
+        
         User author = userMapper.selectById(authorId);
         if (author != null) {
             BigDecimal currentBalance = author.getBalance() != null ? author.getBalance() : BigDecimal.ZERO;
             BigDecimal newBalance = currentBalance.add(amount);
+            log.debug("[收益] 作者余额更新 - authorId={}, oldBalance={}, newBalance={}", authorId, currentBalance, newBalance);
             LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
             updateWrapper.eq(User::getId, authorId).set(User::getBalance, newBalance);
             userMapper.update(null, updateWrapper);
+            log.info("[收益] 收益添加成功 - authorId={}, amount={}, newBalance={}", authorId, amount, newBalance);
+        } else {
+            log.warn("[收益] 作者不存在 - authorId={}", authorId);
         }
     }
 
@@ -91,23 +102,33 @@ public class IncomeServiceImpl implements IncomeService {
     @Override
     @Transactional
     public void applyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName) {
+        log.info("[提现] 申请提现请求 - userId={}, amount={}, bankName={}, realName={}", userId, amount, bankName, realName);
+        
         BigDecimal available = getAvailableIncome(userId);
+        log.debug("[提现] 可用余额查询 - userId={}, available={}", userId, available);
+        
         if (available.compareTo(amount) < 0) {
+            log.warn("[提现] 可提现余额不足 - userId={}, available={}, requested={}", userId, available, amount);
             throw new BizException(4001, "可提现余额不足");
         }
         if (amount.compareTo(new BigDecimal("10")) < 0) {
+            log.warn("[提现] 提现金额低于最低限制 - userId={}, amount={}", userId, amount);
             throw new BizException(400, "最低提现金额为10元");
         }
         if (bankAccount == null || bankAccount.trim().isEmpty()) {
+            log.warn("[提现] 银行账号为空 - userId={}", userId);
             throw new BizException(400, "银行账号不能为空");
         }
         if (!bankAccount.matches("\\d{16,19}")) {
+            log.warn("[提现] 银行账号格式错误 - userId={}, bankAccount={}", userId, bankAccount);
             throw new BizException(400, "银行账号格式不正确");
         }
         if (realName == null || realName.trim().isEmpty()) {
+            log.warn("[提现] 真实姓名为空 - userId={}", userId);
             throw new BizException(400, "真实姓名不能为空");
         }
         if (realName.length() > 50) {
+            log.warn("[提现] 姓名过长 - userId={}, realName={}", userId, realName);
             throw new BizException(400, "姓名过长");
         }
         Withdrawal withdrawal = new Withdrawal();
@@ -120,6 +141,7 @@ public class IncomeServiceImpl implements IncomeService {
         withdrawal.setCreateTime(LocalDateTime.now());
         withdrawal.setUpdateTime(LocalDateTime.now());
         withdrawalMapper.insert(withdrawal);
+        log.info("[提现] 提现申请成功 - userId={}, withdrawalId={}, amount={}", userId, withdrawal.getId(), amount);
     }
 
     @Override

@@ -37,17 +37,22 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LoginVO register(RegisterDTO dto) {
+        log.info("[注册] 用户注册请求 - username={}", dto.getUsername());
+        
         if (dto.getUsername() == null || dto.getUsername().trim().isEmpty()) {
+            log.warn("[注册] 用户名不能为空 - username={}", dto.getUsername());
             throw new BizException(400, "用户名不能为空");
         }
         
         if (dto.getPassword() == null || dto.getPassword().trim().isEmpty()) {
+            log.warn("[注册] 密码不能为空 - username={}", dto.getUsername());
             throw new BizException(400, "密码不能为空");
         }
         
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, dto.getUsername());
         if (userMapper.selectCount(wrapper) > 0) {
+            log.warn("[注册] 用户名已存在 - username={}", dto.getUsername());
             throw new BizException(4011, "用户名已存在");
         }
 
@@ -59,8 +64,11 @@ public class AuthServiceImpl implements AuthService {
         user.setGiftBalance(BigDecimal.ZERO);
         user.setStatus(StatusEnum.NORMAL);
         userMapper.insert(user);
+        
+        log.info("[注册] 用户注册成功 - userId={}, username={}", user.getId(), user.getUsername());
 
         String token = jwtUtil.generateToken(user.getId(), Constants.ROLE_USER);
+        log.debug("[注册] 生成Token成功 - userId={}", user.getId());
         return LoginVO.builder()
                 .token(token)
                 .user(toUserVO(user))
@@ -69,24 +77,31 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LoginVO login(LoginDTO dto) {
+        log.info("[登录] 用户登录请求 - username={}", dto.getUsername());
+        
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, dto.getUsername());
         User user = userMapper.selectOne(wrapper);
 
         if (user == null) {
+            log.warn("[登录] 用户不存在 - username={}", dto.getUsername());
             throw new BizException(4012, "用户名或密码错误");
         }
 
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            log.warn("[登录] 密码错误 - username={}, userId={}", dto.getUsername(), user.getId());
             throw new BizException(4012, "用户名或密码错误");
         }
 
         if (user.getStatus().equals(StatusEnum.DISABLED)) {
+            log.warn("[登录] 账号已禁用 - username={}, userId={}", dto.getUsername(), user.getId());
             throw new BizException(4010, "账号已禁用");
         }
 
         String roleString = convertRoleToString(user.getRole());
         String token = jwtUtil.generateToken(user.getId(), roleString);
+        log.info("[登录] 用户登录成功 - userId={}, username={}, role={}", user.getId(), user.getUsername(), roleString);
+        
         return LoginVO.builder()
                 .token(token)
                 .user(toUserVO(user))
@@ -104,23 +119,31 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void updatePassword(Long userId, UpdatePasswordDTO dto) {
+        log.info("[修改密码] 修改密码请求 - userId={}", userId);
+        
         User user = userMapper.selectById(userId);
         if (user == null) {
+            log.error("[修改密码] 用户不存在 - userId={}", userId);
             throw new BizException(404, "用户不存在");
         }
 
         if (!passwordEncoder.matches(dto.getOldPassword(), user.getPassword())) {
+            log.warn("[修改密码] 旧密码错误 - userId={}", userId);
             throw new BizException(400, "旧密码错误");
         }
 
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         userMapper.updateById(user);
+        log.info("[修改密码] 密码修改成功 - userId={}", userId);
     }
 
     @Override
     public void updateProfile(Long userId, UpdateProfileDTO dto) {
+        log.info("[更新资料] 更新用户资料请求 - userId={}", userId);
+        
         User user = userMapper.selectById(userId);
         if (user == null) {
+            log.error("[更新资料] 用户不存在 - userId={}", userId);
             throw new BizException(404, "用户不存在");
         }
 
@@ -128,6 +151,7 @@ public class AuthServiceImpl implements AuthService {
             LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(User::getUsername, dto.getUsername()).ne(User::getId, userId);
             if (userMapper.selectCount(wrapper) > 0) {
+                log.warn("[更新资料] 用户名已存在 - userId={}, username={}", userId, dto.getUsername());
                 throw new BizException(4011, "用户名已存在");
             }
             user.setUsername(dto.getUsername().trim());
@@ -146,6 +170,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         userMapper.updateById(user);
+        log.info("[更新资料] 用户资料更新成功 - userId={}", userId);
     }
 
     @Override

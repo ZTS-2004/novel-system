@@ -26,6 +26,7 @@ import com.novel.service.PricingService;
 import com.novel.service.PurchaseService;
 import com.novel.utils.DistributedLockUtil;
 import com.novel.vo.NovelVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
 
@@ -67,17 +69,23 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     @Transactional
     public void purchase(Long userId, PurchaseDTO dto) {
+        log.info("[购买] 用户购买请求 - userId={}, novelId={}, chapterId={}, purchaseType={}",
+                userId, dto.getNovelId(), dto.getChapterId(), dto.getPurchaseType());
+
         User user = userMapper.selectById(userId);
         if (user == null) {
+            log.error("[购买] 用户不存在 - userId={}", userId);
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         Novel novel = novelMapper.selectById(dto.getNovelId());
         if (novel == null) {
+            log.error("[购买] 小说不存在 - userId={}, novelId={}", userId, dto.getNovelId());
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
+            log.warn("[购买] 小说已下线 - userId={}, novelId={}, status={}", userId, dto.getNovelId(), novel.getStatus());
             throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
@@ -89,47 +97,60 @@ public class PurchaseServiceImpl implements PurchaseService {
             chapterId = dto.getChapterId();
             Chapter chapter = chapterMapper.selectById(chapterId);
             if (chapter == null) {
+                log.error("[购买] 章节不存在 - userId={}, chapterId={}", userId, chapterId);
                 throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
             }
             if (!chapter.getNovelId().equals(dto.getNovelId())) {
+                log.error("[购买] 章节不属于该小说 - chapterId={}, novelId={}", chapterId, dto.getNovelId());
                 throw new BizException(ErrorCode.CHAPTER_NOT_BELONG);
             }
             if (chapter.getStatus() == null || chapter.getStatus() != 1) {
+                log.warn("[购买] 章节未审核通过 - chapterId={}, status={}", chapterId, chapter.getStatus());
                 throw new BizException(ErrorCode.CHAPTER_NOT_APPROVED);
             }
-            
+
             int freeChaptersCount = pricingService != null ? pricingService.getFreeChaptersCount() : 3;
             if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= freeChaptersCount) {
+                log.warn("[购买] 章节为免费章节 - chapterId={}, chapterOrder={}", chapterId, chapter.getChapterOrder());
                 throw new BizException(ErrorCode.CHAPTER_FREE);
             }
             if (hasPurchasedChapter(userId, dto.getNovelId(), chapterId)) {
+                log.warn("[购买] 用户已购买过该章节 - userId={}, chapterId={}", userId, chapterId);
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
-            
+
             price = pricingService.calculateChapterPrice(novel, chapter);
+            log.debug("[购买] 计算单章价格 - chapterId={}, price={}", chapterId, price);
         } else {
             if (hasPurchased(userId, dto.getNovelId())) {
+                log.warn("[购买] 用户已购买过该小说 - userId={}, novelId={}", userId, dto.getNovelId());
                 throw new BizException(ErrorCode.ALREADY_PURCHASED);
             }
-            
+
             price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
+            log.debug("[购买] 计算整本价格 - novelId={}, price={}", dto.getNovelId(), price);
         }
 
         BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
         BigDecimal totalBalance = rechargeBalance.add(giftBalance);
+        log.debug("[购买] 用户余额查询 - userId={}, rechargeBalance={}, giftBalance={}, totalBalance={}",
+                userId, rechargeBalance, giftBalance, totalBalance);
 
         if (totalBalance.compareTo(price) < 0) {
+            log.warn("[购买] 余额不足 - userId={}, totalBalance={}, price={}", userId, totalBalance, price);
             throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
         BigDecimal rechargeDeduction = rechargeBalance.compareTo(price) >= 0 ? price : rechargeBalance;
         BigDecimal giftDeduction = price.subtract(rechargeDeduction);
+        log.debug("[购买] 扣款计算 - userId={}, rechargeDeduction={}, giftDeduction={}", userId, rechargeDeduction, giftDeduction);
 
         BigDecimal newRechargeBalance = rechargeBalance.subtract(rechargeDeduction);
         BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
 
         deductBalanceWithLock(userId, rechargeBalance, giftBalance, newRechargeBalance, newGiftBalance);
+        log.info("[购买] 余额扣减成功 - userId={}, newRechargeBalance={}, newGiftBalance={}", userId, newRechargeBalance, newGiftBalance);
 
         String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
 
@@ -144,9 +165,12 @@ public class PurchaseServiceImpl implements PurchaseService {
         purchase.setStatus(StatusEnum.PURCHASE_PAID);
         purchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(purchase);
+        log.info("[购买] 购买记录创建成功 - userId={}, orderNo={}, novelId={}, chapterId={}, price={}",
+                userId, orderNo, dto.getNovelId(), chapterId, price);
 
         if (notificationService != null && novel.getAuthorId() != null && incomeService != null) {
             BigDecimal authorIncome = rechargeDeduction.multiply(new BigDecimal("0.7"));
+            log.debug("[购买] 作者收益计算 - authorId={}, income={}", novel.getAuthorId(), authorIncome);
 
             incomeService.addIncome(
                 novel.getAuthorId(),
@@ -167,19 +191,25 @@ public class PurchaseServiceImpl implements PurchaseService {
             );
         }
 
+        log.info("[购买] 购买流程完成 - userId={}, novelId={}, chapterId={}, price={}", userId, dto.getNovelId(), chapterId, price);
         if (chapterId != null) {
         }
     }
 
     private void checkAndTriggerAutoUnlock(Long userId, Novel novel) {
+        log.debug("[自动解锁] 检查是否满足全本解锁条件 - userId={}, novelId={}", userId, novel.getId());
         BigDecimal wholeBookPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
         if (wholeBookPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            log.debug("[自动解锁] 小说无定价，跳过检查 - novelId={}", novel.getId());
             return;
         }
 
         BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, novel.getId());
+        log.debug("[自动解锁] 累计付费金额 - userId={}, novelId={}, cumulativePaid={}, wholeBookPrice={}",
+                userId, novel.getId(), cumulativePaid, wholeBookPrice);
         if (cumulativePaid.compareTo(wholeBookPrice) >= 0) {
             if (!hasPurchased(userId, novel.getId())) {
+                log.info("[自动解锁] 满足条件，触发全本解锁 - userId={}, novelId={}", userId, novel.getId());
                 triggerWholeBookUnlock(userId, novel);
             }
         }
@@ -198,6 +228,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         unlockPurchase.setStatus(StatusEnum.PURCHASE_PAID);
         unlockPurchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(unlockPurchase);
+        log.info("[自动解锁] 全本解锁记录创建 - userId={}, novelId={}, orderNo={}", userId, novel.getId(), orderNo);
 
         if (notificationService != null) {
             notificationService.sendNotification(
@@ -208,6 +239,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                     novel.getId(),
                     "NOVEL"
             );
+            log.debug("[自动解锁] 发送解锁通知 - userId={}", userId);
         }
     }
 

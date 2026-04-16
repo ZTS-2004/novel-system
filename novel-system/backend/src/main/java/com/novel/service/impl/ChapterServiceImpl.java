@@ -16,6 +16,7 @@ import com.novel.service.PricingService;
 import com.novel.utils.XssUtil;
 import com.novel.vo.ChapterContentVO;
 import com.novel.vo.ChapterVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.math.BigDecimal;
 
+@Slf4j
 @Service
 public class ChapterServiceImpl implements ChapterService {
 
@@ -87,28 +89,36 @@ public class ChapterServiceImpl implements ChapterService {
 
     @Override
     public ChapterContentVO getChapterContent(Long id, Long userId) {
+        log.info("[章节阅读] 获取章节内容 - chapterId={}, userId={}", id, userId);
+        
         Chapter chapter = chapterMapper.selectById(id);
         if (chapter == null) {
+            log.error("[章节阅读] 章节不存在 - chapterId={}", id);
             throw new BizException(4006, "章节不存在");
         }
 
         if (chapter.getStatus() != StatusEnum.CHAPTER_APPROVED) {
+            log.warn("[章节阅读] 章节未发布或已下架 - chapterId={}, status={}", id, chapter.getStatus());
             throw new BizException(4009, "章节未发布或已下架");
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         if (novel == null) {
+            log.error("[章节阅读] 小说不存在 - chapterId={}, novelId={}", id, chapter.getNovelId());
             throw new BizException(4005, "小说不存在");
         }
 
         if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
+            log.warn("[章节阅读] 小说已下架 - chapterId={}, novelId={}, novelStatus={}", id, chapter.getNovelId(), novel.getStatus());
             throw new BizException(4008, "小说已下架");
         }
 
+        log.debug("[章节阅读] 章节信息 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), novel.getId());
         int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         boolean isNovelFree = novel.getPrice() == null || novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
 
         if (isNovelFree) {
+            log.debug("[章节阅读] 免费小说，直接返回全文 - chapterId={}", id);
             return ChapterContentVO.builder()
                     .id(chapter.getId())
                     .novelId(chapter.getNovelId())
@@ -126,10 +136,13 @@ public class ChapterServiceImpl implements ChapterService {
 
         int freeChaptersCount = getFreeChaptersCount();
         boolean isInFreeRange = chapterOrder <= freeChaptersCount;
+        log.debug("[章节阅读] 免费章节范围判断 - chapterId={}, chapterOrder={}, freeChaptersCount={}, isInFreeRange={}",
+                id, chapterOrder, freeChaptersCount, isInFreeRange);
 
         if (isInFreeRange) {
             String previewContent = generatePreviewContent(chapter.getContent(), 500);
             BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
+            log.debug("[章节阅读] 免费预览章节 - chapterId={}, previewLength={}", id, previewContent.length());
             return ChapterContentVO.builder()
                     .id(chapter.getId())
                     .novelId(chapter.getNovelId())
@@ -151,6 +164,7 @@ public class ChapterServiceImpl implements ChapterService {
 
         if (userId == null) {
             BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
+            log.debug("[章节阅读] 需要登录才能阅读 - chapterId={}, needLogin=true", id);
             return ChapterContentVO.builder()
                     .id(chapter.getId())
                     .novelId(chapter.getNovelId())
@@ -171,8 +185,11 @@ public class ChapterServiceImpl implements ChapterService {
 
         boolean hasPurchasedNovel = hasPurchasedNovel(userId, novel.getId());
         boolean hasPurchasedChapter = hasPurchasedChapter(userId, novel.getId(), id);
+        log.debug("[章节阅读] 购买状态检查 - userId={}, chapterId={}, hasPurchasedNovel={}, hasPurchasedChapter={}",
+                userId, id, hasPurchasedNovel, hasPurchasedChapter);
 
         if (hasPurchasedNovel || hasPurchasedChapter) {
+            log.debug("[章节阅读] 用户已购买，返回完整内容 - userId={}, chapterId={}", userId, id);
             return ChapterContentVO.builder()
                     .id(chapter.getId())
                     .novelId(chapter.getNovelId())
@@ -187,6 +204,7 @@ public class ChapterServiceImpl implements ChapterService {
                     .build();
         }
 
+        log.debug("[章节阅读] 用户未购买，需要购买 - userId={}, chapterId={}", userId, id);
         return ChapterContentVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())

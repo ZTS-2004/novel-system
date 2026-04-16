@@ -18,6 +18,7 @@ import com.novel.service.CommentService;
 import com.novel.service.NotificationService;
 import com.novel.utils.HtmlUtils;
 import com.novel.vo.CommentVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class CommentServiceImpl implements CommentService {
 
@@ -47,24 +49,31 @@ public class CommentServiceImpl implements CommentService {
     @Override
     @Transactional
     public void addComment(Long userId, Long novelId, String content, Long parentId) {
+        log.info("[评论] 用户发表评论 - userId={}, novelId={}, parentId={}, contentLength={}", userId, novelId, parentId, content != null ? content.length() : 0);
+
         if (userId == null) {
+            log.error("[评论] 用户未登录 - novelId={}", novelId);
             throw new BizException(ErrorCode.UNAUTHORIZED);
         }
         if (content == null || content.trim().isEmpty()) {
+            log.warn("[评论] 评论内容为空 - userId={}, novelId={}", userId, novelId);
             throw new BizException(ErrorCode.VALIDATION_ERROR);
         }
         if (content.length() > 1000) {
+            log.warn("[评论] 评论内容过长 - userId={}, novelId={}, length={}", userId, novelId, content.length());
             throw new BizException(ErrorCode.VALIDATION_ERROR);
         }
 
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
+            log.error("[评论] 小说不存在 - novelId={}, userId={}", novelId, userId);
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         if (parentId != null) {
             Comment parent = commentMapper.selectById(parentId);
             if (parent == null || !parent.getNovelId().equals(novelId)) {
+                log.warn("[评论] 回复的评论不存在或不属于该小说 - parentId={}, novelId={}", parentId, novelId);
                 throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
             }
         }
@@ -78,6 +87,7 @@ public class CommentServiceImpl implements CommentService {
         comment.setStatus(1);
         comment.setCreateTime(LocalDateTime.now());
         commentMapper.insert(comment);
+        log.info("[评论] 评论发布成功 - commentId={}, userId={}, novelId={}", comment.getId(), userId, novelId);
 
         User user = userMapper.selectById(userId);
         String userName = user != null ? (user.getPenName() != null ? user.getPenName() : user.getUsername()) : "某用户";
@@ -93,6 +103,7 @@ public class CommentServiceImpl implements CommentService {
                     novelId,
                     "NOVEL"
                 );
+                log.debug("[评论] 发送回复通知 - parentUserId={}, commentId={}", parent.getUserId(), comment.getId());
             }
         } else {
             if (novel.getAuthorId() != null && !novel.getAuthorId().equals(userId)) {
@@ -104,24 +115,31 @@ public class CommentServiceImpl implements CommentService {
                     novelId,
                     "NOVEL"
                 );
+                log.debug("[评论] 发送新评论通知 - authorId={}, commentId={}", novel.getAuthorId(), comment.getId());
             }
         }
+        log.info("[评论] 评论流程完成 - commentId={}", comment.getId());
     }
 
     @Override
     @Transactional
     public void deleteComment(Long userId, Long commentId) {
+        log.info("[评论删除] 删除评论请求 - userId={}, commentId={}", userId, commentId);
+
         if (userId == null) {
+            log.error("[评论删除] 用户未登录 - commentId={}", commentId);
             throw new BizException(ErrorCode.UNAUTHORIZED);
         }
 
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null) {
+            log.error("[评论删除] 评论不存在 - commentId={}", commentId);
             throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
         User user = userMapper.selectById(userId);
         if (user == null) {
+            log.error("[评论删除] 用户不存在 - userId={}", userId);
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
@@ -129,12 +147,15 @@ public class CommentServiceImpl implements CommentService {
         boolean isAdmin = user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
         Novel commentNovel = novelMapper.selectById(comment.getNovelId());
         boolean isAuthor = commentNovel != null && userId.equals(commentNovel.getAuthorId());
+        log.debug("[评论删除] 权限检查 - commentId={}, userId={}, isOwner={}, isAdmin={}, isAuthor={}", commentId, userId, isOwner, isAdmin, isAuthor);
 
         if (!isOwner && !isAdmin && !isAuthor) {
+            log.warn("[评论删除] 无删除权限 - commentId={}, userId={}", commentId, userId);
             throw new BizException(ErrorCode.COMMENT_CANNOT_DELETE);
         }
 
         softDeleteWithReplies(commentId);
+        log.info("[评论删除] 评论删除成功 - commentId={}, userId={}", commentId, userId);
     }
 
     private void softDeleteWithReplies(Long commentId) {

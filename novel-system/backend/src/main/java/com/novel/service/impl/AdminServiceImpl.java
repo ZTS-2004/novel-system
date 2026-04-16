@@ -82,7 +82,10 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public LoginVO adminLogin(LoginDTO dto) {
+        logger.info("[管理员登录] 管理员登录请求 - username={}", dto.getUsername());
+        
         if (!Constants.ADMIN_USERNAME.equals(dto.getUsername())) {
+            logger.warn("[管理员登录] 非管理员用户名 - username={}", dto.getUsername());
             throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
@@ -91,15 +94,19 @@ public class AdminServiceImpl implements AdminService {
         User user = userMapper.selectOne(wrapper);
 
         if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+            logger.warn("[管理员登录] 密码错误 - username={}", dto.getUsername());
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
+            logger.warn("[管理员登录] 非管理员角色尝试登录 - username={}, role={}", dto.getUsername(), user.getRole());
             throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
         String roleString = convertRoleToString(user.getRole());
         String token = jwtUtil.generateToken(user.getId(), roleString);
+        logger.info("[管理员登录] 管理员登录成功 - userId={}, username={}", user.getId(), user.getUsername());
+        
         return LoginVO.builder()
                 .token(token)
                 .user(toUserVO(user))
@@ -141,14 +148,18 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional
     public void reviewNovel(Long id, ReviewDTO dto) {
+        logger.info("[小说审核] 审核小说请求 - novelId={}, result={}, reason={}", id, dto.getResult(), dto.getReason());
+
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
+            logger.error("[小说审核] 小说不存在 - novelId={}", id);
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         Integer newStatus = dto.getResult() == Constants.REVIEW_PASS
                 ? StatusEnum.NOVEL_APPROVED
                 : StatusEnum.NOVEL_REJECTED;
+        logger.debug("[小说审核] 状态变更 - novelId={}, oldStatus={}, newStatus={}", id, novel.getStatus(), newStatus);
 
         LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(Novel::getId, id)
@@ -156,6 +167,7 @@ public class AdminServiceImpl implements AdminService {
                 .set(Novel::getReviewReason, dto.getReason())
                 .set(Novel::getUpdateTime, LocalDateTime.now());
         novelMapper.update(null, updateWrapper);
+        logger.info("[小说审核] 小说状态更新成功 - novelId={}, newStatus={}", id, newStatus);
 
         Review review = new Review();
         review.setTargetType(Constants.TARGET_TYPE_NOVEL);
@@ -164,6 +176,7 @@ public class AdminServiceImpl implements AdminService {
         review.setResult(dto.getResult());
         review.setReason(dto.getReason());
         reviewMapper.insert(review);
+        logger.debug("[小说审核] 审核记录创建 - novelId={}, reviewResult={}", id, dto.getResult());
 
         if (notificationService != null) {
             String title = dto.getResult() == Constants.REVIEW_PASS ? "小说审核通过" : "小说审核被拒绝";
@@ -178,7 +191,9 @@ public class AdminServiceImpl implements AdminService {
                     novel.getId(),
                     "NOVEL"
             );
+            logger.debug("[小说审核] 发送审核通知 - novelId={}, authorId={}, title={}", id, novel.getAuthorId(), title);
         }
+        logger.info("[小说审核] 审核流程完成 - novelId={}, result={}", id, dto.getResult() == Constants.REVIEW_PASS ? "通过" : "拒绝");
     }
 
     @Override
