@@ -4,6 +4,7 @@ import com.novel.common.PageResult;
 import com.novel.common.Result;
 import com.novel.dto.AuthorApplyDTO;
 import com.novel.dto.AuthorApplyEnhancedDTO;
+import com.novel.dto.AuthorPricingConfigDTO;
 import com.novel.dto.CreateChapterDTO;
 import com.novel.dto.CreateNovelDTO;
 import com.novel.dto.UpdateChapterDTO;
@@ -213,5 +214,18 @@ public class AuthorController {
             @RequestParam(defaultValue = "readCount") String orderBy,
             @RequestParam(defaultValue = "10") int limit) {
         return Result.success(authorService.getAuthorRanking(orderBy, limit));
+    }
+
+    @GetMapping("/pricing-config")
+    public Result<AuthorPricingConfigDTO> getPricingConfig(@RequestAttribute("userId") Long userId) {
+        return Result.success(authorService.getPricingConfig(userId));
+    }
+
+    @PutMapping("/pricing-config")
+    public Result<Void> updatePricingConfig(
+            @RequestAttribute("userId") Long userId,
+            @Valid @RequestBody AuthorPricingConfigDTO dto) {
+        authorService.updatePricingConfig(userId, dto);
+        return Result.success(null);
     }
 }

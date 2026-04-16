@@ -2,6 +2,7 @@ package com.novel.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
+import java.math.BigDecimal;
 
 @Data
 public class UpdateChapterDTO {
@@ -12,4 +13,10 @@ public class UpdateChapterDTO {
     private String content;
 
     private Integer chapterOrder;
+
+    private BigDecimal price;
+
+    private Integer isFree;
+
+    private Integer isVip;
 }

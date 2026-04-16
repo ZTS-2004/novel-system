@@ -25,6 +25,7 @@ public class ChapterVO {
     private String reviewReason;
     private Boolean isFree;
     private Boolean isPurchased;
+    private Boolean isVip;
     private BigDecimal price;
     private BigDecimal novelPrice;
     private BigDecimal remainingPrice;

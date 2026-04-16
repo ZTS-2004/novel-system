@@ -8,6 +8,7 @@ import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
 import com.novel.dto.AuthorApplyEnhancedDTO;
+import com.novel.dto.AuthorPricingConfigDTO;
 import com.novel.dto.CreateChapterDTO;
 import com.novel.dto.CreateNovelDTO;
 import com.novel.dto.UpdateChapterDTO;
@@ -71,6 +72,12 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Autowired(required = false)
     private FavoriteMapper favoriteMapper;
+
+    @Autowired(required = false)
+    private com.novel.service.PricingService pricingService;
+
+    @Autowired
+    private AuthorPricingConfigMapper authorPricingConfigMapper;
 
     @Value("${upload.path}")
     private String uploadPath;
@@ -478,6 +485,18 @@ public class AuthorServiceImpl implements AuthorService {
         chapter.setStatus(StatusEnum.CHAPTER_PENDING);
         chapter.setCreateTime(LocalDateTime.now());
         chapter.setUpdateTime(LocalDateTime.now());
+
+        chapter.setIsFree(dto.getIsFree() != null ? dto.getIsFree() : 0);
+        chapter.setIsVip(dto.getIsVip() != null ? dto.getIsVip() : 0);
+
+        if (dto.getIsFree() != null && dto.getIsFree() == 1) {
+            chapter.setPrice(BigDecimal.ZERO);
+        } else if (dto.getPrice() != null && dto.getPrice().compareTo(BigDecimal.ZERO) > 0) {
+            chapter.setPrice(dto.getPrice());
+        } else {
+            chapter.setPrice(calculateChapterPrice(novel, wordCount));
+        }
+
         chapterMapper.insert(chapter);
 
         User author = userMapper.selectById(userId);
@@ -527,6 +546,23 @@ public class AuthorServiceImpl implements AuthorService {
         }
         chapter.setStatus(StatusEnum.CHAPTER_PENDING);
         chapter.setUpdateTime(LocalDateTime.now());
+
+        if (dto.getIsFree() != null) {
+            chapter.setIsFree(dto.getIsFree());
+        }
+        if (dto.getIsVip() != null) {
+            chapter.setIsVip(dto.getIsVip());
+        }
+
+        int wordCount = dto.getContent() != null ? dto.getContent().replaceAll("<[^>]*>", "").length() : 0;
+        if (dto.getIsFree() != null && dto.getIsFree() == 1) {
+            chapter.setPrice(BigDecimal.ZERO);
+        } else if (dto.getPrice() != null && dto.getPrice().compareTo(BigDecimal.ZERO) > 0) {
+            chapter.setPrice(dto.getPrice());
+        } else if (novel != null) {
+            chapter.setPrice(calculateChapterPrice(novel, wordCount));
+        }
+
         chapterMapper.updateById(chapter);
 
         return toChapterVO(chapter);
@@ -810,6 +846,9 @@ public class AuthorServiceImpl implements AuthorService {
                 .createTime(chapter.getCreateTime())
                 .updateTime(chapter.getUpdateTime())
                 .reviewReason(reviewReason)
+                .isFree(chapter.getIsFree() != null && chapter.getIsFree() == 1)
+                .isVip(chapter.getIsVip() != null && chapter.getIsVip() == 1)
+                .price(chapter.getPrice())
                 .build();
     }
 
@@ -1026,5 +1065,119 @@ public class AuthorServiceImpl implements AuthorService {
         }
 
         return performances.stream().sorted(comparator).limit(limit).collect(Collectors.toList());
+    }
+
+    @Override
+    public AuthorPricingConfigDTO getPricingConfig(Long userId) {
+        LambdaQueryWrapper<AuthorPricingConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorPricingConfig::getAuthorId, userId);
+        AuthorPricingConfig config = authorPricingConfigMapper.selectOne(wrapper);
+
+        if (config == null) {
+            config = new AuthorPricingConfig();
+            config.setAuthorId(userId);
+            config.setPricePerThousandWords(new BigDecimal("5"));
+            config.setMinChapterPrice(10);
+            config.setMaxChapterPrice(50);
+            config.setMaxBookPrice(500);
+            config.setFreeChaptersCount(3);
+            config.setVipChaptersEnabled(0);
+            config.setCustomPricingEnabled(1);
+            config.setStatus(1);
+            authorPricingConfigMapper.insert(config);
+        }
+
+        return toAuthorPricingConfigDTO(config);
+    }
+
+    @Override
+    @Transactional
+    public void updatePricingConfig(Long userId, AuthorPricingConfigDTO dto) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
+        }
+
+        LambdaQueryWrapper<AuthorPricingConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorPricingConfig::getAuthorId, userId);
+        AuthorPricingConfig config = authorPricingConfigMapper.selectOne(wrapper);
+
+        if (config == null) {
+            config = new AuthorPricingConfig();
+            config.setAuthorId(userId);
+            config.setCreateTime(LocalDateTime.now());
+            authorPricingConfigMapper.insert(config);
+        }
+
+        if (dto.getPricePerThousandWords() != null) {
+            config.setPricePerThousandWords(dto.getPricePerThousandWords());
+        }
+        if (dto.getMinChapterPrice() != null) {
+            config.setMinChapterPrice(dto.getMinChapterPrice());
+        }
+        if (dto.getMaxChapterPrice() != null) {
+            config.setMaxChapterPrice(dto.getMaxChapterPrice());
+        }
+        if (dto.getMaxBookPrice() != null) {
+            config.setMaxBookPrice(dto.getMaxBookPrice());
+        }
+        if (dto.getFreeChaptersCount() != null) {
+            config.setFreeChaptersCount(dto.getFreeChaptersCount());
+        }
+        if (dto.getVipChaptersEnabled() != null) {
+            config.setVipChaptersEnabled(dto.getVipChaptersEnabled());
+        }
+        if (dto.getCustomPricingEnabled() != null) {
+            config.setCustomPricingEnabled(dto.getCustomPricingEnabled());
+        }
+        if (dto.getStatus() != null) {
+            config.setStatus(dto.getStatus());
+        }
+
+        config.setUpdateTime(LocalDateTime.now());
+        authorPricingConfigMapper.updateById(config);
+
+        logger.info("作者[{}]更新定价配置成功", userId);
+    }
+
+    private AuthorPricingConfigDTO toAuthorPricingConfigDTO(AuthorPricingConfig config) {
+        AuthorPricingConfigDTO dto = new AuthorPricingConfigDTO();
+        dto.setAuthorId(config.getAuthorId());
+        dto.setPricePerThousandWords(config.getPricePerThousandWords());
+        dto.setMinChapterPrice(config.getMinChapterPrice());
+        dto.setMaxChapterPrice(config.getMaxChapterPrice());
+        dto.setMaxBookPrice(config.getMaxBookPrice());
+        dto.setFreeChaptersCount(config.getFreeChaptersCount());
+        dto.setVipChaptersEnabled(config.getVipChaptersEnabled());
+        dto.setCustomPricingEnabled(config.getCustomPricingEnabled());
+        dto.setStatus(config.getStatus());
+        return dto;
+    }
+
+    private BigDecimal calculateChapterPrice(Novel novel, int wordCount) {
+        if (pricingService != null) {
+            Chapter tempChapter = new Chapter();
+            tempChapter.setWordCount(wordCount);
+            tempChapter.setNovelId(novel.getId());
+            return pricingService.calculateChapterPrice(novel, tempChapter);
+        }
+
+        BigDecimal novelPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
+        if (novelPrice.compareTo(BigDecimal.ZERO) == 0) {
+            return BigDecimal.ZERO;
+        }
+
+        BigDecimal pricePerThousand = novelPrice.multiply(new BigDecimal("0.1"));
+        BigDecimal chapterPrice = pricePerThousand.multiply(new BigDecimal(wordCount))
+                .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP);
+
+        if (chapterPrice.compareTo(new BigDecimal("10")) < 0) {
+            chapterPrice = new BigDecimal("10");
+        }
+        if (chapterPrice.compareTo(new BigDecimal("50")) > 0) {
+            chapterPrice = new BigDecimal("50");
+        }
+
+        return chapterPrice;
     }
 }

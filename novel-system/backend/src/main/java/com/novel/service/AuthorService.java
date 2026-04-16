@@ -2,6 +2,7 @@ package com.novel.service;
 
 import com.novel.common.PageResult;
 import com.novel.dto.AuthorApplyEnhancedDTO;
+import com.novel.dto.AuthorPricingConfigDTO;
 import com.novel.dto.WritingEvaluationDTO;
 import com.novel.vo.AuthorApplyVO;
 import com.novel.vo.AuthorPerformanceVO;
@@ -54,4 +55,8 @@ public interface AuthorService {
     boolean evaluateWriting(Long applyId, WritingEvaluationDTO dto, Long adminId);
     AuthorPerformanceVO getAuthorPerformance(Long authorId);
     List<AuthorPerformanceVO> getAuthorRanking(String orderBy, int limit);
+
+    AuthorPricingConfigDTO getPricingConfig(Long userId);
+
+    void updatePricingConfig(Long userId, AuthorPricingConfigDTO dto);
 }

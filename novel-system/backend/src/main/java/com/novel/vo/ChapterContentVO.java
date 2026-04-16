@@ -20,6 +20,7 @@ public class ChapterContentVO {
     private Integer chapterOrder;
     private Boolean isPurchased;
     private Boolean isFree;
+    private Boolean isVip;
     private Boolean canRead;
     private Boolean locked;
     private Boolean needLogin;

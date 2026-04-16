@@ -19,6 +19,7 @@ public class Chapter {
     private Integer wordCount;
     private BigDecimal price;
     private Integer isFree;
+    private Integer isVip;
     private Integer status;
     private Integer wordCountStatus;
     private String reviewReason;

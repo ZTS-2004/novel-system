@@ -17,6 +17,9 @@ public class AuthorPricingConfig {
     private Integer minChapterPrice;
     private Integer maxChapterPrice;
     private Integer maxBookPrice;
+    private Integer freeChaptersCount;
+    private Integer vipChaptersEnabled;
+    private Integer customPricingEnabled;
     private Integer status;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;

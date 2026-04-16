@@ -80,6 +80,16 @@ public class PricingServiceImpl implements PricingService {
 
     @Override
     public BigDecimal calculateChapterPrice(Novel novel, Chapter chapter) {
+        if (chapter.getIsFree() != null && chapter.getIsFree() == 1) {
+            logger.debug("章节设置为强制免费: chapterId={}", chapter.getId());
+            return BigDecimal.ZERO;
+        }
+
+        if (chapter.getPrice() != null && chapter.getPrice().compareTo(BigDecimal.ZERO) > 0) {
+            logger.debug("章节使用自定义价格: chapterId={}, price={}", chapter.getId(), chapter.getPrice());
+            return chapter.getPrice();
+        }
+
         PricingStrategy strategy = getActiveStrategy();
         if (strategy == null) {
             logger.warn("未找到活跃的定价策略，使用默认值");
