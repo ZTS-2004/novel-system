@@ -84,18 +84,18 @@ public class AdminServiceImpl implements AdminService {
     public LoginVO adminLogin(LoginDTO dto) {
         logger.info("[管理员登录] 管理员登录请求 - username={}", dto.getUsername());
         
-        if (!Constants.ADMIN_USERNAME.equals(dto.getUsername())) {
-            logger.warn("[管理员登录] 非管理员用户名 - username={}", dto.getUsername());
-            throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
-        }
-
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, dto.getUsername());
         User user = userMapper.selectOne(wrapper);
 
         if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            logger.warn("[管理员登录] 密码错误 - username={}", dto.getUsername());
+            logger.warn("[管理员登录] 用户名或密码错误 - username={}", dto.getUsername());
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
+        }
+
+        if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
+            logger.warn("[管理员登录] 非管理员角色尝试登录 - username={}, role={}", dto.getUsername(), user.getRole());
+            throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
         if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
@@ -551,24 +551,18 @@ public class AdminServiceImpl implements AdminService {
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, id);
         chapterMapper.delete(chapterWrapper);
-        try {
-            LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
-            commentWrapper.eq(Comment::getNovelId, id);
-            commentMapper.delete(commentWrapper);
-        } catch (Exception ignored) {
-        }
-        try {
-            LambdaQueryWrapper<Favorite> favoriteWrapper = new LambdaQueryWrapper<>();
-            favoriteWrapper.eq(Favorite::getNovelId, id);
-            favoriteMapper.delete(favoriteWrapper);
-        } catch (Exception ignored) {
-        }
-        try {
-            LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
-            purchaseWrapper.eq(Purchase::getNovelId, id);
-            purchaseMapper.delete(purchaseWrapper);
-        } catch (Exception ignored) {
-        }
+        
+        LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+        commentWrapper.eq(Comment::getNovelId, id);
+        commentMapper.delete(commentWrapper);
+        
+        LambdaQueryWrapper<Favorite> favoriteWrapper = new LambdaQueryWrapper<>();
+        favoriteWrapper.eq(Favorite::getNovelId, id);
+        favoriteMapper.delete(favoriteWrapper);
+        
+        LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+        purchaseWrapper.eq(Purchase::getNovelId, id);
+        purchaseMapper.delete(purchaseWrapper);
 
         novelMapper.deleteById(id);
 

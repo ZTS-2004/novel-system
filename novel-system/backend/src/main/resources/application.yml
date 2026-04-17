@@ -74,16 +74,16 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: ${JWT_SECRET:}
+  secret: ${JWT_SECRET:novel-system-jwt-secret-key-2026-must-be-changed-in-production}
   expiration: 86400000
   admin-expiration: 28800000
   header: Authorization
 
 aes:
-  secret: ${AES_SECRET:}
+  secret: ${AES_SECRET:novel-system-aes-secret-key-2026}
 
 upload:
-  path: ${UPLOAD_PATH:C:\upload}
+  path: ${UPLOAD_PATH:./uploads}
 
 springdoc:
   api-docs:
@@ -94,7 +94,7 @@ springdoc:
     path: /swagger-ui.html
 
 rate-limit:
-  enabled: false
+  enabled: true
   requests-per-minute: 600
   login-requests-per-minute: 60
   sensitive-requests-per-minute: 120

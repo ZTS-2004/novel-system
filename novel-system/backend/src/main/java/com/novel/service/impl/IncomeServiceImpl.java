@@ -197,6 +197,25 @@ public class IncomeServiceImpl implements IncomeService {
         withdrawal.setAdminId(adminId);
         withdrawal.setUpdateTime(LocalDateTime.now());
         if (approved) {
+            User author = userMapper.selectById(withdrawal.getUserId());
+            if (author == null) {
+                throw new BizException(404, "作者不存在");
+            }
+            BigDecimal currentBalance = author.getBalance() != null ? author.getBalance() : BigDecimal.ZERO;
+            if (currentBalance.compareTo(withdrawal.getAmount()) < 0) {
+                throw new BizException(400, "作者余额不足，无法扣减");
+            }
+            BigDecimal newBalance = currentBalance.subtract(withdrawal.getAmount());
+            LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+            updateWrapper.eq(User::getId, withdrawal.getUserId())
+                    .set(User::getBalance, newBalance);
+            int updated = userMapper.update(null, updateWrapper);
+            if (updated <= 0) {
+                throw new BizException(500, "扣减作者余额失败");
+            }
+            log.info("[提现] 扣减作者余额 - userId={}, oldBalance={}, amount={}, newBalance={}",
+                    withdrawal.getUserId(), currentBalance, withdrawal.getAmount(), newBalance);
+
             withdrawal.setStatus(WithdrawalStatusEnum.APPROVED.getCode());
             withdrawal.setReason(null);
             AuthorIncome deduction = new AuthorIncome();

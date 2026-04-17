@@ -1,0 +1,55 @@
+# 生产环境配置模板
+# 复制此文件为 application-prod.yml 并修改对应的配置
+
+server:
+  port: ${SERVER_PORT:8109}
+
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/novel_system?useUnicode=true&characterEncoding=UTF-8&characterSetResults=UTF-8&serverTimezone=Asia/Shanghai&useSSL=true&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    druid:
+      initial-size: 10
+      min-idle: 10
+      max-active: 50
+      max-wait: 60000
+      stat-view-servlet:
+        enabled: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 32
+          max-wait: -1ms
+          max-idle: 16
+          min-idle: 4
+
+jwt:
+  secret: ${JWT_SECRET}
+
+aes:
+  secret: ${AES_SECRET}
+
+upload:
+  path: ${UPLOAD_PATH:/data/uploads}
+
+rate-limit:
+  enabled: true
+  requests-per-minute: 300
+  login-requests-per-minute: 30
+  sensitive-requests-per-minute: 60
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{requestId:-}] %-5level %logger{36} - %msg%n"
+  level:
+    com.novel: info
+    com.alibaba.druid: warn
+    org.springframework.web: warn
+    root: warn

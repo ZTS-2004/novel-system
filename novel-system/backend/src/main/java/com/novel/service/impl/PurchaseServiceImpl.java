@@ -349,14 +349,56 @@ public class PurchaseServiceImpl implements PurchaseService {
                 distributedLockUtil.unlock(lockKey, lockValue);
             }
         } else {
-            LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
-            updateWrapper.eq(User::getId, userId)
-                    .eq(User::getRechargeBalance, rechargeBalance)
-                    .eq(User::getGiftBalance, giftBalance)
-                    .set(User::getRechargeBalance, newRechargeBalance)
-                    .set(User::getGiftBalance, newGiftBalance);
-            int updated = userMapper.update(null, updateWrapper);
-            if (updated <= 0) {
+            int maxRetries = 3;
+            int retryCount = 0;
+            boolean success = false;
+            while (retryCount < maxRetries && !success) {
+                retryCount++;
+                User latestUser = userMapper.selectById(userId);
+                if (latestUser == null) {
+                    throw new BizException(ErrorCode.USER_NOT_FOUND);
+                }
+                BigDecimal latestRecharge = latestUser.getRechargeBalance() != null ? latestUser.getRechargeBalance() : BigDecimal.ZERO;
+                BigDecimal latestGift = latestUser.getGiftBalance() != null ? latestUser.getGiftBalance() : BigDecimal.ZERO;
+                if (latestRecharge.compareTo(rechargeBalance) != 0 || latestGift.compareTo(giftBalance) != 0) {
+                    if (retryCount >= maxRetries) {
+                        log.error("[购买] 余额扣减失败，重试{}次后仍失败 - userId={}", maxRetries, userId);
+                        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                    }
+                    log.warn("[购买] 余额已被修改，第{}次重试 - userId={}", retryCount, userId);
+                    try {
+                        Thread.sleep(50);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                    }
+                    continue;
+                }
+                LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(User::getId, userId)
+                        .eq(User::getRechargeBalance, rechargeBalance)
+                        .eq(User::getGiftBalance, giftBalance)
+                        .set(User::getRechargeBalance, newRechargeBalance)
+                        .set(User::getGiftBalance, newGiftBalance);
+                int updated = userMapper.update(null, updateWrapper);
+                if (updated <= 0) {
+                    if (retryCount >= maxRetries) {
+                        log.error("[购买] 余额扣减失败，重试{}次后仍失败 - userId={}", maxRetries, userId);
+                        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                    }
+                    log.warn("[购买] 余额更新失败，第{}次重试 - userId={}", retryCount, userId);
+                    try {
+                        Thread.sleep(50);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                    }
+                    continue;
+                }
+                success = true;
+            }
+            if (!success) {
+                log.error("[购买] 余额扣减失败，重试{}次后仍失败 - userId={}", maxRetries, userId);
                 throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
             }
         }

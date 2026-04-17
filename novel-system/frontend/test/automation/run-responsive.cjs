@@ -1,9 +1,9 @@
-const BrowserManager = require('./core/BrowserManager');
-const ConsoleMonitor = require('./core/ConsoleMonitor');
-const { TestRunner } = require('./core/TestRunner');
-const ReportGenerator = require('./utils/ReportGenerator');
-const config = require('./utils/config');
-const runResponsiveTests = require('./tests/ResponsiveTests');
+const BrowserManager = require('./core/BrowserManager.cjs');
+const ConsoleMonitor = require('./core/ConsoleMonitor.cjs');
+const { TestRunner } = require('./core/TestRunner.cjs');
+const ReportGenerator = require('./utils/ReportGenerator.cjs');
+const config = require('./utils/config.cjs');
+const runResponsiveTests = require('./tests/ResponsiveTests.cjs');
 
 class ResponsiveTestRunner {
     constructor() {
