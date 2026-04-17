@@ -1,5 +1,5 @@
 server:
-  port: 8109
+  port: 8110
   servlet:
     context-path: /api
     encoding:
@@ -74,13 +74,13 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: ${JWT_SECRET:}
+  secret: ${JWT_SECRET:NovelSystem2026DevSecretKeyForJWTTokenGenerationMustBeAtLeast32BytesLongForHS256Algorithm}
   expiration: 86400000
   admin-expiration: 28800000
   header: Authorization
 
 aes:
-  secret: ${AES_SECRET:}
+  secret: ${AES_SECRET:NovelSystem2026AesSecretKeyForEncryption}
 
 upload:
   path: ${UPLOAD_PATH:./uploads}

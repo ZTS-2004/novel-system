@@ -78,6 +78,26 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     @Transactional
     public void purchase(Long userId, PurchaseDTO dto) {
+        String lockKey = "lock:purchase:" + userId + ":" + dto.getNovelId() + ":" + (dto.getChapterId() != null ? dto.getChapterId() : "whole");
+        String lockValue = null;
+        if (distributedLockUtil != null) {
+            lockValue = distributedLockUtil.tryLock(lockKey, 3, 10, TimeUnit.SECONDS);
+            if (lockValue == null) {
+                log.warn("[购买] 购买请求处理中，忽略重复提交 - userId={}, novelId={}, chapterId={}",
+                        userId, dto.getNovelId(), dto.getChapterId());
+                throw new BizException(429, "购买请求处理中，请勿重复提交");
+            }
+        }
+        try {
+            doPurchase(userId, dto);
+        } finally {
+            if (distributedLockUtil != null && lockValue != null) {
+                distributedLockUtil.unlock(lockKey, lockValue);
+            }
+        }
+    }
+
+    private void doPurchase(Long userId, PurchaseDTO dto) {
         log.info("[购买] 用户购买请求 - userId={}, novelId={}, chapterId={}, purchaseType={}",
                 userId, dto.getNovelId(), dto.getChapterId(), dto.getPurchaseType());
 
@@ -142,26 +162,11 @@ public class PurchaseServiceImpl implements PurchaseService {
             log.debug("[购买] 计算整本价格 - novelId={}, price={}", dto.getNovelId(), price);
         }
 
-        BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
-        BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
-        BigDecimal totalBalance = rechargeBalance.add(giftBalance);
-        log.debug("[购买] 用户余额查询 - userId={}, rechargeBalance={}, giftBalance={}, totalBalance={}",
-                userId, rechargeBalance, giftBalance, totalBalance);
-
-        if (totalBalance.compareTo(price) < 0) {
-            log.warn("[购买] 余额不足 - userId={}, totalBalance={}, price={}", userId, totalBalance, price);
-            throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
-        }
-
-        BigDecimal rechargeDeduction = rechargeBalance.compareTo(price) >= 0 ? price : rechargeBalance;
-        BigDecimal giftDeduction = price.subtract(rechargeDeduction);
-        log.debug("[购买] 扣款计算 - userId={}, rechargeDeduction={}, giftDeduction={}", userId, rechargeDeduction, giftDeduction);
-
-        BigDecimal newRechargeBalance = rechargeBalance.subtract(rechargeDeduction);
-        BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
-
-        deductBalanceWithLock(userId, price, rechargeDeduction, giftDeduction);
-        log.info("[购买] 余额扣减成功 - userId={}, newRechargeBalance={}, newGiftBalance={}", userId, newRechargeBalance, newGiftBalance);
+        deductBalanceWithLock(userId, price);
+        
+        User latestUser = userMapper.selectById(userId);
+        BigDecimal rechargeBalance = latestUser.getRechargeBalance() != null ? latestUser.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal giftBalance = latestUser.getGiftBalance() != null ? latestUser.getGiftBalance() : BigDecimal.ZERO;
 
         String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
 
@@ -172,8 +177,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         purchase.setChapterId(chapterId);
         purchase.setPurchaseType(isWholeBookPurchase ? PURCHASE_TYPE_WHOLE_BOOK : PURCHASE_TYPE_SINGLE_CHAPTER);
         purchase.setAmount(price);
-        purchase.setRechargeAmount(rechargeDeduction);
-        purchase.setGiftAmount(giftDeduction);
+        purchase.setRechargeAmount(rechargeBalance);
+        purchase.setGiftAmount(giftBalance);
         purchase.setIsWaived(0);
         purchase.setStatus(StatusEnum.PURCHASE_PAID);
         purchase.setCreateTime(LocalDateTime.now());
@@ -319,7 +324,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
-    private void deductBalanceWithLock(Long userId, BigDecimal price, BigDecimal rechargeDeduction, BigDecimal giftDeduction) {
+    private void deductBalanceWithLock(Long userId, BigDecimal price) {
         if (distributedLockUtil != null) {
             String lockKey = "lock:balance:" + userId;
             String lockValue = distributedLockUtil.tryLock(lockKey, 3, 10, TimeUnit.SECONDS);

@@ -79,7 +79,7 @@ public class CsrfFilter extends OncePerRequestFilter {
         String sourceUrl = origin != null && !origin.isEmpty() ? origin : referer;
 
         if (sourceUrl == null || sourceUrl.isEmpty()) {
-            return true;
+            return false;
         }
 
         try {
