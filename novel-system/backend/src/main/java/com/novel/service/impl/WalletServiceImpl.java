@@ -157,46 +157,56 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional
     public RechargeOrderVO processPaymentCallback(PaymentCallbackDTO dto) {
-        Recharge recharge = rechargeMapper.selectOne(
-                new LambdaQueryWrapper<Recharge>()
-                        .eq(Recharge::getOrderNo, dto.getOrderNo())
-        );
-        if (recharge == null) {
-            logger.error("支付回调订单不存在：orderNo={}", dto.getOrderNo());
-            throw new BizException(ErrorCode.RECHARGE_ORDER_NOT_FOUND);
+        String lockKey = "recharge:callback:" + dto.getOrderNo();
+        String lockValue = null;
+        if (distributedLockUtil != null) {
+            lockValue = distributedLockUtil.tryLock(lockKey, 5, 10, TimeUnit.SECONDS);
+            if (lockValue == null) {
+                logger.warn("支付回调处理中，忽略重复回调: orderNo={}", dto.getOrderNo());
+                throw new BizException(429, "支付回调处理中，请稍后再试");
+            }
         }
+        try {
+            Recharge recharge = rechargeMapper.selectOne(
+                    new LambdaQueryWrapper<Recharge>()
+                            .eq(Recharge::getOrderNo, dto.getOrderNo())
+            );
+            if (recharge == null) {
+                logger.error("支付回调订单不存在：orderNo={}", dto.getOrderNo());
+                throw new BizException(ErrorCode.RECHARGE_ORDER_NOT_FOUND);
+            }
 
-        if (recharge.getStatus() == PaymentStatusEnum.PAID.getCode()) {
-            logger.warn("订单已支付，忽略重复回调：orderNo={}", dto.getOrderNo());
-            return toRechargeOrderVO(recharge);
-        }
+            if (recharge.getStatus() == PaymentStatusEnum.PAID.getCode()) {
+                logger.warn("订单已支付，忽略重复回调：orderNo={}", dto.getOrderNo());
+                return toRechargeOrderVO(recharge);
+            }
 
-        if (!PaymentStatusEnum.canTransition(recharge.getStatus(), dto.getPaymentStatus())) {
-            logger.error("订单状态流转不合法：from={}, to={}, orderNo={}",
-                    recharge.getStatus(), dto.getPaymentStatus(), dto.getOrderNo());
-            throw new BizException(400, "订单状态流转不合法");
-        }
+            if (!PaymentStatusEnum.canTransition(recharge.getStatus(), dto.getPaymentStatus())) {
+                logger.error("订单状态流转不合法：from={}, to={}, orderNo={}",
+                        recharge.getStatus(), dto.getPaymentStatus(), dto.getOrderNo());
+                throw new BizException(400, "订单状态流转不合法");
+            }
 
-        if (dto.getPaymentStatus() == PaymentStatusEnum.PAID.getCode()) {
-            try {
-                doRechargeWithRetry(recharge.getUserId(), recharge.getAmount(), recharge.getBonus());
+            if (dto.getPaymentStatus() == PaymentStatusEnum.PAID.getCode()) {
+                try {
+                    doRechargeWithRetry(recharge.getUserId(), recharge.getAmount(), recharge.getBonus());
 
-                recharge.setStatus(PaymentStatusEnum.PAID.getCode());
-                recharge.setThirdPartyOrderNo(dto.getThirdPartyOrderNo());
-                recharge.setPaymentMethod(dto.getPaymentMethod());
-                recharge.setPaymentTime(LocalDateTime.now());
-                recharge.setUpdateTime(LocalDateTime.now());
-                rechargeMapper.updateById(recharge);
+                    recharge.setStatus(PaymentStatusEnum.PAID.getCode());
+                    recharge.setThirdPartyOrderNo(dto.getThirdPartyOrderNo());
+                    recharge.setPaymentMethod(dto.getPaymentMethod());
+                    recharge.setPaymentTime(LocalDateTime.now());
+                    recharge.setUpdateTime(LocalDateTime.now());
+                    rechargeMapper.updateById(recharge);
 
-                logger.info("支付回调处理成功：orderNo={}, thirdPartyOrderNo={}", dto.getOrderNo(), dto.getThirdPartyOrderNo());
+                    logger.info("支付回调处理成功：orderNo={}, thirdPartyOrderNo={}", dto.getOrderNo(), dto.getThirdPartyOrderNo());
 
-                if (notificationService != null) {
-                    notificationService.sendNotification(
-                            recharge.getUserId(), "SYSTEM", "充值成功",
-                            "充值" + recharge.getAmount() + "元成功，赠送" + recharge.getBonus() + "元，已到账" + recharge.getActualAmount() + "元",
-                            recharge.getId(), "RECHARGE"
-                    );
-                }
+                    if (notificationService != null) {
+                        notificationService.sendNotification(
+                                recharge.getUserId(), "SYSTEM", "充值成功",
+                                "充值" + recharge.getAmount() + "元成功，赠送" + recharge.getBonus() + "元，已到账" + recharge.getActualAmount() + "元",
+                                recharge.getId(), "RECHARGE"
+                        );
+                    }
             } catch (Exception e) {
                 logger.error("支付回调到账失败：orderNo={}, error={}", dto.getOrderNo(), e.getMessage());
                 recharge.setStatus(PaymentStatusEnum.FAILED.getCode());
@@ -211,6 +221,11 @@ public class WalletServiceImpl implements WalletService {
         }
 
         return toRechargeOrderVO(recharge);
+        } finally {
+            if (distributedLockUtil != null && lockValue != null) {
+                distributedLockUtil.unlock(lockKey, lockValue);
+            }
+        }
     }
 
     @Override

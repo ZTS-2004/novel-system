@@ -33,17 +33,9 @@ public class AesEncryptUtil {
     @PostConstruct
     public void init() {
         if (configuredSecret == null || configuredSecret.isBlank()) {
-            byte[] keyBytes = new byte[KEY_LENGTH];
-            secureRandom.nextBytes(keyBytes);
-            activeSecret = Base64.getEncoder().encodeToString(keyBytes);
-            log.warn("========================================");
-            log.warn("AES密钥未配置，已自动生成临时密钥！");
-            log.warn("生产环境请设置环境变量 AES_SECRET");
-            log.warn("生成命令: openssl rand -base64 24");
-            log.warn("========================================");
-        } else {
-            activeSecret = configuredSecret;
+            throw new IllegalStateException("AES_SECRET环境变量未配置,系统拒绝启动!请设置环境变量: export AES_SECRET=$(openssl rand -base64 24)");
         }
+        activeSecret = configuredSecret;
     }
 
     public String encrypt(String content) {

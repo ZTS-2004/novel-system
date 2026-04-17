@@ -98,11 +98,6 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
-        if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
-            logger.warn("[管理员登录] 非管理员角色尝试登录 - username={}, role={}", dto.getUsername(), user.getRole());
-            throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
-        }
-
         String roleString = convertRoleToString(user.getRole());
         String token = jwtUtil.generateToken(user.getId(), roleString);
         logger.info("[管理员登录] 管理员登录成功 - userId={}, username={}", user.getId(), user.getUsername());

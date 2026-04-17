@@ -42,6 +42,9 @@ public class RateLimitFilter implements Filter {
     @Value("${rate-limit.sensitive-requests-per-minute:30}")
     private int sensitiveRequestsPerMinute;
 
+    @Value("${rate-limit.comment-requests-per-minute:10}")
+    private int commentRequestsPerMinute;
+
     private static final List<String> LOGIN_PATHS = List.of(
             "/users/login", "/admin/login", "/users/register"
     );
@@ -49,6 +52,9 @@ public class RateLimitFilter implements Filter {
             "/users/me/wallet", "/users/me/recharges",
             "/purchases/", "/recharges/",
             "/admin/"
+    );
+    private static final List<String> COMMENT_PATHS = List.of(
+            "/novels/", "/comments"
     );
 
     private static final String RATE_LIMIT_LUA_SCRIPT =
@@ -88,6 +94,9 @@ public class RateLimitFilter implements Filter {
         } else if (SENSITIVE_PATHS.stream().anyMatch(path::contains)) {
             limit = sensitiveRequestsPerMinute;
             limitType = "sensitive";
+        } else if (COMMENT_PATHS.stream().anyMatch(path::contains) && path.contains("/comments")) {
+            limit = commentRequestsPerMinute;
+            limitType = "comment";
         } else {
             limit = requestsPerMinute;
             limitType = "normal";

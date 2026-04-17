@@ -229,11 +229,17 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
+  if (to.meta.role === 'ADMIN' && user?.role !== 'ADMIN') {
+    ElMessage.error('无管理员权限')
+    next('/home')
+    return
+  }
+
   if (to.meta.role && !hasPermission(user?.role, to.meta.role)) {
     if (user?.role === 'ADMIN') {
       next()
     } else if (to.meta.role === 'AUTHOR') {
-      ElMessage.warning('您还不是作者，请先申请成为作者')
+      ElMessage.warning('您还没有作者权限，请先申请成为作者')
       next('/user')
     } else {
       next('/home')

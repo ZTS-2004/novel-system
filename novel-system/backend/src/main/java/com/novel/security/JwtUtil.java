@@ -31,16 +31,9 @@ public class JwtUtil {
     @PostConstruct
     public void init() {
         if (secret == null || secret.isBlank()) {
-            SecureRandom random = new SecureRandom();
-            byte[] keyBytes = new byte[64];
-            random.nextBytes(keyBytes);
-            secret = Base64.getEncoder().encodeToString(keyBytes);
-            log.warn("========================================");
-            log.warn("JWT密钥未配置，已自动生成临时密钥！");
-            log.warn("生产环境请设置环境变量 JWT_SECRET");
-            log.warn("生成命令: openssl rand -base64 64");
-            log.warn("========================================");
-        } else if (secret.length() < MIN_KEY_LENGTH) {
+            throw new IllegalStateException("JWT_SECRET环境变量未配置,系统拒绝启动!请设置环境变量: export JWT_SECRET=$(openssl rand -base64 64)");
+        }
+        if (secret.length() < MIN_KEY_LENGTH) {
             throw new IllegalStateException("JWT secret key must be at least " + MIN_KEY_LENGTH + " bytes for HS256, current: " + secret.length());
         }
     }

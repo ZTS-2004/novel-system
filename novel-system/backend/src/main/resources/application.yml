@@ -74,13 +74,13 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: ${JWT_SECRET:novel-system-jwt-secret-key-2026-must-be-changed-in-production}
+  secret: ${JWT_SECRET:}
   expiration: 86400000
   admin-expiration: 28800000
   header: Authorization
 
 aes:
-  secret: ${AES_SECRET:novel-system-aes-secret-key-2026}
+  secret: ${AES_SECRET:}
 
 upload:
   path: ${UPLOAD_PATH:./uploads}

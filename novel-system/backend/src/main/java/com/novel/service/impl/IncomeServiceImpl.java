@@ -117,6 +117,25 @@ public class IncomeServiceImpl implements IncomeService {
     public void applyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName) {
         log.info("[提现] 申请提现请求 - userId={}, amount={}, bankName={}, realName={}", userId, amount, bankName, realName);
 
+        LocalDateTime todayStart = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        LambdaQueryWrapper<Withdrawal> todayWrapper = new LambdaQueryWrapper<>();
+        todayWrapper.eq(Withdrawal::getUserId, userId)
+                .ge(Withdrawal::getCreateTime, todayStart);
+        long todayCount = withdrawalMapper.selectCount(todayWrapper);
+        if (todayCount >= 3) {
+            log.warn("[提现] 今日提现次数已达上限 - userId={}, todayCount={}", userId, todayCount);
+            throw new BizException(400, "每日最多提现3次，请明日再试");
+        }
+
+        BigDecimal todayTotal = withdrawalMapper.selectList(todayWrapper).stream()
+                .map(Withdrawal::getAmount)
+                .filter(a -> a != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (todayTotal.add(amount).compareTo(new BigDecimal("5000")) > 0) {
+            log.warn("[提现] 今日累计提现超额 - userId={}, todayTotal={}, amount={}", userId, todayTotal, amount);
+            throw new BizException(400, "每日累计提现不得超过5000元");
+        }
+
         BigDecimal available = getAvailableIncome(userId);
         log.debug("[提现] 可用余额查询 - userId={}, available={}", userId, available);
 

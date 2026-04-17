@@ -160,7 +160,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         BigDecimal newRechargeBalance = rechargeBalance.subtract(rechargeDeduction);
         BigDecimal newGiftBalance = giftBalance.subtract(giftDeduction);
 
-        deductBalanceWithLock(userId, rechargeBalance, giftBalance, newRechargeBalance, newGiftBalance);
+        deductBalanceWithLock(userId, price, rechargeDeduction, giftDeduction);
         log.info("[购买] 余额扣减成功 - userId={}, newRechargeBalance={}, newGiftBalance={}", userId, newRechargeBalance, newGiftBalance);
 
         String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
@@ -319,8 +319,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
     }
 
-    private void deductBalanceWithLock(Long userId, BigDecimal rechargeBalance, BigDecimal giftBalance,
-                                        BigDecimal newRechargeBalance, BigDecimal newGiftBalance) {
+    private void deductBalanceWithLock(Long userId, BigDecimal price, BigDecimal rechargeDeduction, BigDecimal giftDeduction) {
         if (distributedLockUtil != null) {
             String lockKey = "lock:balance:" + userId;
             String lockValue = distributedLockUtil.tryLock(lockKey, 3, 10, TimeUnit.SECONDS);
@@ -334,11 +333,19 @@ public class PurchaseServiceImpl implements PurchaseService {
                 }
                 BigDecimal latestRecharge = latestUser.getRechargeBalance() != null ? latestUser.getRechargeBalance() : BigDecimal.ZERO;
                 BigDecimal latestGift = latestUser.getGiftBalance() != null ? latestUser.getGiftBalance() : BigDecimal.ZERO;
-                if (latestRecharge.compareTo(rechargeBalance) != 0 || latestGift.compareTo(giftBalance) != 0) {
-                    throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
+                BigDecimal latestTotal = latestRecharge.add(latestGift);
+                if (latestTotal.compareTo(price) < 0) {
+                    throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
                 }
+                BigDecimal newRechargeDeduction = latestRecharge.compareTo(price) >= 0 ? price : latestRecharge;
+                BigDecimal newGiftDeduction = price.subtract(newRechargeDeduction);
+                BigDecimal newRechargeBalance = latestRecharge.subtract(newRechargeDeduction);
+                BigDecimal newGiftBalance = latestGift.subtract(newGiftDeduction);
+
                 LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
                 updateWrapper.eq(User::getId, userId)
+                        .eq(User::getRechargeBalance, latestRecharge)
+                        .eq(User::getGiftBalance, latestGift)
                         .set(User::getRechargeBalance, newRechargeBalance)
                         .set(User::getGiftBalance, newGiftBalance);
                 int updated = userMapper.update(null, updateWrapper);
@@ -360,24 +367,19 @@ public class PurchaseServiceImpl implements PurchaseService {
                 }
                 BigDecimal latestRecharge = latestUser.getRechargeBalance() != null ? latestUser.getRechargeBalance() : BigDecimal.ZERO;
                 BigDecimal latestGift = latestUser.getGiftBalance() != null ? latestUser.getGiftBalance() : BigDecimal.ZERO;
-                if (latestRecharge.compareTo(rechargeBalance) != 0 || latestGift.compareTo(giftBalance) != 0) {
-                    if (retryCount >= maxRetries) {
-                        log.error("[购买] 余额扣减失败，重试{}次后仍失败 - userId={}", maxRetries, userId);
-                        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
-                    }
-                    log.warn("[购买] 余额已被修改，第{}次重试 - userId={}", retryCount, userId);
-                    try {
-                        Thread.sleep(50);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
-                    }
-                    continue;
+                BigDecimal latestTotal = latestRecharge.add(latestGift);
+                if (latestTotal.compareTo(price) < 0) {
+                    throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
                 }
+                BigDecimal newRechargeDeduction = latestRecharge.compareTo(price) >= 0 ? price : latestRecharge;
+                BigDecimal newGiftDeduction = price.subtract(newRechargeDeduction);
+                BigDecimal newRechargeBalance = latestRecharge.subtract(newRechargeDeduction);
+                BigDecimal newGiftBalance = latestGift.subtract(newGiftDeduction);
+
                 LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
                 updateWrapper.eq(User::getId, userId)
-                        .eq(User::getRechargeBalance, rechargeBalance)
-                        .eq(User::getGiftBalance, giftBalance)
+                        .eq(User::getRechargeBalance, latestRecharge)
+                        .eq(User::getGiftBalance, latestGift)
                         .set(User::getRechargeBalance, newRechargeBalance)
                         .set(User::getGiftBalance, newGiftBalance);
                 int updated = userMapper.update(null, updateWrapper);
