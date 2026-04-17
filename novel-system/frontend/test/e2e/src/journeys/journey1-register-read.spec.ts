@@ -41,13 +41,20 @@ test.describe('用户旅程1 - 新用户注册阅读流程', () => {
     await loginPage.assertLoginPageVisible();
 
     await loginPage.login(config.users.normal.username, config.users.normal.password);
+    await page.waitForTimeout(2000);
 
     const currentUrl = page.url();
     const elMessage = page.locator('.el-message');
-    const hasMessage = await elMessage.isVisible().catch(() => false);
-    const navigatedToHome = currentUrl.includes('/home') || !currentUrl.includes('/login');
+    const hasSuccessMessage = await elMessage.filter({ hasText: '成功' }).isVisible().catch(() => false);
+    const hasErrorMessage = await elMessage.filter({ hasText: '错误' }).isVisible().catch(() => false);
+    const navigatedAway = !currentUrl.includes('/login');
     
-    expect(navigatedToHome || hasMessage).toBeTruthy();
+    if (hasErrorMessage) {
+      const errorMsg = await elMessage.filter({ hasText: '错误' }).textContent();
+      console.log(`登录失败: ${errorMsg}`);
+    }
+    
+    expect(navigatedAway || hasSuccessMessage).toBeTruthy();
     await page.screenshot({ path: `reports/screenshots/journey1_login_success_${Date.now()}.png` });
   });
 
