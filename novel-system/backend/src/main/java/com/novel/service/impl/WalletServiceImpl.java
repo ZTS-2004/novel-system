@@ -207,18 +207,18 @@ public class WalletServiceImpl implements WalletService {
                                 recharge.getId(), "RECHARGE"
                         );
                     }
-            } catch (Exception e) {
-                logger.error("支付回调到账失败：orderNo={}, error={}", dto.getOrderNo(), e.getMessage());
+                } catch (Exception e) {
+                    logger.error("支付回调到账失败：orderNo={}, error={}", dto.getOrderNo(), e.getMessage());
+                    recharge.setStatus(PaymentStatusEnum.FAILED.getCode());
+                    recharge.setUpdateTime(LocalDateTime.now());
+                    rechargeMapper.updateById(recharge);
+                }
+            } else if (dto.getPaymentStatus() == PaymentStatusEnum.FAILED.getCode()) {
                 recharge.setStatus(PaymentStatusEnum.FAILED.getCode());
                 recharge.setUpdateTime(LocalDateTime.now());
                 rechargeMapper.updateById(recharge);
+                logger.info("支付回调-支付失败：orderNo={}", dto.getOrderNo());
             }
-        } else if (dto.getPaymentStatus() == PaymentStatusEnum.FAILED.getCode()) {
-            recharge.setStatus(PaymentStatusEnum.FAILED.getCode());
-            recharge.setUpdateTime(LocalDateTime.now());
-            rechargeMapper.updateById(recharge);
-            logger.info("支付回调-支付失败：orderNo={}", dto.getOrderNo());
-        }
 
         return toRechargeOrderVO(recharge);
         } finally {

@@ -27,9 +27,11 @@ public class CsrfFilter extends OncePerRequestFilter {
     private static final List<String> EXCLUDED_PATHS = List.of(
             "/users/login",
             "/users/register",
+            "/users/refresh-token",
             "/admin/login",
             "/upload",
-            "/ai"
+            "/ai",
+            "/customer"
     );
 
     @Value("${cors.allowed-origins:*}")

@@ -31,6 +31,9 @@ public class AuthorController {
     @Autowired
     private com.novel.mapper.UserMapper userMapper;
 
+    @Autowired
+    private com.novel.service.AdminService adminService;
+
     @GetMapping("/me")
     public Result<java.util.Map<String, Object>> getAuthorInfo(@RequestAttribute("userId") Long userId) {
         com.novel.entity.User user = userMapper.selectById(userId);
@@ -187,9 +190,6 @@ public class AuthorController {
         adminService.resubmitChapter(chapterId, userId);
         return Result.success(null);
     }
-
-    @Autowired
-    private com.novel.service.AdminService adminService;
 
     @PostMapping("/apply-enhanced")
     public Result<Void> applyAuthorEnhanced(
