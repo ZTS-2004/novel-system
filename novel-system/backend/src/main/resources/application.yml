@@ -85,6 +85,14 @@ aes:
 upload:
   path: ${UPLOAD_PATH:D:/code/novel-system/backend/uploads}
 
+oss:
+  enabled: ${OSS_ENABLED:false}
+  endpoint: ${OSS_ENDPOINT:}
+  access-key-id: ${OSS_ACCESS_KEY_ID:}
+  access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+  bucket-name: ${OSS_BUCKET_NAME:}
+  domain: ${OSS_DOMAIN:}
+
 springdoc:
   api-docs:
     enabled: true

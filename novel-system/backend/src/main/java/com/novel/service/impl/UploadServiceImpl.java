@@ -1,10 +1,11 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.novel.common.enums.RoleEnum;
+import com.novel.config.OssConfig;
 import com.novel.entity.User;
 import com.novel.exception.BizException;
 import com.novel.mapper.UserMapper;
+import com.novel.service.OssService;
 import com.novel.service.UploadService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,8 +32,15 @@ public class UploadServiceImpl implements UploadService {
     @Autowired
     private UserMapper userMapper;
 
+    @Autowired
+    private OssService ossService;
+
+    @Autowired
+    private OssConfig ossConfig;
+
     private static final List<String> ALLOWED_TYPES = Arrays.asList("jpg", "jpeg", "png");
     private static final long MAX_SIZE = 2 * 1024 * 1024;
+    private static final long MAX_FEEDBACK_SIZE = 5 * 1024 * 1024;
 
     @Override
     public String uploadCover(MultipartFile file, Long userId, String role) {
@@ -44,18 +52,12 @@ public class UploadServiceImpl implements UploadService {
             throw new BizException(400, "请选择要上传的文件");
         }
 
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new BizException(4015, "文件格式不正确，仅支持JPG/PNG格式");
-        }
+        validateImageFile(file, ALLOWED_TYPES, MAX_SIZE);
 
-        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
-        if (!ALLOWED_TYPES.contains(extension)) {
-            throw new BizException(4015, "文件格式不支持，仅支持JPG/PNG格式");
-        }
+        String extension = getFileExtension(file.getOriginalFilename());
 
-        if (file.getSize() > MAX_SIZE) {
-            throw new BizException(4016, "文件大小超过限制，最大支持2MB");
+        if (ossConfig.isEnabled()) {
+            return ossService.uploadFile(file, "covers");
         }
 
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
@@ -83,20 +85,17 @@ public class UploadServiceImpl implements UploadService {
             throw new BizException(400, "请选择要上传的文件");
         }
 
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new BizException(4015, "文件格式不正确，仅支持JPG/PNG格式");
+        validateImageFile(file, ALLOWED_TYPES, MAX_SIZE);
+
+        if (ossConfig.isEnabled()) {
+            String avatarUrl = ossService.uploadFile(file, "avatars");
+            LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+            updateWrapper.eq(User::getId, userId).set(User::getAvatar, avatarUrl);
+            userMapper.update(null, updateWrapper);
+            return avatarUrl;
         }
 
-        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
-        if (!ALLOWED_TYPES.contains(extension)) {
-            throw new BizException(4015, "文件格式不支持，仅支持JPG/PNG格式");
-        }
-
-        if (file.getSize() > MAX_SIZE) {
-            throw new BizException(4016, "文件大小超过限制，最大支持2MB");
-        }
-
+        String extension = getFileExtension(file.getOriginalFilename());
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
         String newFilename = "avatar_" + userId + "_" + timestamp + "." + extension;
 
@@ -126,21 +125,13 @@ public class UploadServiceImpl implements UploadService {
             throw new BizException(400, "请选择要上传的文件");
         }
 
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new BizException(400, "文件格式不正确，仅支持JPG/PNG格式");
+        validateImageFile(file, ALLOWED_TYPES, MAX_FEEDBACK_SIZE);
+
+        if (ossConfig.isEnabled()) {
+            return ossService.uploadFile(file, "feedbacks");
         }
 
-        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
-        if (!ALLOWED_TYPES.contains(extension)) {
-            throw new BizException(400, "文件格式不支持，仅支持JPG/PNG格式");
-        }
-
-        long maxSize = 5 * 1024 * 1024;
-        if (file.getSize() > maxSize) {
-            throw new BizException(400, "文件大小超过限制，最大支持5MB");
-        }
-
+        String extension = getFileExtension(file.getOriginalFilename());
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
         String newFilename = "feedback_" + userId + "_" + timestamp + "." + extension;
 
@@ -165,20 +156,13 @@ public class UploadServiceImpl implements UploadService {
             throw new BizException(400, "请选择要上传的文件");
         }
 
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !originalFilename.contains(".")) {
-            throw new BizException(400, "文件格式不正确，仅支持JPG/PNG格式");
+        validateImageFile(file, ALLOWED_TYPES, MAX_SIZE);
+
+        if (ossConfig.isEnabled()) {
+            return ossService.uploadFile(file, "news");
         }
 
-        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
-        if (!ALLOWED_TYPES.contains(extension)) {
-            throw new BizException(400, "文件格式不支持，仅支持JPG/PNG格式");
-        }
-
-        if (file.getSize() > MAX_SIZE) {
-            throw new BizException(400, "文件大小超过限制，最大支持2MB");
-        }
-
+        String extension = getFileExtension(file.getOriginalFilename());
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
         String newFilename = "news_" + timestamp + "." + extension;
 
@@ -195,5 +179,28 @@ public class UploadServiceImpl implements UploadService {
         }
 
         return "/upload/news/" + newFilename;
+    }
+
+    private void validateImageFile(MultipartFile file, List<String> allowedTypes, long maxSize) {
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            throw new BizException(400, "文件格式不正确");
+        }
+
+        String extension = originalFilename.substring(originalFilename.lastIndexOf(".") + 1).toLowerCase();
+        if (!allowedTypes.contains(extension)) {
+            throw new BizException(400, "文件格式不支持，仅支持" + String.join("/", allowedTypes) + "格式");
+        }
+
+        if (file.getSize() > maxSize) {
+            throw new BizException(400, "文件大小超过限制，最大支持" + (maxSize / 1024 / 1024) + "MB");
+        }
+    }
+
+    private String getFileExtension(String filename) {
+        if (filename == null || !filename.contains(".")) {
+            return "";
+        }
+        return filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
     }
 }
