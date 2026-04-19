@@ -4571,6 +4571,8 @@ const showNotifications = ref(false)
 const notifications = ref([])
 const unreadCount = ref(0)
 const notificationsLoading = ref(false)
+let unreadLastFetchTime = 0
+const CACHE_DURATION = 30000
 
 const updateDateTime = () => {
   const now = new Date()
@@ -6470,12 +6472,14 @@ const loadNotifications = async () => {
 }
 
 const loadUnreadCount = async () => {
+  if (Date.now() - unreadLastFetchTime < CACHE_DURATION) return
   try {
     const res = await request({
       method: 'GET',
       url: API.notification.unreadCount.path
     })
     unreadCount.value = (res && res.data !== null && res.data !== undefined) ? (res.data.unreadCount ?? res.data ?? 0) : 0
+    unreadLastFetchTime = Date.now()
   } catch (error) {
     console.error('获取未读数失败', error)
     unreadCount.value = 0

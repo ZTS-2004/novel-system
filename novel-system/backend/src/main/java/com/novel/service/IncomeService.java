@@ -13,6 +13,9 @@ public interface IncomeService {
                            Long userId, String novelTitle, Long chapterId, String type, String source);
 
     BigDecimal getTotalIncome(Long authorId);
+    BigDecimal getMonthIncome(Long authorId);
+    BigDecimal getPendingAmount(Long authorId);
+    BigDecimal getWithdrawnAmount(Long authorId);
     BigDecimal getAvailableIncome(Long authorId);
     Page<AuthorIncome> getIncomeList(Long authorId, int page, int size);
     void applyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName);
@@ -20,4 +23,5 @@ public interface IncomeService {
     Page<Withdrawal> getPendingWithdrawals(int page, int size);
     void approveWithdrawal(Long id, Long adminId, boolean approved, String reason);
     Page<Withdrawal> getWithdrawalHistory(Long userId, int page, int size);
+    Map<String, Object> getWithdrawalStats(Long userId);
 }

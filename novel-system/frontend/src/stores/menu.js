@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import request from '@/utils/request'
 
+const CACHE_DURATION = 30000
+
 export const useMenuStore = defineStore('menu', {
   state: () => ({
     unreadCount: {
@@ -10,11 +12,22 @@ export const useMenuStore = defineStore('menu', {
       authorApply: 0,
       orderManage: 0,
       feedbackManage: 0
-    }
+    },
+    lastFetchTime: 0
   }),
 
+  getters: {
+    isCacheValid() {
+      return Date.now() - this.lastFetchTime < CACHE_DURATION
+    }
+  },
+
   actions: {
-    async fetchUnreadCount() {
+    async fetchUnreadCount(force = false) {
+      if (!force && this.isCacheValid) {
+        return
+      }
+
       try {
         const res = await request({
           method: 'GET',
@@ -22,6 +35,7 @@ export const useMenuStore = defineStore('menu', {
         })
         if (res.code === 200) {
           this.unreadCount = res.data
+          this.lastFetchTime = Date.now()
         }
       } catch (error) {
         console.error('获取菜单未读数失败', error)

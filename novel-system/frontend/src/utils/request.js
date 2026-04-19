@@ -166,6 +166,7 @@ const API = {
       stats: { method: 'GET', path: '/authors/me/income/stats' },
       records: { method: 'GET', path: '/authors/me/income/records' },
       withdrawals: { method: 'GET', path: '/authors/me/income/withdrawals' },
+      withdrawalStats: { method: 'GET', path: '/authors/me/income/withdrawals/stats' },
       withdraw: { method: 'POST', path: '/authors/me/income/withdrawals' }
     }
   },

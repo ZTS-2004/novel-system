@@ -1,0 +1,134 @@
+<mxfile host="app.diagrams.net" modified="2026-04-18T12:00:00.000Z" agent="Mozilla/5.0" version="24.0.0" type="device">
+  <diagram id="statistics-flow" name="数据统计流程图">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 标题 -->
+        <mxCell id="title" value="数据统计流程图" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="10" width="200" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- 开始节点 -->
+        <mxCell id="start" value="开始" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=11;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="340" y="45" width="60" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 管理员请求统计数据 -->
+        <mxCell id="admin-request" value="管理员请求统计数据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="95" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 调用StatisticsService -->
+        <mxCell id="call-statistics-service" value="调用StatisticsService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="150" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 选择统计类型 -->
+        <mxCell id="select-type" value="选择统计类型" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="205" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 统计类型详情 -->
+        <mxCell id="type-detail" value="用户增长统计&#xa;作品增长统计&#xa;收益统计&#xa;运营报表导出" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F57F17;strokeWidth=1;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="470" y="200" width="130" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Mapper层聚合查询 -->
+        <mxCell id="mapper-query" value="Mapper层聚合查询" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="260" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 查询SQL示例 -->
+        <mxCell id="sql-example" value="COUNT()/SUM()/AVG()&#xa;GROUP BY date&#xa;时间范围过滤" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#C2185B;strokeWidth=1;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="470" y="255" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 返回Map结构数据 -->
+        <mxCell id="return-map" value="返回Map结构数据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="315" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 数据格式示例 -->
+        <mxCell id="data-format" value="{&#xa;  dates: [...],&#xa;  values: [...],&#xa;  total: xxx&#xa;}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F57F17;strokeWidth=1;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="470" y="310" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ECharts可视化渲染 -->
+        <mxCell id="echarts-render" value="ECharts可视化渲染" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="370" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 图表类型 -->
+        <mxCell id="chart-types" value="折线图(趋势)&#xa;柱状图(对比)&#xa;饼图(占比)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=1;fontSize=9;align=center;" vertex="1" parent="1">
+          <mxGeometry x="470" y="365" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 展示统计报表 -->
+        <mxCell id="show-report" value="展示统计报表" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="320" y="425" width="120" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- 结束节点 -->
+        <mxCell id="end" value="结束" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#C62828;strokeWidth=2;fontSize=11;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="340" y="480" width="60" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 连接线 -->
+        <mxCell id="edge1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="start" target="admin-request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="admin-request" target="call-statistics-service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="call-statistics-service" target="select-type">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="select-type" target="mapper-query">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="mapper-query" target="return-map">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="return-map" target="echarts-render">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="echarts-render" target="show-report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#424242;strokeWidth=2;" edge="1" parent="1" source="show-report" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 统计类型说明连接线 -->
+        <mxCell id="edge-type" value="类型" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#F57F17;strokeWidth=1;dashed=1;" edge="1" parent="1" source="select-type" target="type-detail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- SQL说明连接线 -->
+        <mxCell id="edge-sql" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C2185B;strokeWidth=1;dashed=1;" edge="1" parent="1" source="mapper-query" target="sql-example">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 数据格式说明连接线 -->
+        <mxCell id="edge-data" value="格式" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#F57F17;strokeWidth=1;dashed=1;" edge="1" parent="1" source="return-map" target="data-format">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 图表类型说明连接线 -->
+        <mxCell id="edge-chart" value="图表" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2E7D32;strokeWidth=1;dashed=1;" edge="1" parent="1" source="echarts-render" target="chart-types">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

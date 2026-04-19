@@ -22,7 +22,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Autowired
     private RoleInterceptor roleInterceptor;
 
-    @Value("${upload.path:C:/upload}")
+    @Value("${upload.path:D:/code/novel-system/backend/uploads}")
     private String uploadPath;
 
     @Override

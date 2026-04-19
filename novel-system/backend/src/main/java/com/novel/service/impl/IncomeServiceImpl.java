@@ -19,6 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -86,21 +89,51 @@ public class IncomeServiceImpl implements IncomeService {
         LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AuthorIncome::getAuthorId, authorId);
         wrapper.eq(AuthorIncome::getStatus, 1);
+        wrapper.ne(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
         return authorIncomeMapper.selectList(wrapper).stream()
                 .map(AuthorIncome::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override
-    public BigDecimal getAvailableIncome(Long authorId) {
-        BigDecimal totalIncome = getTotalIncome(authorId);
+    public BigDecimal getMonthIncome(Long authorId) {
+        LocalDateTime monthStart = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
         LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AuthorIncome::getAuthorId, authorId);
-        wrapper.eq(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
-        BigDecimal deducted = authorIncomeMapper.selectList(wrapper).stream()
+        wrapper.eq(AuthorIncome::getStatus, 1);
+        wrapper.ge(AuthorIncome::getCreateTime, monthStart);
+        wrapper.ne(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
+        return authorIncomeMapper.selectList(wrapper).stream()
                 .map(AuthorIncome::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return totalIncome.add(deducted).max(BigDecimal.ZERO);
+    }
+
+    @Override
+    public BigDecimal getPendingAmount(Long authorId) {
+        LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorIncome::getAuthorId, authorId);
+        wrapper.eq(AuthorIncome::getSettleStatus, 0);
+        wrapper.ne(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
+        return authorIncomeMapper.selectList(wrapper).stream()
+                .map(AuthorIncome::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Override
+    public BigDecimal getWithdrawnAmount(Long authorId) {
+        LambdaQueryWrapper<Withdrawal> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Withdrawal::getUserId, authorId);
+        wrapper.eq(Withdrawal::getStatus, WithdrawalStatusEnum.APPROVED.getCode());
+        return withdrawalMapper.selectList(wrapper).stream()
+                .map(Withdrawal::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Override
+    public BigDecimal getAvailableIncome(Long authorId) {
+        BigDecimal totalIncome = getTotalIncome(authorId);
+        BigDecimal withdrawn = getWithdrawnAmount(authorId);
+        return totalIncome.subtract(withdrawn).max(BigDecimal.ZERO);
     }
 
     @Override
@@ -143,9 +176,9 @@ public class IncomeServiceImpl implements IncomeService {
             log.warn("[提现] 可提现余额不足 - userId={}, available={}, requested={}", userId, available, amount);
             throw new BizException(4001, "可提现余额不足");
         }
-        if (amount.compareTo(new BigDecimal("10")) < 0) {
+        if (amount.compareTo(new BigDecimal("100")) < 0) {
             log.warn("[提现] 提现金额低于最低限制 - userId={}, amount={}", userId, amount);
-            throw new BizException(400, "最低提现金额为10元");
+            throw new BizException(400, "最低提现金额为100元");
         }
         if (bankAccount == null || bankAccount.trim().isEmpty()) {
             log.warn("[提现] 银行账号为空 - userId={}", userId);
@@ -269,5 +302,34 @@ public class IncomeServiceImpl implements IncomeService {
                 );
             }
         }
+    }
+
+    @Override
+    public Map<String, Object> getWithdrawalStats(Long userId) {
+        Map<String, Object> stats = new HashMap<>();
+        
+        LambdaQueryWrapper<Withdrawal> allWrapper = new LambdaQueryWrapper<>();
+        allWrapper.eq(Withdrawal::getUserId, userId);
+        List<Withdrawal> allWithdrawals = withdrawalMapper.selectList(allWrapper);
+        
+        stats.put("totalCount", allWithdrawals.size());
+        
+        BigDecimal totalAmount = allWithdrawals.stream()
+                .map(Withdrawal::getAmount)
+                .filter(a -> a != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        stats.put("totalAmount", totalAmount);
+        
+        long pendingCount = allWithdrawals.stream()
+                .filter(w -> w.getStatus() == WithdrawalStatusEnum.PENDING.getCode())
+                .count();
+        stats.put("pendingCount", pendingCount);
+        
+        long completedCount = allWithdrawals.stream()
+                .filter(w -> w.getStatus() == WithdrawalStatusEnum.APPROVED.getCode())
+                .count();
+        stats.put("completedCount", completedCount);
+        
+        return stats;
     }
 }

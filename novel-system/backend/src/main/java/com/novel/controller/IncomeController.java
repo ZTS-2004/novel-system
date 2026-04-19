@@ -23,7 +23,10 @@ public class IncomeController {
     public Result<Map<String, Object>> getIncomeStats(@RequestAttribute("userId") Long userId) {
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalIncome", incomeService.getTotalIncome(userId));
-        stats.put("availableIncome", incomeService.getAvailableIncome(userId));
+        stats.put("monthIncome", incomeService.getMonthIncome(userId));
+        stats.put("pendingAmount", incomeService.getPendingAmount(userId));
+        stats.put("withdrawnAmount", incomeService.getWithdrawnAmount(userId));
+        stats.put("availableBalance", incomeService.getAvailableIncome(userId));
         return Result.success(stats);
     }
 
@@ -49,11 +52,17 @@ public class IncomeController {
         if (amount.compareTo(new BigDecimal("100000")) > 0) {
             return com.novel.common.Result.badRequest("单次提现金额不能超过100000");
         }
-        String bankName = params.get("bankName").toString();
-        String bankAccount = params.get("bankAccount").toString();
-        String realName = params.get("realName").toString();
-        incomeService.applyWithdrawal(userId, amount, bankName, bankAccount, realName);
+        String bankName = params.getOrDefault("bankName", "").toString();
+        String bankCard = params.getOrDefault("bankCard", "").toString();
+        String realName = params.getOrDefault("realName", "").toString();
+        incomeService.applyWithdrawal(userId, amount, bankName, bankCard, realName);
         return Result.created(null);
+    }
+
+    @GetMapping("/withdrawals/stats")
+    public Result<Map<String, Object>> getWithdrawalStats(@RequestAttribute("userId") Long userId) {
+        Map<String, Object> stats = incomeService.getWithdrawalStats(userId);
+        return Result.success(stats);
     }
 
     @GetMapping("/withdrawals")

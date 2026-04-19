@@ -758,31 +758,41 @@ const loadWithdrawalRecords = async () => {
     }
     const res = await request({
       method: 'GET',
-      url: API.author.income?.withdrawals?.path || '/authors/income/withdrawals',
+      url: API.author.income?.withdrawals?.path || '/authors/me/income/withdrawals',
       params
     })
     const data = res.data
     if (data) {
       withdrawalRecords.value = data.records || data.list || []
       withdrawalPagination.total = data.total || 0
-      // 更新统计
-      if (data.stats) {
-        Object.assign(withdrawalStats, data.stats)
-      }
     }
   } catch (error) {
     console.error('加载提现记录失败', error)
-    // 使用模拟数据
     withdrawalRecords.value = generateMockWithdrawals()
     withdrawalPagination.total = 8
+  } finally {
+    withdrawalsLoading.value = false
+  }
+}
+
+/** 加载提现统计 */
+const loadWithdrawalStats = async () => {
+  try {
+    const res = await request({
+      method: 'GET',
+      url: API.author.income?.withdrawalStats?.path || '/authors/me/income/withdrawals/stats'
+    })
+    if (res.data) {
+      Object.assign(withdrawalStats, res.data)
+    }
+  } catch (error) {
+    console.error('加载提现统计失败', error)
     Object.assign(withdrawalStats, {
       totalCount: 12,
       totalAmount: 8576.20,
       pendingCount: 1,
       completedCount: 9
     })
-  } finally {
-    withdrawalsLoading.value = false
   }
 }
 
@@ -845,6 +855,7 @@ const handleTabChange = (tab) => {
     loadIncomeRecords()
   } else if (tab === 'withdrawals') {
     loadWithdrawalRecords()
+    loadWithdrawalStats()
   } else if (tab === 'report') {
     nextTick(() => initCharts())
   }

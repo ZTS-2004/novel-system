@@ -322,6 +322,8 @@ const avatarError = ref(false)
 const unreadCount = ref(0)
 let unsubscribe = null
 let refreshUnreadTimer = null
+let lastFetchTime = 0
+const CACHE_DURATION = 30000
 
 const roleLabel = computed(() => {
   if (userStore.isAdmin) return '管理员'
@@ -331,13 +333,15 @@ const roleLabel = computed(() => {
 
 const loadUnreadCount = async () => {
   if (!userStore.isLoggedIn) return
-  
+  if (Date.now() - lastFetchTime < CACHE_DURATION) return
+
   try {
     const res = await request({
       method: 'GET',
       url: API.notification.unreadCount.path
     })
     unreadCount.value = res.data || 0
+    lastFetchTime = Date.now()
   } catch (error) {
     console.error('获取未读消息数失败', error)
   }

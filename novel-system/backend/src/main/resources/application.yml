@@ -83,7 +83,7 @@ aes:
   secret: ${AES_SECRET:NovelSystem2026AesSecretKeyForEncryption}
 
 upload:
-  path: ${UPLOAD_PATH:./uploads}
+  path: ${UPLOAD_PATH:D:/code/novel-system/backend/uploads}
 
 springdoc:
   api-docs:
@@ -97,7 +97,7 @@ rate-limit:
   enabled: true
   requests-per-minute: 600
   login-requests-per-minute: 60
-  sensitive-requests-per-minute: 120
+  sensitive-requests-per-minute: 180
 
 logging:
   pattern:
