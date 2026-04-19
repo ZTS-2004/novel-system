@@ -95,9 +95,9 @@ springdoc:
 
 rate-limit:
   enabled: true
-  requests-per-minute: 600
-  login-requests-per-minute: 60
-  sensitive-requests-per-minute: 180
+  requests-per-minute: 1200
+  login-requests-per-minute: 120
+  sensitive-requests-per-minute: 600
 
 logging:
   pattern:
