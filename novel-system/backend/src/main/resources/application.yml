@@ -86,12 +86,12 @@ upload:
   path: ${UPLOAD_PATH:D:/code/novel-system/backend/uploads}
 
 oss:
-  enabled: true
+  enabled: false
   endpoint: oss-cn-beijing.aliyuncs.com
-  access-key-id: LTAI5tS1rUvYbBYjiwNk6Hm1
-  access-key-secret: 2EJtzU4y0okg3sR0Hzz1HlkoNKSZX9
-  bucket-name: dkd-zts
-  domain: https://dkd-zts.oss-cn-beijing.aliyuncs.com
+  access-key-id: your-access-key-id
+  access-key-secret: your-access-key-secret
+  bucket-name: your-bucket-name
+  domain: https://your-domain.oss-cn-beijing.aliyuncs.com
 
 springdoc:
   api-docs:

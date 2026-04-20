@@ -17,6 +17,7 @@ public class Comment {
     private String content;
     private Integer likeCount;
     private Integer status;
+    private Integer reported;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

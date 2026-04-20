@@ -663,7 +663,7 @@ public class AdminServiceImpl implements AdminService {
         Long pendingAuthorAppliesCount = authorApplyMapper.selectCount(pendingApplyWrapper);
 
         LambdaQueryWrapper<Comment> pendingCommentWrapper = new LambdaQueryWrapper<>();
-        pendingCommentWrapper.eq(Comment::getStatus, 1);
+        pendingCommentWrapper.eq(Comment::getReported, 1);
         Long pendingCommentsCount = commentMapper.selectCount(pendingCommentWrapper);
 
         LambdaQueryWrapper<Feedback> pendingFeedbackWrapper = new LambdaQueryWrapper<>();
