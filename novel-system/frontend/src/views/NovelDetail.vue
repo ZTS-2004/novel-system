@@ -743,8 +743,8 @@ const confirmChapterPurchase = async () => {
   }
 }
 
-onMounted(() => {
-  loadNovelDetail()
+onMounted(async () => {
+  await loadNovelDetail()
   if (userStore.isLoggedIn) {
     loadUserBalance()
     loadPurchasedChapters()
