@@ -100,7 +100,9 @@
               <span class="nav-title">我的作品</span>
               <span class="nav-desc">管理小说、发布新书</span>
             </div>
-            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+            <el-icon class="nav-arrow">
+              <ArrowRight />
+            </el-icon>
           </div>
           <div
             class="nav-card"
@@ -113,7 +115,9 @@
               <span class="nav-title">数据统计</span>
               <span class="nav-desc">阅读量、收藏量分析</span>
             </div>
-            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+            <el-icon class="nav-arrow">
+              <ArrowRight />
+            </el-icon>
           </div>
           <div
             class="nav-card"
@@ -126,7 +130,9 @@
               <span class="nav-title">收益管理</span>
               <span class="nav-desc">收益明细、提现记录</span>
             </div>
-            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+            <el-icon class="nav-arrow">
+              <ArrowRight />
+            </el-icon>
           </div>
           <div
             class="nav-card"
@@ -139,7 +145,9 @@
               <span class="nav-title">意见反馈</span>
               <span class="nav-desc">提交问题、查看回复</span>
             </div>
-            <el-icon class="nav-arrow"><ArrowRight /></el-icon>
+            <el-icon class="nav-arrow">
+              <ArrowRight />
+            </el-icon>
           </div>
         </div>
       </section>
@@ -465,9 +473,18 @@
               class="chapter-reject-reason"
             >驳回: {{ chapter.reviewReason }}</span>
             <span class="chapter-words">{{ chapter.content?.length || 0 }}字</span>
-            <span class="chapter-price" v-if="chapter.isFree === true">免费</span>
-            <span class="chapter-price" v-else-if="chapter.isVip === true">VIP专属</span>
-            <span class="chapter-price" v-else>{{ chapter.price || 0 }}币</span>
+            <span
+              v-if="chapter.isFree === true"
+              class="chapter-price"
+            >免费</span>
+            <span
+              v-else-if="chapter.isVip === true"
+              class="chapter-price"
+            >VIP专属</span>
+            <span
+              v-else
+              class="chapter-price"
+            >{{ chapter.price || 0 }}币</span>
             <div class="chapter-actions">
               <el-button
                 text
@@ -554,7 +571,10 @@
         <div class="word-count">
           已输入 {{ chapterForm.content?.length || 0 }} 字
         </div>
-        <el-form-item label="定价设置" class="pricing-setting">
+        <el-form-item
+          label="定价设置"
+          class="pricing-setting"
+        >
           <el-space wrap>
             <el-form-item label="是否免费">
               <el-switch
@@ -574,7 +594,10 @@
                 inactive-text="否"
               />
             </el-form-item>
-            <el-form-item label="自定义价格" v-if="chapterForm.isFree === 0">
+            <el-form-item
+              v-if="chapterForm.isFree === 0"
+              label="自定义价格"
+            >
               <el-input-number
                 v-model="chapterForm.price"
                 :min="0"
@@ -585,7 +608,10 @@
               <span class="price-unit">书币/章</span>
             </el-form-item>
           </el-space>
-          <div class="pricing-hint" v-if="chapterForm.isFree === 0 && !chapterForm.price">
+          <div
+            v-if="chapterForm.isFree === 0 && !chapterForm.price"
+            class="pricing-hint"
+          >
             默认价格 = 小说价格 × 10%，最低10币，最高50币
           </div>
         </el-form-item>
