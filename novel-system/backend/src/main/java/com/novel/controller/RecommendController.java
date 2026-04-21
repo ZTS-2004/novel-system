@@ -37,4 +37,10 @@ public class RecommendController {
             @RequestParam(defaultValue = "10") Integer limit) {
         return Result.success(recommendService.getHotRecommendations(limit));
     }
+
+    @GetMapping("/recommend/home")
+    public Result<List<NovelVO>> getHomeRecommendations(
+            @RequestParam(defaultValue = "10") Integer limit) {
+        return Result.success(recommendService.getHotRecommendations(limit));
+    }
 }

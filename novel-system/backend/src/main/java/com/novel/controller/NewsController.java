@@ -32,4 +32,9 @@ public class NewsController {
         return Result.success(newsService.getCarouselNews(page, size));
     }
 
+    @GetMapping("/{id}")
+    public Result<News> getNewsDetail(@PathVariable Long id) {
+        return Result.success(newsService.getNewsById(id));
+    }
+
 }

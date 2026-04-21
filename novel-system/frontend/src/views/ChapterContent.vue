@@ -1097,16 +1097,6 @@ const confirmPurchase = async () => {
       return
     }
 
-    await ElMessageBox.confirm(
-      `确认${isFullNovel ? '购买整本《' + chapter.value.novelTitle + '》' : '购买第' + chapter.value.chapterOrder + '章《' + chapter.value.title + '》'}吗？价格：${price}阅币`,
-      '购买确认',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
     await request({
       method: 'POST',
       url: API.purchases.create.path,

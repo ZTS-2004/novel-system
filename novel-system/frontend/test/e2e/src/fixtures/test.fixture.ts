@@ -96,7 +96,7 @@ export const test = base.extend<TestFixtures>({
     await passwordField.clear();
     await passwordField.pressSequentially(config.users.normal.password, { delay: 30 });
     await passwordField.blur();
-    const submitBtn = page.locator('button.submit-btn').first();
+    const submitBtn = page.locator('button:has-text("登录"):not(.tab-btn)').first();
     await submitBtn.click();
     await page.waitForURL('**/home**', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
@@ -117,7 +117,7 @@ export const test = base.extend<TestFixtures>({
     await passwordField.clear();
     await passwordField.pressSequentially(config.users.author.password, { delay: 30 });
     await passwordField.blur();
-    const submitBtn = page.locator('button.submit-btn').first();
+    const submitBtn = page.locator('button:has-text("登录"):not(.tab-btn)').first();
     await submitBtn.click();
     await page.waitForURL('**/home**', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);
@@ -138,7 +138,7 @@ export const test = base.extend<TestFixtures>({
     await passwordField.clear();
     await passwordField.pressSequentially(config.users.admin.password, { delay: 30 });
     await passwordField.blur();
-    const loginBtn = page.locator('button:has-text("登录"):not(.tab-btn)').first();
+    const loginBtn = page.locator('button:has-text("登录")').first();
     await loginBtn.click();
     await page.waitForURL('**/admin/**', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1000);

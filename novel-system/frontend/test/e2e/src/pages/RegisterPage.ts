@@ -16,7 +16,7 @@ export class RegisterPage extends BasePage {
     this.passwordInput = page.locator('input[placeholder="请输入密码"]').first();
     this.confirmPasswordInput = page.locator('input[placeholder="请确认密码"]').first();
     this.emailInput = page.locator('input[placeholder*="邮箱"]').first();
-    this.submitBtn = page.locator('button.submit-btn').first();
+    this.submitBtn = page.locator('button:has-text("立即注册")').first();
     this.loginLink = page.locator('button:has-text("立即登录"), a:has-text("立即登录")');
     this.formError = page.locator('.el-form-item__error, .el-message--error');
   }

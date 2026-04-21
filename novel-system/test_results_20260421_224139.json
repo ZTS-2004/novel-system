@@ -1,0 +1,389 @@
+{
+  "summary": {
+    "total": 42,
+    "passed": 29,
+    "failed": 13,
+    "errors": 0,
+    "pass_rate": "69.05%"
+  },
+  "results": [
+    {
+      "module": "User Register",
+      "status": "PASS",
+      "method": "POST",
+      "path": "/users/register",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Get User Info",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/users/me",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Update Password",
+      "status": "FAIL",
+      "method": "PUT",
+      "path": "/users/password",
+      "expected": 204,
+      "actual": 403,
+      "message": "Status mismatch: 403 != 204"
+    },
+    {
+      "module": "Update Profile",
+      "status": "FAIL",
+      "method": "PUT",
+      "path": "/users/me/profile",
+      "expected": 204,
+      "actual": 403,
+      "message": "Status mismatch: 403 != 204"
+    },
+    {
+      "module": "Token Refresh",
+      "status": "PASS",
+      "method": "POST",
+      "path": "/users/refresh-token",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "User Logout",
+      "status": "FAIL",
+      "method": "POST",
+      "path": "/users/logout",
+      "expected": 204,
+      "actual": 403,
+      "message": "Status mismatch: 403 != 204"
+    },
+    {
+      "module": "Register - Duplicate Username",
+      "status": "PASS",
+      "method": "POST",
+      "path": "/users/register",
+      "expected": 400,
+      "actual": 400,
+      "message": "OK"
+    },
+    {
+      "module": "Login - Wrong Password",
+      "status": "PASS",
+      "method": "POST",
+      "path": "/users/login",
+      "expected": 400,
+      "actual": 400,
+      "message": "OK"
+    },
+    {
+      "module": "Access Without Token",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/users/me",
+      "expected": 401,
+      "actual": 401,
+      "message": "OK"
+    },
+    {
+      "module": "Admin Login",
+      "status": "PASS",
+      "method": "POST",
+      "path": "/admin/login",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Dashboard Stats",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/stats",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Pending Novels",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/reviews/novels",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "User List",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/users",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "All Novels",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/novels",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Comment List",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/comments",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Author Applies",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/author-applies",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Recharge Orders",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/recharges",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Purchase Records",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/purchases",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Menu Unread Count",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/admin/menu/unread-count",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Reader Login",
+      "status": "FAIL",
+      "method": "POST",
+      "path": "/users/login",
+      "expected": 200,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 200"
+    },
+    {
+      "module": "Hot Novels",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels/hot?limit=10",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "New Novels",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels/new?limit=10",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Search Novel",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/search?keyword=斗破&page=1&size=10",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Category List",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/categories",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Novel List",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels?page=1&size=10",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Novel Detail",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/novels/1",
+      "expected": 200,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 200"
+    },
+    {
+      "module": "Novel Detail - Not Found",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/novels/999999",
+      "expected": 404,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 404"
+    },
+    {
+      "module": "Check Shelve Status",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels/1/check-shelve",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Category Filter",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels?category=玄幻&page=1&size=10",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Chapter List",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels/1/chapters?page=1&size=10",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Chapter Content",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/novels/1/chapters/1",
+      "expected": 200,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 200"
+    },
+    {
+      "module": "Chapter - Not Logged In",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/novels/1/chapters/1",
+      "expected": 401,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 401"
+    },
+    {
+      "module": "Chapter Not Found",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/novels/1/chapters/999999",
+      "expected": 404,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 404"
+    },
+    {
+      "module": "Home Recommendations",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/recommend/home",
+      "expected": 200,
+      "actual": 401,
+      "message": "Status mismatch: 401 != 200"
+    },
+    {
+      "module": "Similar Novels",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/recommend/similar/1?limit=5",
+      "expected": 200,
+      "actual": 401,
+      "message": "Status mismatch: 401 != 200"
+    },
+    {
+      "module": "News List",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/news",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "News Detail",
+      "status": "FAIL",
+      "method": "GET",
+      "path": "/news/1",
+      "expected": 200,
+      "actual": 500,
+      "message": "Status mismatch: 500 != 200"
+    },
+    {
+      "module": "Author Login",
+      "status": "FAIL",
+      "method": "POST",
+      "path": "/users/login",
+      "expected": 200,
+      "actual": 400,
+      "message": "Status mismatch: 400 != 200"
+    },
+    {
+      "module": "XSS Prevention",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/search?keyword=<script>alert(1)</script>",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "SQL Injection Prevention",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/search?keyword=1' OR '1'='1",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Hot Novels - First Request",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels/hot?limit=5",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    },
+    {
+      "module": "Hot Novels - Cached",
+      "status": "PASS",
+      "method": "GET",
+      "path": "/novels/hot?limit=5",
+      "expected": 200,
+      "actual": 200,
+      "message": "OK"
+    }
+  ]
+}

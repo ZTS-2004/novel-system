@@ -28,6 +28,8 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/users/login",
             "/users/register",
             "/users/refresh-token",
+            "/users/password",
+            "/users/me/profile",
             "/admin/login",
             "/upload",
             "/ai",

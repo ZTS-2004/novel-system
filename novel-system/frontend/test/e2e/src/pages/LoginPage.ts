@@ -19,9 +19,9 @@ export class LoginPage extends BasePage {
     this.passwordInput = page.locator('input[placeholder="请输入密码"]').first();
     this.confirmPasswordInput = page.locator('input[placeholder="请再次输入密码"], input[placeholder="请确认密码"]').first();
     this.emailInput = page.locator('input[placeholder="请输入邮箱地址"], input[placeholder="请输入邮箱（选填）"]').first();
-    this.submitBtn = page.locator('.submit-btn, button.submit-btn').first();
-    this.loginTab = page.locator('.tab-btn:has-text("登录")').first();
-    this.registerTab = page.locator('.tab-btn:has-text("注册"), .card-tabs button:has-text("注册")').first();
+    this.submitBtn = page.locator('button:has-text("登录"):not(.tab-btn), button.submit-btn').first();
+    this.loginTab = page.locator('.tab-btn:has-text("登录"), button:has-text("登录")').first();
+    this.registerTab = page.locator('.tab-btn:has-text("注册"), button:has-text("注册")').first();
     this.passwordToggle = page.locator('.input-toggle').first();
     this.footerLink = page.locator('.footer-link').first();
     this.brandLogo = page.locator('.brand-logo, .logo').first();
@@ -49,19 +49,23 @@ export class LoginPage extends BasePage {
 
   async login(username: string, password: string): Promise<void> {
     await this.navigate();
-    await this.switchToLogin();
     await this.page.waitForTimeout(500);
+
     const usernameField = this.page.locator('input[placeholder="请输入用户名"]').first();
     const passwordField = this.page.locator('input[placeholder="请输入密码"]').first();
+
     await usernameField.click();
     await usernameField.clear();
     await usernameField.pressSequentially(username, { delay: 30 });
     await usernameField.blur();
+
     await passwordField.click();
     await passwordField.clear();
     await passwordField.pressSequentially(password, { delay: 30 });
     await passwordField.blur();
-    const submitBtn = this.page.locator('button.submit-btn').first();
+
+    await this.page.waitForTimeout(300);
+    const submitBtn = this.page.locator('button:has-text("登录"):not(.tab-btn)').first();
     await submitBtn.click();
     await this.page.waitForTimeout(3000);
   }
