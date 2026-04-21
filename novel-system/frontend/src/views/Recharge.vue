@@ -516,7 +516,7 @@ const loadBalance = async () => {
       method: 'GET',
       url: API.wallet.balanceDetail.path
     })
-    if (res.data) {
+    if (res && res.data) {
       balance.value = res.data.totalBalance || 0
       balanceDetail.value = {
         rechargeBalance: res.data.rechargeBalance || 0,
@@ -532,7 +532,7 @@ const loadBalance = async () => {
         method: 'GET',
         url: API.wallet.balance.path
       })
-      balance.value = basicRes.data || 0
+      balance.value = basicRes?.data || 0
     } catch (e) {
       console.error('加载基础余额也失败', e)
       ElMessage.error('加载余额失败')
@@ -556,7 +556,7 @@ const loadRechargeHistory = async () => {
       }
     })
     // 处理返回数据格式
-    if (res.data) {
+    if (res && res.data) {
       rechargeHistory.value = res.data.records || res.data || []
     }
   } catch (error) {
