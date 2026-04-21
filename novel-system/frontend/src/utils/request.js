@@ -363,7 +363,11 @@ request.interceptors.response.use(
       } else if (status === 429) {
         ElMessage.warning('操作过于频繁，请稍后再试')
       } else {
-        ElMessage.error(data?.message || `请求失败 (${status})`)
+        // 检查是否是 Token 过期错误且是 GET 请求
+        const isTokenExpiredError = data?.message?.includes('Token已过期') || data?.message?.includes('token expired')
+        if (!isGetRequest || !isTokenExpiredError) {
+          ElMessage.error(data?.message || `请求失败 (${status})`)
+        }
       }
       if (data && data.code !== undefined) {
         const err = new Error(data.message || '请求失败')

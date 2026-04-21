@@ -343,6 +343,10 @@ const loadUnreadCount = async () => {
     unreadCount.value = res.data || 0
     lastFetchTime = Date.now()
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      unreadCount.value = 0
+      return
+    }
     console.error('获取未读消息数失败', error)
   }
 }

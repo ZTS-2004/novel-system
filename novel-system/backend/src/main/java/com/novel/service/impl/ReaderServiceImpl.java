@@ -448,9 +448,11 @@ public class ReaderServiceImpl implements ReaderService {
                         Chapter::getNovelId,
                         Collectors.collectingAndThen(
                                 Collectors.maxBy(Comparator.comparingInt(Chapter::getChapterOrder)),
-                                Optional::get
+                                opt -> opt.orElse(null)
                         )
                 ));
+        // 过滤掉值为null的条目
+        latestChapterMap.entrySet().removeIf(entry -> entry.getValue() == null);
 
         return novels.stream()
                 .map(novel -> {

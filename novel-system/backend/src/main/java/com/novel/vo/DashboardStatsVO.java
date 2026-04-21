@@ -29,4 +29,5 @@ public class DashboardStatsVO {
     private BigDecimal authorIncome;
     private BigDecimal todayRecharge;
     private List<PurchaseVO> recentOrders;
+    private List<UserVO> recentUsers;
 }

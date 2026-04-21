@@ -96,6 +96,10 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/recharge',
+    redirect: '/user/recharge'
+  },
+  {
     path: '/admin/login',
     name: 'AdminLogin',
     component: () => import('@/views/AdminLogin.vue')
@@ -140,6 +144,18 @@ const routes = [
     path: '/admin/feedbacks',
     name: 'FeedbackManagement',
     component: () => import('@/views/FeedbackManagement.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/admin/novels',
+    name: 'NovelManagement',
+    component: () => import('@/views/Admin.vue'),
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/admin/reviews',
+    name: 'ReviewManagement',
+    component: () => import('@/views/ContentAudit.vue'),
     meta: { requiresAuth: true, role: 'ADMIN' }
   },
   {

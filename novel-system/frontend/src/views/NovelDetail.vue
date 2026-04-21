@@ -404,7 +404,11 @@ const loadNovelDetail = async () => {
     novel.value = res.data
   } catch (error) {
     console.error('加载小说详情失败:', error)
-    ElMessage.error(error.message || '加载失败')
+    if (error.message?.includes('小说已下架')) {
+      ElMessage.error('该小说已下架')
+    } else {
+      ElMessage.error(error.message || '加载失败')
+    }
   } finally {
     loading.value = false
   }
@@ -428,7 +432,7 @@ const loadFavoriteStatus = async () => {
     })
     isFavorite.value = res.data
   } catch (error) {
-    if (error.code === 401 || error.message?.includes('未登录')) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
       return
     }
     console.error('加载收藏状态失败', error)
@@ -644,6 +648,10 @@ const loadUserBalance = async () => {
     })
     userBalance.value = res.data
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      userBalance.value = 0
+      return
+    }
     console.error('加载用户余额失败', error)
   }
 }
@@ -660,6 +668,9 @@ const loadPurchasedChapters = async () => {
       purchasedChapterIds.value = new Set(chapterIdsRes.data)
     }
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      return
+    }
     console.error('加载已购买章节失败', error)
   }
 }

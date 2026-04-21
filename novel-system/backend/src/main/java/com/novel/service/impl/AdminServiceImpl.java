@@ -698,6 +698,17 @@ public class AdminServiceImpl implements AdminService {
                 .map(p -> toPurchaseVO(p, purchaseUserMap, purchaseNovelMap))
                 .collect(Collectors.toList());
 
+        // 获取最近用户
+        LambdaQueryWrapper<User> recentUserWrapper = new LambdaQueryWrapper<>();
+        recentUserWrapper.orderByDesc(User::getCreateTime);
+        recentUserWrapper.last("LIMIT 10");
+        List<User> recentUserList = userMapper.selectList(recentUserWrapper);
+        Map<Long, Long> recentNovelCountMap = batchLoadNovelCounts(recentUserList);
+        Map<Long, Long> recentCommentCountMap = batchLoadCommentCounts(recentUserList);
+        List<UserVO> recentUsers = recentUserList.stream()
+                .map(u -> toUserVO(u, recentNovelCountMap, recentCommentCountMap))
+                .collect(Collectors.toList());
+
         return DashboardStatsVO.builder()
                 .totalUsers(totalUsers)
                 .authorCount(authorCount)
@@ -719,6 +730,7 @@ public class AdminServiceImpl implements AdminService {
                 .authorIncome(authorIncome)
                 .todayRecharge(todayRecharge)
                 .recentOrders(recentOrders)
+                .recentUsers(recentUsers)
                 .build();
     }
 
@@ -1504,8 +1516,10 @@ public class AdminServiceImpl implements AdminService {
             String authorName = novel.getAuthorName() != null ? novel.getAuthorName() : "";
             return NovelRankVO.builder()
                     .novelId(novel.getId())
+                    .id(novel.getId())
                     .novelTitle(novel.getTitle())
                     .author(authorName)
+                    .coverImage(novel.getCover())
                     .viewCount(novel.getReadCount() != null ? Long.valueOf(novel.getReadCount()) : 0L)
                     .likeCount(0L)
                     .favoriteCount(0L)

@@ -555,10 +555,10 @@
                   size="small"
                   @change="updateUserTrendChart"
                 >
-                  <el-radio-button label="7">
+                  <el-radio-button value="7">
                     近7天
                   </el-radio-button>
-                  <el-radio-button label="30">
+                  <el-radio-button value="30">
                     近30天
                   </el-radio-button>
                 </el-radio-group>
@@ -866,7 +866,7 @@
                     </div>
                     <div class="item-info">
                       <span class="item-name novel-title">{{ novel.novelTitle }}</span>
-                      <span class="item-desc">作者: {{ novel.authorName || '未知' }}</span>
+                      <span class="item-desc">作者: {{ novel.author || '未知' }}</span>
                     </div>
                     <div class="novel-stats">
                       <span class="stat-item">
@@ -3945,14 +3945,14 @@
         </el-form-item>
         <el-form-item label="发布状态">
           <el-radio-group v-model="newsForm.status">
-            <el-radio :label="2">
+            <el-radio :value="2">
               草稿
             </el-radio>
-            <el-radio :label="1">
-              已发布
+            <el-radio :value="1">
+              发布
             </el-radio>
-            <el-radio :label="0">
-              已下架
+            <el-radio :value="0">
+              隐藏
             </el-radio>
           </el-radio-group>
         </el-form-item>
@@ -4416,7 +4416,8 @@ import {
   Search, SwitchButton, Expand, Fold, Menu, Bell, HomeFilled,
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
   Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion,
-  RefreshRight, DocumentAdd, CircleCheck, Bottom
+  RefreshRight, DocumentAdd, CircleCheck, Bottom, PieChart, SuccessFilled, Star,
+  VideoPlay, VideoPause, Picture, Close, Link
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart as PieChartType } from 'echarts/charts'
@@ -7183,19 +7184,23 @@ const updateAuditStatusChartOption = () => {
 }
 
 const initCharts = () => {
-  if (!trendChartRef.value || !incomeChartRef.value) return
-
-  trendChart = echarts.init(trendChartRef.value)
-  incomeChart = echarts.init(incomeChartRef.value)
-
-  if (hotNovelChartRef.value) {
-    hotNovelChart = echarts.init(hotNovelChartRef.value)
+  if (userTrendChartRef.value) {
+    userTrendChart = echarts.init(userTrendChartRef.value)
   }
-  if (purchaseRankChartRef.value) {
-    purchaseRankChart = echarts.init(purchaseRankChartRef.value)
+  if (categoryPieChartRef.value) {
+    categoryPieChart = echarts.init(categoryPieChartRef.value)
+  }
+  if (incomeBarChartRef.value) {
+    incomeBarChart = echarts.init(incomeBarChartRef.value)
+  }
+  if (auditStatusChartRef.value) {
+    auditStatusChart = echarts.init(auditStatusChartRef.value)
   }
 
-  updateCharts()
+  updateUserTrendChart()
+  updateCategoryPieChartOption()
+  updateIncomeBarChartOption()
+  updateAuditStatusChartOption()
   loadHotNovels()
   loadPurchaseRanking()
 
@@ -7330,7 +7335,7 @@ const loadHotNovels = async () => {
     const res = await request({
       method: 'GET',
       url: API.admin.getHotNovels.path,
-      params: { days: hotNovelTimeRange.value }
+      params: { days: parseInt(hotNovelTimeRange.value) }
     })
     hotNovels.value = res.data || []
     updateHotNovelChart()

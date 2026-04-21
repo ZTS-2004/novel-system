@@ -895,7 +895,7 @@ const loadNovelList = async (resetPage = false) => {
   novelLoading.value = true
   try {
     const params = {
-      page: novelFilter.page - 1,
+      page: novelFilter.page,
       size: novelFilter.pageSize
     }
     if (novelFilter.status !== '' && novelFilter.status !== null) params.status = novelFilter.status
@@ -948,7 +948,7 @@ const loadChapterList = async (resetPage = false) => {
   chapterLoading.value = true
   try {
     const params = {
-      page: chapterFilter.page - 1,
+      page: chapterFilter.page,
       size: chapterFilter.pageSize
     }
     if (chapterFilter.status !== '' && chapterFilter.status !== null) params.status = chapterFilter.status

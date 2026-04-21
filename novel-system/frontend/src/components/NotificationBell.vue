@@ -113,7 +113,7 @@ const loadNotifications = async () => {
     unreadCount.value = res.data.unreadCount || 0
     total.value = res.data.total || 0
   } catch (error) {
-    if (error.code === 401 || error.message?.includes('未登录')) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
       notifications.value = []
       unreadCount.value = 0
       return

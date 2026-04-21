@@ -951,10 +951,10 @@
                       size="small"
                       @change="loadTrendChart"
                     >
-                      <el-radio-button label="6">
+                      <el-radio-button value="6">
                         近6个月
                       </el-radio-button>
-                      <el-radio-button label="12">
+                      <el-radio-button value="12">
                         近12个月
                       </el-radio-button>
                     </el-radio-group>
@@ -1172,8 +1172,8 @@
           prop="status"
         >
           <el-radio-group v-model="packageForm.status">
-            <el-radio :label="1">上架</el-radio>
-            <el-radio :label="0">下架</el-radio>
+            <el-radio :value="1">上架</el-radio>
+            <el-radio :value="0">下架</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

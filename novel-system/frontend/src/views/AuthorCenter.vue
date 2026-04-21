@@ -742,7 +742,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom, MagicStick, ArrowRight, DataLine, ChatDotRound, Bell } from '@element-plus/icons-vue'
+import { HomeFilled, User, SwitchButton, Plus, Notebook, Document, View, Coin, Setting, Delete, Edit, Loading, Star, RefreshLeft, Top, Bottom, MagicStick, ArrowRight, DataLine, ChatDotRound, Bell, Warning } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'

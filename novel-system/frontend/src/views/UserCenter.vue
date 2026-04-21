@@ -1393,6 +1393,9 @@ const loadReadingStats = async () => {
     })
     readingDays.value = res.data?.readingDays || 0
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      return
+    }
     console.error('加载阅读统计失败', error)
   }
 }
@@ -1468,6 +1471,10 @@ const loadUserFeedbacks = async () => {
       userFeedbacks.value = res.data.records || []
     }
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      userFeedbacks.value = []
+      return
+    }
     ElMessage.error(error.message || '加载反馈列表失败')
   } finally {
     feedbackLoading.value = false
@@ -1545,6 +1552,12 @@ const loadBalance = async () => {
       giftBalance.value = res.data.giftBalance || 0
     }
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      balance.value = 0
+      rechargeBalance.value = 0
+      giftBalance.value = 0
+      return
+    }
     console.error('加载余额失败', error)
   }
 }
@@ -1558,6 +1571,10 @@ const loadFavorites = async () => {
     })
     favorites.value = res.data?.records || res.data || []
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      favorites.value = []
+      return
+    }
     console.error('加载书架失败', error)
   } finally {
     favoritesLoading.value = false
@@ -1573,6 +1590,10 @@ const loadPurchased = async () => {
     })
     purchased.value = res.data || []
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      purchased.value = []
+      return
+    }
     console.error('加载已购小说失败', error)
   } finally {
     purchasedLoading.value = false
@@ -1588,6 +1609,10 @@ const loadHistory = async () => {
     })
     readingHistory.value = res.data?.records || res.data || []
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      readingHistory.value = []
+      return
+    }
     console.error('加载阅读历史失败', error)
   } finally {
     historyLoading.value = false
@@ -1613,6 +1638,11 @@ const loadOrders = async () => {
     orders.value = res.data?.records || res.data || []
     ordersTotal.value = res.data?.total || orders.value.length
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      orders.value = []
+      ordersTotal.value = 0
+      return
+    }
     console.error('加载订单失败', error)
   } finally {
     ordersLoading.value = false
@@ -1649,6 +1679,10 @@ const loadRecommendations = async () => {
     })
     recommendations.value = res.data?.records || res.data || []
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      recommendations.value = []
+      return
+    }
     console.error('加载推荐失败', error)
   } finally {
     recommendationsLoading.value = false
@@ -2042,6 +2076,11 @@ const refreshUserInfo = async () => {
       return res.data
     }
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      userStore.logout()
+      router.push('/login')
+      return null
+    }
     console.error('刷新用户信息失败', error)
   }
   return null
@@ -2064,6 +2103,12 @@ const loadNotifications = async () => {
     notifications.value = res.data?.records || []
     notificationsTotal.value = res.data?.total || 0
   } catch (error) {
+    if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+      notifications.value = []
+      notificationsTotal.value = 0
+      notificationUnreadCount.value = 0
+      return
+    }
     console.error('加载通知失败', error)
   } finally {
     notificationsLoading.value = false
