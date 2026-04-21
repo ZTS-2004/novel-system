@@ -1,9 +1,16 @@
 <template>
   <div class="ai-creation-panel">
     <!-- 功能 Tabs -->
-    <el-tabs v-model="activeFunction" type="border-card" @tab-change="handleTabChange">
+    <el-tabs
+      v-model="activeFunction"
+      type="border-card"
+      @tab-change="handleTabChange"
+    >
       <!-- AI 扩写 -->
-      <el-tab-pane label="AI 扩写" name="expand">
+      <el-tab-pane
+        label="AI 扩写"
+        name="expand"
+      >
         <div class="function-content">
           <el-input
             v-model="expandForm.context"
@@ -42,7 +49,10 @@
       </el-tab-pane>
 
       <!-- AI 润色 -->
-      <el-tab-pane label="AI 润色" name="polish">
+      <el-tab-pane
+        label="AI 润色"
+        name="polish"
+      >
         <div class="function-content">
           <el-input
             v-model="polishForm.originalText"
@@ -52,11 +62,26 @@
             resize="vertical"
           />
           <div class="form-row">
-            <el-select v-model="polishForm.polishType" style="width: 150px">
-              <el-option label="润色优化" value="polish" />
-              <el-option label="语法纠错" value="grammar" />
-              <el-option label="精简表达" value="simplify" />
-              <el-option label="增强描写" value="enhance" />
+            <el-select
+              v-model="polishForm.polishType"
+              style="width: 150px"
+            >
+              <el-option
+                label="润色优化"
+                value="polish"
+              />
+              <el-option
+                label="语法纠错"
+                value="grammar"
+              />
+              <el-option
+                label="精简表达"
+                value="simplify"
+              />
+              <el-option
+                label="增强描写"
+                value="enhance"
+              />
             </el-select>
             <el-input
               v-model="polishForm.style"
@@ -78,15 +103,36 @@
       </el-tab-pane>
 
       <!-- AI 起名 -->
-      <el-tab-pane label="AI 起名" name="naming">
+      <el-tab-pane
+        label="AI 起名"
+        name="naming"
+      >
         <div class="function-content">
           <div class="form-row">
-            <el-select v-model="namingForm.nameType" style="width: 180px">
-              <el-option label="角色名字" value="character" />
-              <el-option label="地名" value="place" />
-              <el-option label="功法/技能" value="skill" />
-              <el-option label="宗门/门派" value="sect" />
-              <el-option label="武器/法宝" value="weapon" />
+            <el-select
+              v-model="namingForm.nameType"
+              style="width: 180px"
+            >
+              <el-option
+                label="角色名字"
+                value="character"
+              />
+              <el-option
+                label="地名"
+                value="place"
+              />
+              <el-option
+                label="功法/技能"
+                value="skill"
+              />
+              <el-option
+                label="宗门/门派"
+                value="sect"
+              />
+              <el-option
+                label="武器/法宝"
+                value="weapon"
+              />
             </el-select>
             <el-input-number
               v-model="namingForm.count"
@@ -116,8 +162,13 @@
           </div>
 
           <!-- 名字列表 -->
-          <div v-if="namingResult.names.length > 0" class="result-section">
-            <el-divider content-position="left">生成的名字</el-divider>
+          <div
+            v-if="namingResult.names.length > 0"
+            class="result-section"
+          >
+            <el-divider content-position="left">
+              生成的名字
+            </el-divider>
             <div class="name-list">
               <el-tag
                 v-for="(name, index) in namingResult.names"
@@ -134,7 +185,10 @@
       </el-tab-pane>
 
       <!-- AI 评价 -->
-      <el-tab-pane label="AI 评价" name="evaluate">
+      <el-tab-pane
+        label="AI 评价"
+        name="evaluate"
+      >
         <div class="function-content">
           <el-input
             v-model="evaluateForm.text"
@@ -155,12 +209,23 @@
           </div>
 
           <!-- 评价结果 -->
-          <div v-if="evaluateResult.evaluation" class="result-section">
-            <el-divider content-position="left">AI 评价</el-divider>
+          <div
+            v-if="evaluateResult.evaluation"
+            class="result-section"
+          >
+            <el-divider content-position="left">
+              AI 评价
+            </el-divider>
             
             <!-- 评分雷达图 -->
-            <div v-if="evaluateResult.scores && Object.keys(evaluateResult.scores).length > 0" class="scores-chart">
-              <div ref="radarChartRef" class="radar-chart"></div>
+            <div
+              v-if="evaluateResult.scores && Object.keys(evaluateResult.scores).length > 0"
+              class="scores-chart"
+            >
+              <div
+                ref="radarChartRef"
+                class="radar-chart"
+              />
             </div>
 
             <!-- 评价文本 -->
