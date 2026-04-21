@@ -71,7 +71,7 @@ class IncomeServiceImplTest {
         testIncome.setId(1L);
         testIncome.setAuthorId(TEST_AUTHOR_ID);
         testIncome.setNovelId(10L);
-        testIncome.setAmount(new BigDecimal("50"));
+        testIncome.setAmount(new BigDecimal("100"));
         testIncome.setType("NOVEL_PURCHASE");
         testIncome.setStatus(1);
         testIncome.setCreateTime(LocalDateTime.now());
@@ -133,7 +133,7 @@ class IncomeServiceImplTest {
 
         BigDecimal total = incomeService.getTotalIncome(TEST_AUTHOR_ID);
 
-        assertEquals(new BigDecimal("50"), total);
+        assertEquals(new BigDecimal("100"), total);
     }
 
     @Test
@@ -166,10 +166,11 @@ class IncomeServiceImplTest {
     @DisplayName("申请提现 - 成功")
     void testApplyWithdrawalSuccess() {
         when(authorIncomeMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testIncome));
+        when(withdrawalMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
         when(withdrawalMapper.insert(any(Withdrawal.class))).thenReturn(1);
 
         assertDoesNotThrow(() -> incomeService.applyWithdrawal(
-                TEST_AUTHOR_ID, new BigDecimal("30"), "工商银行", "6222021234567890123", "张三"));
+                TEST_AUTHOR_ID, new BigDecimal("100"), "工商银行", "6222021234567890123", "张三"));
 
         verify(withdrawalMapper).insert(any(Withdrawal.class));
     }
@@ -178,6 +179,7 @@ class IncomeServiceImplTest {
     @DisplayName("申请提现 - 余额不足")
     void testApplyWithdrawalInsufficientBalance() {
         when(authorIncomeMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
+        when(withdrawalMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
 
         BizException exception = assertThrows(BizException.class, () ->
                 incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("30"), "工商银行", "6222021234567890123", "张三"));
@@ -189,6 +191,7 @@ class IncomeServiceImplTest {
     @DisplayName("申请提现 - 金额低于最低限额")
     void testApplyWithdrawalBelowMinimum() {
         when(authorIncomeMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testIncome));
+        when(withdrawalMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
 
         BizException exception = assertThrows(BizException.class, () ->
                 incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("5"), "工商银行", "6222021234567890123", "张三"));
@@ -201,9 +204,10 @@ class IncomeServiceImplTest {
     @DisplayName("申请提现 - 银行账号为空")
     void testApplyWithdrawalBankAccountEmpty() {
         when(authorIncomeMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testIncome));
+        when(withdrawalMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
 
         BizException exception = assertThrows(BizException.class, () ->
-                incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("30"), "工商银行", "", "张三"));
+                incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("100"), "工商银行", "", "张三"));
 
         assertEquals(400, exception.getCode());
         assertTrue(exception.getMessage().contains("银行账号"));
@@ -213,9 +217,10 @@ class IncomeServiceImplTest {
     @DisplayName("申请提现 - 银行账号格式不正确")
     void testApplyWithdrawalBankAccountInvalid() {
         when(authorIncomeMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testIncome));
+        when(withdrawalMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
 
         BizException exception = assertThrows(BizException.class, () ->
-                incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("30"), "工商银行", "123", "张三"));
+                incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("100"), "工商银行", "123", "张三"));
 
         assertEquals(400, exception.getCode());
         assertTrue(exception.getMessage().contains("银行账号格式"));
@@ -225,9 +230,10 @@ class IncomeServiceImplTest {
     @DisplayName("申请提现 - 真实姓名为空")
     void testApplyWithdrawalRealNameEmpty() {
         when(authorIncomeMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Arrays.asList(testIncome));
+        when(withdrawalMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(Collections.emptyList());
 
         BizException exception = assertThrows(BizException.class, () ->
-                incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("30"), "工商银行", "6222021234567890123", ""));
+                incomeService.applyWithdrawal(TEST_AUTHOR_ID, new BigDecimal("100"), "工商银行", "6222021234567890123", ""));
 
         assertEquals(400, exception.getCode());
         assertTrue(exception.getMessage().contains("真实姓名"));
@@ -258,6 +264,7 @@ class IncomeServiceImplTest {
         when(withdrawalMapper.updateById(any(Withdrawal.class))).thenReturn(1);
         when(authorIncomeMapper.insert(any(AuthorIncome.class))).thenReturn(1);
         when(userMapper.selectById(TEST_AUTHOR_ID)).thenReturn(testAuthor);
+        when(userMapper.update(any(), any(LambdaUpdateWrapper.class))).thenReturn(1);
 
         assertDoesNotThrow(() -> incomeService.approveWithdrawal(1L, 2L, true, null));
 
