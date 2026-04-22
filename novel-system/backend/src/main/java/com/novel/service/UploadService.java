@@ -7,4 +7,5 @@ public interface UploadService {
     String uploadAvatar(MultipartFile file, Long userId);
     String uploadFeedbackImage(MultipartFile file, Long userId);
     String uploadNewsImage(MultipartFile file);
+    String getRandomCover();
 }

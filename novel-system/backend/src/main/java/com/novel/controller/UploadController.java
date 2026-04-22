@@ -48,4 +48,9 @@ public class UploadController {
         }
         return Result.created(uploadService.uploadNewsImage(file));
     }
+
+    @GetMapping("/upload/random-cover")
+    public Result<String> getRandomCover() {
+        return Result.success(uploadService.getRandomCover());
+    }
 }

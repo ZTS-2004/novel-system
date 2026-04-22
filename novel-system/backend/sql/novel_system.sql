@@ -506,7 +506,7 @@ DELETE FROM `user`;
 DELETE FROM `recharge_package`;
 
 INSERT INTO `user` (`id`, `username`, `password`, `role`, `balance`, `recharge_balance`, `gift_balance`, `status`, `pen_name`) VALUES
-(1, 'admin', '$2a$10$1WoYaOZFOio7G7uBT2UuzOGjQhJcekmZ0b.PJ4T4cYSVCi2loAyoK', 2, 0.00, 0.00, 0.00, 1, NULL),
+(1, 'admin', '$2a$10$qX/TF1NmftjD1tI0SIyPtuMeo42jNGdCsCS64Drfq5zb9prn0z9hG', 2, 0.00, 0.00, 0.00, 1, NULL),
 (2, 'author1', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 1, 100.00, 80.00, 20.00, 1, '天蚕土豆'),
 (3, 'reader1', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 0, 50.00, 30.00, 20.00, 1, NULL);
 

@@ -143,7 +143,8 @@ const API = {
   similar: (id) => ({ method: 'GET', path: `/novels/${id}/similar` }),
   upload: {
     cover: { method: 'POST', path: '/upload/cover' },
-    avatar: { method: 'POST', path: '/upload/avatar' }
+    avatar: { method: 'POST', path: '/upload/avatar' },
+    randomCover: { method: 'GET', path: '/upload/random-cover' }
   },
   author: {
     apply: { method: 'POST', path: '/authors/apply' },
