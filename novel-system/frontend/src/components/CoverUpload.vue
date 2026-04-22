@@ -42,6 +42,16 @@
       <p>建议尺寸比例 {{ displayRatio }}</p>
       <p>可裁剪调整图片</p>
     </div>
+    <el-button
+      class="random-cover-btn"
+      type="primary"
+      plain
+      :loading="randomLoading"
+      @click.stop="handleRandomCover"
+    >
+      <el-icon><Picture /></el-icon>
+      随机封面
+    </el-button>
     <el-dialog
       v-model="cropperVisible"
       title="裁剪封面图片"
@@ -111,7 +121,7 @@
 <script setup>
 import { ref, watch, nextTick, onUnmounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Plus, Refresh, RefreshLeft, RefreshRight } from '@element-plus/icons-vue'
+import { Plus, Refresh, RefreshLeft, RefreshRight, Picture } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -156,6 +166,7 @@ const previewUrl = ref(props.modelValue)
 const cropperVisible = ref(false)
 const cropperSrc = ref('')
 const uploading = ref(false)
+const randomLoading = ref(false)
 const originalFile = ref(null)
 
 let cropperInstance = null
@@ -164,8 +175,8 @@ let currentRotation = 0
 const getFullUrl = (path) => {
   if (!path) return ''
   if (path.startsWith('http')) return path
-  if (path.startsWith('/upload')) return `/api${path}`
-  return `/api/upload/${path}`
+  if (path.startsWith('/upload')) return path
+  return `/upload/${path}`
 }
 
 watch(() => props.modelValue, (val) => {
@@ -276,7 +287,7 @@ const handleConfirm = async () => {
   try {
     const canvas = cropperInstance.getCroppedCanvas({
       width: 600,
-      height: 900,
+      height: Math.round(600 / props.aspectRatio),
       imageSmoothingEnabled: true,
       imageSmoothingQuality: 'high'
     })
@@ -377,6 +388,26 @@ const handleFileChange = (e) => {
     }
   }
   reader.readAsDataURL(file)
+}
+
+const handleRandomCover = async () => {
+  randomLoading.value = true
+  try {
+    const res = await request({
+      method: API.upload.randomCover.method,
+      url: API.upload.randomCover.path
+    })
+    const coverUrl = res.data
+    previewUrl.value = coverUrl
+    emit('update:modelValue', coverUrl)
+    emit('success', coverUrl)
+    ElMessage.success('已随机生成封面')
+  } catch (error) {
+    console.error('获取随机封面失败:', error)
+    ElMessage.error(error.message || '获取随机封面失败')
+  } finally {
+    randomLoading.value = false
+  }
 }
 
 onUnmounted(() => {
@@ -540,5 +571,9 @@ onUnmounted(() => {
 
 .size-tips p {
   margin: 4px 0;
+}
+
+.random-cover-btn {
+  margin-top: 8px;
 }
 </style>
