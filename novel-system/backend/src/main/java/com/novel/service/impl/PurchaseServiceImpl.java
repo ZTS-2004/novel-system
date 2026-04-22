@@ -286,13 +286,14 @@ public class PurchaseServiceImpl implements PurchaseService {
 
         if (cumulativePaid.compareTo(wholeBookPrice) >= 0) {
             if (!hasPurchased(userId, novel.getId())) {
-                log.info("[自动解锁] 满足条件，触发全本解锁 - userId={}, novelId={}", userId, novel.getId());
-                triggerWholeBookUnlock(userId, novel);
+                log.info("[自动解锁] 满足条件，触发全本解锁 - userId={}, novelId={}, 累计付费={}, 整本价格={}", 
+                        userId, novel.getId(), cumulativePaid, wholeBookPrice);
+                triggerWholeBookUnlock(userId, novel, cumulativePaid);
             }
         }
     }
 
-    private void triggerWholeBookUnlock(Long userId, Novel novel) {
+    private void triggerWholeBookUnlock(Long userId, Novel novel, BigDecimal cumulativePaid) {
         String orderNo = UUID.randomUUID().toString().replace("-", "").toUpperCase();
         Purchase unlockPurchase = new Purchase();
         unlockPurchase.setOrderNo(orderNo);

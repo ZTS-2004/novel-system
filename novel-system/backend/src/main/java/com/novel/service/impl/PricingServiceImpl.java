@@ -90,69 +90,7 @@ public class PricingServiceImpl implements PricingService {
             return chapter.getPrice();
         }
 
-        PricingStrategy strategy = getActiveStrategy();
-        if (strategy == null) {
-            logger.warn("未找到活跃的定价策略，使用默认值");
-            return getDefaultChapterPrice(novel, chapter);
-        }
-
-        int wordCount = chapter.getWordCount() != null ? chapter.getWordCount() : 2000;
-        BigDecimal basePricePerThousandWords = strategy.getBasePricePerThousandWords() != null ? 
-                strategy.getBasePricePerThousandWords() : new BigDecimal("15");
-        
-        BigDecimal basePrice = basePricePerThousandWords.multiply(new BigDecimal(wordCount))
-                                                       .divide(new BigDecimal("1000"), 2, RoundingMode.HALF_UP);
-
-        if (isHotNovel(novel)) {
-            BigDecimal premiumRate = strategy.getHotNovelPremiumRate() != null ? 
-                    strategy.getHotNovelPremiumRate() : new BigDecimal("0.2");
-            basePrice = basePrice.multiply(BigDecimal.ONE.add(premiumRate));
-            logger.debug("应用热门小说溢价: {}%", premiumRate.multiply(new BigDecimal("100")).intValue());
-        }
-
-        if (isVipAuthor(novel)) {
-            BigDecimal vipDiscount = strategy.getVipAuthorDiscountRate() != null ? 
-                    strategy.getVipAuthorDiscountRate() : new BigDecimal("0.1");
-            basePrice = basePrice.multiply(BigDecimal.ONE.subtract(vipDiscount));
-            logger.debug("应用VIP作者折扣: -{}%", vipDiscount.multiply(new BigDecimal("100")).intValue());
-        }
-
-        int novelWordCount = novel.getWordCount() != null ? novel.getWordCount() : 0;
-        Integer thresholdHigh = strategy.getWordCountThresholdHigh();
-        if (thresholdHigh != null && novelWordCount > thresholdHigh) {
-            BigDecimal longNovelDiscount = strategy.getLongNovelDiscountRate() != null ? 
-                    strategy.getLongNovelDiscountRate() : new BigDecimal("0.1");
-            basePrice = basePrice.multiply(BigDecimal.ONE.subtract(longNovelDiscount));
-            logger.debug("应用长篇小说折扣: -{}%", longNovelDiscount.multiply(new BigDecimal("100")).intValue());
-        }
-
-        Integer minPrice = strategy.getMinChapterPrice();
-        Integer maxPrice = strategy.getMaxChapterPrice();
-        if (minPrice != null && basePrice.compareTo(new BigDecimal(minPrice)) < 0) {
-            basePrice = new BigDecimal(minPrice);
-        }
-        if (maxPrice != null && basePrice.compareTo(new BigDecimal(maxPrice)) > 0) {
-            basePrice = new BigDecimal(maxPrice);
-        }
-
-        String categoryAdjustments = strategy.getCategoryAdjustments();
-        if (categoryAdjustments != null && novel.getCategory() != null) {
-            try {
-                Map<String, BigDecimal> categoryMap = parseCategoryAdjustments(categoryAdjustments);
-                BigDecimal categoryRate = categoryMap.get(novel.getCategory());
-                if (categoryRate != null) {
-                    basePrice = basePrice.multiply(categoryRate);
-                    logger.debug("应用分类调整: {} -> {}", novel.getCategory(), categoryRate);
-                }
-            } catch (Exception e) {
-                logger.warn("解析分类调整配置失败", e);
-            }
-        }
-
-        BigDecimal finalPrice = basePrice.setScale(0, RoundingMode.HALF_UP);
-        logger.info("章节价格计算完成: 小说ID={}, 章节ID={}, 字数={}, 最终价格={}", 
-                novel.getId(), chapter.getId(), wordCount, finalPrice);
-        return finalPrice;
+        return new BigDecimal("10");
     }
 
     private BigDecimal getDefaultChapterPrice(Novel novel, Chapter chapter) {
@@ -169,42 +107,40 @@ public class PricingServiceImpl implements PricingService {
 
     @Override
     public BigDecimal calculateWholeBookPrice(Novel novel) {
-        PricingStrategy strategy = getActiveStrategy();
         if (novel.getPrice() != null && novel.getPrice().compareTo(BigDecimal.ZERO) > 0) {
-            return novel.getPrice();
+            BigDecimal price = normalizeWholeBookPrice(novel.getPrice());
+            logger.info("整本价格: 小说ID={}, 原始价格={}, 规范化后={}", novel.getId(), novel.getPrice(), price);
+            return price;
         }
 
-        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Chapter::getNovelId, novel.getId())
-               .eq(Chapter::getStatus, 1)
-               .orderByAsc(Chapter::getChapterOrder);
-        List<Chapter> chapters = chapterMapper.selectList(wrapper);
+        BigDecimal defaultPrice = new BigDecimal("200");
+        logger.info("小说无定价，使用默认整本价格: 小说ID={}, price={}", novel.getId(), defaultPrice);
+        return defaultPrice;
+    }
 
-        BigDecimal totalPrice = BigDecimal.ZERO;
-        Integer freeChapters = getFreeChaptersCount();
-        for (int i = 0; i < chapters.size(); i++) {
-            if (i < freeChapters) continue;
-            Chapter chapter = chapters.get(i);
-            totalPrice = totalPrice.add(calculateChapterPrice(novel, chapter));
+    private BigDecimal normalizeWholeBookPrice(BigDecimal price) {
+        if (price == null) {
+            return new BigDecimal("200");
+        }
+        BigDecimal minPrice = new BigDecimal("200");
+        BigDecimal maxPrice = new BigDecimal("1000");
+        BigDecimal step = new BigDecimal("10");
+
+        if (price.compareTo(minPrice) < 0) {
+            price = minPrice;
+        } else if (price.compareTo(maxPrice) > 0) {
+            price = maxPrice;
         }
 
-        boolean isCompleted = novel.getIsCompleted() != null && novel.getIsCompleted() == 1;
-        BigDecimal discountRate;
-        if (isCompleted) {
-            discountRate = new BigDecimal("0.20");
-            logger.info("已完结作品应用20%折扣(支付80%)");
-        } else {
-            discountRate = new BigDecimal("0.40");
-            logger.info("连载中作品应用40%折扣(支付60%)");
-        }
-        totalPrice = totalPrice.multiply(discountRate);
-
-        if (!isCompleted && totalPrice.compareTo(new BigDecimal("300")) > 0) {
-            logger.info("连载中作品买断价格上限300书币，实际: {}", totalPrice);
-            totalPrice = new BigDecimal("300");
+        BigDecimal remainder = price.remainder(step);
+        if (remainder.compareTo(BigDecimal.ZERO) != 0) {
+            price = price.divide(step, 0, RoundingMode.DOWN).multiply(step);
+            if (price.compareTo(minPrice) < 0) {
+                price = minPrice;
+            }
         }
 
-        return totalPrice.setScale(0, RoundingMode.HALF_UP);
+        return price;
     }
 
     @Override
@@ -215,6 +151,8 @@ public class PricingServiceImpl implements PricingService {
         if (upgradePrice.compareTo(BigDecimal.ZERO) < 0) {
             upgradePrice = BigDecimal.ZERO;
         }
+        logger.info("整本补差价: 小说ID={}, 整本价格={}, 已付金额={}, 需补差价={}", 
+                novel.getId(), wholeBookPrice, cumulativePaid, upgradePrice);
         return upgradePrice;
     }
 

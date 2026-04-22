@@ -251,8 +251,8 @@
 
       <el-dialog
         v-model="showChapterPurchaseDialog"
-        title="解锁章节"
-        width="420px"
+        :title="purchaseType === 1 ? '整本购买' : '解锁章节'"
+        width="480px"
         :close-on-click-modal="false"
       >
         <div
@@ -263,7 +263,7 @@
             <p class="purchase-chapter-title">
               《{{ novel?.title }}》
             </p>
-            <p class="purchase-chapter-name">
+            <p v-if="purchaseType === 2" class="purchase-chapter-name">
               第{{ selectedChapter.chapterOrder }}章：{{ selectedChapter.title }}
             </p>
           </div>
@@ -281,7 +281,12 @@
                 一次购买，解锁全书所有章节
               </p>
               <p class="option-price">
-                {{ novel?.price }}阅币
+                <span v-if="upgradePrice > 0" class="upgrade-price-info">
+                  <span class="original-price">原价 {{ novel?.price }}阅币</span>
+                  <span class="upgrade-text">已购章节抵扣后</span>
+                  <span class="final-price">{{ upgradePrice }}阅币</span>
+                </span>
+                <span v-else>{{ novel?.price }}阅币</span>
               </p>
             </div>
             <div
@@ -303,6 +308,10 @@
           <div class="purchase-balance">
             当前余额：<span class="balance-amount">{{ userBalance }}阅币</span>
           </div>
+          <div v-if="purchaseType === 1 && upgradePrice > 0" class="upgrade-tip">
+            <el-icon><InfoFilled /></el-icon>
+            <span>您已购买部分章节，整本购买可解锁剩余所有章节</span>
+          </div>
         </div>
         <template #footer>
           <el-button @click="showChapterPurchaseDialog = false">
@@ -313,7 +322,7 @@
             :loading="purchaseLoading"
             @click="confirmChapterPurchase"
           >
-            确认购买
+            {{ purchaseButtonText }}
           </el-button>
         </template>
       </el-dialog>
@@ -325,7 +334,7 @@
 import { ref, computed, onMounted, onActivated } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, ShoppingCart, Reading, Star, Edit, Warning, Lock } from '@element-plus/icons-vue'
+import { User, ShoppingCart, Reading, Star, Edit, Warning, Lock, InfoFilled } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -355,6 +364,7 @@ const purchaseLoading = ref(false)
 const userBalance = ref(0)
 const chapterPrice = ref(10)
 const purchasedChapterIds = ref(new Set())
+const upgradePrice = ref(0)
 
 const openFeedbackDialog = () => {
   feedbackDialogRef.value?.open({
@@ -513,6 +523,14 @@ const handlePurchase = async () => {
 
 const wholeBookDiscountPrice = ref(0)
 
+const purchaseButtonText = computed(() => {
+  if (purchaseLoading.value) return '处理中...'
+  const price = purchaseType.value === 1 ? upgradePrice.value : chapterPrice.value
+  if (price <= 0) return '免费'
+  const typeText = purchaseType.value === 1 ? '整本' : '单章'
+  return `确认${typeText}购买 (${price}阅币)`
+})
+
 const loadWholeBookDiscountPrice = async () => {
   try {
     const res = await request({
@@ -522,10 +540,12 @@ const loadWholeBookDiscountPrice = async () => {
     })
     if (res.code === 200) {
       wholeBookDiscountPrice.value = res.data?.discountPrice || 0
+      upgradePrice.value = res.data?.upgradePrice || res.data?.discountPrice || 0
     }
   } catch (error) {
     console.error('获取整本折扣价格失败', error)
     wholeBookDiscountPrice.value = novel.value?.price || 0
+    upgradePrice.value = novel.value?.price || 0
   }
 }
 
@@ -633,11 +653,7 @@ const isChapterPurchased = (chapterId) => {
 }
 
 const calculateChapterPrice = (novelPrice) => {
-  const price = Number(novelPrice) || 0
-  let chapterPrice = price * 0.1
-  if (chapterPrice < 10) chapterPrice = 10
-  if (chapterPrice > 50) chapterPrice = 50
-  return Math.round(chapterPrice)
+  return 10
 }
 
 const loadUserBalance = async () => {
@@ -681,7 +697,7 @@ const confirmChapterPurchase = async () => {
   try {
     await loadUserBalance()
     const isFullNovel = purchaseType.value === 1
-    const price = isFullNovel ? wholeBookDiscountPrice.value : chapterPrice.value
+    const price = isFullNovel ? upgradePrice.value : chapterPrice.value
 
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
@@ -724,15 +740,34 @@ const confirmChapterPurchase = async () => {
       }
     })
 
-    ElMessage.success('购买成功')
     showChapterPurchaseDialog.value = false
 
     if (isFullNovel) {
       novel.value.isPurchased = true
+      await loadNovelDetail()
+      await loadPurchasedChapters()
+      await loadUserBalance()
+      
+      ElMessageBox.alert(
+        `恭喜！您已成功购买《${novel.value.title}》整本小说！\n\n您已解锁全书所有章节，可以开始畅读了！`,
+        '购买成功',
+        {
+          confirmButtonText: '开始阅读',
+          type: 'success',
+          callback: () => {
+            if (novel.value?.chapters && novel.value.chapters.length > 0) {
+              const firstChapter = novel.value.chapters[0]
+              router.push(`/novel/${novelId.value}/chapter/${firstChapter.id}`)
+            }
+          }
+        }
+      )
+    } else {
+      ElMessage.success('购买成功')
+      await loadNovelDetail()
+      await loadPurchasedChapters()
+      await loadUserBalance()
     }
-    await loadNovelDetail()
-    await loadPurchasedChapters()
-    await loadUserBalance()
   } catch (error) {
     if (error !== 'cancel') {
       const isFull = purchaseType.value === 1
@@ -1390,5 +1425,40 @@ onActivated(() => {
 .balance-amount {
   color: #67c23a;
   font-weight: 600;
+}
+
+.upgrade-tip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f0f9ff;
+  border-radius: 8px;
+  color: #409eff;
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+.upgrade-price-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.original-price {
+  font-size: 12px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.upgrade-text {
+  font-size: 12px;
+  color: #666;
+}
+
+.final-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ff6b6b;
 }
 </style>
