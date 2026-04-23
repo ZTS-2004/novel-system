@@ -312,7 +312,7 @@ request.interceptors.response.use(
 
     const res = response.data
     const isGetRequest = response.config._isGetRequest
-    if (res.code === 401) {
+    if (res.code === 401 || res.code === 1003) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       if (!isPublicPath()) {
