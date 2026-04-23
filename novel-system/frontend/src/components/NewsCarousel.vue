@@ -18,47 +18,14 @@
           class="carousel-slide"
           @click="handleClick(news)"
         >
-          <div class="slide-card">
-            <div class="slide-image-wrapper">
-              <img
-                v-if="news.coverImage"
-                :src="getFileUrl(news.coverImage)"
-                :alt="news.title"
-                class="slide-image"
-              >
-              <div v-else class="slide-image-placeholder">
-                <el-icon :size="48"><Picture /></el-icon>
-              </div>
-            </div>
-            <div class="slide-content">
-              <div class="slide-header">
-                <el-tag
-                  :type="getCategoryType(news.category)"
-                  size="small"
-                  class="slide-badge"
-                >
-                  {{ news.category || '新闻' }}
-                </el-tag>
-                <span v-if="news.isCarousel === 1" class="carousel-tag">
-                  <el-icon><Star /></el-icon> 精选
-                </span>
-              </div>
-              <h3 class="slide-title">
-                {{ news.title }}
-              </h3>
-              <p v-if="news.summary" class="slide-summary">
-                {{ news.summary }}
-              </p>
-              <div class="slide-footer">
-                <span class="slide-time">
-                  <el-icon><Clock /></el-icon>
-                  {{ formatDateTime(news.publishTime) }}
-                </span>
-                <span class="slide-views">
-                  <el-icon><View /></el-icon>
-                  {{ news.viewCount || 0 }} 浏览
-                </span>
-              </div>
+          <img
+            :src="getFileUrl(news.coverImage)"
+            :alt="news.title"
+            class="slide-image"
+          >
+          <div class="slide-overlay">
+            <div class="slide-title">
+              {{ news.title }}
             </div>
           </div>
         </div>
@@ -153,7 +120,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRight, Picture, Star, Clock, View } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 
@@ -171,16 +138,6 @@ const getFileUrl = (url) => {
   if (url.startsWith('/upload')) return `/api${url}`
   const normalizedPath = url.startsWith('/') ? url.slice(1) : url
   return `/api/upload/${normalizedPath}`
-}
-
-const getCategoryType = (category) => {
-  const typeMap = {
-    '平台公告': 'danger',
-    '活动公告': 'warning',
-    '作者福利': 'success',
-    '其他': 'info'
-  }
-  return typeMap[category] || ''
 }
 
 const loadNews = async () => {
@@ -291,30 +248,7 @@ onUnmounted(() => {
   min-width: 100%;
   height: 100%;
   cursor: pointer;
-  padding: 16px;
-  box-sizing: border-box;
-}
-
-.slide-card {
-  display: flex;
-  height: 100%;
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.carousel-slide:hover .slide-card {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-}
-
-.slide-image-wrapper {
-  width: 45%;
-  height: 100%;
-  flex-shrink: 0;
-  background: #f5f7fa;
+  position: relative;
 }
 
 .slide-image {
@@ -323,81 +257,21 @@ onUnmounted(() => {
   object-fit: cover;
 }
 
-.slide-image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #c0c4cc;
+.slide-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  color: white;
 }
 
-.slide-content {
-  flex: 1;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.slide-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.slide-badge {
-  font-size: 12px;
-}
-
-.carousel-tag {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #e6a23c;
-}
-
-.slide-title {
-  font-size: 20px;
+.slide-overlay .slide-title {
+  font-size: 18px;
   font-weight: bold;
-  color: #303133;
-  margin: 0 0 12px 0;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.slide-summary {
-  font-size: 14px;
-  color: #606266;
-  line-height: 1.6;
-  margin: 0 0 16px 0;
-  flex: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.slide-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid #ebeef5;
-  font-size: 13px;
-  color: #909399;
-}
-
-.slide-time,
-.slide-views {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  margin: 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .carousel-indicators {
