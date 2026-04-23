@@ -30,10 +30,20 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/users/refresh-token",
             "/users/password",
             "/users/me/profile",
+            "/users/me/wallet",
+            "/users/me/purchases",
+            "/users/me/favorites",
+            "/users/me/comments",
             "/admin/login",
             "/upload",
             "/ai",
-            "/customer"
+            "/customer",
+            "/novels/",
+            "/chapters/",
+            "/comments",
+            "/ratings",
+            "/recharge-packages",
+            "/recharges/"
     );
 
     @Value("${cors.allowed-origins:*}")
