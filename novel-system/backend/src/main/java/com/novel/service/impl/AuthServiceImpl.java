@@ -2,6 +2,7 @@ package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.novel.common.Constants;
+import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
 import com.novel.dto.LoginDTO;
@@ -41,19 +42,19 @@ public class AuthServiceImpl implements AuthService {
         
         if (dto.getUsername() == null || dto.getUsername().trim().isEmpty()) {
             log.warn("[注册] 用户名不能为空 - username={}", dto.getUsername());
-            throw new BizException(400, "用户名不能为空");
+            throw new BizException(ErrorCode.BAD_REQUEST);
         }
         
         if (dto.getPassword() == null || dto.getPassword().trim().isEmpty()) {
             log.warn("[注册] 密码不能为空 - username={}", dto.getUsername());
-            throw new BizException(400, "密码不能为空");
+            throw new BizException(ErrorCode.BAD_REQUEST);
         }
         
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, dto.getUsername());
         if (userMapper.selectCount(wrapper) > 0) {
             log.warn("[注册] 用户名已存在 - username={}", dto.getUsername());
-            throw new BizException(4011, "用户名已存在");
+            throw new BizException(ErrorCode.USERNAME_EXISTS);
         }
 
         User user = new User();
@@ -85,17 +86,17 @@ public class AuthServiceImpl implements AuthService {
 
         if (user == null) {
             log.warn("[登录] 用户不存在 - username={}", dto.getUsername());
-            throw new BizException(4012, "用户名或密码错误");
+            throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             log.warn("[登录] 密码错误 - username={}, userId={}", dto.getUsername(), user.getId());
-            throw new BizException(4012, "用户名或密码错误");
+            throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         if (user.getStatus().equals(StatusEnum.DISABLED)) {
             log.warn("[登录] 账号已禁用 - username={}, userId={}", dto.getUsername(), user.getId());
-            throw new BizException(4010, "账号已禁用");
+            throw new BizException(ErrorCode.USER_DISABLED);
         }
 
         String roleString = convertRoleToString(user.getRole());
@@ -112,7 +113,7 @@ public class AuthServiceImpl implements AuthService {
     public UserVO getCurrentUser(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         return toUserVO(user);
     }
@@ -124,12 +125,12 @@ public class AuthServiceImpl implements AuthService {
         User user = userMapper.selectById(userId);
         if (user == null) {
             log.error("[修改密码] 用户不存在 - userId={}", userId);
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         if (!passwordEncoder.matches(dto.getOldPassword(), user.getPassword())) {
             log.warn("[修改密码] 旧密码错误 - userId={}", userId);
-            throw new BizException(400, "旧密码错误");
+            throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
@@ -144,7 +145,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userMapper.selectById(userId);
         if (user == null) {
             log.error("[更新资料] 用户不存在 - userId={}", userId);
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
         if (dto.getUsername() != null && !dto.getUsername().trim().isEmpty()) {
@@ -152,7 +153,7 @@ public class AuthServiceImpl implements AuthService {
             wrapper.eq(User::getUsername, dto.getUsername()).ne(User::getId, userId);
             if (userMapper.selectCount(wrapper) > 0) {
                 log.warn("[更新资料] 用户名已存在 - userId={}, username={}", userId, dto.getUsername());
-                throw new BizException(4011, "用户名已存在");
+                throw new BizException(ErrorCode.USERNAME_EXISTS);
             }
             user.setUsername(dto.getUsername().trim());
         }
@@ -177,10 +178,10 @@ public class AuthServiceImpl implements AuthService {
     public LoginVO refreshToken(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new BizException(404, "用户不存在");
+            throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
         if (user.getStatus() != null && user.getStatus() == 0) {
-            throw new BizException(403, "账号已被禁用");
+            throw new BizException(ErrorCode.USER_DISABLED);
         }
         String newToken = jwtUtil.generateToken(user.getId(), convertRoleToString(user.getRole()));
         return LoginVO.builder()
