@@ -333,15 +333,19 @@ onUnmounted(() => {
 
 .detail-cover {
   width: 100%;
-  max-height: 300px;
-  overflow: hidden;
-  border-radius: 8px;
+  text-align: center;
   margin-bottom: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .detail-cover img {
-  width: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
 }
 
 .detail-text {

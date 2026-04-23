@@ -41,6 +41,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/categories",
                         "/news/**",
                         "/notifications/**",
+                        "/users/me/notifications/unread-count",
                         "/ai/chat",
                         "/ai/expand",
                         "/ai/config",
