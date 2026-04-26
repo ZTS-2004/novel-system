@@ -335,23 +335,29 @@ request.interceptors.response.use(
   (error) => {
     const config = error.config || {}
     const duration = Date.now() - (config._startTime || Date.now())
-    console.error(`[API响应错误:${config._requestId || 'unknown'}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
-      status: error.response?.status,
-      message: error.message,
-      data: error.response?.data
-    })
+    const status = error.response?.status
+    const data = error.response?.data
+
+    if (status !== 401) {
+      console.error(`[API响应错误:${config._requestId || 'unknown'}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
+        status: status,
+        message: error.message,
+        data: data
+      })
+    }
 
     const isGetRequest = error.config?._isGetRequest
+    const isSilent = error.config?._silent
     if (error.response) {
-      const status = error.response.status
-      const data = error.response.data
       if (status === 401) {
         localStorage.removeItem('token')
         localStorage.removeItem('user')
-        if (!isPublicPath()) {
+        if (!isSilent && !isPublicPath()) {
           router.push('/login')
         }
-        ElMessage.warning('登录已过期，请重新登录')
+        if (!isSilent) {
+          ElMessage.warning('登录已过期，请重新登录')
+        }
       } else if (status === 403) {
         ElMessage.error(data?.message || '没有权限访问此资源')
       } else if (status >= 500) {

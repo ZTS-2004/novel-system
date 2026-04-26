@@ -783,7 +783,10 @@
             align="center"
           >
             <template #default="{ row }">
-              <span v-if="row.bonusCoins > 0" style="color: #67c23a">
+              <span
+                v-if="row.bonusCoins > 0"
+                style="color: #67c23a"
+              >
                 +{{ row.bonusCoins }}
               </span>
               <span v-else>-</span>
@@ -1172,8 +1175,12 @@
           prop="status"
         >
           <el-radio-group v-model="packageForm.status">
-            <el-radio :value="1">上架</el-radio>
-            <el-radio :value="0">下架</el-radio>
+            <el-radio :value="1">
+              上架
+            </el-radio>
+            <el-radio :value="0">
+              下架
+            </el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>

@@ -235,7 +235,7 @@ onUnmounted(() => {
   min-height: 280px;
   overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1a6e4f 0%, #2d8f6f 100%);
+  background: #f5f0e6;
 }
 
 .carousel-track {
@@ -246,14 +246,15 @@ onUnmounted(() => {
 
 .carousel-slide {
   min-width: 100%;
-  height: 100%;
+  height: 280px;
   cursor: pointer;
   position: relative;
+  overflow: hidden;
 }
 
 .slide-image {
   width: 100%;
-  height: 100%;
+  height: 280px;
   object-fit: cover;
 }
 

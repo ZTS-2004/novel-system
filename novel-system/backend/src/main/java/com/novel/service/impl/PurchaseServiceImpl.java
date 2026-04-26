@@ -189,8 +189,6 @@ public class PurchaseServiceImpl implements PurchaseService {
         if (isWholeBookPurchase) {
             waivePreviousChapterPurchases(userId, dto.getNovelId(), purchase.getId());
             log.info("[购买] 整本购买完成，豁免已购章节 - userId={}, novelId={}, purchaseId={}", userId, dto.getNovelId(), purchase.getId());
-        } else {
-            checkAndTriggerAutoUnlock(userId, novel);
         }
 
         if (novel.getAuthorId() != null) {

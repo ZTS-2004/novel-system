@@ -263,7 +263,10 @@
             <p class="purchase-chapter-title">
               《{{ novel?.title }}》
             </p>
-            <p v-if="purchaseType === 2" class="purchase-chapter-name">
+            <p
+              v-if="purchaseType === 2"
+              class="purchase-chapter-name"
+            >
               第{{ selectedChapter.chapterOrder }}章：{{ selectedChapter.title }}
             </p>
           </div>
@@ -281,7 +284,10 @@
                 一次购买，解锁全书所有章节
               </p>
               <p class="option-price">
-                <span v-if="upgradePrice > 0" class="upgrade-price-info">
+                <span
+                  v-if="upgradePrice > 0"
+                  class="upgrade-price-info"
+                >
                   <span class="original-price">原价 {{ novel?.price }}阅币</span>
                   <span class="upgrade-text">已购章节抵扣后</span>
                   <span class="final-price">{{ upgradePrice }}阅币</span>
@@ -308,7 +314,10 @@
           <div class="purchase-balance">
             当前余额：<span class="balance-amount">{{ userBalance }}阅币</span>
           </div>
-          <div v-if="purchaseType === 1 && upgradePrice > 0" class="upgrade-tip">
+          <div
+            v-if="purchaseType === 1 && upgradePrice > 0"
+            class="upgrade-tip"
+          >
             <el-icon><InfoFilled /></el-icon>
             <span>您已购买部分章节，整本购买可解锁剩余所有章节</span>
           </div>

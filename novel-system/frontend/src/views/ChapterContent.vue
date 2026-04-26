@@ -719,7 +719,7 @@ const showBookmarks = ref(false)
 const showNotes = ref(false)
 const showSearch = ref(false)
 const showPurchaseDialog = ref(false)
-const purchaseType = ref(1)
+const purchaseType = ref(2)
 const purchaseLoading = ref(false)
 const userBalance = ref(0)
 const showControls = ref(true)
@@ -1042,9 +1042,11 @@ const goPurchase = async () => {
     router.push('/login')
     return
   }
-  purchaseType.value = 1
-  await loadUserBalance()
-  showPurchaseDialog.value = true
+  purchaseType.value = 2
+  const canContinue = await checkLoginAndLoadBalance()
+  if (canContinue) {
+    showPurchaseDialog.value = true
+  }
 }
 
 const goLogin = () => {
@@ -1059,20 +1061,38 @@ const loadUserBalance = async () => {
   try {
     const res = await request({
       method: 'GET',
-      url: API.wallet.balance.path
+      url: API.wallet.balance.path,
+      _silent: true
     })
     userBalance.value = res.data || 0
+    return true
   } catch (error) {
     console.error('获取用户余额失败', error)
     userBalance.value = 0
+    return false
   }
+}
+
+const checkLoginAndLoadBalance = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return false
+  }
+  await loadUserBalance()
+  return true
 }
 
 const confirmPurchase = async () => {
   if (!chapter.value) return
   purchaseLoading.value = true
   try {
-    await loadUserBalance()
+    const hasBalance = await loadUserBalance()
+    if (!hasBalance) {
+      ElMessage.warning('请先登录')
+      router.push('/login')
+      return
+    }
     const isFullNovel = purchaseType.value === 1
     const price = isFullNovel
       ? (chapter.value.remainingPrice !== null && chapter.value.remainingPrice !== undefined ? chapter.value.remainingPrice : chapter.value.novelPrice)
