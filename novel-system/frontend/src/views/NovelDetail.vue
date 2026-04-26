@@ -251,7 +251,7 @@
 
       <el-dialog
         v-model="showChapterPurchaseDialog"
-        :title="purchaseType === 1 ? '整本购买' : '解锁章节'"
+        title="购买小说"
         width="480px"
         :close-on-click-modal="false"
       >
@@ -263,18 +263,10 @@
             <p class="purchase-chapter-title">
               《{{ novel?.title }}》
             </p>
-            <p
-              v-if="purchaseType === 2"
-              class="purchase-chapter-name"
-            >
-              第{{ selectedChapter.chapterOrder }}章：{{ selectedChapter.title }}
-            </p>
           </div>
           <div class="purchase-options">
             <div
-              class="purchase-option"
-              :class="{ selected: purchaseType === 1 }"
-              @click="purchaseType = 1"
+              class="purchase-option selected"
             >
               <div class="option-header">
                 <span class="option-title">整本购买</span>
@@ -295,27 +287,12 @@
                 <span v-else>{{ novel?.price }}阅币</span>
               </p>
             </div>
-            <div
-              class="purchase-option"
-              :class="{ selected: purchaseType === 2 }"
-              @click="purchaseType = 2"
-            >
-              <div class="option-header">
-                <span class="option-title">单章购买</span>
-              </div>
-              <p class="option-desc">
-                仅购买当前章节阅读
-              </p>
-              <p class="option-price">
-                {{ chapterPrice }}阅币
-              </p>
-            </div>
           </div>
           <div class="purchase-balance">
             当前余额：<span class="balance-amount">{{ userBalance }}阅币</span>
           </div>
           <div
-            v-if="purchaseType === 1 && upgradePrice > 0"
+            v-if="upgradePrice > 0"
             class="upgrade-tip"
           >
             <el-icon><InfoFilled /></el-icon>
@@ -534,10 +511,9 @@ const wholeBookDiscountPrice = ref(0)
 
 const purchaseButtonText = computed(() => {
   if (purchaseLoading.value) return '处理中...'
-  const price = purchaseType.value === 1 ? upgradePrice.value : chapterPrice.value
+  const price = upgradePrice.value > 0 ? upgradePrice.value : chapterPrice.value
   if (price <= 0) return '免费'
-  const typeText = purchaseType.value === 1 ? '整本' : '单章'
-  return `确认${typeText}购买 (${price}阅币)`
+  return `确认购买 (${price}阅币)`
 })
 
 const loadWholeBookDiscountPrice = async () => {
@@ -617,7 +593,7 @@ const confirmFullNovelPurchase = async () => {
   }
 }
 
-const showChapterSelectionDialog = () => {
+const showChapterSelectionDialog = async () => {
   const chapters = novel.value?.chapters?.filter(c => !c.isFree && !isChapterPurchased(c.id)) || []
   if (chapters.length === 0) {
     ElMessage.warning('您已购买所有付费章节，或暂无付费章节')
@@ -626,7 +602,7 @@ const showChapterSelectionDialog = () => {
 
   selectedChapter.value = chapters[0]
   chapterPrice.value = calculateChapterPrice(novel.value.price)
-  purchaseType.value = 2
+  await loadWholeBookDiscountPrice()
   showChapterPurchaseDialog.value = true
 }
 
@@ -640,7 +616,7 @@ const startReading = () => {
   router.push(`/novel/${novelId.value}/chapter/${firstChapter.id}`)
 }
 
-const goChapter = (chapter) => {
+const goChapter = async (chapter) => {
   if (!chapter.isFree && !isChapterPurchased(chapter.id)) {
     if (!userStore.isLoggedIn) {
       ElMessage.warning('请先登录')
@@ -649,7 +625,7 @@ const goChapter = (chapter) => {
     }
     selectedChapter.value = chapter
     chapterPrice.value = chapter.price ? Number(chapter.price) : calculateChapterPrice(novel.value?.price)
-    purchaseType.value = 2
+    await loadWholeBookDiscountPrice()
     showChapterPurchaseDialog.value = true
     return
   }
@@ -705,15 +681,11 @@ const confirmChapterPurchase = async () => {
   purchaseLoading.value = true
   try {
     await loadUserBalance()
-    const isFullNovel = purchaseType.value === 1
-    const price = isFullNovel ? upgradePrice.value : chapterPrice.value
+    const price = upgradePrice.value > 0 ? upgradePrice.value : chapterPrice.value
 
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
-      if (!isFullNovel) {
-        sessionStorage.setItem('pendingPurchaseChapterId', selectedChapter.value.id)
-      }
-      sessionStorage.setItem('pendingPurchaseType', isFullNovel ? 'novel' : 'chapter')
+      sessionStorage.setItem('pendingPurchaseType', 'novel')
       sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
       ElMessageBox.confirm(
         `您的余额不足，当前余额：${userBalance.value}阅币，所需：${price}阅币。是否前往充值？`,
@@ -730,7 +702,7 @@ const confirmChapterPurchase = async () => {
     }
 
     await ElMessageBox.confirm(
-      `确认${isFullNovel ? '购买整本《' + novel.value.title + '》' : '购买第' + selectedChapter.value.chapterOrder + '章《' + selectedChapter.value.title + '》'}吗？价格：${price}阅币`,
+      `确认购买《${novel.value.title}》整本小说吗？价格：${price}阅币`,
       '购买确认',
       {
         confirmButtonText: '确定',
@@ -744,39 +716,32 @@ const confirmChapterPurchase = async () => {
       url: API.purchases.create.path,
       data: {
         novelId: novelId.value,
-        chapterId: isFullNovel ? null : selectedChapter.value.id,
-        purchaseType: purchaseType.value
+        chapterId: null,
+        purchaseType: 1
       }
     })
 
     showChapterPurchaseDialog.value = false
 
-    if (isFullNovel) {
-      novel.value.isPurchased = true
-      await loadNovelDetail()
-      await loadPurchasedChapters()
-      await loadUserBalance()
-      
-      ElMessageBox.alert(
-        `恭喜！您已成功购买《${novel.value.title}》整本小说！\n\n您已解锁全书所有章节，可以开始畅读了！`,
-        '购买成功',
-        {
-          confirmButtonText: '开始阅读',
-          type: 'success',
-          callback: () => {
-            if (novel.value?.chapters && novel.value.chapters.length > 0) {
-              const firstChapter = novel.value.chapters[0]
-              router.push(`/novel/${novelId.value}/chapter/${firstChapter.id}`)
-            }
+    novel.value.isPurchased = true
+    await loadNovelDetail()
+    await loadPurchasedChapters()
+    await loadUserBalance()
+
+    ElMessageBox.alert(
+      `恭喜！您已成功购买《${novel.value.title}》整本小说！\n\n您已解锁全书所有章节，可以开始畅读了！`,
+      '购买成功',
+      {
+        confirmButtonText: '开始阅读',
+        type: 'success',
+        callback: () => {
+          if (novel.value?.chapters && novel.value.chapters.length > 0) {
+            const firstChapter = novel.value.chapters[0]
+            router.push(`/novel/${novelId.value}/chapter/${firstChapter.id}`)
           }
         }
-      )
-    } else {
-      ElMessage.success('购买成功')
-      await loadNovelDetail()
-      await loadPurchasedChapters()
-      await loadUserBalance()
-    }
+      }
+    )
   } catch (error) {
     if (error !== 'cancel') {
       const isFull = purchaseType.value === 1

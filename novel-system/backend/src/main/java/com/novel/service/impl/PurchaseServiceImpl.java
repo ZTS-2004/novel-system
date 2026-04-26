@@ -118,49 +118,14 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
-        Integer purchaseType = dto.getPurchaseType();
-        BigDecimal price;
-        Long chapterId = null;
-        boolean isWholeBookPurchase = false;
-
-        if (purchaseType != null && purchaseType == PURCHASE_TYPE_SINGLE_CHAPTER && dto.getChapterId() != null) {
-            chapterId = dto.getChapterId();
-            Chapter chapter = chapterMapper.selectById(chapterId);
-            if (chapter == null) {
-                log.error("[购买] 章节不存在 - userId={}, chapterId={}", userId, chapterId);
-                throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
-            }
-            if (!chapter.getNovelId().equals(dto.getNovelId())) {
-                log.error("[购买] 章节不属于该小说 - chapterId={}, novelId={}", chapterId, dto.getNovelId());
-                throw new BizException(ErrorCode.CHAPTER_NOT_BELONG);
-            }
-            if (chapter.getStatus() == null || chapter.getStatus() != 1) {
-                log.warn("[购买] 章节未审核通过 - chapterId={}, status={}", chapterId, chapter.getStatus());
-                throw new BizException(ErrorCode.CHAPTER_NOT_APPROVED);
-            }
-
-            int freeChaptersCount = pricingService != null ? pricingService.getFreeChaptersCount() : 3;
-            if (chapter.getChapterOrder() != null && chapter.getChapterOrder() <= freeChaptersCount) {
-                log.warn("[购买] 章节为免费章节 - chapterId={}, chapterOrder={}", chapterId, chapter.getChapterOrder());
-                throw new BizException(ErrorCode.CHAPTER_FREE);
-            }
-            if (hasPurchasedChapter(userId, dto.getNovelId(), chapterId)) {
-                log.warn("[购买] 用户已购买过该章节 - userId={}, chapterId={}", userId, chapterId);
-                throw new BizException(ErrorCode.ALREADY_PURCHASED);
-            }
-
-            price = pricingService.calculateChapterPrice(novel, chapter);
-            log.debug("[购买] 计算单章价格 - chapterId={}, price={}", chapterId, price);
-        } else {
-            if (hasPurchased(userId, dto.getNovelId())) {
-                log.warn("[购买] 用户已购买过该小说 - userId={}, novelId={}", userId, dto.getNovelId());
-                throw new BizException(ErrorCode.ALREADY_PURCHASED);
-            }
-
-            price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
-            isWholeBookPurchase = true;
-            log.debug("[购买] 计算整本价格 - novelId={}, price={}", dto.getNovelId(), price);
+        if (hasPurchased(userId, dto.getNovelId())) {
+            log.warn("[购买] 用户已购买过该小说 - userId={}, novelId={}", userId, dto.getNovelId());
+            throw new BizException(ErrorCode.ALREADY_PURCHASED);
         }
+
+        BigDecimal price = pricingService.calculateWholeBookDiscountPrice(novel, userId);
+        boolean isWholeBookPurchase = true;
+        log.debug("[购买] 计算整本价格 - novelId={}, price={}", dto.getNovelId(), price);
 
         deductBalanceWithLock(userId, price);
         
@@ -174,8 +139,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         purchase.setOrderNo(orderNo);
         purchase.setUserId(userId);
         purchase.setNovelId(dto.getNovelId());
-        purchase.setChapterId(chapterId);
-        purchase.setPurchaseType(isWholeBookPurchase ? PURCHASE_TYPE_WHOLE_BOOK : PURCHASE_TYPE_SINGLE_CHAPTER);
+        purchase.setChapterId(null);
+        purchase.setPurchaseType(PURCHASE_TYPE_WHOLE_BOOK);
         purchase.setAmount(price);
         purchase.setRechargeAmount(rechargeBalance);
         purchase.setGiftAmount(giftBalance);
@@ -184,7 +149,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         purchase.setCreateTime(LocalDateTime.now());
         purchaseMapper.insert(purchase);
         log.info("[购买] 购买记录创建成功 - userId={}, orderNo={}, novelId={}, chapterId={}, price={}, purchaseType={}",
-                userId, orderNo, dto.getNovelId(), chapterId, price, purchase.getPurchaseType());
+                userId, orderNo, dto.getNovelId(), null, price, purchase.getPurchaseType());
 
         if (isWholeBookPurchase) {
             waivePreviousChapterPurchases(userId, dto.getNovelId(), purchase.getId());

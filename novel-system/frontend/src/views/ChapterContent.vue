@@ -627,7 +627,7 @@
 
     <el-dialog
       v-model="showPurchaseDialog"
-      title="解锁章节"
+      title="购买小说"
       width="420px"
       :close-on-click-modal="false"
     >
@@ -639,15 +639,10 @@
           <p class="purchase-chapter-title">
             《{{ chapter.novelTitle }}》
           </p>
-          <p class="purchase-chapter-name">
-            第{{ chapter.chapterOrder }}章：{{ chapter.title }}
-          </p>
         </div>
         <div class="purchase-options">
           <div
-            class="purchase-option"
-            :class="{ selected: purchaseType === 1 }"
-            @click="purchaseType = 1"
+            class="purchase-option selected"
           >
             <div class="option-header">
               <span class="option-title">整本购买</span>
@@ -658,21 +653,6 @@
             </p>
             <p class="option-price">
               {{ chapter.remainingPrice !== null && chapter.remainingPrice !== undefined ? chapter.remainingPrice : chapter.novelPrice }}阅币
-            </p>
-          </div>
-          <div
-            class="purchase-option"
-            :class="{ selected: purchaseType === 2 }"
-            @click="purchaseType = 2"
-          >
-            <div class="option-header">
-              <span class="option-title">单章购买</span>
-            </div>
-            <p class="option-desc">
-              仅购买当前章节阅读
-            </p>
-            <p class="option-price">
-              {{ chapter.chapterPrice }}阅币
             </p>
           </div>
         </div>
@@ -689,7 +669,7 @@
           :loading="purchaseLoading"
           @click="confirmPurchase"
         >
-          确认购买
+          {{ purchaseButtonText }}
         </el-button>
       </template>
     </el-dialog>
@@ -827,6 +807,15 @@ function splitAndPush(text, segments) {
     }
   }
 }
+
+const purchaseButtonText = computed(() => {
+  if (purchaseLoading.value) return '处理中...'
+  const price = chapter.value?.remainingPrice !== null && chapter.value?.remainingPrice !== undefined
+    ? chapter.value.remainingPrice
+    : chapter.value?.novelPrice
+  if (price <= 0) return '免费'
+  return `确认购买 (${price}阅币)`
+})
 
 const hasPrev = computed(() => {
   if (!chapters.value.length || !chapter.value) return false
@@ -1042,7 +1031,6 @@ const goPurchase = async () => {
     router.push('/login')
     return
   }
-  purchaseType.value = 2
   const canContinue = await checkLoginAndLoadBalance()
   if (canContinue) {
     showPurchaseDialog.value = true
@@ -1093,15 +1081,13 @@ const confirmPurchase = async () => {
       router.push('/login')
       return
     }
-    const isFullNovel = purchaseType.value === 1
-    const price = isFullNovel
-      ? (chapter.value.remainingPrice !== null && chapter.value.remainingPrice !== undefined ? chapter.value.remainingPrice : chapter.value.novelPrice)
-      : chapter.value.chapterPrice
+    const price = chapter.value.remainingPrice !== null && chapter.value.remainingPrice !== undefined
+      ? chapter.value.remainingPrice
+      : chapter.value.novelPrice
 
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', chapter.value.novelId)
-      sessionStorage.setItem('pendingPurchaseChapterId', isFullNovel ? null : chapter.value.id)
-      sessionStorage.setItem('pendingPurchaseType', isFullNovel ? 'novel' : 'chapter')
+      sessionStorage.setItem('pendingPurchaseType', 'novel')
       sessionStorage.setItem('redirectAfterRecharge', router.currentRoute.value.fullPath)
       ElMessageBox.confirm(
         `您的余额不足，当前余额：${userBalance.value}阅币，所需：${price}阅币。是否前往充值？`,
@@ -1117,13 +1103,23 @@ const confirmPurchase = async () => {
       return
     }
 
+    await ElMessageBox.confirm(
+      `确认购买《${chapter.value.novelTitle}》整本小说吗？价格：${price}阅币`,
+      '购买确认',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+
     await request({
       method: 'POST',
       url: API.purchases.create.path,
       data: {
         novelId: chapter.value.novelId,
-        chapterId: isFullNovel ? null : chapter.value.id,
-        purchaseType: purchaseType.value
+        chapterId: null,
+        purchaseType: 1
       }
     })
 
