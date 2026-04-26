@@ -9,6 +9,7 @@ import com.novel.mapper.PricingStrategyMapper;
 import com.novel.mapper.PurchaseMapper;
 import com.novel.mapper.RechargePackageMapper;
 import com.novel.service.PricingService;
+import com.novel.service.VipService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,9 @@ public class PricingServiceImpl implements PricingService {
 
     @Autowired
     private RechargePackageMapper rechargePackageMapper;
+
+    @Autowired(required = false)
+    private VipService vipService;
 
     private volatile PricingStrategy activeStrategy;
     private volatile Map<String, String> configCache;
@@ -146,14 +150,16 @@ public class PricingServiceImpl implements PricingService {
     @Override
     public BigDecimal calculateWholeBookDiscountPrice(Novel novel, Long userId) {
         BigDecimal wholeBookPrice = calculateWholeBookPrice(novel);
-        BigDecimal cumulativePaid = calculateCumulativePaidAmount(userId, novel.getId());
-        BigDecimal upgradePrice = wholeBookPrice.subtract(cumulativePaid);
-        if (upgradePrice.compareTo(BigDecimal.ZERO) < 0) {
-            upgradePrice = BigDecimal.ZERO;
+        if (userId != null && vipService != null && vipService.isVipActive(userId)) {
+            VipPackage vipPkg = vipService.getCurrentPackage(userId);
+            if (vipPkg != null && vipPkg.getDiscount() != null) {
+                wholeBookPrice = wholeBookPrice.multiply(vipPkg.getDiscount()).setScale(0, RoundingMode.HALF_UP);
+                logger.info("[VIP折扣] 用户ID={}, 小说ID={}, 原价={}, VIP折扣={}, 折后价={}",
+                        userId, novel.getId(), calculateWholeBookPrice(novel), vipPkg.getDiscount(), wholeBookPrice);
+            }
         }
-        logger.info("整本补差价: 小说ID={}, 整本价格={}, 已付金额={}, 需补差价={}", 
-                novel.getId(), wholeBookPrice, cumulativePaid, upgradePrice);
-        return upgradePrice;
+        logger.info("整本价格: 小说ID={}, 最终价格={}", novel.getId(), wholeBookPrice);
+        return wholeBookPrice;
     }
 
     @Override

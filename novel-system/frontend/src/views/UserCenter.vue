@@ -157,6 +157,14 @@
               <el-icon><Plus /></el-icon>
               充值
             </el-button>
+            <el-button
+              type="warning"
+              class="vip-btn"
+              @click="$router.push('/user/vip')"
+            >
+              <el-icon><Star /></el-icon>
+              VIP
+            </el-button>
           </div>
         </div>
       </section>

@@ -84,6 +84,12 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/user/vip',
+    name: 'Vip',
+    component: () => import('@/views/Vip.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/user/feedback',
     name: 'FeedbackHistory',
     component: () => import('@/views/FeedbackHistory.vue'),

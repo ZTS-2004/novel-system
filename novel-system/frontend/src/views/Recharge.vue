@@ -29,6 +29,14 @@
             <el-icon><User /></el-icon>
             个人中心
           </el-button>
+          <el-button
+            text
+            class="nav-btn vip-nav"
+            @click="$router.push('/user/vip')"
+          >
+            <el-icon><Star /></el-icon>
+            VIP
+          </el-button>
           <NotificationBell />
         </div>
       </div>

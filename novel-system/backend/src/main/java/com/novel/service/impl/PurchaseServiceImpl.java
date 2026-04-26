@@ -157,10 +157,10 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
 
         if (novel.getAuthorId() != null) {
-            settleAuthorAndPlatformIncome(purchase, novel, userId, chapterId);
+            settleAuthorAndPlatformIncome(purchase, novel, userId, null);
         }
 
-        log.info("[购买] 购买流程完成 - userId={}, novelId={}, chapterId={}, price={}", userId, dto.getNovelId(), chapterId, price);
+        log.info("[购买] 购买流程完成 - userId={}, novelId={}, chapterId={}, price={}", userId, dto.getNovelId(), null, price);
     }
 
     private void settleAuthorAndPlatformIncome(Purchase purchase, Novel novel, Long userId, Long chapterId) {
