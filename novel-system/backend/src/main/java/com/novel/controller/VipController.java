@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/vip")
+@RequestMapping("/vip")
 public class VipController {
 
     @Autowired

@@ -216,7 +216,7 @@ public class RecommendServiceImpl implements RecommendService {
         }
 
         LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Novel::getStatus, 1)
+        wrapper.eq(Novel::getStatus, 4)
                .orderByDesc(Novel::getReadCount)
                .last("LIMIT " + limit);
 
