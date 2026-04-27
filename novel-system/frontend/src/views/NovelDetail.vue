@@ -110,10 +110,14 @@
                     </template>
                     <el-button
                       size="large"
-                      class="secondary-btn"
+                      :class="['favorite-btn', { 'is-favorited': isFavorite }]"
+                      :disabled="favoriteLoading"
                       @click="handleFavorite"
                     >
-                      <el-icon><Star /></el-icon>
+                      <el-icon>
+                        <Star v-if="!isFavorite" />
+                        <StarFilled v-else />
+                      </el-icon>
                       {{ isFavorite ? '已加书架' : '加入书架' }}
                     </el-button>
                     <el-button
@@ -305,7 +309,7 @@
 import { ref, computed, onMounted, onActivated } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, ShoppingCart, Reading, Star, Edit, Warning, Lock, InfoFilled } from '@element-plus/icons-vue'
+import { User, ShoppingCart, Reading, Star, StarFilled, Edit, Warning, Lock, InfoFilled } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { API, formatTime, getFileUrl } from '@/utils/request'
 import { useUserStore } from '@/stores/user'
@@ -327,6 +331,7 @@ const novelId = computed(() => {
 const novel = ref(null)
 const loading = ref(true)
 const isFavorite = ref(false)
+const favoriteLoading = ref(false)
 const feedbackDialogRef = ref(null)
 const showChapterPurchaseDialog = ref(false)
 const selectedChapter = ref(null)
@@ -427,6 +432,9 @@ const handleFavorite = async () => {
     return
   }
 
+  if (favoriteLoading.value) return
+  favoriteLoading.value = true
+
   try {
     if (isFavorite.value) {
       await request({
@@ -444,7 +452,13 @@ const handleFavorite = async () => {
       ElMessage.success('已加入书架')
     }
   } catch (error) {
-    ElMessage.error(error.message || '操作失败')
+    if (isFavorite.value) {
+      ElMessage.error('移出书架失败，请重试')
+    } else {
+      ElMessage.error('加入书架失败，请重试')
+    }
+  } finally {
+    favoriteLoading.value = false
   }
 }
 
@@ -948,6 +962,39 @@ onActivated(() => {
 
 .secondary-btn:hover {
   background: #e0e0e0;
+}
+
+.favorite-btn {
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  color: #666;
+  padding: 12px 24px;
+  font-size: 14px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.favorite-btn:hover:not(:disabled) {
+  background: #fff3e0;
+  border-color: #ff9800;
+  color: #ff9800;
+}
+
+.favorite-btn.is-favorited {
+  background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+  border-color: #ffc107;
+  color: #ff8f00;
+}
+
+.favorite-btn.is-favorited:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ffecb3 0%, #ffe082 100%);
+  border-color: #ff8f00;
+  color: #e65100;
+}
+
+.favorite-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .text-btn {
