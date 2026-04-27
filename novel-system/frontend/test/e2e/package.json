@@ -1,0 +1,18 @@
+{
+  "name": "novel-system-e2e",
+  "version": "1.0.0",
+  "description": "小说系统端到端测试",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:gui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:guest": "playwright test test/e2e/specs/guest",
+    "test:e2e:user": "playwright test test/e2e/specs/user",
+    "test:e2e:author": "playwright test test/e2e/specs/author",
+    "test:e2e:admin": "playwright test test/e2e/specs/admin",
+    "test:e2e:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}
