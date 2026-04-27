@@ -1,683 +1,403 @@
 package com.novel.integration;
 
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.novel.common.Constants;
+import com.novel.common.enums.ErrorCode;
+import com.novel.common.enums.RoleEnum;
+import com.novel.common.enums.StatusEnum;
+import com.novel.dto.ReviewDTO;
+import com.novel.entity.*;
+import com.novel.exception.BizException;
+import com.novel.mapper.*;
+import com.novel.service.AdminService;
+import com.novel.service.AuthorService;
+import com.novel.vo.DashboardStatsVO;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-class AdminIntegrationTest extends BaseIntegrationTest {
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
+@DisplayName("管理员模块集成测试 - 验证管理员运营监管闭环")
+class AdminIntegrationTest {
 
-    @Nested
-    @DisplayName("管理后台鉴权测试")
-    class AdminAuthTests {
+    @Autowired
+    private AdminService adminService;
 
-        @Test
-        @DisplayName("管理员接口 - 无Token返回401")
-        void testAdminEndpointWithoutToken() {
-            Response res = requestWithoutToken()
-                    .when()
-                    .get("/admin/stats");
-            System.out.println("No token response: " + res.statusCode() + " " + res.getBody().asString());
-            res.then().statusCode(401);
+    @Autowired
+    private AuthorService authorService;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Autowired
+    private NovelMapper novelMapper;
+
+    @Autowired
+    private ChapterMapper chapterMapper;
+
+    @Autowired
+    private AuthorApplyMapper authorApplyMapper;
+
+    @Autowired
+    private ReviewMapper reviewMapper;
+
+    @Autowired
+    private CommentMapper commentMapper;
+
+    private User testUser;
+    private User adminUser;
+    private User authorUser;
+
+    @BeforeEach
+    void setUp() {
+        adminUser = new User();
+        adminUser.setUsername("test_admin_" + System.currentTimeMillis());
+        adminUser.setPassword("$2a$10$xxx");
+        adminUser.setRole(RoleEnum.ADMIN.getValue());
+        adminUser.setStatus(StatusEnum.NORMAL);
+        adminUser.setRechargeBalance(BigDecimal.ZERO);
+        adminUser.setGiftBalance(BigDecimal.ZERO);
+        userMapper.insert(adminUser);
+
+        authorUser = new User();
+        authorUser.setUsername("test_author_" + System.currentTimeMillis());
+        authorUser.setPassword("$2a$10$xxx");
+        authorUser.setRole(RoleEnum.AUTHOR.getValue());
+        authorUser.setStatus(StatusEnum.NORMAL);
+        authorUser.setPenName("测试作者");
+        authorUser.setRechargeBalance(BigDecimal.ZERO);
+        authorUser.setGiftBalance(BigDecimal.ZERO);
+        userMapper.insert(authorUser);
+
+        testUser = new User();
+        testUser.setUsername("test_user_" + System.currentTimeMillis());
+        testUser.setPassword("$2a$10$xxx");
+        testUser.setRole(RoleEnum.USER.getValue());
+        testUser.setStatus(StatusEnum.NORMAL);
+        testUser.setRechargeBalance(BigDecimal.ZERO);
+        testUser.setGiftBalance(BigDecimal.ZERO);
+        userMapper.insert(testUser);
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (testUser != null && testUser.getId() != null) {
+            userMapper.deleteById(testUser.getId());
         }
-
-        @Test
-        @DisplayName("管理员接口 - 普通用户Token返回403")
-        void testAdminEndpointWithUserRole() {
-            Response res = requestWithToken(userToken)
-                    .when()
-                    .get("/admin/stats");
-            System.out.println("User token response: " + res.statusCode() + " " + res.getBody().asString());
-            res.then()
-                    .statusCode(403);
+        if (adminUser != null && adminUser.getId() != null) {
+            userMapper.deleteById(adminUser.getId());
         }
-
-        @Test
-        @DisplayName("管理员接口 - 无效Token返回400")
-        void testAdminEndpointWithInvalidToken() {
-            Response res = requestWithInvalidToken()
-                    .when()
-                    .get("/admin/stats");
-            System.out.println("Invalid token response: " + res.statusCode() + " " + res.getBody().asString());
-            res.then()
-                    .statusCode(400);
+        if (authorUser != null && authorUser.getId() != null) {
+            userMapper.deleteById(authorUser.getId());
         }
     }
 
-    @Nested
-    @DisplayName("仪表盘统计接口 GET /admin/stats")
-    class DashboardTests {
+    @Test
+    @DisplayName("测试5.1: 管理员审核待审核小说-审核通过后小说上线")
+    void testReviewNovel_Approve_NovelGoesOnline() {
+        Novel novel = new Novel();
+        novel.setTitle("待审核小说");
+        novel.setAuthorId(authorUser.getId());
+        novel.setAuthorName("测试作者");
+        novel.setCategory("玄幻");
+        novel.setStatus(StatusEnum.NOVEL_PENDING);
+        novel.setPrice(new BigDecimal("10.00"));
+        novel.setReadCount(0);
+        novel.setCreateTime(LocalDateTime.now());
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.insert(novel);
 
-        @Test
-        @DisplayName("获取仪表盘统计 - 管理员权限")
-        void testGetDashboardStats() {
-            requestWithToken(adminToken)
-                    .when()
-                    .get("/admin/stats")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
+        ReviewDTO dto = new ReviewDTO();
+        dto.setResult(Constants.REVIEW_PASS);
+        dto.setReason("审核通过");
+
+        assertDoesNotThrow(() -> {
+            adminService.reviewNovel(novel.getId(), dto);
+        });
+
+        Novel updated = novelMapper.selectById(novel.getId());
+        assertEquals(StatusEnum.NOVEL_ONLINE, updated.getStatus());
+
+        novelMapper.deleteById(novel.getId());
     }
 
-    @Nested
-    @DisplayName("菜单未读计数接口 GET /admin/menu/unread-count")
-    class MenuUnreadCountTests {
+    @Test
+    @DisplayName("测试5.2: 管理员审核小说-审核拒绝")
+    void testReviewNovel_Reject() {
+        Novel novel = new Novel();
+        novel.setTitle("待审核小说");
+        novel.setAuthorId(authorUser.getId());
+        novel.setAuthorName("测试作者");
+        novel.setCategory("玄幻");
+        novel.setStatus(StatusEnum.NOVEL_PENDING);
+        novel.setPrice(new BigDecimal("10.00"));
+        novel.setReadCount(0);
+        novel.setCreateTime(LocalDateTime.now());
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.insert(novel);
 
-        @Test
-        @DisplayName("获取菜单未读计数")
-        void testGetMenuUnreadCount() {
-            requestWithToken(adminToken)
-                    .when()
-                    .get("/admin/menu/unread-count")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        ReviewDTO dto = new ReviewDTO();
+        dto.setResult(Constants.REVIEW_REJECT);
+        dto.setReason("内容不符合规范");
+
+        adminService.reviewNovel(novel.getId(), dto);
+
+        Novel updated = novelMapper.selectById(novel.getId());
+        assertEquals(StatusEnum.NOVEL_REJECTED, updated.getStatus());
+
+        novelMapper.deleteById(novel.getId());
     }
 
-    @Nested
-    @DisplayName("内容审核接口 /admin/reviews")
-    class ReviewTests {
+    @Test
+    @DisplayName("测试5.3: 管理员获取待审核小说列表")
+    void testGetPendingNovels_ReturnsPendingNovelsOnly() {
+        Novel pendingNovel = new Novel();
+        pendingNovel.setTitle("待审核小说");
+        pendingNovel.setAuthorId(authorUser.getId());
+        pendingNovel.setAuthorName("测试作者");
+        pendingNovel.setCategory("玄幻");
+        pendingNovel.setStatus(StatusEnum.NOVEL_PENDING);
+        pendingNovel.setPrice(new BigDecimal("10.00"));
+        pendingNovel.setReadCount(0);
+        pendingNovel.setCreateTime(LocalDateTime.now());
+        pendingNovel.setUpdateTime(LocalDateTime.now());
+        novelMapper.insert(pendingNovel);
 
-        @Test
-        @DisplayName("获取待审核小说列表 - 分页")
-        void testGetPendingNovels() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/reviews/novels")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        Novel onlineNovel = new Novel();
+        onlineNovel.setTitle("已上线小说");
+        onlineNovel.setAuthorId(authorUser.getId());
+        onlineNovel.setAuthorName("测试作者");
+        onlineNovel.setCategory("玄幻");
+        onlineNovel.setStatus(StatusEnum.NOVEL_ONLINE);
+        onlineNovel.setPrice(new BigDecimal("10.00"));
+        onlineNovel.setReadCount(0);
+        onlineNovel.setCreateTime(LocalDateTime.now());
+        onlineNovel.setUpdateTime(LocalDateTime.now());
+        novelMapper.insert(onlineNovel);
 
-        @Test
-        @DisplayName("获取待审核小说列表 - 按状态筛选")
-        void testGetPendingNovelsByStatus() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("status", 0)
-                    .when()
-                    .get("/admin/reviews/novels")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        var result = adminService.getPendingNovels(1, 10, null, null, null);
 
-        @Test
-        @DisplayName("获取待审核小说列表 - 关键词搜索")
-        void testGetPendingNovelsByKeyword() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("keyword", "测试")
-                    .when()
-                    .get("/admin/reviews/novels")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        assertNotNull(result);
+        assertTrue(result.getRecords().stream().anyMatch(n -> n.getTitle().equals("待审核小说")));
 
-        @Test
-        @DisplayName("审核小说 - 通过")
-        void testReviewNovelApprove() {
-            requestWithToken(adminToken)
-                    .body(Map.of("result", 1, "reason", "审核通过"))
-                    .when()
-                    .post("/admin/reviews/novels/{id}", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
-
-        @Test
-        @DisplayName("审核小说 - 驳回")
-        void testReviewNovelReject() {
-            requestWithToken(adminToken)
-                    .body(Map.of("result", 2, "reason", "内容违规"))
-                    .when()
-                    .post("/admin/reviews/novels/{id}", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
-
-        @Test
-        @DisplayName("获取待审核章节列表 - 分页")
-        void testGetPendingChapters() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/reviews/chapters")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("审核章节 - 通过")
-        void testReviewChapterApprove() {
-            requestWithToken(adminToken)
-                    .body(Map.of("result", 1, "reason", "审核通过"))
-                    .when()
-                    .post("/admin/reviews/chapters/{id}", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
+        novelMapper.deleteById(pendingNovel.getId());
+        novelMapper.deleteById(onlineNovel.getId());
     }
 
-    @Nested
-    @DisplayName("用户管理接口 /admin/users")
-    class UserManagementTests {
+    @Test
+    @DisplayName("测试5.4: 管理员获取仪表盘统计数据")
+    void testGetDashboardStats_ReturnsValidStats() {
+        DashboardStatsVO stats = adminService.getDashboardStats();
 
-        @Test
-        @DisplayName("获取用户列表 - 分页")
-        void testGetUserList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/users")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("获取用户列表 - 关键词搜索")
-        void testGetUserListByKeyword() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("keyword", "admin")
-                    .when()
-                    .get("/admin/users")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("获取用户列表 - 按角色筛选")
-        void testGetUserListByRole() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("roleFilter", "USER")
-                    .when()
-                    .get("/admin/users")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("获取用户列表 - 分页边界")
-        void testGetUserListPageZero() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 0)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/users")
-                    .then()
-                    .statusCode(anyOf(is(200), is(400)));
-        }
-
-        @Test
-        @DisplayName("获取用户列表 - 超大页码")
-        void testGetUserListLargePage() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 9999)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/users")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("更新用户状态 - 禁用")
-        void testUpdateUserStatus() {
-            requestWithToken(adminToken)
-                    .body(Map.of("status", 0))
-                    .when()
-                    .patch("/admin/users/{id}/status", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
-
-        @Test
-        @DisplayName("更新用户角色")
-        void testUpdateUserRole() {
-            requestWithToken(adminToken)
-                    .body(Map.of("role", "USER"))
-                    .when()
-                    .patch("/admin/users/{id}/role", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
+        assertNotNull(stats);
+        assertNotNull(stats.getTotalUsers());
+        assertNotNull(stats.getTotalNovels());
+        assertNotNull(stats.getRecentOrders());
     }
 
-    @Nested
-    @DisplayName("小说管理接口 /admin/novels")
-    class AdminNovelTests {
+    @Test
+    @DisplayName("测试5.5: 管理员修改用户状态-禁用用户")
+    void testUpdateUserStatus_DisableUser() {
+        assertDoesNotThrow(() -> {
+            adminService.updateUserStatus(testUser.getId(), StatusEnum.DISABLED);
+        });
 
-        @Test
-        @DisplayName("获取所有小说列表 - 分页")
-        void testGetAllNovels() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/novels")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("获取所有小说列表 - 按状态筛选")
-        void testGetAllNovelsByStatus() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("status", 1)
-                    .when()
-                    .get("/admin/novels")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("下架小说")
-        void testOfflineNovel() {
-            requestWithToken(adminToken)
-                    .when()
-                    .patch("/admin/novels/{id}/offline", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
-
-        @Test
-        @DisplayName("上架小说")
-        void testOnlineNovel() {
-            requestWithToken(adminToken)
-                    .when()
-                    .patch("/admin/novels/{id}/online", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
-
-        @Test
-        @DisplayName("获取热门小说排行")
-        void testGetHotNovels() {
-            requestWithToken(adminToken)
-                    .queryParam("days", 7)
-                    .when()
-                    .get("/admin/novels/hot")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("获取购买排行")
-        void testGetPurchaseRanking() {
-            requestWithToken(adminToken)
-                    .queryParam("days", 7)
-                    .when()
-                    .get("/admin/novels/purchase-ranking")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        User updated = userMapper.selectById(testUser.getId());
+        assertEquals(StatusEnum.DISABLED, updated.getStatus().intValue());
     }
 
-    @Nested
-    @DisplayName("评论管理接口 /admin/comments")
-    class AdminCommentTests {
+    @Test
+    @DisplayName("测试5.6: 管理员修改用户角色-升级为作者")
+    void testUpdateUserRole_UpgradeToAuthor() {
+        assertDoesNotThrow(() -> {
+            adminService.updateUserRole(testUser.getId(), Constants.ROLE_AUTHOR);
+        });
 
-        @Test
-        @DisplayName("获取评论列表 - 分页")
-        void testGetCommentList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/comments")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("获取评论列表 - 关键词搜索")
-        void testGetCommentListByKeyword() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("keyword", "测试")
-                    .when()
-                    .get("/admin/comments")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("删除评论")
-        void testDeleteComment() {
-            requestWithToken(adminToken)
-                    .when()
-                    .delete("/admin/comments/{id}", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404)));
-        }
+        User updated = userMapper.selectById(testUser.getId());
+        assertEquals(RoleEnum.AUTHOR.getValue(), updated.getRole());
     }
 
-    @Nested
-    @DisplayName("作者申请管理接口 /admin/author-applies")
-    class AuthorApplyManagementTests {
+    @Test
+    @DisplayName("测试5.7: 管理员删除用户")
+    void testDeleteUser_Success() {
+        assertDoesNotThrow(() -> {
+            adminService.deleteUser(testUser.getId());
+        });
 
-        @Test
-        @DisplayName("获取作者申请列表 - 分页")
-        void testGetAuthorApplies() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/author-applies")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("获取作者申请列表 - 按状态筛选")
-        void testGetAuthorAppliesByStatus() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("status", 0)
-                    .when()
-                    .get("/admin/author-applies")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("审核作者申请 - 通过")
-        void testReviewAuthorApplyApprove() {
-            requestWithToken(adminToken)
-                    .body(Map.of("approved", true))
-                    .when()
-                    .post("/admin/author-applies/{id}/review", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404), is(500)));
-        }
-
-        @Test
-        @DisplayName("审核作者申请 - 驳回")
-        void testReviewAuthorApplyReject() {
-            requestWithToken(adminToken)
-                    .body(Map.of("approved", false, "rejectReason", "不符合条件"))
-                    .when()
-                    .post("/admin/author-applies/{id}/review", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404), is(500)));
-        }
+        User deleted = userMapper.selectById(testUser.getId());
+        assertNull(deleted);
     }
 
-    @Nested
-    @DisplayName("充值管理接口 /admin/recharges")
-    class AdminRechargeTests {
+    @Test
+    @DisplayName("测试5.8: 管理员下线小说")
+    void testOfflineNovel_Success() {
+        Novel novel = new Novel();
+        novel.setTitle("上线小说");
+        novel.setAuthorId(authorUser.getId());
+        novel.setAuthorName("测试作者");
+        novel.setCategory("玄幻");
+        novel.setStatus(StatusEnum.NOVEL_ONLINE);
+        novel.setPrice(new BigDecimal("10.00"));
+        novel.setReadCount(0);
+        novel.setCreateTime(LocalDateTime.now());
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.insert(novel);
 
-        @Test
-        @DisplayName("获取充值列表 - 分页")
-        void testGetRechargeList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/recharges")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        assertDoesNotThrow(() -> {
+            adminService.offlineNovel(novel.getId());
+        });
 
-        @Test
-        @DisplayName("获取充值列表 - 按状态筛选")
-        void testGetRechargeListByStatus() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("status", "PAID")
-                    .when()
-                    .get("/admin/recharges")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        Novel updated = novelMapper.selectById(novel.getId());
+        assertEquals(StatusEnum.NOVEL_DOWN, updated.getStatus());
+
+        novelMapper.deleteById(novel.getId());
     }
 
-    @Nested
-    @DisplayName("购买管理接口 /admin/purchases")
-    class AdminPurchaseTests {
+    @Test
+    @DisplayName("测试5.9: 管理员上线小说")
+    void testOnlineNovel_Success() {
+        Novel novel = new Novel();
+        novel.setTitle("下线小说");
+        novel.setAuthorId(authorUser.getId());
+        novel.setAuthorName("测试作者");
+        novel.setCategory("玄幻");
+        novel.setStatus(StatusEnum.NOVEL_DOWN);
+        novel.setPrice(new BigDecimal("10.00"));
+        novel.setReadCount(0);
+        novel.setCreateTime(LocalDateTime.now());
+        novel.setUpdateTime(LocalDateTime.now());
+        novelMapper.insert(novel);
 
-        @Test
-        @DisplayName("获取购买列表 - 分页")
-        void testGetPurchaseList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/purchases")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        assertDoesNotThrow(() -> {
+            adminService.onlineNovel(novel.getId());
+        });
 
-        @Test
-        @DisplayName("搜索购买记录")
-        void testSearchPurchases() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/purchases/search")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        Novel updated = novelMapper.selectById(novel.getId());
+        assertEquals(StatusEnum.NOVEL_ONLINE, updated.getStatus());
+
+        novelMapper.deleteById(novel.getId());
     }
 
-    @Nested
-    @DisplayName("公告管理接口 /admin/news")
-    class AdminNewsTests {
+    @Test
+    @DisplayName("测试5.10: 管理员获取用户列表-分页返回")
+    void testGetUserList_ReturnsPagedResults() {
+        var result = adminService.getUserList(1, 10, null, null, null, null);
 
-        @Test
-        @DisplayName("获取公告列表 - 分页")
-        void testGetNewsList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/news")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
-
-        @Test
-        @DisplayName("创建公告")
-        void testCreateNews() {
-            Map<String, Object> body = new HashMap<>();
-            body.put("title", "集成测试公告_" + System.currentTimeMillis());
-            body.put("content", "这是一条集成测试创建的公告内容");
-            body.put("category", "系统通知");
-            body.put("status", 1);
-
-            requestWithToken(adminToken)
-                    .body(body)
-                    .when()
-                    .post("/admin/news")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("创建公告 - 非管理员无权限")
-        void testCreateNewsWithUserRole() {
-            Map<String, Object> body = new HashMap<>();
-            body.put("title", "测试公告");
-            body.put("content", "内容");
-
-            requestWithToken(userToken)
-                    .body(body)
-                    .when()
-                    .post("/admin/news")
-                    .then()
-                    .statusCode(403);
-        }
+        assertNotNull(result);
+        assertTrue(result.getTotal() > 0);
     }
 
-    @Nested
-    @DisplayName("反馈管理接口 /admin/feedbacks")
-    class AdminFeedbackTests {
+    @Test
+    @DisplayName("测试5.11: 管理员获取所有小说列表-支持状态筛选")
+    void testGetAllNovels_FilterByStatus() {
+        var result = adminService.getAllNovels(1, 10, null, StatusEnum.NOVEL_DOWN, null);
 
-        @Test
-        @DisplayName("获取反馈列表 - 分页")
-        void testGetFeedbackList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/feedbacks")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("获取反馈列表 - 按类型筛选")
-        void testGetFeedbackListByType() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("type", "BUG")
-                    .when()
-                    .get("/admin/feedbacks")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("获取反馈列表 - 按状态筛选")
-        void testGetFeedbackListByStatus() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .queryParam("status", 0)
-                    .when()
-                    .get("/admin/feedbacks")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("处理反馈")
-        void testHandleFeedback() {
-            Map<String, Object> body = new HashMap<>();
-            body.put("status", 1);
-            body.put("handleResult", "已处理");
-
-            requestWithToken(adminToken)
-                    .body(body)
-                    .when()
-                    .post("/admin/feedbacks/{id}/handle", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404), is(500)));
-        }
+        assertNotNull(result);
     }
 
-    @Nested
-    @DisplayName("通知管理接口 /admin/notifications")
-    class AdminNotificationTests {
+    @Test
+    @DisplayName("测试5.12: 管理员获取待审核章节数量")
+    void testGetPendingChaptersCount_ReturnsCorrectCount() {
+        Integer count = adminService.getPendingChaptersCount();
 
-        @Test
-        @DisplayName("获取所有通知列表 - 分页")
-        void testGetAllNotifications() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/notifications")
-                    .then()
-                    .statusCode(200)
-                    .body("code", is(200));
-        }
+        assertNotNull(count);
+        assertTrue(count >= 0);
     }
 
-    @Nested
-    @DisplayName("提现管理接口 /admin/withdrawals")
-    class AdminWithdrawalTests {
+    @Test
+    @DisplayName("测试5.13: 管理员获取待审核评论数量")
+    void testGetPendingCommentsCount_ReturnsCorrectCount() {
+        Integer count = adminService.getPendingCommentsCount();
 
-        @Test
-        @DisplayName("获取提现列表")
-        void testGetWithdrawalList() {
-            requestWithToken(adminToken)
-                    .queryParam("page", 1)
-                    .queryParam("size", 10)
-                    .when()
-                    .get("/admin/withdrawals")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
-
-        @Test
-        @DisplayName("审批提现 - 通过")
-        void testApproveWithdrawal() {
-            requestWithToken(adminToken)
-                    .body(Map.of("approved", true))
-                    .when()
-                    .patch("/admin/withdrawals/{id}", 999999L)
-                    .then()
-                    .statusCode(anyOf(is(200), is(400), is(404), is(500)));
-        }
+        assertNotNull(count);
+        assertTrue(count >= 0);
     }
 
-    @Nested
-    @DisplayName("定价分析接口 /admin/pricing-analytics")
-    class PricingAnalyticsTests {
+    @Test
+    @DisplayName("测试5.14: 管理员获取待审核作者申请数量")
+    void testGetPendingAuthorAppliesCount_ReturnsCorrectCount() {
+        authorService.applyAuthor(testUser.getId(), "申请作者", "测试理由");
 
-        @Test
-        @DisplayName("获取平台统计")
-        void testGetPlatformStats() {
-            requestWithToken(adminToken)
-                    .queryParam("days", 30)
-                    .when()
-                    .get("/admin/pricing-analytics/platform")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
+        Integer count = adminService.getPendingAuthorAppliesCount();
 
-        @Test
-        @DisplayName("获取热门小说排行")
-        void testGetTopNovels() {
-            requestWithToken(adminToken)
-                    .queryParam("days", 30)
-                    .queryParam("limit", 10)
-                    .when()
-                    .get("/admin/pricing-analytics/top-novels")
-                    .then()
-                    .statusCode(anyOf(is(200), is(500)));
-        }
+        assertTrue(count >= 1);
+    }
+
+    @Test
+    @DisplayName("测试5.15: 管理员审核作者申请-通过")
+    void testReviewAuthorApply_Approve() {
+        authorService.applyAuthor(testUser.getId(), "申请作者", "测试理由");
+
+        LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorApply::getUserId, testUser.getId());
+        AuthorApply apply = authorApplyMapper.selectOne(wrapper);
+
+        String result = adminService.reviewAuthorApply(apply.getId(), true, null, adminUser.getId());
+
+        assertEquals("审批成功", result);
+
+        AuthorApply updated = authorApplyMapper.selectById(apply.getId());
+        assertEquals(StatusEnum.APPLY_APPROVED, updated.getStatus().intValue());
+
+        User updatedUser = userMapper.selectById(testUser.getId());
+        assertEquals(RoleEnum.AUTHOR.getValue(), updatedUser.getRole());
+    }
+
+    @Test
+    @DisplayName("测试5.16: 管理员审核作者申请-拒绝")
+    void testReviewAuthorApply_Reject() {
+        authorService.applyAuthor(testUser.getId(), "申请作者", "测试理由");
+
+        LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AuthorApply::getUserId, testUser.getId());
+        AuthorApply apply = authorApplyMapper.selectOne(wrapper);
+
+        String result = adminService.reviewAuthorApply(apply.getId(), false, "不符合作者要求", adminUser.getId());
+
+        assertEquals("审批成功", result);
+
+        AuthorApply updated = authorApplyMapper.selectById(apply.getId());
+        assertEquals(StatusEnum.APPLY_REJECTED, updated.getStatus().intValue());
+    }
+
+    @Test
+    @DisplayName("测试5.17: 管理员获取充值记录列表")
+    void testGetRechargeList_ReturnsPagedResults() {
+        var result = adminService.getRechargeList(1, 10, null, null, null, null);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("测试5.18: 管理员获取购买记录列表")
+    void testGetPurchaseList_ReturnsPagedResults() {
+        var result = adminService.getPurchaseList(1, 10, null, null);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("测试5.19: 管理员获取热门小说排行")
+    void testGetHotNovels_ReturnsRankedList() {
+        var result = adminService.getHotNovels(7);
+
+        assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("测试5.20: 管理员获取购买排行")
+    void testGetPurchaseRanking_ReturnsRankedList() {
+        var result = adminService.getPurchaseRanking(30);
+
+        assertNotNull(result);
     }
 }

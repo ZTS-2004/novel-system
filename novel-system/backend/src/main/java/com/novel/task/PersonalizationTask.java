@@ -13,7 +13,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
-@Component
+// @Component
 public class PersonalizationTask implements CommandLineRunner {
 
     @Autowired
@@ -21,9 +21,9 @@ public class PersonalizationTask implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // 执行个性化SQL脚本
-        executeSqlScript("sql/personalization.sql");
-        System.out.println("个性化数据更新完成！");
+        // 禁用：不再每次启动时执行个性化SQL脚本
+        // executeSqlScript("sql/personalization.sql");
+        // System.out.println("个性化数据更新完成！");
     }
 
     private void executeSqlScript(String scriptPath) throws IOException {

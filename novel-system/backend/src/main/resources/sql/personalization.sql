@@ -1,5 +1,5 @@
 -- 个性化用户信息
-UPDATE `user` SET `username` = '管理员001', `pen_name` = NULL WHERE `id` = 1;
+UPDATE `user` SET `username` = 'admin', `pen_name` = NULL WHERE `id` = 1;
 UPDATE `user` SET `username` = '张小明', `pen_name` = '天蚕土豆' WHERE `id` = 2;
 UPDATE `user` SET `username` = '李小红', `pen_name` = NULL WHERE `id` = 3;
 

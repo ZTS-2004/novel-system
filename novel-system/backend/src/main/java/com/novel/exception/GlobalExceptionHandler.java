@@ -40,13 +40,19 @@ public class GlobalExceptionHandler {
 
     private int mapToHttpStatus(int bizCode) {
         if (bizCode >= 200 && bizCode < 300) return HttpStatus.OK.value();
-        if (bizCode == 401) return HttpStatus.UNAUTHORIZED.value();
+        if (bizCode == 401 || bizCode == 1003 || bizCode == 1004) return HttpStatus.UNAUTHORIZED.value();
         if (bizCode == 403) return HttpStatus.FORBIDDEN.value();
         if (bizCode == 404) return HttpStatus.NOT_FOUND.value();
         if (bizCode == 409) return HttpStatus.CONFLICT.value();
         if (bizCode == 410) return HttpStatus.GONE.value();
         if (bizCode == 422) return HttpStatus.UNPROCESSABLE_ENTITY.value();
         if (bizCode == 429) return HttpStatus.TOO_MANY_REQUESTS.value();
+        if (bizCode >= 1000 && bizCode < 2000) {
+            if (bizCode == 1001 || bizCode == 1002 || bizCode == 1005 || bizCode == 1010) {
+                return HttpStatus.UNAUTHORIZED.value();
+            }
+            return HttpStatus.BAD_REQUEST.value();
+        }
         if (bizCode >= 400) return HttpStatus.BAD_REQUEST.value();
         return HttpStatus.OK.value();
     }

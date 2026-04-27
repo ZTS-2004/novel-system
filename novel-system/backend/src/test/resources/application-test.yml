@@ -1,20 +1,17 @@
 spring:
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/novel_system_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    url: jdbc:mysql://localhost:3306/novel_system_test?useUnicode=true&characterEncoding=UTF-8&characterSetResults=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
     password: 123456
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
-      continue-on-error: false
+    driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
       host: localhost
       port: 6379
-      database: 2
+      database: 1
+  sql:
+    init:
+      mode: never
 
 mybatis-plus:
   configuration:
@@ -22,20 +19,16 @@ mybatis-plus:
   global-config:
     db-config:
       id-type: auto
-      logic-delete-field: deleted
-      logic-delete-value: 1
-      logic-not-delete-value: 0
 
 jwt:
-  secret: test-jwt-secret-key-for-unit-testing
+  secret: TestSecretKeyForJWTTokenGenerationMustBeAtLeast32BytesLongForHS256Algorithm
   expiration: 86400000
   admin-expiration: 28800000
-  header: Authorization
 
 upload:
-  path: ./test-uploads
+  path: C:/upload
 
 logging:
   level:
+    root: warn
     com.novel: debug
-    org.springframework.web: info
