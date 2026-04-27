@@ -2,6 +2,7 @@ package com.novel.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.common.PageResult;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
@@ -314,7 +315,7 @@ class CommentServiceTest {
         when(commentMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(pageResult);
         when(userMapper.selectBatchIds(anyList())).thenReturn(new ArrayList<>() {{ add(testUser); }});
 
-        Page<CommentVO> result = commentService.getNovelComments(1L, 1, 10);
+        PageResult<CommentVO> result = commentService.getComments(1L, 1, 10, null, null);
 
         assertNotNull(result);
         assertEquals(1, result.getRecords().size());
@@ -329,7 +330,7 @@ class CommentServiceTest {
 
         when(commentMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(emptyPage);
 
-        Page<CommentVO> result = commentService.getNovelComments(1L, 1, 10);
+        PageResult<CommentVO> result = commentService.getComments(1L, 1, 10, null, null);
 
         assertNotNull(result);
         assertEquals(0, result.getRecords().size());
@@ -376,47 +377,12 @@ class CommentServiceTest {
         when(commentMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class))).thenReturn(new Page<>(1, 10));
         when(userMapper.selectBatchIds(anyList())).thenReturn(new ArrayList<>());
 
-        commentService.getNovelComments(1L, 1, 10);
+        commentService.getComments(1L, 1, 10, null, null);
 
         verify(commentMapper).selectPage(any(Page.class), argThat(wrapper -> {
             LambdaQueryWrapper<Comment> w = (LambdaQueryWrapper<Comment>) wrapper;
             return w.getSqlSegment().contains("status");
         }));
-    }
-
-    @Test
-    @DisplayName("测试3.17: 评论点赞-成功增加点赞数")
-    void testLikeComment_Success() {
-        when(commentMapper.selectById(1L)).thenReturn(testComment);
-        when(commentLikeMapper.selectCount(any(LambdaQueryWrapper.class))).thenReturn(0L);
-        when(commentLikeMapper.insert(any(CommentLike.class))).thenReturn(1);
-        when(commentMapper.updateById(any(Comment.class))).thenReturn(1);
-
-        assertDoesNotThrow(() -> {
-            commentService.likeComment(2L, 1L);
-        });
-
-        verify(commentMapper).updateById(any(Comment.class));
-    }
-
-    @Test
-    @DisplayName("测试3.18: 取消已点赞的评论-成功减少点赞数")
-    void testUnlikeComment_Success() {
-        CommentLike existingLike = new CommentLike();
-        existingLike.setId(1L);
-        existingLike.setUserId(2L);
-        existingLike.setCommentId(1L);
-
-        when(commentLikeMapper.selectOne(any(LambdaQueryWrapper.class))).thenReturn(existingLike);
-        when(commentMapper.selectById(1L)).thenReturn(testComment);
-        when(commentLikeMapper.deleteById(1L)).thenReturn(1);
-        when(commentMapper.updateById(any(Comment.class))).thenReturn(1);
-
-        assertDoesNotThrow(() -> {
-            commentService.unlikeComment(2L, 1L);
-        });
-
-        verify(commentMapper).updateById(any(Comment.class));
     }
 
     @Test

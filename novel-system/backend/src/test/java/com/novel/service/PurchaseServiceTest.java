@@ -137,7 +137,7 @@ class PurchaseServiceTest {
     void testPurchase_NovelOffline_ThrowsException() {
         Long userId = 1L;
         Long novelId = 1L;
-        testNovel.setStatus(StatusEnum.NOVEL_OFFLINE);
+        testNovel.setStatus(StatusEnum.NOVEL_DOWN);
         PurchaseDTO dto = new PurchaseDTO();
         dto.setNovelId(novelId);
 
@@ -238,7 +238,6 @@ class PurchaseServiceTest {
         purchase.setId(1L);
         purchase.setUserId(userId);
         purchase.setNovelId(1L);
-        purchase.setNovel(testNovel);
         purchases.add(purchase);
 
         when(purchaseMapper.selectList(any(LambdaQueryWrapper.class))).thenReturn(purchases);
