@@ -27,7 +27,9 @@ public class Feedback {
     private String userComment;
     private LocalDateTime userConfirmTime;
     private LocalDateTime handleTime;
+    @TableField("create_time")
     private LocalDateTime createdTime;
+    @TableField("update_time")
     private LocalDateTime updatedTime;
     @TableLogic
     private Integer deleted;
