@@ -6,6 +6,7 @@ import com.novel.common.PageResult;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.StatusEnum;
 import com.novel.common.util.PriceCalculator;
+import com.novel.common.util.PurchaseQueryUtil;
 import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
 import com.novel.entity.Purchase;
@@ -45,6 +46,9 @@ public class ChapterServiceImpl implements ChapterService {
     @Autowired
     private PriceCalculator priceCalculator;
 
+    @Autowired
+    private PurchaseQueryUtil purchaseQueryUtil;
+
     @Override
     public List<ChapterVO> getChapterList(Long novelId, Long userId) {
         return getChapterListPaged(novelId, userId, 1, Integer.MAX_VALUE).getList();
@@ -63,8 +67,8 @@ public class ChapterServiceImpl implements ChapterService {
         final boolean hasPurchasedNovel;
         final List<Long> purchasedChapterIds;
         if (userId != null) {
-            hasPurchasedNovel = hasPurchasedNovel(userId, novelId);
-            purchasedChapterIds = hasPurchasedNovel ? null : getPurchasedChapterIds(userId, novelId);
+            hasPurchasedNovel = purchaseQueryUtil.hasPurchasedNovel(userId, novelId);
+            purchasedChapterIds = hasPurchasedNovel ? null : new java.util.ArrayList<>(purchaseQueryUtil.getPurchasedChapterIds(userId, novelId));
         } else {
             hasPurchasedNovel = false;
             purchasedChapterIds = null;
@@ -78,18 +82,6 @@ public class ChapterServiceImpl implements ChapterService {
                 .collect(Collectors.toList());
 
         return PageResult.of(voList, result.getTotal(), page, size);
-    }
-
-    private List<Long> getPurchasedChapterIds(Long userId, Long novelId) {
-        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Purchase::getUserId, userId);
-        wrapper.eq(Purchase::getNovelId, novelId);
-        wrapper.isNotNull(Purchase::getChapterId);
-        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
-        return purchases.stream()
-                .map(Purchase::getChapterId)
-                .filter(id -> id != null)
-                .collect(Collectors.toList());
     }
 
     @Override
@@ -188,8 +180,8 @@ public class ChapterServiceImpl implements ChapterService {
                     .build();
         }
 
-        boolean hasPurchasedNovel = hasPurchasedNovel(userId, novel.getId());
-        boolean hasPurchasedChapter = hasPurchasedChapter(userId, novel.getId(), id);
+        boolean hasPurchasedNovel = purchaseQueryUtil.hasPurchasedNovel(userId, novel.getId());
+        boolean hasPurchasedChapter = purchaseQueryUtil.hasPurchasedChapter(userId, novel.getId(), id);
         log.debug("[章节阅读] 购买状态检查 - userId={}, chapterId={}, hasPurchasedNovel={}, hasPurchasedChapter={}",
                 userId, id, hasPurchasedNovel, hasPurchasedChapter);
 
@@ -247,22 +239,6 @@ public class ChapterServiceImpl implements ChapterService {
             return content;
         }
         return content.substring(0, maxLength) + "...";
-    }
-
-    private boolean hasPurchasedNovel(Long userId, Long novelId) {
-        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Purchase::getUserId, userId);
-        wrapper.eq(Purchase::getNovelId, novelId);
-        wrapper.isNull(Purchase::getChapterId);
-        return purchaseMapper.selectCount(wrapper) > 0;
-    }
-
-    private boolean hasPurchasedChapter(Long userId, Long novelId, Long chapterId) {
-        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Purchase::getUserId, userId);
-        wrapper.eq(Purchase::getNovelId, novelId);
-        wrapper.eq(Purchase::getChapterId, chapterId);
-        return purchaseMapper.selectCount(wrapper) > 0;
     }
 
     private ChapterVO toChapterVO(Chapter chapter, Novel novel, int freeChaptersCount, boolean hasPurchasedNovel, List<Long> purchasedChapterIds, Long userId) {

@@ -7,6 +7,7 @@ import com.novel.common.PageResult;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
+import com.novel.common.util.PurchaseQueryUtil;
 import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
 import com.novel.entity.Purchase;
@@ -48,6 +49,9 @@ public class NovelServiceImpl implements NovelService {
 
     @Autowired
     private PurchaseMapper purchaseMapper;
+
+    @Autowired
+    private PurchaseQueryUtil purchaseQueryUtil;
 
     @Autowired(required = false)
     private com.novel.utils.RedisCacheUtil redisCacheUtil;
@@ -176,11 +180,11 @@ public class NovelServiceImpl implements NovelService {
         }
 
         boolean isPurchased = novel.getPrice().compareTo(BigDecimal.ZERO) == 0 ||
-                (userId != null && hasPurchased(userId, id));
+                (userId != null && purchaseQueryUtil.hasPurchasedNovel(userId, id));
 
         Set<Long> purchasedChapterIds;
         if (userId != null && !isPurchased) {
-            purchasedChapterIds = getPurchasedChapterIds(userId, id);
+            purchasedChapterIds = purchaseQueryUtil.getPurchasedChapterIds(userId, id);
         } else {
             purchasedChapterIds = new HashSet<>();
         }
@@ -217,26 +221,6 @@ public class NovelServiceImpl implements NovelService {
         }
 
         return detailVO;
-    }
-
-    private boolean hasPurchased(Long userId, Long novelId) {
-        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Purchase::getUserId, userId);
-        wrapper.eq(Purchase::getNovelId, novelId);
-        wrapper.isNull(Purchase::getChapterId);
-        return purchaseMapper.selectCount(wrapper) > 0;
-    }
-
-    private java.util.Set<Long> getPurchasedChapterIds(Long userId, Long novelId) {
-        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Purchase::getUserId, userId);
-        wrapper.eq(Purchase::getNovelId, novelId);
-        wrapper.isNotNull(Purchase::getChapterId);
-        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
-        return purchases.stream()
-                .map(Purchase::getChapterId)
-                .filter(chapterId -> chapterId != null)
-                .collect(java.util.stream.Collectors.toSet());
     }
 
     private Map<Long, User> batchLoadAuthors(List<Novel> novels) {
