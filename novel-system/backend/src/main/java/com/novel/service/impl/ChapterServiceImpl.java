@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
+import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.StatusEnum;
 import com.novel.common.util.PriceCalculator;
 import com.novel.entity.Chapter;
@@ -98,23 +99,23 @@ public class ChapterServiceImpl implements ChapterService {
         Chapter chapter = chapterMapper.selectById(id);
         if (chapter == null) {
             log.error("[章节阅读] 章节不存在 - chapterId={}", id);
-            throw new BizException(4006, "章节不存在");
+            throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
 
         if (chapter.getStatus() != StatusEnum.CHAPTER_APPROVED) {
             log.warn("[章节阅读] 章节未发布或已下架 - chapterId={}, status={}", id, chapter.getStatus());
-            throw new BizException(4009, "章节未发布或已下架");
+            throw new BizException(ErrorCode.CHAPTER_OFFLINE);
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
         if (novel == null) {
             log.error("[章节阅读] 小说不存在 - chapterId={}, novelId={}", id, chapter.getNovelId());
-            throw new BizException(4005, "小说不存在");
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
         if (novel.getStatus() != StatusEnum.NOVEL_ONLINE) {
             log.warn("[章节阅读] 小说已下架 - chapterId={}, novelId={}, novelStatus={}", id, chapter.getNovelId(), novel.getStatus());
-            throw new BizException(4008, "小说已下架");
+            throw new BizException(ErrorCode.NOVEL_OFFLINE);
         }
 
         log.debug("[章节阅读] 章节信息 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), novel.getId());
