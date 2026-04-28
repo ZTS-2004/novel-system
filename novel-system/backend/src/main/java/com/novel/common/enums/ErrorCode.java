@@ -96,7 +96,8 @@ public enum ErrorCode {
     ALREADY_AUTHOR(4038, "您已经是作者或管理员，无需申请"),
     AUTHOR_APPLY_EXISTS(4039, "已有待审核的申请"),
     ORDER_DELETE_NOT_ALLOWED(4040, "只能删除已退款的订单"),
-    CHAPTER_NOT_BELONG_NOVEL(4041, "章节不属于该小说");
+    CHAPTER_NOT_BELONG_NOVEL(4041, "章节不属于该小说"),
+    RATE_LIMIT_EXCEEDED(429, "请求过于频繁，请稍后再试");
 
     private final int code;
     private final String message;
