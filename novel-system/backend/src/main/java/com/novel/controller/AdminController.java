@@ -27,6 +27,9 @@ import com.novel.vo.PurchaseVO;
 import com.novel.vo.RechargeVO;
 import com.novel.vo.UserVO;
 import com.novel.vo.AdminCommentVO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -44,6 +47,7 @@ import java.util.Map;
  * 管理员控制器
  * 使用 @RequireAdmin 注解进行权限校验，替代重复的 checkAdmin(role) 调用
  */
+@Tag(name = "管理员接口", description = "后台管理相关接口，需要管理员权限")
 @RestController
 @RequestMapping("/admin")
 public class AdminController {
@@ -59,6 +63,7 @@ public class AdminController {
     /**
      * 管理员登录（不需要管理员权限）
      */
+    @Operation(summary = "管理员登录", description = "管理员账号登录，返回JWT Token")
     @PostMapping("/login")
     public Result<LoginVO> adminLogin(@Valid @RequestBody LoginDTO dto) {
         return Result.success(adminService.adminLogin(dto));
@@ -67,6 +72,7 @@ public class AdminController {
     /**
      * 获取仪表盘统计数据
      */
+    @Operation(summary = "获取仪表盘统计", description = "获取后台管理仪表盘统计数据")
     @RequireAdmin
     @GetMapping("/stats")
     public Result<DashboardStatsVO> getDashboardStats() {
@@ -76,6 +82,7 @@ public class AdminController {
     /**
      * 获取菜单未读数量
      */
+    @Operation(summary = "获取菜单未读数量", description = "获取各管理模块的未读/待处理数量")
     @RequireAdmin
     @GetMapping("/menu/unread-count")
     public Result<Map<String, Integer>> getMenuUnreadCount() {
@@ -122,24 +129,26 @@ public class AdminController {
     /**
      * 获取待审核小说列表
      */
+    @Operation(summary = "获取待审核小说列表", description = "分页获取待审核小说列表，支持关键词搜索")
     @RequireAdmin
     @GetMapping("/reviews/novels")
     public Result<PageResult<NovelVO>> getPendingNovels(
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Integer status,
-            @RequestParam(required = false) String category) {
+            @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") Integer size,
+            @Parameter(description = "搜索关键词") @RequestParam(required = false) String keyword,
+            @Parameter(description = "状态筛选") @RequestParam(required = false) Integer status,
+            @Parameter(description = "分类筛选") @RequestParam(required = false) String category) {
         return Result.success(adminService.getPendingNovels(page, size, keyword, status, category));
     }
 
     /**
      * 审核小说
      */
+    @Operation(summary = "审核小说", description = "通过或拒绝小说发布申请")
     @RequireAdmin
     @PostMapping("/reviews/novels/{id}")
     public Result<Void> reviewNovel(
-            @PathVariable Long id,
+            @Parameter(description = "小说ID") @PathVariable Long id,
             @Valid @RequestBody ReviewDTO dto) {
         adminService.reviewNovel(id, dto);
         return Result.noContent();
@@ -148,23 +157,25 @@ public class AdminController {
     /**
      * 获取待审核章节列表
      */
+    @Operation(summary = "获取待审核章节列表", description = "分页获取待审核章节列表")
     @RequireAdmin
     @GetMapping("/reviews/chapters")
     public Result<PageResult<ChapterVO>> getPendingChapters(
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Integer status) {
+            @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer page,
+            @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") Integer size,
+            @Parameter(description = "搜索关键词") @RequestParam(required = false) String keyword,
+            @Parameter(description = "状态筛选") @RequestParam(required = false) Integer status) {
         return Result.success(adminService.getPendingChapters(page, size, keyword, status));
     }
 
     /**
      * 审核章节
      */
+    @Operation(summary = "审核章节", description = "通过或拒绝章节发布申请")
     @RequireAdmin
     @PostMapping("/reviews/chapters/{id}")
     public Result<Void> reviewChapter(
-            @PathVariable Long id,
+            @Parameter(description = "章节ID") @PathVariable Long id,
             @Valid @RequestBody ReviewDTO dto) {
         adminService.reviewChapter(id, dto);
         return Result.noContent();
@@ -173,6 +184,7 @@ public class AdminController {
     /**
      * 获取用户列表
      */
+    @Operation(summary = "获取用户列表", description = "分页获取用户列表，支持角色/状态/关键词筛选")
     @RequireAdmin
     @GetMapping("/users")
     public Result<PageResult<UserVO>> getUserList(
