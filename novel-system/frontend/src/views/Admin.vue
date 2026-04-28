@@ -499,7 +499,7 @@
                   class="trend-badge"
                   :class="stats.incomeGrowthRate >= 0 ? 'up' : 'down'"
                 >
-                  <el-icon><component :is="stats.incomeGrowthRate >= 0 ? 'Top' : 'Bottom'" /></el-icon>
+                  <el-icon><component :is="stats.incomeGrowthRate >= 0 ? Top : Bottom" /></el-icon>
                   <span>{{ stats.incomeGrowthRate >= 0 ? '+' : '' }}{{ stats.incomeGrowthRate || 0 }}%</span>
                 </div>
               </div>
