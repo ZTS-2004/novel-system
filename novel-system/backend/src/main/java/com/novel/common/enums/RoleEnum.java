@@ -1,5 +1,8 @@
 package com.novel.common.enums;
 
+/**
+ * 角色枚举类
+ */
 public enum RoleEnum {
     USER(0, "USER", "普通用户"),
     AUTHOR(1, "AUTHOR", "作者"),

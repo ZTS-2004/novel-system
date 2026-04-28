@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Constants;
 import com.novel.common.PageResult;
+import com.novel.common.enums.StatusEnum;
 import com.novel.entity.News;
 import com.novel.mapper.NewsMapper;
 import com.novel.service.NewsService;
@@ -55,7 +56,7 @@ public class NewsServiceImpl implements NewsService {
             news.setPublishTime(LocalDateTime.now());
         }
         if (news.getStatus() == null) {
-            news.setStatus(1);
+            news.setStatus(StatusEnum.NEWS_PUBLISHED);
         }
         if (news.getViewCount() == null) {
             news.setViewCount(0);
@@ -64,7 +65,7 @@ public class NewsServiceImpl implements NewsService {
             news.setCarouselOrder(99);
         }
         if (news.getIsCarousel() == null) {
-            news.setIsCarousel(0);
+            news.setIsCarousel(StatusEnum.NO);
         }
         newsMapper.insert(news);
     }
@@ -101,8 +102,8 @@ public class NewsServiceImpl implements NewsService {
         size = size == null ? 10 : size;
 
         LambdaQueryWrapper<News> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(News::getStatus, 1);
-        wrapper.eq(News::getIsCarousel, 1);
+        wrapper.eq(News::getStatus, StatusEnum.NEWS_PUBLISHED);
+        wrapper.eq(News::getIsCarousel, StatusEnum.YES);
         wrapper.orderByAsc(News::getCarouselOrder);
 
         Page<News> pageResult = newsMapper.selectPage(new Page<>(page, size), wrapper);

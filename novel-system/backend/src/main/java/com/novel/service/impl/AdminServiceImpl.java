@@ -660,7 +660,7 @@ public class AdminServiceImpl implements AdminService {
         Long pendingChaptersCount = chapterMapper.selectCount(pendingChapterWrapper);
 
         LambdaQueryWrapper<AuthorApply> pendingApplyWrapper = new LambdaQueryWrapper<>();
-        pendingApplyWrapper.eq(AuthorApply::getStatus, 0);
+        pendingApplyWrapper.eq(AuthorApply::getStatus, StatusEnum.APPLY_PENDING);
         Long pendingAuthorAppliesCount = authorApplyMapper.selectCount(pendingApplyWrapper);
 
         LambdaQueryWrapper<Comment> pendingCommentWrapper = new LambdaQueryWrapper<>();
@@ -668,7 +668,7 @@ public class AdminServiceImpl implements AdminService {
         Long pendingCommentsCount = commentMapper.selectCount(pendingCommentWrapper);
 
         LambdaQueryWrapper<Feedback> pendingFeedbackWrapper = new LambdaQueryWrapper<>();
-        pendingFeedbackWrapper.eq(Feedback::getStatus, 0);
+        pendingFeedbackWrapper.eq(Feedback::getStatus, StatusEnum.FEEDBACK_PENDING);
         Long pendingFeedbacksCount = feedbackMapper.selectCount(pendingFeedbackWrapper);
 
         BigDecimal totalRecharge = rechargeMapper.selectSumOfAmount();
@@ -753,7 +753,7 @@ public class AdminServiceImpl implements AdminService {
     public Integer getPendingCommentsCount() {
         LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Feedback::getType, "COMMENT");
-        wrapper.eq(Feedback::getStatus, 0);
+        wrapper.eq(Feedback::getStatus, StatusEnum.FEEDBACK_PENDING);
         List<Feedback> feedbacks = feedbackMapper.selectList(wrapper);
         if (feedbacks.isEmpty()) {
             return 0;
@@ -773,21 +773,21 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public Integer getPendingAuthorAppliesCount() {
         LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AuthorApply::getStatus, 0);
+        wrapper.eq(AuthorApply::getStatus, StatusEnum.APPLY_PENDING);
         return Math.toIntExact(authorApplyMapper.selectCount(wrapper));
     }
 
     @Override
     public Integer getPendingOrdersCount() {
         LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Purchase::getStatus, 0);
+        wrapper.eq(Purchase::getStatus, StatusEnum.PURCHASE_UNPAID);
         return Math.toIntExact(purchaseMapper.selectCount(wrapper));
     }
 
     @Override
     public Integer getPendingFeedbacksCount() {
         LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Feedback::getStatus, 0);
+        wrapper.eq(Feedback::getStatus, StatusEnum.FEEDBACK_PENDING);
         return Math.toIntExact(feedbackMapper.selectCount(wrapper));
     }
 
@@ -1525,7 +1525,7 @@ public class AdminServiceImpl implements AdminService {
         LocalDateTime startDate = LocalDateTime.now().minusDays(days);
         List<Purchase> purchases = purchaseMapper.selectList(
             new LambdaQueryWrapper<Purchase>()
-                .eq(Purchase::getStatus, 1)
+                .eq(Purchase::getStatus, StatusEnum.PURCHASE_PAID)
                 .ge(Purchase::getCreateTime, startDate)
         );
         Map<Long, List<Purchase>> groupByNovel = purchases.stream()
@@ -1567,7 +1567,7 @@ public class AdminServiceImpl implements AdminService {
 
         LambdaQueryWrapper<Feedback> feedbackWrapper = new LambdaQueryWrapper<>();
         feedbackWrapper.eq(Feedback::getType, "COMMENT");
-        feedbackWrapper.eq(Feedback::getStatus, 0);
+        feedbackWrapper.eq(Feedback::getStatus, StatusEnum.FEEDBACK_PENDING);
         List<Feedback> reportedFeedbacks = feedbackMapper.selectList(feedbackWrapper);
 
         Set<Long> reportedCommentIds = reportedFeedbacks.stream()

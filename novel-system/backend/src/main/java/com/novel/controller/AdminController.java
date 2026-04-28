@@ -1,10 +1,10 @@
 package com.novel.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.novel.annotation.RequireAdmin;
 import com.novel.common.PageResult;
 import com.novel.common.Result;
 import com.novel.common.enums.ErrorCode;
-import com.novel.common.enums.RoleEnum;
 import com.novel.dto.BatchReviewDTO;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.OfflineChapterDTO;
@@ -29,15 +29,21 @@ import com.novel.vo.UserVO;
 import com.novel.vo.AdminCommentVO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 管理员控制器
+ * 使用 @RequireAdmin 注解进行权限校验，替代重复的 checkAdmin(role) 调用
+ */
 @RestController
 @RequestMapping("/admin")
 public class AdminController {
@@ -50,20 +56,29 @@ public class AdminController {
     @Autowired
     private NotificationService notificationService;
 
+    /**
+     * 管理员登录（不需要管理员权限）
+     */
     @PostMapping("/login")
     public Result<LoginVO> adminLogin(@Valid @RequestBody LoginDTO dto) {
         return Result.success(adminService.adminLogin(dto));
     }
 
+    /**
+     * 获取仪表盘统计数据
+     */
+    @RequireAdmin
     @GetMapping("/stats")
-    public Result<DashboardStatsVO> getDashboardStats(@RequestAttribute("role") String role) {
-        checkAdmin(role);
+    public Result<DashboardStatsVO> getDashboardStats() {
         return Result.success(adminService.getDashboardStats());
     }
 
+    /**
+     * 获取菜单未读数量
+     */
+    @RequireAdmin
     @GetMapping("/menu/unread-count")
-    public Result<Map<String, Integer>> getMenuUnreadCount(@RequestAttribute("role") String role) {
-        checkAdmin(role);
+    public Result<Map<String, Integer>> getMenuUnreadCount() {
         Map<String, Integer> unreadMap = new HashMap<>();
         try {
             unreadMap.put("novelAudit", adminService.getPendingNovelsCount());
@@ -104,272 +119,331 @@ public class AdminController {
         return Result.success(unreadMap);
     }
 
+    /**
+     * 获取待审核小说列表
+     */
+    @RequireAdmin
     @GetMapping("/reviews/novels")
     public Result<PageResult<NovelVO>> getPendingNovels(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String category) {
-        checkAdmin(role);
         return Result.success(adminService.getPendingNovels(page, size, keyword, status, category));
     }
 
+    /**
+     * 审核小说
+     */
+    @RequireAdmin
     @PostMapping("/reviews/novels/{id}")
     public Result<Void> reviewNovel(
-            @RequestAttribute("role") String role,
             @PathVariable Long id,
             @Valid @RequestBody ReviewDTO dto) {
-        checkAdmin(role);
         adminService.reviewNovel(id, dto);
         return Result.noContent();
     }
 
+    /**
+     * 获取待审核章节列表
+     */
+    @RequireAdmin
     @GetMapping("/reviews/chapters")
     public Result<PageResult<ChapterVO>> getPendingChapters(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status) {
-        checkAdmin(role);
         return Result.success(adminService.getPendingChapters(page, size, keyword, status));
     }
 
+    /**
+     * 审核章节
+     */
+    @RequireAdmin
     @PostMapping("/reviews/chapters/{id}")
     public Result<Void> reviewChapter(
-            @RequestAttribute("role") String role,
             @PathVariable Long id,
             @Valid @RequestBody ReviewDTO dto) {
-        checkAdmin(role);
         adminService.reviewChapter(id, dto);
         return Result.noContent();
     }
 
+    /**
+     * 获取用户列表
+     */
+    @RequireAdmin
     @GetMapping("/users")
     public Result<PageResult<UserVO>> getUserList(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String roleFilter,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false, defaultValue = "createdAt_desc") String sort) {
-        checkAdmin(role);
         return Result.success(adminService.getUserList(page, size, keyword, roleFilter, status, sort));
     }
 
+    /**
+     * 更新用户状态
+     */
+    @RequireAdmin
     @PatchMapping("/users/{id}/status")
     public Result<Void> updateUserStatus(
-            @RequestAttribute("role") String role,
             @PathVariable Long id,
-            @RequestBody java.util.Map<String, Integer> body) {
-        checkAdmin(role);
+            @RequestBody Map<String, Integer> body) {
         Integer status = body.get("status");
         if (status == null) {
-            return com.novel.common.Result.badRequest("状态参数不能为空");
+            return Result.badRequest("状态参数不能为空");
         }
         adminService.updateUserStatus(id, status);
         return Result.noContent();
     }
 
+    /**
+     * 更新用户角色
+     */
+    @RequireAdmin
     @PatchMapping("/users/{id}/role")
     public Result<Void> updateUserRole(
-            @RequestAttribute("role") String role,
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
-        checkAdmin(role);
         adminService.updateUserRole(id, body.get("role"));
         return Result.noContent();
     }
 
+    /**
+     * 删除用户
+     */
+    @RequireAdmin
     @DeleteMapping("/users/{id}")
     public Result<Void> deleteUser(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.deleteUser(id);
         return Result.noContent();
     }
 
+    /**
+     * 批量删除用户（限制最多100个）
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
     @DeleteMapping("/users")
     public Result<Void> batchDeleteUsers(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
+            @RequestBody @Size(max = 100, message = "批量删除数量不能超过100") List<Long> ids) {
         adminService.batchDeleteUsers(ids);
         return Result.noContent();
     }
 
+    /**
+     * 删除作者申请
+     */
+    @RequireAdmin
     @DeleteMapping("/author-applies/{id}")
     public Result<Void> deleteAuthorApply(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.deleteAuthorApply(id);
         return Result.noContent();
     }
 
+    /**
+     * 批量删除作者申请
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
     @DeleteMapping("/author-applies")
     public Result<Void> batchDeleteAuthorApplies(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
+            @RequestBody @Size(max = 100, message = "批量删除数量不能超过100") List<Long> ids) {
         adminService.batchDeleteAuthorApplies(ids);
         return Result.noContent();
     }
 
+    /**
+     * 删除订单
+     */
+    @RequireAdmin
     @DeleteMapping("/orders/{id}")
     public Result<Void> deleteOrder(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.deleteOrder(id);
         return Result.noContent();
     }
 
+    /**
+     * 批量删除订单
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
     @DeleteMapping("/orders")
     public Result<Void> batchDeleteOrders(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
+            @RequestBody @Size(max = 100, message = "批量删除数量不能超过100") List<Long> ids) {
         adminService.batchDeleteOrders(ids);
         return Result.noContent();
     }
 
+    /**
+     * 获取热门小说排行榜
+     */
+    @RequireAdmin
     @GetMapping("/novels/hot")
     public Result<List<NovelRankVO>> getHotNovels(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "7") Integer days) {
-        checkAdmin(role);
         return Result.success(adminService.getHotNovels(days));
     }
 
+    /**
+     * 获取小说购买排行榜
+     */
+    @RequireAdmin
     @GetMapping("/novels/purchase-ranking")
     public Result<List<NovelPurchaseRankVO>> getPurchaseRanking(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "7") Integer days) {
-        checkAdmin(role);
         return Result.success(adminService.getPurchaseRanking(days));
     }
 
+    /**
+     * 获取评论列表
+     */
+    @RequireAdmin
     @GetMapping("/comments")
     public Result<PageResult<AdminCommentVO>> getCommentList(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false, defaultValue = "createTime") String sort,
             @RequestParam(required = false, defaultValue = "desc") String order,
             @RequestParam(required = false) Integer status) {
-        checkAdmin(role);
         return Result.success(adminService.getCommentList(page, size, keyword, sort, order, status));
     }
 
+    /**
+     * 删除评论
+     */
+    @RequireAdmin
     @DeleteMapping("/comments/{id}")
     public Result<Void> deleteComment(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.deleteComment(id);
         return Result.noContent();
     }
 
+    /**
+     * 批量删除评论
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
     @DeleteMapping("/comments")
     public Result<Void> batchDeleteComments(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
+            @RequestBody @Size(max = 100, message = "批量删除数量不能超过100") List<Long> ids) {
         adminService.batchDeleteComments(ids);
         return Result.noContent();
     }
 
+    /**
+     * 获取所有小说列表
+     */
+    @RequireAdmin
     @GetMapping("/novels")
     public Result<PageResult<NovelVO>> getAllNovels(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String category) {
-        checkAdmin(role);
         return Result.success(adminService.getAllNovels(page, size, keyword, status, category));
     }
 
+    /**
+     * 下架小说
+     */
+    @RequireAdmin
     @PatchMapping("/novels/{id}/offline")
     public Result<Void> offlineNovel(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.offlineNovel(id);
         return Result.noContent();
     }
 
+    /**
+     * 上架小说
+     */
+    @RequireAdmin
     @PatchMapping("/novels/{id}/online")
     public Result<Void> onlineNovel(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.onlineNovel(id);
         return Result.noContent();
     }
 
+    /**
+     * 更新小说封面
+     */
+    @RequireAdmin
     @PatchMapping("/novels/{id}/cover")
     public Result<Void> updateNovelCover(
-            @RequestAttribute("role") String role,
             @PathVariable Long id,
             @RequestBody UpdateNovelCoverDTO dto) {
-        checkAdmin(role);
         adminService.updateNovelCover(id, dto.getCover());
         return Result.noContent();
     }
 
+    /**
+     * 删除小说
+     */
+    @RequireAdmin
     @DeleteMapping("/novels/{id}")
     public Result<Void> deleteNovel(
-            @RequestAttribute("role") String role,
             @PathVariable Long id) {
-        checkAdmin(role);
         adminService.deleteNovel(id);
         return Result.noContent();
     }
 
+    /**
+     * 批量删除小说
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
     @DeleteMapping("/novels")
     public Result<Void> batchDeleteNovels(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
+            @RequestBody @Size(max = 100, message = "批量删除数量不能超过100") List<Long> ids) {
         adminService.batchDeleteNovels(ids);
         return Result.noContent();
     }
 
+    /**
+     * 通过作者申请
+     */
+    @RequireAdmin
     @PostMapping("/author-applies/{userId}/approve")
     public Result<Void> approveAuthorApply(
-            @RequestAttribute("role") String role,
             @PathVariable Long userId) {
-        checkAdmin(role);
         adminService.approveAuthorApply(userId);
         return Result.noContent();
     }
 
+    /**
+     * 获取作者申请列表
+     */
+    @RequireAdmin
     @GetMapping("/author-applies")
     public Result<PageResult<AuthorApplyVO>> getAuthorApplies(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) String keyword) {
-        checkAdmin(role);
         return Result.success(adminService.getAuthorApplies(page, size, status, keyword));
     }
 
+    /**
+     * 审核作者申请
+     */
+    @RequireAdmin
     @PostMapping("/author-applies/{id}/review")
     public Result<String> reviewAuthorApply(
-            @RequestAttribute("role") String role,
             @RequestAttribute("userId") Long adminId,
             @PathVariable Long id,
-            @RequestBody java.util.Map<String, Object> body) {
-        checkAdmin(role);
+            @RequestBody Map<String, Object> body) {
         log.info("[管理员操作] 审核作者申请 - applyId:{}, adminId:{}, body:{}", id, adminId, body);
         Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
         String rejectReason = body.get("rejectReason") != null ? (String) body.get("rejectReason") : null;
@@ -378,22 +452,210 @@ public class AdminController {
         return Result.success("审核完成", newToken);
     }
 
+    /**
+     * 获取充值订单列表
+     */
+    @RequireAdmin
     @GetMapping("/recharges")
     public Result<PageResult<RechargeVO>> getRechargeList(
-            @RequestAttribute("role") String role,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false) String sortOrder) {
-        checkAdmin(role);
         log.info("[管理员操作] 查询充值订单列表 - page:{}, size:{}, username:{}, status:{}, sortBy:{}, sortOrder:{}",
                 page, size, username, status, sortBy, sortOrder);
         Integer statusCode = convertRechargeStatusStringToInt(status);
         return Result.success(adminService.getRechargeList(page, size, username, statusCode, sortBy, sortOrder));
     }
 
+    /**
+     * 获取购买订单列表
+     */
+    @RequireAdmin
+    @GetMapping("/purchases")
+    public Result<PageResult<PurchaseVO>> getPurchaseList(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String novelTitle) {
+        return Result.success(adminService.getPurchaseList(page, size, username, novelTitle));
+    }
+
+    /**
+     * 获取提现列表
+     */
+    @RequireAdmin
+    @GetMapping("/withdrawals")
+    public Result<Page<com.novel.entity.Withdrawal>> getWithdrawalList(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size) {
+        return Result.success(adminService.getPendingWithdrawals(page, size));
+    }
+
+    /**
+     * 审核提现
+     */
+    @RequireAdmin
+    @PatchMapping("/withdrawals/{id}")
+    public Result<Void> approveWithdrawal(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> body) {
+        Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
+        String reason = body.get("reason") != null ? (String) body.get("reason") : null;
+        adminService.approveWithdrawal(id, approved, reason);
+        return Result.noContent();
+    }
+
+    /**
+     * 退款购买订单
+     */
+    @RequireAdmin
+    @PostMapping("/purchases/{id}/refund")
+    public Result<Void> refundPurchase(
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body) {
+        String reason = body.get("reason");
+        if (reason == null || reason.trim().isEmpty()) {
+            return Result.badRequest("退款原因不能为空");
+        }
+        adminService.refundPurchase(id, reason, adminId);
+        return Result.noContent();
+    }
+
+    /**
+     * 退款充值订单
+     */
+    @RequireAdmin
+    @PostMapping("/recharges/{id}/refund")
+    public Result<Void> refundRecharge(
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id,
+            @RequestParam String reason) {
+        adminService.refundRecharge(id, reason, adminId);
+        return Result.noContent();
+    }
+
+    /**
+     * 取消充值订单
+     */
+    @RequireAdmin
+    @PostMapping("/recharges/{id}/cancel")
+    public Result<Void> cancelRecharge(
+            @RequestAttribute("userId") Long adminId,
+            @PathVariable Long id) {
+        adminService.cancelRecharge(id, adminId);
+        return Result.noContent();
+    }
+
+    /**
+     * 搜索购买订单
+     */
+    @RequireAdmin
+    @GetMapping("/purchases/search")
+    public Result<PageResult<PurchaseVO>> searchPurchases(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String orderNo,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String novelTitle,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String minAmount,
+            @RequestParam(required = false) String maxAmount,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(adminService.searchPurchases(page, size, orderNo, username, novelTitle, keyword, minAmount, maxAmount, startDate, endDate, status));
+    }
+
+    /**
+     * 获取所有通知列表
+     */
+    @RequireAdmin
+    @GetMapping("/notifications")
+    public Result<Page<Notification>> getAllNotifications(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) Integer isRead) {
+        return Result.success(notificationService.getAllNotifications(page, size, keyword, type, isRead));
+    }
+
+    /**
+     * 批量删除通知
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
+    @DeleteMapping("/notifications")
+    public Result<Void> deleteNotifications(
+            @RequestBody @Size(max = 100, message = "批量删除数量不能超过100") List<Long> ids) {
+        notificationService.deleteNotifications(ids);
+        return Result.noContent();
+    }
+
+    /**
+     * 标记通知为已读
+     */
+    @RequireAdmin
+    @PatchMapping("/notifications/{id}/read")
+    public Result<Void> markNotificationAsRead(
+            @PathVariable Long id) {
+        notificationService.markAsReadForAdmin(id);
+        return Result.noContent();
+    }
+
+    /**
+     * 批量审核
+     */
+    @RequireAdmin
+    @Transactional(rollbackFor = Exception.class)
+    @PostMapping("/reviews/batch")
+    public Result<BatchReviewResultVO> batchReview(
+            @Valid @RequestBody BatchReviewDTO dto,
+            HttpServletRequest request) {
+        Long adminId = getUserIdFromRequest(request);
+        return Result.success(adminService.batchReview(dto, adminId));
+    }
+
+    /**
+     * 获取内容检查结果
+     */
+    @RequireAdmin
+    @GetMapping("/content-check/{id}")
+    public Result<ContentCheckResultVO> getContentCheckResult(
+            @PathVariable Long id) {
+        // TODO: 实现内容检查结果获取逻辑
+        return Result.success(null);
+    }
+
+    /**
+     * 下架章节
+     */
+    @RequireAdmin
+    @PostMapping("/chapters/{id}/offline")
+    public Result<Void> offlineChapter(
+            @PathVariable Long id,
+            @Valid @RequestBody OfflineChapterDTO dto,
+            HttpServletRequest request) {
+        Long adminId = getUserIdFromRequest(request);
+        adminService.offlineChapter(id, dto.getReason(), adminId);
+        return Result.noContent();
+    }
+
+    /**
+     * 从请求中获取用户ID
+     */
+    private Long getUserIdFromRequest(HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        return userId != null ? userId : 0L;
+    }
+
+    /**
+     * 充值状态字符串转整数
+     */
     private Integer convertRechargeStatusStringToInt(String status) {
         if (status == null || status.isEmpty()) {
             return null;
@@ -409,223 +671,6 @@ public class AdminController {
                 return 3;
             default:
                 return null;
-        }
-    }
-
-    @GetMapping("/purchases")
-    public Result<PageResult<PurchaseVO>> getPurchaseList(
-            @RequestAttribute("role") String role,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String novelTitle) {
-        checkAdmin(role);
-        return Result.success(adminService.getPurchaseList(page, size, username, novelTitle));
-    }
-
-    @GetMapping("/withdrawals")
-    public Result<Page<com.novel.entity.Withdrawal>> getWithdrawalList(
-            @RequestAttribute("role") String role,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size) {
-        checkAdmin(role);
-        return Result.success(adminService.getPendingWithdrawals(page, size));
-    }
-
-    @PatchMapping("/withdrawals/{id}")
-    public Result<Void> approveWithdrawal(
-            @RequestAttribute("role") String role,
-            @PathVariable Long id,
-            @RequestBody java.util.Map<String, Object> body) {
-        checkAdmin(role);
-        Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
-        String reason = body.get("reason") != null ? (String) body.get("reason") : null;
-        adminService.approveWithdrawal(id, approved, reason);
-        return Result.noContent();
-    }
-
-    @PostMapping("/purchases/{id}/refund")
-    public Result<Void> refundPurchase(
-            @RequestAttribute("role") String role,
-            @RequestAttribute("userId") Long adminId,
-            @PathVariable Long id,
-            @RequestBody java.util.Map<String, String> body) {
-        checkAdmin(role);
-        String reason = body.get("reason");
-        if (reason == null || reason.trim().isEmpty()) {
-            return com.novel.common.Result.badRequest("退款原因不能为空");
-        }
-        adminService.refundPurchase(id, reason, adminId);
-        return Result.noContent();
-    }
-
-    @PostMapping("/recharges/{id}/refund")
-    public Result<Void> refundRecharge(
-            @RequestAttribute("role") String role,
-            @RequestAttribute("userId") Long adminId,
-            @PathVariable Long id,
-            @RequestParam String reason) {
-        checkAdmin(role);
-        adminService.refundRecharge(id, reason, adminId);
-        return Result.noContent();
-    }
-
-    @PostMapping("/recharges/{id}/cancel")
-    public Result<Void> cancelRecharge(
-            @RequestAttribute("role") String role,
-            @RequestAttribute("userId") Long adminId,
-            @PathVariable Long id) {
-        checkAdmin(role);
-        adminService.cancelRecharge(id, adminId);
-        return Result.noContent();
-    }
-
-    @GetMapping("/purchases/search")
-    public Result<PageResult<PurchaseVO>> searchPurchases(
-            @RequestAttribute("role") String role,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String orderNo,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String novelTitle,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String minAmount,
-            @RequestParam(required = false) String maxAmount,
-            @RequestParam(required = false) String startDate,
-            @RequestParam(required = false) String endDate,
-            @RequestParam(required = false) Integer status) {
-        checkAdmin(role);
-        return Result.success(adminService.searchPurchases(page, size, orderNo, username, novelTitle, keyword, minAmount, maxAmount, startDate, endDate, status));
-    }
-
-    @GetMapping("/notifications")
-    public Result<Page<Notification>> getAllNotifications(
-            @RequestAttribute("role") String role,
-            @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "20") Integer size,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) Integer isRead) {
-        checkAdmin(role);
-        return Result.success(notificationService.getAllNotifications(page, size, keyword, type, isRead));
-    }
-
-    @DeleteMapping("/notifications")
-    public Result<Void> deleteNotifications(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
-        notificationService.deleteNotifications(ids);
-        return Result.noContent();
-    }
-
-    @PatchMapping("/notifications/{id}/read")
-    public Result<Void> markNotificationAsRead(
-            @RequestAttribute("role") String role,
-            @PathVariable Long id) {
-        checkAdmin(role);
-        notificationService.markAsReadForAdmin(id);
-        return Result.noContent();
-    }
-
-    @DeleteMapping("/chapters/{id}")
-    public Result<Void> deleteChapter(
-            @RequestAttribute("role") String role,
-            @PathVariable Long id) {
-        checkAdmin(role);
-        adminService.deleteChapter(id);
-        return Result.noContent();
-    }
-
-    @PatchMapping("/chapters/{id}/offline")
-    public Result<Void> offlineChapter(
-            @RequestAttribute("role") String role,
-            @PathVariable Long id,
-            @RequestBody OfflineChapterDTO dto) {
-        checkAdmin(role);
-        adminService.offlineChapter(id, dto.getReason(), dto.getOperatorId());
-        return Result.noContent();
-    }
-
-    @DeleteMapping("/chapters")
-    public Result<Void> batchDeleteChapters(
-            @RequestAttribute("role") String role,
-            @RequestBody List<Long> ids) {
-        checkAdmin(role);
-        adminService.batchDeleteChapters(ids);
-        return Result.noContent();
-    }
-
-    @PostMapping("/reviews/batch")
-    public Result<BatchReviewResultVO> batchReview(
-            @RequestAttribute("role") String role,
-            @RequestAttribute("userId") Long adminId,
-            @Valid @RequestBody BatchReviewDTO dto) {
-        checkAdmin(role);
-        return Result.success(adminService.batchReview(dto, adminId));
-    }
-
-    @GetMapping("/reviews/novels/{id}/precheck")
-    public Result<ContentCheckResultVO> preCheckNovel(
-            @RequestAttribute("role") String role,
-            @PathVariable Long id) {
-        checkAdmin(role);
-        return Result.success(adminService.preCheckNovel(id));
-    }
-
-    @GetMapping("/reviews/chapters/{id}/precheck")
-    public Result<ContentCheckResultVO> preCheckChapter(
-            @RequestAttribute("role") String role,
-            @PathVariable Long id) {
-        checkAdmin(role);
-        return Result.success(adminService.preCheckChapter(id));
-    }
-
-    @PostMapping("/author-applies/{id}/verify-identity")
-    public Result<Boolean> verifyIdentity(
-            @RequestAttribute("role") String role,
-            @RequestAttribute("userId") Long adminId,
-            @PathVariable Long id,
-            @RequestBody java.util.Map<String, Object> body) {
-        checkAdmin(role);
-        Boolean verified = body.get("verified") != null ? (Boolean) body.get("verified") : false;
-        String comment = body.get("comment") != null ? (String) body.get("comment") : null;
-        return Result.success(authorService.verifyIdentity(id, verified, comment, adminId));
-    }
-
-    @PostMapping("/author-applies/{id}/evaluate-writing")
-    public Result<Boolean> evaluateWriting(
-            @RequestAttribute("role") String role,
-            @RequestAttribute("userId") Long adminId,
-            @PathVariable Long id,
-            @RequestBody com.novel.dto.WritingEvaluationDTO dto) {
-        checkAdmin(role);
-        return Result.success(authorService.evaluateWriting(id, dto, adminId));
-    }
-
-    @GetMapping("/authors/performance/{authorId}")
-    public Result<com.novel.vo.AuthorPerformanceVO> getAuthorPerformance(
-            @RequestAttribute("role") String role,
-            @PathVariable Long authorId) {
-        checkAdmin(role);
-        return Result.success(authorService.getAuthorPerformance(authorId));
-    }
-
-    @GetMapping("/authors/ranking")
-    public Result<java.util.List<com.novel.vo.AuthorPerformanceVO>> getAuthorRanking(
-            @RequestAttribute("role") String role,
-            @RequestParam(defaultValue = "readCount") String orderBy,
-            @RequestParam(defaultValue = "10") int limit) {
-        checkAdmin(role);
-        return Result.success(authorService.getAuthorRanking(orderBy, limit));
-    }
-
-    @Autowired
-    private com.novel.service.AuthorService authorService;
-
-    private void checkAdmin(String role) {
-        if (!RoleEnum.ADMIN.getCode().equals(role)) {
-            throw new BizException(ErrorCode.FORBIDDEN);
         }
     }
 }

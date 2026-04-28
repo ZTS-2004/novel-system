@@ -2,6 +2,7 @@ package com.novel.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -9,7 +10,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 订单主表实体类
+ * 订单表实体类
+ * 注意：order 是 MySQL 保留字，使用反引号包裹
  */
 @Data
 @TableName("`order`")
@@ -72,6 +74,10 @@ public class Order {
 
     /** 操作人ID（管理员操作时记录） */
     private Long operateId;
+
+    /** 逻辑删除: 0-正常, 1-已删除 */
+    @TableLogic
+    private Integer deleted;
 
     /** 支付时间 */
     private LocalDateTime paymentTime;
