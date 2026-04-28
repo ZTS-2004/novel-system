@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Constants;
 import com.novel.common.PageResult;
+import com.novel.common.converter.EntityVOConverter;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
@@ -79,8 +80,41 @@ public class AuthorServiceImpl implements AuthorService {
     @Autowired
     private AuthorPricingConfigMapper authorPricingConfigMapper;
 
+    @Autowired
+    private EntityVOConverter entityVOConverter;
+
     @Value("${upload.path}")
     private String uploadPath;
+
+    private void checkNovelOwnership(Long userId, Novel novel) {
+        User user = userMapper.selectById(userId);
+        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
+        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
+            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
+        }
+    }
+
+    private void notifyAdmins(String username, String title, String content, Long targetId, String targetType) {
+        if (notificationService == null) return;
+        LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
+        adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
+        List<User> admins = userMapper.selectList(adminWrapper);
+        for (User admin : admins) {
+            try {
+                notificationService.sendNotification(
+                    admin.getId(),
+                    "REVIEW",
+                    title,
+                    content,
+                    targetId,
+                    targetType
+                );
+            } catch (Exception e) {
+                logger.error("发送通知失败: targetId={}, adminId={}, error={}",
+                    targetId, admin.getId(), e.getMessage());
+            }
+        }
+    }
 
     @Override
     @Transactional
@@ -296,26 +330,12 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.insert(novel);
 
-        if (notificationService != null) {
-            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
-            List<User> admins = userMapper.selectList(adminWrapper);
-            for (User admin : admins) {
-                try {
-                    notificationService.sendNotification(
-                        admin.getId(),
-                        "REVIEW",
-                        "新小说待审核",
-                        "作者【" + user.getUsername() + "】提交了新小说《" + novel.getTitle() + "》，请审核。",
-                        novel.getId(),
-                        "NOVEL"
-                    );
-                } catch (Exception e) {
-                    logger.error("发送小说审核通知失败: novelId={}, adminId={}, error={}",
-                        novel.getId(), admin.getId(), e.getMessage());
-                }
-            }
-        }
+        notifyAdmins(user.getUsername(),
+            "新小说待审核",
+            "作者【" + user.getUsername() + "】提交了新小说《" + novel.getTitle() + "》，请审核。",
+            novel.getId(),
+            "NOVEL"
+        );
 
         return toNovelVO(novel);
     }
@@ -327,11 +347,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
 
         novel.setTitle(dto.getTitle());
         novel.setCover(dto.getCover());
@@ -355,11 +371,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
 
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, novelId);
@@ -416,11 +428,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
         return toNovelVO(novel);
     }
 
@@ -457,24 +465,16 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
 
-        if (dto.getContent() != null) {
-            int wordCount = dto.getContent().replaceAll("<[^>]*>", "").length();
-            if (wordCount < 1000) {
-                throw new BizException(ErrorCode.CHAPTER_WORD_COUNT_INSUFFICIENT);
-            }
+        int wordCount = dto.getContent() != null ? dto.getContent().replaceAll("<[^>]*>", "").length() : 0;
+        if (wordCount < 1000) {
+            throw new BizException(ErrorCode.CHAPTER_WORD_COUNT_INSUFFICIENT);
         }
 
         LambdaQueryWrapper<Chapter> orderWrapper = new LambdaQueryWrapper<>();
         orderWrapper.eq(Chapter::getNovelId, dto.getNovelId());
         long count = chapterMapper.selectCount(orderWrapper);
-
-        int wordCount = dto.getContent() != null ? dto.getContent().replaceAll("<[^>]*>", "").length() : 0;
 
         Chapter chapter = new Chapter();
         chapter.setNovelId(dto.getNovelId());
@@ -501,24 +501,12 @@ public class AuthorServiceImpl implements AuthorService {
 
         User author = userMapper.selectById(userId);
         if (notificationService != null && author != null) {
-            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
-            List<User> admins = userMapper.selectList(adminWrapper);
-            for (User admin : admins) {
-                try {
-                    notificationService.sendNotification(
-                        admin.getId(),
-                        "REVIEW",
-                        "新章节待审核",
-                        "作者【" + author.getUsername() + "】在小说《" + novel.getTitle() + "》中发布了新章节《" + chapter.getTitle() + "》，请审核。",
-                        chapter.getId(),
-                        "CHAPTER"
-                    );
-                } catch (Exception e) {
-                    logger.error("发送章节审核通知失败: chapterId={}, adminId={}, error={}",
-                        chapter.getId(), admin.getId(), e.getMessage());
-                }
-            }
+            notifyAdmins(author.getUsername(),
+                "新章节待审核",
+                "作者【" + author.getUsername() + "】在小说《" + novel.getTitle() + "》中发布了新章节《" + chapter.getTitle() + "》，请审核。",
+                chapter.getId(),
+                "CHAPTER"
+            );
         }
 
         return toChapterVO(chapter);
@@ -533,11 +521,10 @@ public class AuthorServiceImpl implements AuthorService {
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
+        checkNovelOwnership(userId, novel);
 
         chapter.setTitle(dto.getTitle());
         chapter.setContent(dto.getContent());
@@ -577,11 +564,10 @@ public class AuthorServiceImpl implements AuthorService {
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
+        checkNovelOwnership(userId, novel);
 
         chapterMapper.deleteById(chapterId);
     }
@@ -594,11 +580,10 @@ public class AuthorServiceImpl implements AuthorService {
         }
 
         Novel novel = novelMapper.selectById(chapter.getNovelId());
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if ((novel == null || !novel.getAuthorId().equals(userId)) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
+        if (novel == null) {
+            throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
+        checkNovelOwnership(userId, novel);
 
         return toChapterVO(chapter);
     }
@@ -609,11 +594,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
 
         LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Chapter::getNovelId, novelId);
@@ -631,11 +612,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
 
         for (int i = 0; i < chapterIds.size(); i++) {
             Chapter chapter = chapterMapper.selectById(chapterIds.get(i));
@@ -695,11 +672,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
         if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
             throw new BizException(ErrorCode.NOVEL_REVIEW_REJECTED);
         }
@@ -725,25 +698,14 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setStatus(StatusEnum.NOVEL_PENDING);
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
+        User user = userMapper.selectById(userId);
         if (notificationService != null && user != null) {
-            LambdaQueryWrapper<User> adminWrapper = new LambdaQueryWrapper<>();
-            adminWrapper.eq(User::getRole, RoleEnum.ADMIN.getValue());
-            List<User> admins = userMapper.selectList(adminWrapper);
-            for (User admin : admins) {
-                try {
-                    notificationService.sendNotification(
-                        admin.getId(),
-                        "REVIEW",
-                        "小说上架申请",
-                        "作者【" + user.getUsername() + "】申请上架小说《" + novel.getTitle() + "》，请及时复核并处理。",
-                        novel.getId(),
-                        "NOVEL"
-                    );
-                } catch (Exception e) {
-                    logger.error("发送上架申请通知失败: novelId={}, adminId={}, error={}",
-                        novel.getId(), admin.getId(), e.getMessage());
-                }
-            }
+            notifyAdmins(user.getUsername(),
+                "小说上架申请",
+                "作者【" + user.getUsername() + "】申请上架小说《" + novel.getTitle() + "》，请及时复核并处理。",
+                novel.getId(),
+                "NOVEL"
+            );
         }
         logger.info("作者[{}]提交小说[{}]《{}》的上架申请，等待管理员终审", userId, novelId, novel.getTitle());
 
@@ -759,11 +721,7 @@ public class AuthorServiceImpl implements AuthorService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        User user = userMapper.selectById(userId);
-        boolean isAdmin = user != null && user.getRole() != null && RoleEnum.ADMIN.getValue() == user.getRole();
-        if (!novel.getAuthorId().equals(userId) && !isAdmin) {
-            throw new BizException(ErrorCode.NOVEL_NOT_BELONG_TO_AUTHOR);
-        }
+        checkNovelOwnership(userId, novel);
         novel.setStatus(StatusEnum.NOVEL_DOWN);
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
@@ -791,65 +749,11 @@ public class AuthorServiceImpl implements AuthorService {
             }
         }
 
-        return NovelVO.builder()
-                .id(novel.getId())
-                .title(novel.getTitle())
-                .cover(novel.getCover())
-                .category(novel.getCategory())
-                .intro(novel.getIntro())
-                .authorId(novel.getAuthorId())
-                .authorName(novel.getAuthorName() != null ? novel.getAuthorName() : "")
-                .price(novel.getPrice())
-                .status(novel.getStatus())
-                .readCount(novel.getReadCount())
-                .wordCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
-                .chapterCount(calculateChapterCount(novel.getId()))
-                .collectCount(0)
-                .createTime(novel.getCreateTime())
-                .updateTime(novel.getUpdateTime())
-                .reviewReason(reviewReason)
-                .build();
-    }
-
-    private Integer calculateChapterCount(Long novelId) {
-        if (novelId == null) {
-            return 0;
-        }
-        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Chapter::getNovelId, novelId);
-        wrapper.eq(Chapter::getStatus, 1);
-        return Math.toIntExact(chapterMapper.selectCount(wrapper));
+        return entityVOConverter.toNovelVO(novel);
     }
 
     private ChapterVO toChapterVO(Chapter chapter) {
-        String reviewReason = null;
-
-        if (chapter.getStatus() == StatusEnum.CHAPTER_REJECTED) {
-            LambdaQueryWrapper<Review> reviewWrapper = new LambdaQueryWrapper<>();
-            reviewWrapper.eq(Review::getTargetType, "CHAPTER");
-            reviewWrapper.eq(Review::getTargetId, chapter.getId());
-            reviewWrapper.orderByDesc(Review::getCreateTime);
-            reviewWrapper.last("LIMIT 1");
-            Review review = reviewMapper.selectOne(reviewWrapper);
-            if (review != null) {
-                reviewReason = review.getReason();
-            }
-        }
-
-        return ChapterVO.builder()
-                .id(chapter.getId())
-                .novelId(chapter.getNovelId())
-                .title(chapter.getTitle())
-                .content(chapter.getContent())
-                .chapterOrder(chapter.getChapterOrder())
-                .status(chapter.getStatus())
-                .createTime(chapter.getCreateTime())
-                .updateTime(chapter.getUpdateTime())
-                .reviewReason(reviewReason)
-                .isFree(chapter.getIsFree() != null && chapter.getIsFree() == 1)
-                .isVip(chapter.getIsVip() != null && chapter.getIsVip() == 1)
-                .price(chapter.getPrice())
-                .build();
+        return entityVOConverter.toChapterVO(chapter);
     }
 
     @Override
