@@ -511,30 +511,6 @@
                 <span>累计 ¥{{ formatNumber(stats.totalIncome || 0) }}</span>
               </div>
             </div>
-
-            <!-- 待审核内容数 -->
-            <div
-              class="stat-card enhanced pending-card"
-              @click="activeMenu = 'novelReview'"
-            >
-              <div class="stat-header">
-                <div class="stat-icon pending">
-                  <el-icon><Clock /></el-icon>
-                </div>
-                <el-badge
-                  :value="animatedStats.pendingTotal || 0"
-                  :max="99"
-                  class="pending-badge"
-                />
-              </div>
-              <div class="stat-body">
-                <span class="stat-value">{{ formatNumber(animatedStats.pendingTotal || 0) }}</span>
-                <span class="stat-label">待审核内容</span>
-              </div>
-              <div class="stat-footer">
-                <span class="click-hint">点击前往审核</span>
-              </div>
-            </div>
           </div>
 
           <!-- 数据可视化图表区域 - 第一行：用户增长趋势 + 小说分类分布 -->
@@ -8314,12 +8290,6 @@ onUnmounted(() => {
 
 .stat-card.pending-card {
   cursor: pointer;
-  border-left: 4px solid #ef4444;
-}
-
-.stat-card.pending-card:hover {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
 }
 
 .click-hint {
@@ -8337,7 +8307,7 @@ onUnmounted(() => {
 /* 新图标颜色 - 红黄蓝三色 */
 .stat-icon.today-users { background: rgba(59, 130, 246, 0.35); color: #2563eb; }
 .stat-icon.today-novels { background: rgba(245, 158, 11, 0.35); color: #d97706; }
-.stat-icon.pending { background: rgba(59, 130, 246, 0.35); color: #1d4ed8; }
+.stat-icon.pending { background: rgba(239, 68, 68, 0.25); color: #b91c1c; }
 .stat-icon.today { background: rgba(245, 158, 11, 0.35); color: #d97706; }
 
 /* 骨架屏样式 */
