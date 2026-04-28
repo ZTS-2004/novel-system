@@ -3,6 +3,7 @@ package com.novel.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.novel.common.enums.ConversationStatusEnum;
 import com.novel.dto.ChatMessage;
 import com.novel.dto.ChatRequest;
 import com.novel.entity.*;
@@ -410,7 +411,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         AiConversation conversation = getOrCreateConversation(sessionId, userId);
 
-        if (conversation.getStatus() == 2) {
+        if (conversation.getStatus() == ConversationStatusEnum.TRANSFERRED.getCode()) {
             return buildResponse(sessionId, "当前会话已转接至人工客服，请稍候...", "TRANSFER", null, false);
         }
 
@@ -448,7 +449,7 @@ public class CustomerServiceImpl implements CustomerService {
         AiConversation conversation = new AiConversation();
         conversation.setUserId(userId);
         conversation.setSessionId(sessionId);
-        conversation.setStatus(0);
+        conversation.setStatus(ConversationStatusEnum.ACTIVE.getCode());
         conversation.setIntentType("OTHER");
         conversation.setSource("USER");
         conversation.setStartTime(LocalDateTime.now());
@@ -532,7 +533,7 @@ public class CustomerServiceImpl implements CustomerService {
             return false;
         }
 
-        conversation.setStatus(1);
+        conversation.setStatus(ConversationStatusEnum.CLOSED.getCode());
         conversation.setEndTime(LocalDateTime.now());
         conversationMapper.updateById(conversation);
 
@@ -546,7 +547,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public boolean transferToAgent(String sessionId, Long userId, String reason) {
         AiConversation conversation = getConversationBySessionId(sessionId, userId);
-        if (conversation == null || conversation.getStatus() == 2) {
+        if (conversation == null || conversation.getStatus() == ConversationStatusEnum.TRANSFERRED.getCode()) {
             return false;
         }
 
@@ -558,7 +559,7 @@ public class CustomerServiceImpl implements CustomerService {
             return false;
         }
 
-        conversation.setStatus(2);
+        conversation.setStatus(ConversationStatusEnum.TRANSFERRED.getCode());
         conversation.setSource("AGENT");
         conversationMapper.updateById(conversation);
 
@@ -1210,7 +1211,7 @@ public class CustomerServiceImpl implements CustomerService {
             conversation = new AiConversation();
             conversation.setUserId(userId);
             conversation.setSessionId(sessionId);
-            conversation.setStatus(0);
+            conversation.setStatus(ConversationStatusEnum.ACTIVE.getCode());
             conversation.setIntentType("OTHER");
             conversation.setSource("USER");
             conversation.setStartTime(LocalDateTime.now());
@@ -1618,7 +1619,7 @@ public class CustomerServiceImpl implements CustomerService {
         if (agent == null) return false;
         agent.setStatus(status);
         agent.setUpdatedTime(LocalDateTime.now());
-        if (status == 0) {
+        if (status == ConversationStatusEnum.ACTIVE.getCode()) {
             agent.setCurrentConversations(0);
         }
         agentMapper.updateById(agent);
@@ -1630,21 +1631,21 @@ public class CustomerServiceImpl implements CustomerService {
     public boolean agentTakeover(Long agentId, com.novel.dto.AgentTakeoverDTO dto) {
         AiConversation conversation = conversationMapper.selectOne(
                 new LambdaQueryWrapper<AiConversation>().eq(AiConversation::getSessionId, dto.getSessionId()));
-        if (conversation == null || conversation.getStatus() == 2) {
+        if (conversation == null || conversation.getStatus() == ConversationStatusEnum.TRANSFERRED.getCode()) {
             return false;
         }
 
         AiAgent agent = agentMapper.selectById(agentId);
-        if (agent == null || agent.getStatus() != 1) {
+        if (agent == null || agent.getStatus() != ConversationStatusEnum.ACTIVE.getCode()) {
             return false;
         }
         if (agent.getCurrentConversations() >= agent.getMaxConversations()) {
             return false;
         }
 
-        conversation.setStatus(2);
-        conversation.setSource("AGENT");
+        conversation.setStatus(ConversationStatusEnum.TRANSFERRED.getCode());
         conversation.setAgentId(agentId);
+        conversation.setSource("AGENT");
         conversationMapper.updateById(conversation);
 
         AiTransferLog transferLog = new AiTransferLog();
@@ -1744,7 +1745,7 @@ public class CustomerServiceImpl implements CustomerService {
         long agentCount = conversations.stream().filter(c -> "AGENT".equals(c.getSource())).count();
 
         long aiResolved = conversations.stream()
-                .filter(c -> "AI".equals(c.getSource()) && c.getStatus() == 2 && c.getRating() != null && c.getRating() >= 4)
+                .filter(c -> "AI".equals(c.getSource()) && c.getStatus() == ConversationStatusEnum.CLOSED.getCode() && c.getRating() != null && c.getRating() >= 4)
                 .count();
         long transferred = conversations.stream()
                 .filter(c -> c.getAgentId() != null)
