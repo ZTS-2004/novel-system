@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Constants;
 import com.novel.common.PageResult;
 import com.novel.common.enums.ErrorCode;
+import com.novel.common.enums.RechargeStatusEnum;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
 import com.novel.dto.LoginDTO;
@@ -404,8 +405,8 @@ public class AdminServiceImpl implements AdminService {
         userMapper.updateById(user);
         
         if (notificationService != null && !oldStatus.equals(status)) {
-            String title = status == 1 ? "账号已启用" : "账号已禁用";
-            String content = status == 1 
+            String title = status == StatusEnum.NORMAL ? "账号已启用" : "账号已禁用";
+            String content = status == StatusEnum.NORMAL 
                 ? "您的账号已恢复正常使用，感谢您的理解与支持。"
                 : "您的账号已被禁用，如有疑问请联系管理员。";
             notificationService.sendNotification(
@@ -1000,10 +1001,10 @@ public class AdminServiceImpl implements AdminService {
 
     private String convertRoleToString(Integer role) {
         if (role == null) return null;
-        if (role == 0) return "USER";
-        if (role == 1) return "AUTHOR";
-        if (role == 2) return "ADMIN";
-        return "USER";
+        if (role == Constants.ROLE_CODE_USER) return Constants.ROLE_USER;
+        if (role == Constants.ROLE_CODE_AUTHOR) return Constants.ROLE_AUTHOR;
+        if (role == Constants.ROLE_CODE_ADMIN) return Constants.ROLE_ADMIN;
+        return Constants.ROLE_USER;
     }
 
     private UserVO toUserVO(User user, Map<Long, Long> novelCountMap, Map<Long, Long> commentCountMap) {
@@ -1115,24 +1116,14 @@ public class AdminServiceImpl implements AdminService {
     private RechargeVO toRechargeVO(Recharge recharge, Map<Long, User> userMap) {
         User user = userMap != null ? userMap.get(recharge.getUserId()) : null;
         Integer status = recharge.getStatus();
-        String statusText;
-        if (status == null || status == 1) {
-            statusText = "已完成";
-            status = 1;
-        } else if (status == 0) {
-            statusText = "待处理";
-        } else if (status == 2) {
-            statusText = "已取消";
-        } else {
-            statusText = "未知";
-        }
+        String statusText = RechargeStatusEnum.getDescription(status != null ? status : 0);
         return RechargeVO.builder()
                 .id(recharge.getId())
                 .userId(recharge.getUserId())
                 .username(user != null ? user.getUsername() : "")
                 .amount(recharge.getAmount())
                 .bonus(recharge.getBonus())
-                .status(status)
+                .status(status != null ? status : RechargeStatusEnum.PENDING.getCode())
                 .statusText(statusText)
                 .orderNo(recharge.getOrderNo())
                 .createTime(recharge.getCreateTime())
@@ -1265,11 +1256,11 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.RECHARGE_ORDER_NOT_FOUND);
         }
 
-        if (recharge.getStatus() != null && recharge.getStatus() == 2) {
+        if (recharge.getStatus() != null && recharge.getStatus() == RechargeStatusEnum.CANCELLED.getCode()) {
             throw new BizException(ErrorCode.ORDER_ALREADY_REFUNDED);
         }
 
-        if (recharge.getStatus() != null && recharge.getStatus() == 0) {
+        if (recharge.getStatus() != null && recharge.getStatus() == RechargeStatusEnum.PENDING.getCode()) {
             throw new BizException(ErrorCode.RECHARGE_ORDER_PENDING);
         }
 
@@ -1278,7 +1269,7 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
-        recharge.setStatus(2);
+        recharge.setStatus(RechargeStatusEnum.CANCELLED.getCode());
         // recharge.setUpdateTime(LocalDateTime.now());
         rechargeMapper.updateById(recharge);
 
@@ -1300,13 +1291,13 @@ public class AdminServiceImpl implements AdminService {
         if (recharge == null) {
             throw new BizException(ErrorCode.RECHARGE_ORDER_NOT_FOUND);
         }
-        if (recharge.getStatus() != null && recharge.getStatus() == 1) {
+        if (recharge.getStatus() != null && recharge.getStatus() == RechargeStatusEnum.COMPLETED.getCode()) {
             throw new BizException(ErrorCode.RECHARGE_ORDER_COMPLETED);
         }
-        if (recharge.getStatus() != null && recharge.getStatus() == 2) {
+        if (recharge.getStatus() != null && recharge.getStatus() == RechargeStatusEnum.CANCELLED.getCode()) {
             throw new BizException(ErrorCode.RECHARGE_ORDER_ALREADY_CANCELLED);
         }
-        recharge.setStatus(2);
+        recharge.setStatus(RechargeStatusEnum.CANCELLED.getCode());
         rechargeMapper.updateById(recharge);
     }
 

@@ -22,4 +22,11 @@ public class Constants {
 
     public static final int REVIEW_PASS = 1;
     public static final int REVIEW_REJECT = 2;
+
+    public static final int CACHE_NOVEL_LIST_MINUTES = 5;
+    public static final int CACHE_NOVEL_DETAIL_MINUTES = 10;
+    public static final int CACHE_HOT_RANK_MINUTES = 30;
+
+    public static final int FREE_CHAPTERS_COUNT = 3;
+    public static final int MIN_WORD_COUNT_FOR_CHAPTER = 1000;
 }

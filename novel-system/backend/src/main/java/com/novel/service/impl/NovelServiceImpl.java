@@ -96,8 +96,8 @@ public class NovelServiceImpl implements NovelService {
 
         if (page == 1 && redisCacheUtil != null) {
             try {
-                redisCacheUtil.setCacheList(cacheKey, records, 5);
-                redisCacheUtil.set(cacheKey + ":total", pageResult.getTotal(), 5, TimeUnit.MINUTES);
+                redisCacheUtil.setCacheList(cacheKey, records, Constants.CACHE_NOVEL_LIST_MINUTES);
+                redisCacheUtil.set(cacheKey + ":total", pageResult.getTotal(), Constants.CACHE_NOVEL_LIST_MINUTES, TimeUnit.MINUTES);
             } catch (Exception e) {
                 log.debug("写入小说列表缓存失败", e);
             }
@@ -210,7 +210,7 @@ public class NovelServiceImpl implements NovelService {
 
         if (userId == null && redisCacheUtil != null) {
             try {
-                redisCacheUtil.set(detailCacheKey, detailVO, 10, TimeUnit.MINUTES);
+                redisCacheUtil.set(detailCacheKey, detailVO, Constants.CACHE_NOVEL_DETAIL_MINUTES, TimeUnit.MINUTES);
             } catch (Exception e) {
                 log.debug("写入小说详情缓存失败, id={}", id, e);
             }
