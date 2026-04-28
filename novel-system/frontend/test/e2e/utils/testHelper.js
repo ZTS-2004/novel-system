@@ -1,46 +1,69 @@
-import { testUsers } from '../data/testData'
+import { testUsers as users } from '../data/testData'
 
-export async function loginAsUser(page, userType = 'user') {
-  const user = testUsers[userType]
+export async function loginAsUser(page, userType = 'admin') {
+  const user = users[userType] || users.admin
   if (!user) throw new Error(`Unknown user type: ${userType}`)
+
+  console.log(`[Login] Starting login for ${userType}: ${user.username}`)
 
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
-
-  await page.fill('input[placeholder*="账号"], input[type="text"]', user.username)
-  await page.fill('input[type="password"]', user.password)
-
-  await page.click('button[type="submit"], button:has-text("登录")')
   await page.waitForTimeout(1000)
+
+  const usernameInput = page.locator('input[placeholder="请输入用户名"], input[placeholder*="用户名"]').first()
+  const passwordInput = page.locator('input[placeholder="请输入密码"]').first()
+
+  await usernameInput.waitFor({ state: 'visible', timeout: 15000 })
+  await usernameInput.fill(user.username)
+  await passwordInput.fill(user.password)
+
+  const submitBtn = page.locator('button[type="submit"], .login-btn, button:has-text("登录")').first()
+  await submitBtn.click()
+
+  try {
+    await page.waitForURL('**/home**', { timeout: 15000 })
+    console.log(`[Login] Navigated to home page`)
+  } catch (e) {
+    console.log(`[Login] Did not navigate to home, staying on: ${page.url()}`)
+  }
+
+  await page.waitForTimeout(2000)
 
   const token = await page.evaluate(() => localStorage.getItem('token'))
   if (token) {
-    console.log(`[Login] ${userType} logged in successfully`)
+    console.log(`[Login] ${userType} (${user.username}) logged in successfully`)
     return token
   }
 
-  const errorMsg = await page.locator('.el-message--error, [class*="error"]').textContent().catch(() => null)
-  if (errorMsg) {
-    console.log(`[Login] ${userType} login failed: ${errorMsg}`)
-  }
-
-  return token
+  console.log(`[Login] ${userType} login may have failed`)
+  return null
 }
 
 export async function logout(page) {
-  await page.goto('/user-center')
-  await page.waitForLoadState('networkidle')
+  try {
+    await page.goto('/home')
+    await page.waitForLoadState('networkidle')
 
-  const logoutBtn = page.locator('button:has-text("退出"), button:has-text("Logout"), [class*="logout"]')
-  if (await logoutBtn.isVisible()) {
-    await logoutBtn.click()
-    await page.waitForTimeout(500)
+    const logoutBtn = page.locator('button:has-text("退出"), button:has-text("Logout"), [class*="logout"]').first()
+    if (await logoutBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await logoutBtn.click()
+      await page.waitForTimeout(1000)
+    }
+  } catch (e) {
+    console.log(`[Logout] Logout button not found, clearing storage directly`)
   }
-  console.log('[Logout] User logged out')
+
+  await page.evaluate(() => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+  })
+
+  const token = await page.evaluate(() => localStorage.getItem('token'))
+  console.log(`[Logout] Token after logout: ${token}`)
 }
 
 export async function goToHome(page) {
-  await page.goto('/')
+  await page.goto('/home')
   await page.waitForLoadState('networkidle')
 }
 
@@ -49,8 +72,8 @@ export async function waitForLoading(page, timeout = 5000) {
   try {
     await page.waitForSelector(loadingSelector, { state: 'hidden', timeout })
   } catch (e) {
-    // Loading may have already disappeared
   }
+  await page.waitForTimeout(500)
 }
 
 export async function takeScreenshot(page, name) {

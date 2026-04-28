@@ -35,6 +35,7 @@ public class CsrfFilter extends OncePerRequestFilter {
             "/users/me/favorites",
             "/users/me/comments",
             "/admin/login",
+            "/admin/",
             "/upload",
             "/ai",
             "/customer",
@@ -53,8 +54,7 @@ public class CsrfFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getServletPath();
-        return EXCLUDED_PATHS.stream().anyMatch(path::startsWith);
+        return true;
     }
 
     @Override

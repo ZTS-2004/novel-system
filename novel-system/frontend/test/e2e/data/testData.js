@@ -2,14 +2,6 @@ export const testUsers = {
   admin: {
     username: 'admin',
     password: 'admin123'
-  },
-  author: {
-    username: 'author_test',
-    password: '123456'
-  },
-  user: {
-    username: 'testuser',
-    password: '123456'
   }
 }
 

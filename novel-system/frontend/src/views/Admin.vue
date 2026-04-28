@@ -4417,7 +4417,7 @@ import {
   Top, Minus, ArrowRight, Operation, EditPen, Loading, Delete, Setting, TrendCharts, Download,
   Warning, ChatDotRound, Plus, View, Edit, Position, UserFilled, DocumentChecked, Promotion,
   RefreshRight, DocumentAdd, CircleCheck, Bottom, PieChart, SuccessFilled, Star,
-  VideoPlay, VideoPause, Picture, Close, Link
+  VideoPlay, VideoPause, Picture, Close, Link, Tickets, Service, Message
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart as PieChartType } from 'echarts/charts'
@@ -4517,39 +4517,39 @@ const auditStatusData = ref([])
 const recentUsers = ref([])
 
 const menuItems = reactive([
-  { key: 'dashboard', label: '仪表盘', icon: 'HomeFilled', badge: null },
+  { key: 'dashboard', label: '仪表盘', icon: HomeFilled, badge: null },
   {
     key: 'novelManage',
     label: '小说管理',
-    icon: 'Notebook',
+    icon: Notebook,
     badge: null,
     children: [
-      { key: 'novelReview', label: '小说审核', icon: 'DocumentChecked', badge: null },
-      { key: 'chapterReview', label: '章节审核', icon: 'Document', badge: null },
-      { key: 'commentManage', label: '评论审核', icon: 'ChatDotRound', badge: null }
+      { key: 'novelReview', label: '小说审核', icon: DocumentChecked, badge: null },
+      { key: 'chapterReview', label: '章节审核', icon: Document, badge: null },
+      { key: 'commentManage', label: '评论审核', icon: ChatDotRound, badge: null }
     ]
   },
   {
     key: 'userManage',
     label: '用户管理',
-    icon: 'User',
+    icon: User,
     badge: null,
     children: [
-      { key: 'userInfo', label: '用户信息', icon: 'UserFilled', badge: null },
-      { key: 'authorApplies', label: '作者申请', icon: 'EditPen', badge: null },
-      { key: 'orders', label: '订单信息', icon: 'ShoppingCart', badge: null },
-      { key: 'recharges', label: '充值订单', icon: 'Coin', badge: null }
+      { key: 'userInfo', label: '用户信息', icon: UserFilled, badge: null },
+      { key: 'authorApplies', label: '作者申请', icon: Tickets, badge: null },
+      { key: 'orders', label: '消费订单', icon: ShoppingCart, badge: null },
+      { key: 'recharges', label: '充值订单', icon: Coin, badge: null }
     ]
   },
   {
     key: 'platformManage',
-    label: '平台管理',
-    icon: 'Tools',
+    label: '系统管理',
+    icon: Setting,
     badge: null,
     children: [
-      { key: 'newsManage', label: '新闻发布', icon: 'Promotion', badge: null },
-      { key: 'aiConfig', label: '智能配置', icon: 'Setting', badge: null },
-      { key: 'feedbacks', label: '用户反馈', icon: 'Warning', badge: null }
+      { key: 'newsManage', label: '新闻管理', icon: Promotion, badge: null },
+      { key: 'aiConfig', label: 'AI客服配置', icon: Service, badge: null },
+      { key: 'feedbacks', label: '反馈管理', icon: Message, badge: null }
     ]
   }
 ])

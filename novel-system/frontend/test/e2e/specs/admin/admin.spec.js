@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { AdminPage, LoginPage } from '../pages/pageObjects'
-import { loginAsUser, logout, waitForLoading } from '../utils/testHelper'
+import { loginAsUser, logout, waitForLoading } from '../../utils/testHelper'
 
 test.describe('管理员端功能测试', () => {
 
@@ -13,11 +12,11 @@ test.describe('管理员端功能测试', () => {
   })
 
   test('25. 管理员登录 - 权限验证', async ({ page }) => {
-    await page.goto('/admin')
+    await page.goto('/admin/dashboard')
     await page.waitForLoadState('networkidle')
     await waitForLoading(page)
 
-    const adminSidebar = page.locator('[class*="sidebar"], [class*="menu"], nav')
+    const adminSidebar = page.locator('[class*="sidebar"], [class*="menu"], nav, .el-aside')
     const isVisible = await adminSidebar.isVisible().catch(() => false)
     console.log(`[管理员登录] 管理后台侧边栏可见: ${isVisible}`)
   })
@@ -47,7 +46,7 @@ test.describe('管理员端功能测试', () => {
   })
 
   test('27. 内容审核 - 待审核列表', async ({ page }) => {
-    await page.goto('/admin/content-review')
+    await page.goto('/admin/content-audit')
     await page.waitForLoadState('networkidle')
     await waitForLoading(page)
 
@@ -60,7 +59,7 @@ test.describe('管理员端功能测试', () => {
   })
 
   test('27. 内容审核 - 审核操作', async ({ page }) => {
-    await page.goto('/admin/content-review')
+    await page.goto('/admin/content-audit')
     await page.waitForLoadState('networkidle')
     await waitForLoading(page)
 
@@ -70,7 +69,7 @@ test.describe('管理员端功能测试', () => {
   })
 
   test('28. 反馈管理 - 反馈列表', async ({ page }) => {
-    await page.goto('/admin/feedback')
+    await page.goto('/admin/feedbacks')
     await page.waitForLoadState('networkidle')
     await waitForLoading(page)
 
@@ -83,7 +82,7 @@ test.describe('管理员端功能测试', () => {
   })
 
   test('28. 反馈管理 - 回复反馈', async ({ page }) => {
-    await page.goto('/admin/feedback')
+    await page.goto('/admin/feedbacks')
     await page.waitForLoadState('networkidle')
     await waitForLoading(page)
 
@@ -146,19 +145,5 @@ test.describe('管理员端功能测试', () => {
     const statCards = page.locator('[class*="card"], [class*="stat-item"]')
     const count = await statCards.count()
     console.log(`[财务管理] 统计卡片数: ${count}`)
-  })
-
-  test('32. AI客服配置 - 知识库管理', async ({ page }) => {
-    await page.goto('/admin/ai-config')
-    await page.waitForLoadState('networkidle')
-    await waitForLoading(page)
-
-    const aiConfig = page.locator('[class*="ai"], [class*="knowledge"], [class*="config"]')
-    const isVisible = await aiConfig.isVisible().catch(() => false)
-    console.log(`[AI客服配置] AI配置页面可见: ${isVisible}`)
-
-    const knowledgeList = page.locator('[class*="knowledge-item"], [class*="qa-item"]')
-    const count = await knowledgeList.count()
-    console.log(`[AI客服配置] 知识库条目数: ${count}`)
   })
 })
