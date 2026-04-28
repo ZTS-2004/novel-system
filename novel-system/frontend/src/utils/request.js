@@ -2,20 +2,11 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
 
-const PUBLIC_PATHS = [
-  '/home',
-  '/search',
-  '/hot',
-  '/new',
-  '/novel',
-  '/chapter',
-  '/login',
-  '/register'
-]
+const PUBLIC_PATHS = ['/home', '/search', '/hot', '/new', '/novel', '/chapter', '/login', '/register']
 
 const isPublicPath = () => {
   const currentPath = window.location.pathname
-  return PUBLIC_PATHS.some(path => currentPath.startsWith(path))
+  return PUBLIC_PATHS.some((path) => currentPath.startsWith(path))
 }
 
 const DEFAULT_CACHE_TIME = 5 * 60 * 1000
@@ -30,10 +21,10 @@ const cacheManager = {
     if (!item) return null
     if (Date.now() > item.expireTime) {
       this.cache.delete(key)
-      this.accessOrder = this.accessOrder.filter(k => k !== key)
+      this.accessOrder = this.accessOrder.filter((k) => k !== key)
       return null
     }
-    this.accessOrder = this.accessOrder.filter(k => k !== key)
+    this.accessOrder = this.accessOrder.filter((k) => k !== key)
     this.accessOrder.push(key)
     return item.data
   },
@@ -45,21 +36,21 @@ const cacheManager = {
     }
     this.cache.set(key, {
       data,
-      expireTime: Date.now() + ttl
+      expireTime: Date.now() + ttl,
     })
-    this.accessOrder = this.accessOrder.filter(k => k !== key)
+    this.accessOrder = this.accessOrder.filter((k) => k !== key)
     this.accessOrder.push(key)
   },
 
   delete(key) {
     this.cache.delete(key)
-    this.accessOrder = this.accessOrder.filter(k => k !== key)
+    this.accessOrder = this.accessOrder.filter((k) => k !== key)
   },
 
   clear() {
     this.cache.clear()
     this.accessOrder = []
-  }
+  },
 }
 
 const requestQueue = new Map()
@@ -73,7 +64,7 @@ const API = {
     updateProfile: { method: 'PUT', path: '/users/me/profile' },
     updatePenName: { method: 'PUT', path: '/users/me/pen-name' },
     getUserInfo: { method: 'GET', path: '/users/me' },
-    refreshToken: { method: 'POST', path: '/users/refresh-token' }
+    refreshToken: { method: 'POST', path: '/users/refresh-token' },
   },
   novels: {
     list: { method: 'GET', path: '/novels' },
@@ -87,10 +78,13 @@ const API = {
     comments: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/comments` }),
     addComment: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/comments` }),
     deleteComment: (novelId, commentId) => ({ method: 'DELETE', path: `/novels/${novelId}/comments/${commentId}` }),
-    replyComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/replies` }),
+    replyComment: (novelId, commentId) => ({
+      method: 'POST',
+      path: `/novels/${novelId}/comments/${commentId}/replies`,
+    }),
     getReplies: (novelId, commentId) => ({ method: 'GET', path: `/novels/${novelId}/comments/${commentId}/replies` }),
     likeComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/like` }),
-    purchase: { method: 'POST', path: '/users/me/purchases' }
+    purchase: { method: 'POST', path: '/users/me/purchases' },
   },
   reader: {
     hot: { method: 'GET', path: '/novels/hot' },
@@ -102,33 +96,33 @@ const API = {
     history: { method: 'GET', path: '/users/me/history' },
     historyProgress: (novelId) => ({ method: 'GET', path: `/users/me/history/${novelId}` }),
     recommendations: { method: 'GET', path: '/users/me/recommendations' },
-    stats: { method: 'GET', path: '/users/me/stats' }
+    stats: { method: 'GET', path: '/users/me/stats' },
   },
   chapters: {
     list: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
-    content: (novelId, id) => ({ method: 'GET', path: `/novels/${novelId}/chapters/${id}` })
+    content: (novelId, id) => ({ method: 'GET', path: `/novels/${novelId}/chapters/${id}` }),
   },
   wallet: {
     recharge: { method: 'POST', path: '/users/me/wallet/recharge' },
     balance: { method: 'GET', path: '/users/me/wallet/balance' },
     balanceDetail: { method: 'GET', path: '/users/me/wallet/balance/detail' },
-    rechargeHistory: { method: 'GET', path: '/users/me/wallet/recharges' }
+    rechargeHistory: { method: 'GET', path: '/users/me/wallet/recharges' },
   },
   purchases: {
     create: { method: 'POST', path: '/users/me/purchases' },
     list: { method: 'GET', path: '/users/me/purchases' },
     history: { method: 'GET', path: '/users/me/purchases/history' },
-    chapterIds: (novelId) => ({ method: 'GET', path: `/users/me/purchases/chapters/${novelId}` })
+    chapterIds: (novelId) => ({ method: 'GET', path: `/users/me/purchases/chapters/${novelId}` }),
   },
   orders: {
     list: { method: 'GET', path: '/users/me/orders' },
-    detail: (orderNo) => ({ method: 'GET', path: `/users/me/orders/${orderNo}` })
+    detail: (orderNo) => ({ method: 'GET', path: `/users/me/orders/${orderNo}` }),
   },
   favorites: {
     add: (novelId) => ({ method: 'POST', path: `/users/me/favorites/${novelId}` }),
     remove: (novelId) => ({ method: 'DELETE', path: `/users/me/favorites/${novelId}` }),
     check: (novelId) => ({ method: 'GET', path: `/users/me/favorites/${novelId}/status` }),
-    list: { method: 'GET', path: '/users/me/favorites' }
+    list: { method: 'GET', path: '/users/me/favorites' },
   },
   notification: {
     list: { method: 'GET', path: '/users/me/notifications' },
@@ -138,13 +132,13 @@ const API = {
     delete: (id) => ({ method: 'DELETE', path: `/users/me/notifications/${id}` }),
     active: { method: 'GET', path: '/notifications/active' },
     published: { method: 'GET', path: '/notifications/published' },
-    detail: (id) => ({ method: 'GET', path: `/notifications/${id}` })
+    detail: (id) => ({ method: 'GET', path: `/notifications/${id}` }),
   },
   similar: (id) => ({ method: 'GET', path: `/novels/${id}/similar` }),
   upload: {
     cover: { method: 'POST', path: '/upload/cover' },
     avatar: { method: 'POST', path: '/upload/avatar' },
-    randomCover: { method: 'GET', path: '/upload/random-cover' }
+    randomCover: { method: 'GET', path: '/upload/random-cover' },
   },
   author: {
     apply: { method: 'POST', path: '/authors/apply' },
@@ -168,8 +162,8 @@ const API = {
       records: { method: 'GET', path: '/authors/me/income/records' },
       withdrawals: { method: 'GET', path: '/authors/me/income/withdrawals' },
       withdrawalStats: { method: 'GET', path: '/authors/me/income/withdrawals/stats' },
-      withdraw: { method: 'POST', path: '/authors/me/income/withdrawals' }
-    }
+      withdraw: { method: 'POST', path: '/authors/me/income/withdrawals' },
+    },
   },
   admin: {
     login: { method: 'POST', path: '/admin/login' },
@@ -217,7 +211,7 @@ const API = {
     feedbackDetail: (id) => ({ method: 'GET', path: `/admin/feedbacks/${id}` }),
     handleFeedback: (id) => ({ method: 'POST', path: `/admin/feedbacks/${id}/handle` }),
     deleteFeedback: (id) => ({ method: 'DELETE', path: `/admin/feedbacks/${id}` }),
-    batchDeleteFeedbacks: { method: 'DELETE', path: '/admin/feedbacks' }
+    batchDeleteFeedbacks: { method: 'DELETE', path: '/admin/feedbacks' },
   },
   ai: {
     chat: { method: 'POST', path: '/ai/chat' },
@@ -227,7 +221,7 @@ const API = {
     configSave: { method: 'POST', path: '/ai/config' },
     configUpdate: { method: 'PUT', path: '/ai/config' },
     configDelete: (id) => ({ method: 'DELETE', path: `/ai/config/${id}` }),
-    configSetDefault: (id) => ({ method: 'POST', path: `/ai/config/default/${id}` })
+    configSetDefault: (id) => ({ method: 'POST', path: `/ai/config/default/${id}` }),
   },
   customer: {
     chat: { method: 'POST', path: '/customer/chat' },
@@ -237,17 +231,17 @@ const API = {
     close: (sessionId) => ({ method: 'POST', path: `/customer/close?sessionId=${sessionId}` }),
     transfer: (sessionId) => ({ method: 'POST', path: `/customer/transfer?sessionId=${sessionId}` }),
     rate: (sessionId, rating) => ({ method: 'POST', path: `/customer/rate?sessionId=${sessionId}&rating=${rating}` }),
-    quickReplies: { method: 'GET', path: '/customer/quick-replies' }
+    quickReplies: { method: 'GET', path: '/customer/quick-replies' },
   },
   feedback: {
     create: { method: 'POST', path: '/feedbacks' },
     myList: { method: 'GET', path: '/feedbacks/my' },
-    detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` })
+    detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` }),
   },
   news: {
     carousel: { method: 'GET', path: '/news/carousel' },
     list: { method: 'GET', path: '/news/carousel' },
-    detail: (id) => ({ method: 'GET', path: `/news/${id}` })
+    detail: (id) => ({ method: 'GET', path: `/news/${id}` }),
   },
   adminNews: {
     list: { method: 'GET', path: '/admin/news' },
@@ -259,16 +253,16 @@ const API = {
     updateCarousel: (id) => ({ method: 'PUT', path: `/admin/news/${id}/carousel` }),
     batchDelete: { method: 'POST', path: '/admin/news/batch-delete' },
     batchUpdateStatus: { method: 'POST', path: '/admin/news/batch-status' },
-    batchUpdateCarousel: { method: 'POST', path: '/admin/news/batch-carousel' }
-  }
+    batchUpdateCarousel: { method: 'POST', path: '/admin/news/batch-carousel' },
+  },
 }
 
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 15000,
   headers: {
-    'Content-Type': 'application/json;charset=UTF-8'
-  }
+    'Content-Type': 'application/json;charset=UTF-8',
+  },
 })
 
 request.interceptors.request.use(
@@ -285,7 +279,7 @@ request.interceptors.request.use(
     config._startTime = Date.now()
     console.log(`[API请求:${config._requestId}] ${config.method?.toUpperCase()} ${config.url}`, {
       params: config.params,
-      data: config.data instanceof FormData ? '[FormData]' : config.data
+      data: config.data instanceof FormData ? '[FormData]' : config.data,
     })
     return config
   },
@@ -307,7 +301,7 @@ request.interceptors.response.use(
     const duration = Date.now() - (config._startTime || Date.now())
     console.log(`[API响应:${config._requestId}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
       code: response.data?.code,
-      message: response.data?.message
+      message: response.data?.message,
     })
 
     const res = response.data
@@ -339,11 +333,14 @@ request.interceptors.response.use(
     const data = error.response?.data
 
     if (status !== 401) {
-      console.error(`[API响应错误:${config._requestId || 'unknown'}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
-        status: status,
-        message: error.message,
-        data: data
-      })
+      console.error(
+        `[API响应错误:${config._requestId || 'unknown'}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`,
+        {
+          status: status,
+          message: error.message,
+          data: data,
+        }
+      )
     }
 
     const isGetRequest = error.config?._isGetRequest
@@ -467,7 +464,7 @@ export const vLazy = {
     if (el._lazyObserver) {
       el._lazyObserver.disconnect()
     }
-  }
+  },
 }
 
 export const getFileUrl = (path) => {

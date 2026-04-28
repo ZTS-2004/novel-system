@@ -37,7 +37,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       const res = await request({
         method: API.auth.refreshToken.method,
-        url: API.auth.refreshToken.path
+        url: API.auth.refreshToken.path,
       })
       if (res.data) {
         setUserInfo(res.data.user, res.data.token)
@@ -68,6 +68,6 @@ export const useUserStore = defineStore('user', () => {
     setUserInfo,
     updateUser,
     refreshToken,
-    logout
+    logout,
   }
 })

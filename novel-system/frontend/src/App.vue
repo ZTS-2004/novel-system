@@ -6,34 +6,35 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import CustomerService from '@/components/CustomerService.vue'
+  import { computed } from 'vue'
+  import CustomerService from '@/components/CustomerService.vue'
 
-const isLoggedIn = computed(() => {
-  return Boolean(localStorage.getItem('token'))
-})
+  const isLoggedIn = computed(() => {
+    return Boolean(localStorage.getItem('token'))
+  })
 </script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 
-html {
-  font-size: 14px;
-}
+  html {
+    font-size: 14px;
+  }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  background-color: #FAF6F0;
-  color: #1A1A1A;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background-color: #faf6f0;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-#app {
-  min-height: 100vh;
-}
+  #app {
+    min-height: 100vh;
+  }
 </style>

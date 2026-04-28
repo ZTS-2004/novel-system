@@ -49,15 +49,8 @@
     </div>
 
     <!-- 主内容区 - Tabs切换 -->
-    <div
-      class="audit-content animate-fadeInUp"
-      style="animation-delay: 0.1s"
-    >
-      <el-tabs
-        v-model="activeTab"
-        type="border-card"
-        class="audit-tabs"
-      >
+    <div class="audit-content animate-fadeInUp" style="animation-delay: 0.1s">
+      <el-tabs v-model="activeTab" type="border-card" class="audit-tabs">
         <!-- 小说审核 Tab -->
         <el-tab-pane name="novels">
           <template #label>
@@ -100,30 +93,12 @@
                 class="filter-select"
                 @change="loadNovelList(true)"
               >
-                <el-option
-                  label="全部"
-                  value=""
-                />
-                <el-option
-                  label="待审核"
-                  :value="0"
-                />
-                <el-option
-                  label="已通过"
-                  :value="1"
-                />
-                <el-option
-                  label="已驳回"
-                  :value="2"
-                />
-                <el-option
-                  label="已下架"
-                  :value="3"
-                />
-                <el-option
-                  label="已上架"
-                  :value="4"
-                />
+                <el-option label="全部" value="" />
+                <el-option label="待审核" :value="0" />
+                <el-option label="已通过" :value="1" />
+                <el-option label="已驳回" :value="2" />
+                <el-option label="已下架" :value="3" />
+                <el-option label="已上架" :value="4" />
               </el-select>
               <el-select
                 v-model="novelFilter.category"
@@ -132,16 +107,8 @@
                 class="filter-select"
                 @change="loadNovelList(true)"
               >
-                <el-option
-                  label="全部"
-                  value=""
-                />
-                <el-option
-                  v-for="cat in categoryList"
-                  :key="cat.name"
-                  :label="cat.name"
-                  :value="cat.name"
-                />
+                <el-option label="全部" value="" />
+                <el-option v-for="cat in categoryList" :key="cat.name" :label="cat.name" :value="cat.name" />
               </el-select>
               <el-date-picker
                 v-model="novelFilter.dateRange"
@@ -166,11 +133,7 @@
                 </template>
               </el-input>
             </div>
-            <el-button
-              type="primary"
-              class="search-btn"
-              @click="loadNovelList(true)"
-            >
+            <el-button type="primary" class="search-btn" @click="loadNovelList(true)">
               <el-icon><Search /></el-icon>
               搜索
             </el-button>
@@ -185,27 +148,12 @@
               class="modern-table"
               @selection-change="handleNovelSelectionChange"
             >
-              <el-table-column
-                type="selection"
-                width="55"
-              />
-              <el-table-column
-                prop="id"
-                label="ID"
-                width="80"
-              />
-              <el-table-column
-                label="小说信息"
-                min-width="240"
-              >
+              <el-table-column type="selection" width="55" />
+              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column label="小说信息" min-width="240">
                 <template #default="{ row }">
                   <div class="novel-cell">
-                    <img
-                      :src="getCoverUrl(row.cover)"
-                      class="novel-cover"
-                      loading="lazy"
-                      @error="handleImageError"
-                    >
+                    <img :src="getCoverUrl(row.cover)" class="novel-cover" loading="lazy" @error="handleImageError" />
                     <div class="novel-info">
                       <span class="novel-title">{{ row.title }}</span>
                       <span class="novel-author">作者：{{ row.authorName || '未知' }}</span>
@@ -213,65 +161,29 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column
-                prop="category"
-                label="分类"
-                width="100"
-              >
+              <el-table-column prop="category" label="分类" width="100">
                 <template #default="{ row }">
-                  <el-tag
-                    size="small"
-                    type="info"
-                  >
+                  <el-tag size="small" type="info">
                     {{ row.category || '-' }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column
-                prop="createTime"
-                label="提交时间"
-                width="170"
-              >
+              <el-table-column prop="createTime" label="提交时间" width="170">
                 <template #default="{ row }">
                   {{ formatTime(row.createTime) }}
                 </template>
               </el-table-column>
-              <el-table-column
-                prop="status"
-                label="状态"
-                width="100"
-              >
+              <el-table-column prop="status" label="状态" width="100">
                 <template #default="{ row }">
-                  <el-tag
-                    :type="getReviewStatusType(row.status)"
-                    size="small"
-                    effect="dark"
-                  >
+                  <el-tag :type="getReviewStatusType(row.status)" size="small" effect="dark">
                     {{ getReviewStatusText(row.status) }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column
-                label="操作"
-                width="320"
-                fixed="right"
-              >
+              <el-table-column label="操作" width="320" fixed="right">
                 <template #default="{ row }">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    link
-                    @click="viewNovelDetail(row)"
-                  >
-                    查看详情
-                  </el-button>
-                  <el-button
-                    v-if="row.status === 0"
-                    type="success"
-                    size="small"
-                    link
-                    @click="handlePass('novel', row)"
-                  >
+                  <el-button type="primary" size="small" link @click="viewNovelDetail(row)">查看详情</el-button>
+                  <el-button v-if="row.status === 0" type="success" size="small" link @click="handlePass('novel', row)">
                     通过
                   </el-button>
                   <el-button
@@ -292,13 +204,7 @@
                   >
                     上架
                   </el-button>
-                  <el-button
-                    v-if="row.status === 4"
-                    type="warning"
-                    size="small"
-                    link
-                    @click="handleOfflineNovel(row)"
-                  >
+                  <el-button v-if="row.status === 4" type="warning" size="small" link @click="handleOfflineNovel(row)">
                     下架
                   </el-button>
                 </template>
@@ -363,26 +269,11 @@
                 class="filter-select"
                 @change="loadChapterList(true)"
               >
-                <el-option
-                  label="全部"
-                  value=""
-                />
-                <el-option
-                  label="待审核"
-                  :value="0"
-                />
-                <el-option
-                  label="已通过"
-                  :value="1"
-                />
-                <el-option
-                  label="已驳回"
-                  :value="2"
-                />
-                <el-option
-                  label="已下架"
-                  :value="3"
-                />
+                <el-option label="全部" value="" />
+                <el-option label="待审核" :value="0" />
+                <el-option label="已通过" :value="1" />
+                <el-option label="已驳回" :value="2" />
+                <el-option label="已下架" :value="3" />
               </el-select>
               <el-date-picker
                 v-model="chapterFilter.dateRange"
@@ -407,11 +298,7 @@
                 </template>
               </el-input>
             </div>
-            <el-button
-              type="primary"
-              class="search-btn"
-              @click="loadChapterList(true)"
-            >
+            <el-button type="primary" class="search-btn" @click="loadChapterList(true)">
               <el-icon><Search /></el-icon>
               搜索
             </el-button>
@@ -426,19 +313,9 @@
               class="modern-table"
               @selection-change="handleChapterSelectionChange"
             >
-              <el-table-column
-                type="selection"
-                width="55"
-              />
-              <el-table-column
-                prop="id"
-                label="ID"
-                width="80"
-              />
-              <el-table-column
-                label="章节信息"
-                min-width="240"
-              >
+              <el-table-column type="selection" width="55" />
+              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column label="章节信息" min-width="240">
                 <template #default="{ row }">
                   <div class="chapter-cell">
                     <div class="chapter-info">
@@ -449,53 +326,24 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column
-                prop="wordCount"
-                label="字数"
-                width="90"
-              >
-                <template #default="{ row }">
-                  {{ row.wordCount || 0 }}字
-                </template>
+              <el-table-column prop="wordCount" label="字数" width="90">
+                <template #default="{ row }">{{ row.wordCount || 0 }}字</template>
               </el-table-column>
-              <el-table-column
-                prop="createTime"
-                label="提交时间"
-                width="170"
-              >
+              <el-table-column prop="createTime" label="提交时间" width="170">
                 <template #default="{ row }">
                   {{ formatTime(row.createTime) }}
                 </template>
               </el-table-column>
-              <el-table-column
-                prop="status"
-                label="状态"
-                width="100"
-              >
+              <el-table-column prop="status" label="状态" width="100">
                 <template #default="{ row }">
-                  <el-tag
-                    :type="getChapterStatusType(row.status)"
-                    size="small"
-                    effect="dark"
-                  >
+                  <el-tag :type="getChapterStatusType(row.status)" size="small" effect="dark">
                     {{ getChapterStatusText(row.status) }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column
-                label="操作"
-                width="320"
-                fixed="right"
-              >
+              <el-table-column label="操作" width="320" fixed="right">
                 <template #default="{ row }">
-                  <el-button
-                    type="primary"
-                    size="small"
-                    link
-                    @click="viewChapterDetail(row)"
-                  >
-                    查看详情
-                  </el-button>
+                  <el-button type="primary" size="small" link @click="viewChapterDetail(row)">查看详情</el-button>
                   <el-button
                     v-if="row.status === 0"
                     type="success"
@@ -514,13 +362,7 @@
                   >
                     驳回
                   </el-button>
-                  <el-button
-                    v-if="row.status === 2"
-                    type="danger"
-                    size="small"
-                    link
-                    @click="handleDeleteChapter(row)"
-                  >
+                  <el-button v-if="row.status === 2" type="danger" size="small" link @click="handleDeleteChapter(row)">
                     删除
                   </el-button>
                 </template>
@@ -546,27 +388,11 @@
     </div>
 
     <!-- 详情弹窗 - 小说 -->
-    <el-dialog
-      v-model="novelDetailVisible"
-      title="小说审核详情"
-      width="700px"
-      class="detail-dialog"
-      destroy-on-close
-    >
-      <div
-        v-loading="detailLoading"
-        class="detail-content"
-      >
-        <div
-          v-if="currentNovel"
-          class="novel-detail"
-        >
+    <el-dialog v-model="novelDetailVisible" title="小说审核详情" width="700px" class="detail-dialog" destroy-on-close>
+      <div v-loading="detailLoading" class="detail-content">
+        <div v-if="currentNovel" class="novel-detail">
           <div class="detail-header">
-            <img
-              :src="getCoverUrl(currentNovel.cover)"
-              class="detail-cover"
-              @error="handleImageError"
-            >
+            <img :src="getCoverUrl(currentNovel.cover)" class="detail-cover" @error="handleImageError" />
             <div class="detail-meta">
               <h3>{{ currentNovel.title }}</h3>
               <div class="meta-row">
@@ -575,10 +401,7 @@
               </div>
               <div class="meta-row">
                 <span>提交时间：{{ formatTime(currentNovel.createTime) }}</span>
-                <el-tag
-                  :type="getReviewStatusType(currentNovel.status)"
-                  effect="dark"
-                >
+                <el-tag :type="getReviewStatusType(currentNovel.status)" effect="dark">
                   {{ getReviewStatusText(currentNovel.status) }}
                 </el-tag>
               </div>
@@ -592,18 +415,10 @@
                 {{ currentNovel.description || '暂无简介' }}
               </p>
             </div>
-            <div
-              v-if="currentNovel.tags"
-              class="detail-section"
-            >
+            <div v-if="currentNovel.tags" class="detail-section">
               <h4>标签</h4>
               <div class="tags-list">
-                <el-tag
-                  v-for="tag in currentNovel.tags.split(',')"
-                  :key="tag"
-                  size="small"
-                  class="tag-item"
-                >
+                <el-tag v-for="tag in currentNovel.tags.split(',')" :key="tag" size="small" class="tag-item">
                   {{ tag }}
                 </el-tag>
               </div>
@@ -612,20 +427,24 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="novelDetailVisible = false">
-          关闭
-        </el-button>
+        <el-button @click="novelDetailVisible = false">关闭</el-button>
         <el-button
           v-if="currentNovel && (currentNovel.status === 'PENDING' || currentNovel.status === 0)"
           type="success"
-          @click="handlePass('novel', currentNovel); novelDetailVisible = false"
+          @click="
+            handlePass('novel', currentNovel)
+            novelDetailVisible = false
+          "
         >
           审核通过
         </el-button>
         <el-button
           v-if="currentNovel && (currentNovel.status === 'PENDING' || currentNovel.status === 0)"
           type="danger"
-          @click="showRejectDialog('novel', currentNovel); novelDetailVisible = false"
+          @click="
+            showRejectDialog('novel', currentNovel)
+            novelDetailVisible = false
+          "
         >
           驳回
         </el-button>
@@ -633,21 +452,9 @@
     </el-dialog>
 
     <!-- 详情弹窗 - 章节 -->
-    <el-dialog
-      v-model="chapterDetailVisible"
-      title="章节审核详情"
-      width="750px"
-      class="detail-dialog"
-      destroy-on-close
-    >
-      <div
-        v-loading="detailLoading"
-        class="detail-content"
-      >
-        <div
-          v-if="currentChapter"
-          class="chapter-detail"
-        >
+    <el-dialog v-model="chapterDetailVisible" title="章节审核详情" width="750px" class="detail-dialog" destroy-on-close>
+      <div v-loading="detailLoading" class="detail-content">
+        <div v-if="currentChapter" class="chapter-detail">
           <div class="detail-header">
             <div class="detail-meta full-width">
               <h3>{{ currentChapter.title }}</h3>
@@ -658,10 +465,7 @@
               <div class="meta-row">
                 <span>字数：{{ currentChapter.wordCount || 0 }}字</span>
                 <span>提交时间：{{ formatTime(currentChapter.createTime) }}</span>
-                <el-tag
-                  :type="getReviewStatusType(currentChapter.status)"
-                  effect="dark"
-                >
+                <el-tag :type="getReviewStatusType(currentChapter.status)" effect="dark">
                   {{ getReviewStatusText(currentChapter.status) }}
                 </el-tag>
               </div>
@@ -677,20 +481,24 @@
         </div>
       </div>
       <template #footer>
-        <el-button @click="chapterDetailVisible = false">
-          关闭
-        </el-button>
+        <el-button @click="chapterDetailVisible = false">关闭</el-button>
         <el-button
           v-if="currentChapter && (currentChapter.status === 'PENDING' || currentChapter.status === 0)"
           type="success"
-          @click="handlePass('chapter', currentChapter); chapterDetailVisible = false"
+          @click="
+            handlePass('chapter', currentChapter)
+            chapterDetailVisible = false
+          "
         >
           审核通过
         </el-button>
         <el-button
           v-if="currentChapter && (currentChapter.status === 'PENDING' || currentChapter.status === 0)"
           type="danger"
-          @click="showRejectDialog('chapter', currentChapter); chapterDetailVisible = false"
+          @click="
+            showRejectDialog('chapter', currentChapter)
+            chapterDetailVisible = false
+          "
         >
           驳回
         </el-button>
@@ -698,26 +506,12 @@
     </el-dialog>
 
     <!-- 驳回原因弹窗 -->
-    <el-dialog
-      v-model="rejectDialogVisible"
-      title="驳回审核"
-      width="500px"
-      class="reject-dialog"
-      destroy-on-close
-    >
-      <el-form
-        ref="rejectFormRef"
-        :model="rejectForm"
-        :rules="rejectRules"
-        label-width="80px"
-      >
+    <el-dialog v-model="rejectDialogVisible" title="驳回审核" width="500px" class="reject-dialog" destroy-on-close>
+      <el-form ref="rejectFormRef" :model="rejectForm" :rules="rejectRules" label-width="80px">
         <el-form-item label="驳回对象">
           <span class="reject-target">{{ rejectTargetName }}</span>
         </el-form-item>
-        <el-form-item
-          label="驳回原因"
-          prop="reason"
-        >
+        <el-form-item label="驳回原因" prop="reason">
           <el-input
             v-model="rejectForm.reason"
             type="textarea"
@@ -729,16 +523,8 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="rejectDialogVisible = false">
-          取消
-        </el-button>
-        <el-button
-          type="danger"
-          :loading="rejectLoading"
-          @click="confirmReject"
-        >
-          确认驳回
-        </el-button>
+        <el-button @click="rejectDialogVisible = false">取消</el-button>
+        <el-button type="danger" :loading="rejectLoading" @click="confirmReject">确认驳回</el-button>
       </template>
     </el-dialog>
 
@@ -759,1026 +545,1020 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import {
-  Clock, Calendar, DataLine, TrendCharts,
-  Search, Select, CloseBold
-} from '@element-plus/icons-vue'
-import request from '@/utils/request'
-import { API } from '@/utils/request'
-import { useMenuStore } from '@/stores/menu'
-import ConfirmDialog from '@/components/ConfirmDialog.vue'
+  import { ref, reactive, computed, onMounted, watch } from 'vue'
+  import { ElMessage } from 'element-plus'
+  import { Clock, Calendar, DataLine, TrendCharts, Search, Select, CloseBold } from '@element-plus/icons-vue'
+  import request from '@/utils/request'
+  import { API } from '@/utils/request'
+  import { useMenuStore } from '@/stores/menu'
+  import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
-const menuStore = useMenuStore()
+  const menuStore = useMenuStore()
 
-// ==================== 确认对话框状态 ====================
-const confirmDialog = ref({
-  visible: false,
-  title: '确认操作',
-  message: '',
-  type: 'warning',
-  confirmText: '确认',
-  cancelText: '取消',
-  loading: false,
-  callback: null
-})
-
-/** 显示确认对话框 */
-const showConfirm = (options) => {
-  confirmDialog.value = {
-    visible: true,
-    title: options.title || '确认操作',
-    message: options.message || '',
-    type: options.type || 'warning',
-    confirmText: options.confirmText || '确认',
-    cancelText: options.cancelText || '取消',
+  // ==================== 确认对话框状态 ====================
+  const confirmDialog = ref({
+    visible: false,
+    title: '确认操作',
+    message: '',
+    type: 'warning',
+    confirmText: '确认',
+    cancelText: '取消',
     loading: false,
-    callback: options.callback || null
-  }
-}
+    callback: null,
+  })
 
-/** 确认对话框确认回调 */
-const handleConfirmDialog = async () => {
-  if (confirmDialog.value.callback) {
-    confirmDialog.value.loading = true
-    try {
-      await confirmDialog.value.callback()
-      confirmDialog.value.visible = false
-    } finally {
-      confirmDialog.value.loading = false
+  /** 显示确认对话框 */
+  const showConfirm = (options) => {
+    confirmDialog.value = {
+      visible: true,
+      title: options.title || '确认操作',
+      message: options.message || '',
+      type: options.type || 'warning',
+      confirmText: options.confirmText || '确认',
+      cancelText: options.cancelText || '取消',
+      loading: false,
+      callback: options.callback || null,
     }
-  } else {
+  }
+
+  /** 确认对话框确认回调 */
+  const handleConfirmDialog = async () => {
+    if (confirmDialog.value.callback) {
+      confirmDialog.value.loading = true
+      try {
+        await confirmDialog.value.callback()
+        confirmDialog.value.visible = false
+      } finally {
+        confirmDialog.value.loading = false
+      }
+    } else {
+      confirmDialog.value.visible = false
+    }
+  }
+
+  /** 确认对话框取消回调 */
+  const handleCancelDialog = () => {
     confirmDialog.value.visible = false
   }
-}
 
-/** 确认对话框取消回调 */
-const handleCancelDialog = () => {
-  confirmDialog.value.visible = false
-}
+  // ==================== Tab 切换 ====================
+  const activeTab = ref('novels')
 
-// ==================== Tab 切换 ====================
-const activeTab = ref('novels')
+  // ==================== 审核统计数据 ====================
+  const auditStats = reactive({
+    pendingNovels: 0,
+    pendingChapters: 0,
+    todayCount: 0,
+    weekCount: 0,
+    passRate: 0,
+  })
 
-// ==================== 审核统计数据 ====================
-const auditStats = reactive({
-  pendingNovels: 0,
-  pendingChapters: 0,
-  todayCount: 0,
-  weekCount: 0,
-  passRate: 0
-})
+  /** 加载审核统计数据 */
+  const loadAuditStats = async () => {
+    try {
+      // 获取未读数量（含待审核数量）
+      await menuStore.fetchUnreadCount()
+      auditStats.pendingNovels = menuStore.unreadCount.novelAudit || 0
+      auditStats.pendingChapters = menuStore.unreadCount.chapterAudit || 0
 
-/** 加载审核统计数据 */
-const loadAuditStats = async () => {
-  try {
-    // 获取未读数量（含待审核数量）
-    await menuStore.fetchUnreadCount()
-    auditStats.pendingNovels = menuStore.unreadCount.novelAudit || 0
-    auditStats.pendingChapters = menuStore.unreadCount.chapterAudit || 0
-
-    // 获取管理后台统计数据（今日/本周审核数、通过率等）
-    const res = await request({
-      method: API.admin.stats.method,
-      url: API.admin.stats.path
-    })
-    if (res.code === 200 && res.data) {
-      auditStats.todayCount = res.data.todayReviewed || 0
-      auditStats.weekCount = res.weekReviewed || 0
-      // 计算通过率
-      const total = (res.totalApproved || 0) + (res.totalRejected || 0)
-      auditStats.passRate = total > 0
-        ? Math.round((res.totalApproved / total) * 100)
-        : 0
+      // 获取管理后台统计数据（今日/本周审核数、通过率等）
+      const res = await request({
+        method: API.admin.stats.method,
+        url: API.admin.stats.path,
+      })
+      if (res.code === 200 && res.data) {
+        auditStats.todayCount = res.data.todayReviewed || 0
+        auditStats.weekCount = res.weekReviewed || 0
+        // 计算通过率
+        const total = (res.totalApproved || 0) + (res.totalRejected || 0)
+        auditStats.passRate = total > 0 ? Math.round((res.totalApproved / total) * 100) : 0
+      }
+    } catch (error) {
+      console.error('加载审核统计失败:', error)
+      ElMessage.error('加载审核统计数据失败，请刷新重试')
     }
-  } catch (error) {
-    console.error('加载审核统计失败:', error)
-    ElMessage.error('加载审核统计数据失败，请刷新重试')
   }
-}
 
-// ==================== 小说审核相关 ====================
-const novelList = ref([])
-const novelTotal = ref(0)
-const novelLoading = ref(false)
-const selectedNovels = ref([])
-const categoryList = ref([])
+  // ==================== 小说审核相关 ====================
+  const novelList = ref([])
+  const novelTotal = ref(0)
+  const novelLoading = ref(false)
+  const selectedNovels = ref([])
+  const categoryList = ref([])
 
-const novelFilter = reactive({
-  page: 1,
-  pageSize: 10,
-  status: '',
-  keyword: '',
-  category: '',
-  dateRange: null
-})
+  const novelFilter = reactive({
+    page: 1,
+    pageSize: 10,
+    status: '',
+    keyword: '',
+    category: '',
+    dateRange: null,
+  })
 
-/** 加载分类列表 */
-const loadCategoryList = async () => {
-  try {
-    const res = await request({
-      method: API.reader.categories.method,
-      url: API.reader.categories.path
-    })
-    if (res.code === 200) {
-      categoryList.value = res.data || []
+  /** 加载分类列表 */
+  const loadCategoryList = async () => {
+    try {
+      const res = await request({
+        method: API.reader.categories.method,
+        url: API.reader.categories.path,
+      })
+      if (res.code === 200) {
+        categoryList.value = res.data || []
+      }
+    } catch (error) {
+      console.error('加载分类列表失败:', error)
     }
-  } catch (error) {
-    console.error('加载分类列表失败:', error)
   }
-}
 
-/** 加载小说审核列表 */
-const loadNovelList = async (resetPage = false) => {
-  if (resetPage) novelFilter.page = 1
-  novelLoading.value = true
-  try {
-    const params = {
-      page: novelFilter.page,
-      size: novelFilter.pageSize
-    }
-    if (novelFilter.status !== '' && novelFilter.status !== null) params.status = novelFilter.status
-    if (novelFilter.keyword) params.keyword = novelFilter.keyword
-    if (novelFilter.category) params.category = novelFilter.category
-    if (novelFilter.dateRange && novelFilter.dateRange.length === 2) {
-      params.startDate = novelFilter.dateRange[0]
-      params.endDate = novelFilter.dateRange[1]
-    }
+  /** 加载小说审核列表 */
+  const loadNovelList = async (resetPage = false) => {
+    if (resetPage) novelFilter.page = 1
+    novelLoading.value = true
+    try {
+      const params = {
+        page: novelFilter.page,
+        size: novelFilter.pageSize,
+      }
+      if (novelFilter.status !== '' && novelFilter.status !== null) params.status = novelFilter.status
+      if (novelFilter.keyword) params.keyword = novelFilter.keyword
+      if (novelFilter.category) params.category = novelFilter.category
+      if (novelFilter.dateRange && novelFilter.dateRange.length === 2) {
+        params.startDate = novelFilter.dateRange[0]
+        params.endDate = novelFilter.dateRange[1]
+      }
 
-    const res = await request({
-      method: API.admin.pendingNovels.method,
-      url: API.admin.pendingNovels.path,
-      params
-    })
-    if (res.code === 200) {
-      novelList.value = res.data?.content || res.data?.records || []
-      novelTotal.value = res.data?.totalElements || res.data?.total || 0
+      const res = await request({
+        method: API.admin.pendingNovels.method,
+        url: API.admin.pendingNovels.path,
+        params,
+      })
+      if (res.code === 200) {
+        novelList.value = res.data?.content || res.data?.records || []
+        novelTotal.value = res.data?.totalElements || res.data?.total || 0
+      }
+    } catch (error) {
+      console.error('加载小说审核列表失败:', error)
+      ElMessage.error('加载小说审核列表失败，请刷新重试')
+    } finally {
+      novelLoading.value = false
     }
-  } catch (error) {
-    console.error('加载小说审核列表失败:', error)
-    ElMessage.error('加载小说审核列表失败，请刷新重试')
-  } finally {
-    novelLoading.value = false
   }
-}
 
-/** 小说多选变化 */
-const handleNovelSelectionChange = (selection) => {
-  selectedNovels.value = selection
-}
-
-// ==================== 章节审核相关 ====================
-const chapterList = ref([])
-const chapterTotal = ref(0)
-const chapterLoading = ref(false)
-const selectedChapters = ref([])
-
-const chapterFilter = reactive({
-  page: 1,
-  pageSize: 10,
-  status: '',
-  keyword: '',
-  dateRange: null
-})
-
-/** 加载章节审核列表 */
-const loadChapterList = async (resetPage = false) => {
-  if (resetPage) chapterFilter.page = 1
-  chapterLoading.value = true
-  try {
-    const params = {
-      page: chapterFilter.page,
-      size: chapterFilter.pageSize
-    }
-    if (chapterFilter.status !== '' && chapterFilter.status !== null) params.status = chapterFilter.status
-    if (chapterFilter.keyword) params.keyword = chapterFilter.keyword
-    if (chapterFilter.dateRange && chapterFilter.dateRange.length === 2) {
-      params.startDate = chapterFilter.dateRange[0]
-      params.endDate = chapterFilter.dateRange[1]
-    }
-
-    const res = await request({
-      method: API.admin.pendingChapters.method,
-      url: API.admin.pendingChapters.path,
-      params
-    })
-    if (res.code === 200) {
-      chapterList.value = res.data?.content || res.data?.records || []
-      chapterTotal.value = res.data?.totalElements || res.data?.total || 0
-    }
-  } catch (error) {
-    console.error('加载章节审核列表失败:', error)
-    ElMessage.error('加载章节审核列表失败，请刷新重试')
-  } finally {
-    chapterLoading.value = false
+  /** 小说多选变化 */
+  const handleNovelSelectionChange = (selection) => {
+    selectedNovels.value = selection
   }
-}
 
-/** 章节多选变化 */
-const handleChapterSelectionChange = (selection) => {
-  selectedChapters.value = selection
-}
+  // ==================== 章节审核相关 ====================
+  const chapterList = ref([])
+  const chapterTotal = ref(0)
+  const chapterLoading = ref(false)
+  const selectedChapters = ref([])
 
-// ==================== 详情弹窗 ====================
-const novelDetailVisible = ref(false)
-const chapterDetailVisible = ref(false)
-const detailLoading = ref(false)
-const currentNovel = ref(null)
-const currentChapter = ref(null)
+  const chapterFilter = reactive({
+    page: 1,
+    pageSize: 10,
+    status: '',
+    keyword: '',
+    dateRange: null,
+  })
 
-/** 查看小说详情 */
-const viewNovelDetail = async (row) => {
-  currentNovel.value = row
-  detailLoading.value = true
-  novelDetailVisible.value = true
-  // 如果需要额外请求详情数据可在此处添加
-  detailLoading.value = false
-}
+  /** 加载章节审核列表 */
+  const loadChapterList = async (resetPage = false) => {
+    if (resetPage) chapterFilter.page = 1
+    chapterLoading.value = true
+    try {
+      const params = {
+        page: chapterFilter.page,
+        size: chapterFilter.pageSize,
+      }
+      if (chapterFilter.status !== '' && chapterFilter.status !== null) params.status = chapterFilter.status
+      if (chapterFilter.keyword) params.keyword = chapterFilter.keyword
+      if (chapterFilter.dateRange && chapterFilter.dateRange.length === 2) {
+        params.startDate = chapterFilter.dateRange[0]
+        params.endDate = chapterFilter.dateRange[1]
+      }
 
-/** 查看章节详情 */
-const viewChapterDetail = async (row) => {
-  currentChapter.value = row
-  detailLoading.value = true
-  chapterDetailVisible.value = true
-  // 如果需要额外请求详情数据（如完整内容）可在此处添加
-  detailLoading.value = false
-}
+      const res = await request({
+        method: API.admin.pendingChapters.method,
+        url: API.admin.pendingChapters.path,
+        params,
+      })
+      if (res.code === 200) {
+        chapterList.value = res.data?.content || res.data?.records || []
+        chapterTotal.value = res.data?.totalElements || res.data?.total || 0
+      }
+    } catch (error) {
+      console.error('加载章节审核列表失败:', error)
+      ElMessage.error('加载章节审核列表失败，请刷新重试')
+    } finally {
+      chapterLoading.value = false
+    }
+  }
 
-// ==================== 审核操作 ====================
+  /** 章节多选变化 */
+  const handleChapterSelectionChange = (selection) => {
+    selectedChapters.value = selection
+  }
 
-/**
- * 通过审核
- * @param {'novel'|'chapter'} type 审核类型
- * @param {Object} item 待审核项
- */
-const handlePass = async (type, item) => {
-  showConfirm({
-    title: '确认通过',
-    message: `确认通过该${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」的审核？`,
-    type: 'success',
-    confirmText: '确认通过',
-    cancelText: '取消',
-    callback: async () => {
-      const apiConfig = type === 'novel'
-        ? API.admin.reviewNovel(item.id)
-        : API.admin.reviewChapter(item.id)
+  // ==================== 详情弹窗 ====================
+  const novelDetailVisible = ref(false)
+  const chapterDetailVisible = ref(false)
+  const detailLoading = ref(false)
+  const currentNovel = ref(null)
+  const currentChapter = ref(null)
+
+  /** 查看小说详情 */
+  const viewNovelDetail = async (row) => {
+    currentNovel.value = row
+    detailLoading.value = true
+    novelDetailVisible.value = true
+    // 如果需要额外请求详情数据可在此处添加
+    detailLoading.value = false
+  }
+
+  /** 查看章节详情 */
+  const viewChapterDetail = async (row) => {
+    currentChapter.value = row
+    detailLoading.value = true
+    chapterDetailVisible.value = true
+    // 如果需要额外请求详情数据（如完整内容）可在此处添加
+    detailLoading.value = false
+  }
+
+  // ==================== 审核操作 ====================
+
+  /**
+   * 通过审核
+   * @param {'novel'|'chapter'} type 审核类型
+   * @param {Object} item 待审核项
+   */
+  const handlePass = async (type, item) => {
+    showConfirm({
+      title: '确认通过',
+      message: `确认通过该${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」的审核？`,
+      type: 'success',
+      confirmText: '确认通过',
+      cancelText: '取消',
+      callback: async () => {
+        const apiConfig = type === 'novel' ? API.admin.reviewNovel(item.id) : API.admin.reviewChapter(item.id)
+
+        const res = await request({
+          method: apiConfig.method,
+          url: apiConfig.path,
+          data: { result: 1 },
+        })
+
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success(`${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」已通过审核`)
+          if (type === 'novel') {
+            loadNovelList(false)
+          } else {
+            loadChapterList(false)
+          }
+          loadAuditStats()
+        }
+      },
+    })
+  }
+
+  // ==================== 驳回操作 ====================
+  const rejectDialogVisible = ref(false)
+  const rejectFormRef = ref(null)
+  const rejectLoading = ref(false)
+  const rejectType = ref('') // 'novel' | 'chapter'
+  const rejectItem = ref(null) // 当前驳回项
+  const rejectTargetName = ref('')
+
+  const rejectForm = reactive({
+    reason: '',
+  })
+
+  const rejectRules = {
+    reason: [
+      { required: true, message: '请输入驳回原因', trigger: 'blur' },
+      { min: 5, max: 500, message: '驳回原因长度在5-500个字符之间', trigger: 'blur' },
+    ],
+  }
+
+  /** 显示驳回弹窗 */
+  const showRejectDialog = (type, item) => {
+    rejectType.value = type
+    rejectItem.value = item
+    rejectTargetName.value = item.title || item.name || '未知'
+    rejectForm.reason = ''
+    rejectDialogVisible.value = true
+  }
+
+  /** 确认驳回 */
+  const confirmReject = async () => {
+    if (!rejectFormRef.value) return
+
+    try {
+      await rejectFormRef.value.validate()
+    } catch {
+      return
+    }
+
+    rejectLoading.value = true
+    try {
+      const apiConfig =
+        rejectType.value === 'novel'
+          ? API.admin.reviewNovel(rejectItem.value.id)
+          : API.admin.reviewChapter(rejectItem.value.id)
 
       const res = await request({
         method: apiConfig.method,
         url: apiConfig.path,
-        data: { result: 1 }
+        data: {
+          result: 2,
+          reason: rejectForm.reason,
+        },
       })
 
       if (res.code === 200 || res.code === 204) {
-        ElMessage.success(`${type === 'novel' ? '小说' : '章节'}「${item.title || item.name}」已通过审核`)
-        if (type === 'novel') {
+        ElMessage.success(`已驳回${rejectType.value === 'novel' ? '小说' : '章节'}「${rejectTargetName.value}」`)
+        rejectDialogVisible.value = false
+        // 刷新对应列表
+        if (rejectType.value === 'novel') {
           loadNovelList(false)
         } else {
           loadChapterList(false)
         }
+        // 刷新统计
         loadAuditStats()
       }
+    } catch (error) {
+      console.error('驳回失败:', error)
+    } finally {
+      rejectLoading.value = false
     }
-  })
-}
-
-// ==================== 驳回操作 ====================
-const rejectDialogVisible = ref(false)
-const rejectFormRef = ref(null)
-const rejectLoading = ref(false)
-const rejectType = ref('')       // 'novel' | 'chapter'
-const rejectItem = ref(null)     // 当前驳回项
-const rejectTargetName = ref('')
-
-const rejectForm = reactive({
-  reason: ''
-})
-
-const rejectRules = {
-  reason: [
-    { required: true, message: '请输入驳回原因', trigger: 'blur' },
-    { min: 5, max: 500, message: '驳回原因长度在5-500个字符之间', trigger: 'blur' }
-  ]
-}
-
-/** 显示驳回弹窗 */
-const showRejectDialog = (type, item) => {
-  rejectType.value = type
-  rejectItem.value = item
-  rejectTargetName.value = item.title || item.name || '未知'
-  rejectForm.reason = ''
-  rejectDialogVisible.value = true
-}
-
-/** 确认驳回 */
-const confirmReject = async () => {
-  if (!rejectFormRef.value) return
-
-  try {
-    await rejectFormRef.value.validate()
-  } catch {
-    return
   }
 
-  rejectLoading.value = true
-  try {
-    const apiConfig = rejectType.value === 'novel'
-      ? API.admin.reviewNovel(rejectItem.value.id)
-      : API.admin.reviewChapter(rejectItem.value.id)
+  // ==================== 批量操作 ====================
 
-    const res = await request({
-      method: apiConfig.method,
-      url: apiConfig.path,
-      data: {
-        result: 2,
-        reason: rejectForm.reason
-      }
-    })
+  /**
+   * 批量通过
+   * @param {'novel'|'channel'} type 类型
+   */
+  const handleBatchPass = async (type) => {
+    const items = type === 'novel' ? selectedNovels.value : selectedChapters.value
+    const typeName = type === 'novel' ? '小说' : '章节'
 
-    if (res.code === 200 || res.code === 204) {
-      ElMessage.success(`已驳回${rejectType.value === 'novel' ? '小说' : '章节'}「${rejectTargetName.value}」`)
-      rejectDialogVisible.value = false
-      // 刷新对应列表
-      if (rejectType.value === 'novel') {
-        loadNovelList(false)
-      } else {
-        loadChapterList(false)
-      }
-      // 刷新统计
-      loadAuditStats()
-    }
-  } catch (error) {
-    console.error('驳回失败:', error)
-  } finally {
-    rejectLoading.value = false
-  }
-}
-
-// ==================== 批量操作 ====================
-
-/**
- * 批量通过
- * @param {'novel'|'channel'} type 类型
- */
-const handleBatchPass = async (type) => {
-  const items = type === 'novel' ? selectedNovels.value : selectedChapters.value
-  const typeName = type === 'novel' ? '小说' : '章节'
-
-  try {
-    await ElMessageBox.confirm(
-      `确认批量通过选中的 ${items.length} 条${typeName}？`,
-      '批量通过确认',
-      {
+    try {
+      await ElMessageBox.confirm(`确认批量通过选中的 ${items.length} 条${typeName}？`, '批量通过确认', {
         confirmButtonText: '确认通过',
         cancelButtonText: '取消',
-        type: 'warning'
-      }
-    )
-
-    let successCount = 0
-    let failCount = 0
-
-    for (const item of items) {
-      try {
-        const apiConfig = type === 'novel'
-          ? API.admin.reviewNovel(item.id)
-          : API.admin.reviewChapter(item.id)
-
-        await request({
-          method: apiConfig.method,
-          url: apiConfig.path,
-          data: { result: 1 }
-        })
-        successCount++
-      } catch {
-        failCount++
-      }
-    }
-
-    if (successCount > 0) {
-      ElMessage.success(`成功通过 ${successCount} 条${typeName}${failCount > 0 ? `，${failCount} 条失败` : ''}`)
-    }
-    if (failCount > 0 && successCount === 0) {
-      ElMessage.error(`批量通过失败，共 ${failCount} 条`)
-    }
-
-    // 刷新列表和统计
-    if (type === 'novel') {
-      loadNovelList(false)
-      selectedNovels.value = []
-    } else {
-      loadChapterList(false)
-      selectedChapters.value = []
-    }
-    loadAuditStats()
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('批量通过失败:', error)
-    }
-  }
-}
-
-/**
- * 批量驳回
- * @param {'novel'|'chapter'} type 类型
- */
-const handleBatchReject = async (type) => {
-  const items = type === 'novel' ? selectedNovels.value : selectedChapters.value
-  const typeName = type === 'novel' ? '小说' : '章节'
-
-  // 先让用户填写统一的驳回原因
-  rejectType.value = type
-  rejectItem.value = null  // 标记为批量模式
-  rejectTargetName.value = `选中的 ${items.length} 条${typeName}`
-  rejectForm.reason = ''
-  rejectDialogVisible.value = true
-}
-
-// ==================== 工具函数 ====================
-
-/** 获取封面URL */
-const getCoverUrl = (path) => {
-  if (!path) return '/default-cover.svg'
-  if (path.startsWith('http')) return path
-  if (path.startsWith('/default-cover')) return path
-  if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
-  if (path.startsWith('/upload')) return `/api${path}`
-  const normalizedPath = path.startsWith('/') ? path.slice(1) : path
-  return `/api/upload/${normalizedPath}`
-}
-
-/** 图片加载错误处理 */
-const handleImageError = (e) => {
-  e.target.src = '/default-cover.svg'
-}
-
-/** 格式化时间 */
-const formatTime = (time) => {
-  if (!time) return ''
-  const date = new Date(time)
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  const h = String(date.getHours()).padStart(2, '0')
-  const min = String(date.getMinutes()).padStart(2, '0')
-  return `${y}-${m}-${d} ${h}:${min}`
-}
-
-/** 获取审核状态对应的 Tag 类型 */
-const getReviewStatusType = (status) => {
-  const statusMap = {
-    0: 'warning',
-    1: 'success',
-    2: 'danger',
-    3: 'info',
-    4: 'primary'
-  }
-  return statusMap[status] || 'info'
-}
-
-/** 获取审核状态文本 */
-const getReviewStatusText = (status) => {
-  const textMap = {
-    0: '待审核',
-    1: '已通过',
-    2: '已驳回',
-    3: '已下架',
-    4: '已上架'
-  }
-  return textMap[status] || '未知'
-}
-
-/** 上架小说 */
-const handleOnlineNovel = async (row) => {
-  showConfirm({
-    title: '确认上架',
-    message: `确认上架小说「${row.title}」？上架后将在前台展示。`,
-    type: 'info',
-    confirmText: '确认上架',
-    cancelText: '取消',
-    callback: async () => {
-      const res = await request({
-        method: API.admin.onlineNovel(row.id).method,
-        url: API.admin.onlineNovel(row.id).path
+        type: 'warning',
       })
-      if (res.code === 200 || res.code === 204) {
-        ElMessage.success(`小说「${row.title}」已上架`)
+
+      let successCount = 0
+      let failCount = 0
+
+      for (const item of items) {
+        try {
+          const apiConfig = type === 'novel' ? API.admin.reviewNovel(item.id) : API.admin.reviewChapter(item.id)
+
+          await request({
+            method: apiConfig.method,
+            url: apiConfig.path,
+            data: { result: 1 },
+          })
+          successCount++
+        } catch {
+          failCount++
+        }
+      }
+
+      if (successCount > 0) {
+        ElMessage.success(`成功通过 ${successCount} 条${typeName}${failCount > 0 ? `，${failCount} 条失败` : ''}`)
+      }
+      if (failCount > 0 && successCount === 0) {
+        ElMessage.error(`批量通过失败，共 ${failCount} 条`)
+      }
+
+      // 刷新列表和统计
+      if (type === 'novel') {
         loadNovelList(false)
-      }
-    }
-  })
-}
-
-/** 下架小说 */
-const handleOfflineNovel = async (row) => {
-  showConfirm({
-    title: '确认下架',
-    message: `确认下架小说「${row.title}」？下架后将在前台隐藏。`,
-    type: 'warning',
-    confirmText: '确认下架',
-    cancelText: '取消',
-    callback: async () => {
-      const res = await request({
-        method: API.admin.offlineNovel(row.id).method,
-        url: API.admin.offlineNovel(row.id).path
-      })
-      if (res.code === 200 || res.code === 204) {
-        ElMessage.success(`小说「${row.title}」已下架`)
-        loadNovelList(false)
-      }
-    }
-  })
-}
-
-/** 删除章节 */
-const handleDeleteChapter = async (row) => {
-  showConfirm({
-    title: '确认删除',
-    message: `确认删除章节「${row.title}」？此操作不可恢复。`,
-    type: 'error',
-    confirmText: '确认删除',
-    cancelText: '取消',
-    callback: async () => {
-      const res = await request({
-        method: API.admin.deleteChapter(row.id).method,
-        url: API.admin.deleteChapter(row.id).path
-      })
-      if (res.code === 200 || res.code === 204) {
-        ElMessage.success(`章节「${row.title}」已删除`)
+        selectedNovels.value = []
+      } else {
         loadChapterList(false)
+        selectedChapters.value = []
+      }
+      loadAuditStats()
+    } catch (error) {
+      if (error !== 'cancel') {
+        console.error('批量通过失败:', error)
       }
     }
-  })
-}
-
-/** 获取章节状态对应的 Tag 类型 */
-const getChapterStatusType = (status) => {
-  const statusMap = {
-    0: 'warning',
-    1: 'success',
-    2: 'danger',
-    3: 'info'
   }
-  return statusMap[status] || 'info'
-}
 
-/** 获取章节状态文本 */
-const getChapterStatusText = (status) => {
-  const textMap = {
-    0: '待审核',
-    1: '已通过',
-    2: '已驳回',
-    3: '已下架'
+  /**
+   * 批量驳回
+   * @param {'novel'|'chapter'} type 类型
+   */
+  const handleBatchReject = async (type) => {
+    const items = type === 'novel' ? selectedNovels.value : selectedChapters.value
+    const typeName = type === 'novel' ? '小说' : '章节'
+
+    // 先让用户填写统一的驳回原因
+    rejectType.value = type
+    rejectItem.value = null // 标记为批量模式
+    rejectTargetName.value = `选中的 ${items.length} 条${typeName}`
+    rejectForm.reason = ''
+    rejectDialogVisible.value = true
   }
-  return textMap[status] || '未知'
-}
 
-// ==================== 生命周期 ====================
-onMounted(() => {
-  loadAuditStats()
-  loadCategoryList()
-  loadNovelList(false)
-  loadChapterList(false)
-})
+  // ==================== 工具函数 ====================
 
-// 监听 Tab 切换时刷新数据
-watch(activeTab, (val) => {
-  if (val === 'novels') {
+  /** 获取封面URL */
+  const getCoverUrl = (path) => {
+    if (!path) return '/default-cover.svg'
+    if (path.startsWith('http')) return path
+    if (path.startsWith('/default-cover')) return path
+    if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
+    if (path.startsWith('/upload')) return `/api${path}`
+    const normalizedPath = path.startsWith('/') ? path.slice(1) : path
+    return `/api/upload/${normalizedPath}`
+  }
+
+  /** 图片加载错误处理 */
+  const handleImageError = (e) => {
+    e.target.src = '/default-cover.svg'
+  }
+
+  /** 格式化时间 */
+  const formatTime = (time) => {
+    if (!time) return ''
+    const date = new Date(time)
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, '0')
+    const d = String(date.getDate()).padStart(2, '0')
+    const h = String(date.getHours()).padStart(2, '0')
+    const min = String(date.getMinutes()).padStart(2, '0')
+    return `${y}-${m}-${d} ${h}:${min}`
+  }
+
+  /** 获取审核状态对应的 Tag 类型 */
+  const getReviewStatusType = (status) => {
+    const statusMap = {
+      0: 'warning',
+      1: 'success',
+      2: 'danger',
+      3: 'info',
+      4: 'primary',
+    }
+    return statusMap[status] || 'info'
+  }
+
+  /** 获取审核状态文本 */
+  const getReviewStatusText = (status) => {
+    const textMap = {
+      0: '待审核',
+      1: '已通过',
+      2: '已驳回',
+      3: '已下架',
+      4: '已上架',
+    }
+    return textMap[status] || '未知'
+  }
+
+  /** 上架小说 */
+  const handleOnlineNovel = async (row) => {
+    showConfirm({
+      title: '确认上架',
+      message: `确认上架小说「${row.title}」？上架后将在前台展示。`,
+      type: 'info',
+      confirmText: '确认上架',
+      cancelText: '取消',
+      callback: async () => {
+        const res = await request({
+          method: API.admin.onlineNovel(row.id).method,
+          url: API.admin.onlineNovel(row.id).path,
+        })
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success(`小说「${row.title}」已上架`)
+          loadNovelList(false)
+        }
+      },
+    })
+  }
+
+  /** 下架小说 */
+  const handleOfflineNovel = async (row) => {
+    showConfirm({
+      title: '确认下架',
+      message: `确认下架小说「${row.title}」？下架后将在前台隐藏。`,
+      type: 'warning',
+      confirmText: '确认下架',
+      cancelText: '取消',
+      callback: async () => {
+        const res = await request({
+          method: API.admin.offlineNovel(row.id).method,
+          url: API.admin.offlineNovel(row.id).path,
+        })
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success(`小说「${row.title}」已下架`)
+          loadNovelList(false)
+        }
+      },
+    })
+  }
+
+  /** 删除章节 */
+  const handleDeleteChapter = async (row) => {
+    showConfirm({
+      title: '确认删除',
+      message: `确认删除章节「${row.title}」？此操作不可恢复。`,
+      type: 'error',
+      confirmText: '确认删除',
+      cancelText: '取消',
+      callback: async () => {
+        const res = await request({
+          method: API.admin.deleteChapter(row.id).method,
+          url: API.admin.deleteChapter(row.id).path,
+        })
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success(`章节「${row.title}」已删除`)
+          loadChapterList(false)
+        }
+      },
+    })
+  }
+
+  /** 获取章节状态对应的 Tag 类型 */
+  const getChapterStatusType = (status) => {
+    const statusMap = {
+      0: 'warning',
+      1: 'success',
+      2: 'danger',
+      3: 'info',
+    }
+    return statusMap[status] || 'info'
+  }
+
+  /** 获取章节状态文本 */
+  const getChapterStatusText = (status) => {
+    const textMap = {
+      0: '待审核',
+      1: '已通过',
+      2: '已驳回',
+      3: '已下架',
+    }
+    return textMap[status] || '未知'
+  }
+
+  // ==================== 生命周期 ====================
+  onMounted(() => {
+    loadAuditStats()
+    loadCategoryList()
     loadNovelList(false)
-  } else if (val === 'chapters') {
     loadChapterList(false)
-  }
-})
+  })
+
+  // 监听 Tab 切换时刷新数据
+  watch(activeTab, (val) => {
+    if (val === 'novels') {
+      loadNovelList(false)
+    } else if (val === 'chapters') {
+      loadChapterList(false)
+    }
+  })
 </script>
 
 <style scoped>
-/* ==================== 页面布局 ==================== */
-.content-audit-page {
-  padding: 0;
-  min-height: 100%;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title-section h2 {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-  margin: 0 0 6px;
-}
-
-.page-title-section p {
-  font-size: 14px;
-  color: var(--el-text-color-secondary);
-  margin: 0;
-}
-
-/* ==================== 统计卡片 ==================== */
-.stats-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.stat-card {
-  background: var(--el-bg-color);
-  border-radius: 12px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  border: 1px solid var(--el-border-color-lighter);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  flex-shrink: 0;
-}
-
-.stat-icon.pending {
-  background: linear-gradient(135deg, #fff7e6, #ffe7ba);
-  color: #fa8c16;
-}
-
-.stat-icon.today {
-  background: linear-gradient(135deg, #e6f7ff, #bae7ff);
-  color: #1890ff;
-}
-
-.stat-icon.week {
-  background: linear-gradient(135deg, #f6ffed, #d9f7be);
-  color: #52c41a;
-}
-
-.stat-icon.rate {
-  background: linear-gradient(135deg, #fff0f6, #ffadd2);
-  color: #eb2f96;
-}
-
-.stat-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--el-text-color-primary);
-  line-height: 1.2;
-}
-
-.stat-label {
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
-  margin-top: 2px;
-}
-
-/* ==================== Tabs 内容区 ==================== */
-.audit-content {
-  background: var(--el-bg-color);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  border: 1px solid var(--el-border-color-lighter);
-}
-
-.audit-tabs :deep(.el-tabs__header) {
-  background: var(--el-fill-color-light);
-  margin: 0;
-}
-
-.audit-tabs :deep(.el-tabs__item) {
-  font-size: 15px;
-  font-weight: 500;
-  height: 50px;
-  line-height: 50px;
-  padding: 0 24px;
-}
-
-.tab-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tab-badge {
-  margin-left: 4px;
-}
-
-.audit-tabs :deep(.el-tabs__content) {
-  padding: 0;
-}
-
-/* ==================== 筛选栏 ==================== */
-.filter-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.filter-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  flex: 1;
-}
-
-.batch-btn {
-  flex-shrink: 0;
-}
-
-.filter-select {
-  width: 140px !important;
-}
-
-.filter-date {
-  width: 260px !important;
-}
-
-.filter-input {
-  width: 220px !important;
-}
-
-.search-btn {
-  flex-shrink: 0;
-}
-
-/* ==================== 表格区域 ==================== */
-.table-container {
-  padding: 16px 20px;
-}
-
-.modern-table {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.modern-table :deep(th) {
-  background: var(--el-fill-color-light) !important;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-}
-
-/* 小说单元格 */
-.novel-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.novel-cover {
-  width: 44px;
-  height: 58px;
-  object-fit: cover;
-  border-radius: 4px;
-  flex-shrink: 0;
-  border: 1px solid var(--el-border-color-lighter);
-}
-
-.novel-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.novel-title {
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.novel-author {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-
-/* 章节单元格 */
-.chapter-cell {
-  width: 100%;
-}
-
-.chapter-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.chapter-title {
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-}
-
-.chapter-novel,
-.chapter-author {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-
-/* ==================== 分页 ==================== */
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  padding: 16px 0 0;
-}
-
-/* ==================== 详情弹窗 ==================== */
-.detail-dialog :deep(.el-dialog__body) {
-  padding: 20px 24px;
-}
-
-.detail-content {
-  min-height: 100px;
-}
-
-.detail-header {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-}
-
-.detail-cover {
-  width: 120px;
-  height: 160px;
-  object-fit: cover;
-  border-radius: 8px;
-  flex-shrink: 0;
-  border: 1px solid var(--el-border-color-lighter);
-}
-
-.detail-meta {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.detail-meta.full-width {
-  width: 100%;
-}
-
-.detail-meta h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-}
-
-.meta-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 13px;
-  color: var(--el-text-color-regular);
-  flex-wrap: wrap;
-}
-
-.detail-body {
-  padding-top: 4px;
-}
-
-.detail-section {
-  margin-bottom: 16px;
-}
-
-.detail-section:last-child {
-  margin-bottom: 0;
-}
-
-.detail-section h4 {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-  margin: 0 0 8px;
-}
-
-.description {
-  font-size: 14px;
-  color: var(--el-text-color-regular);
-  line-height: 1.7;
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-.tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tag-item {
-  margin: 0;
-}
-
-/* 章节内容预览 */
-.chapter-content-preview .content-text {
-  max-height: 400px;
-  overflow-y: auto;
-  padding: 16px;
-  background: var(--el-fill-color-lighter);
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--el-text-color-regular);
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-/* ==================== 驳回弹窗 ==================== */
-.reject-target {
-  font-weight: 500;
-  color: var(--el-text-color-primary);
-}
-
-/* ==================== 响应式适配 ==================== */
-@media (max-width: 1200px) {
-  .stats-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .stats-cards {
-    grid-template-columns: 1fr;
+  /* ==================== 页面布局 ==================== */
+  .content-audit-page {
+    padding: 0;
+    min-height: 100%;
   }
 
-  .filter-bar {
+  .page-header {
+    margin-bottom: 20px;
+  }
+
+  .page-title-section h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    margin: 0 0 6px;
+  }
+
+  .page-title-section p {
+    font-size: 14px;
+    color: var(--el-text-color-secondary);
+    margin: 0;
+  }
+
+  /* ==================== 统计卡片 ==================== */
+  .stats-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--el-bg-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--el-border-color-lighter);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .stat-icon.pending {
+    background: linear-gradient(135deg, #fff7e6, #ffe7ba);
+    color: #fa8c16;
+  }
+
+  .stat-icon.today {
+    background: linear-gradient(135deg, #e6f7ff, #bae7ff);
+    color: #1890ff;
+  }
+
+  .stat-icon.week {
+    background: linear-gradient(135deg, #f6ffed, #d9f7be);
+    color: #52c41a;
+  }
+
+  .stat-icon.rate {
+    background: linear-gradient(135deg, #fff0f6, #ffadd2);
+    color: #eb2f96;
+  }
+
+  .stat-info {
+    display: flex;
     flex-direction: column;
-    align-items: stretch;
+  }
+
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--el-text-color-primary);
+    line-height: 1.2;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+    margin-top: 2px;
+  }
+
+  /* ==================== Tabs 内容区 ==================== */
+  .audit-content {
+    background: var(--el-bg-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--el-border-color-lighter);
+  }
+
+  .audit-tabs :deep(.el-tabs__header) {
+    background: var(--el-fill-color-light);
+    margin: 0;
+  }
+
+  .audit-tabs :deep(.el-tabs__item) {
+    font-size: 15px;
+    font-weight: 500;
+    height: 50px;
+    line-height: 50px;
+    padding: 0 24px;
+  }
+
+  .tab-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tab-badge {
+    margin-left: 4px;
+  }
+
+  .audit-tabs :deep(.el-tabs__content) {
+    padding: 0;
+  }
+
+  /* ==================== 筛选栏 ==================== */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    gap: 12px;
+    flex-wrap: wrap;
   }
 
   .filter-left {
-    flex-direction: column;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
   }
 
-  .filter-select,
-  .filter-date,
+  .batch-btn {
+    flex-shrink: 0;
+  }
+
+  .filter-select {
+    width: 140px !important;
+  }
+
+  .filter-date {
+    width: 260px !important;
+  }
+
   .filter-input {
-    width: 100% !important;
+    width: 220px !important;
   }
 
   .search-btn {
+    flex-shrink: 0;
+  }
+
+  /* ==================== 表格区域 ==================== */
+  .table-container {
+    padding: 16px 20px;
+  }
+
+  .modern-table {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .modern-table :deep(th) {
+    background: var(--el-fill-color-light) !important;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  /* 小说单元格 */
+  .novel-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .novel-cover {
+    width: 44px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    border: 1px solid var(--el-border-color-lighter);
+  }
+
+  .novel-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .novel-title {
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .novel-author {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+
+  /* 章节单元格 */
+  .chapter-cell {
     width: 100%;
   }
 
-  .detail-header {
+  .chapter-info {
+    display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    gap: 2px;
+  }
+
+  .chapter-title {
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  .chapter-novel,
+  .chapter-author {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+
+  /* ==================== 分页 ==================== */
+  .pagination-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 0 0;
+  }
+
+  /* ==================== 详情弹窗 ==================== */
+  .detail-dialog :deep(.el-dialog__body) {
+    padding: 20px 24px;
+  }
+
+  .detail-content {
+    min-height: 100px;
+  }
+
+  .detail-header {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .detail-cover {
+    width: 120px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    border: 1px solid var(--el-border-color-lighter);
+  }
+
+  .detail-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detail-meta.full-width {
+    width: 100%;
+  }
+
+  .detail-meta h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
   }
 
   .meta-row {
-    justify-content: center;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+    flex-wrap: wrap;
   }
-}
 
-/* ==================== 动画 ==================== */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+  .detail-body {
+    padding-top: 4px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .detail-section {
+    margin-bottom: 16px;
   }
-}
 
-.animate-fadeIn {
-  animation: fadeIn 0.4s ease-out;
-}
+  .detail-section:last-child {
+    margin-bottom: 0;
+  }
 
-.animate-fadeInUp {
-  animation: fadeInUp 0.4s ease-out;
-}
+  .detail-section h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    margin: 0 0 8px;
+  }
+
+  .description {
+    font-size: 14px;
+    color: var(--el-text-color-regular);
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-item {
+    margin: 0;
+  }
+
+  /* 章节内容预览 */
+  .chapter-content-preview .content-text {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--el-fill-color-lighter);
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--el-text-color-regular);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* ==================== 驳回弹窗 ==================== */
+  .reject-target {
+    font-weight: 500;
+    color: var(--el-text-color-primary);
+  }
+
+  /* ==================== 响应式适配 ==================== */
+  @media (max-width: 1200px) {
+    .stats-cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .stats-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .filter-left {
+      flex-direction: column;
+    }
+
+    .filter-select,
+    .filter-date,
+    .filter-input {
+      width: 100% !important;
+    }
+
+    .search-btn {
+      width: 100%;
+    }
+
+    .detail-header {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .meta-row {
+      justify-content: center;
+    }
+  }
+
+  /* ==================== 动画 ==================== */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  .animate-fadeInUp {
+    animation: fadeInUp 0.4s ease-out;
+  }
 </style>

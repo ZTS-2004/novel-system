@@ -11,15 +11,15 @@ export const useMenuStore = defineStore('menu', {
       commentManage: 0,
       authorApply: 0,
       orderManage: 0,
-      feedbackManage: 0
+      feedbackManage: 0,
     },
-    lastFetchTime: 0
+    lastFetchTime: 0,
   }),
 
   getters: {
     isCacheValid() {
       return Date.now() - this.lastFetchTime < CACHE_DURATION
-    }
+    },
   },
 
   actions: {
@@ -31,7 +31,7 @@ export const useMenuStore = defineStore('menu', {
       try {
         const res = await request({
           method: 'GET',
-          url: '/admin/menu/unread-count'
+          url: '/admin/menu/unread-count',
         })
         if (res.code === 200) {
           this.unreadCount = res.data
@@ -46,6 +46,6 @@ export const useMenuStore = defineStore('menu', {
       if (this.unreadCount[menuKey] !== undefined) {
         this.unreadCount[menuKey] = 0
       }
-    }
-  }
+    },
+  },
 })

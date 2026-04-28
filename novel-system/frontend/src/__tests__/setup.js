@@ -6,12 +6,12 @@ const mockElMessage = {
   success: vi.fn(),
   error: vi.fn(),
   warning: vi.fn(),
-  info: vi.fn()
+  info: vi.fn(),
 }
 
 const mockElMessageBox = {
   confirm: vi.fn(),
-  alert: vi.fn()
+  alert: vi.fn(),
 }
 
 vi.mock('element-plus', async () => {
@@ -21,19 +21,22 @@ vi.mock('element-plus', async () => {
     ElMessage: mockElMessage,
     ElMessageBox: mockElMessageBox,
     ElLoading: { directive: vi.fn(), service: vi.fn() },
-    ElNotification: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }
+    ElNotification: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
   }
 })
 
 vi.mock('@element-plus/icons-vue', () => {
-  return new Proxy({}, {
-    get(_target, prop) {
-      return { name: prop, template: `<i>${String(prop)}</i>` }
-    },
-    has(_target, prop) {
-      return true
+  return new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        return { name: prop, template: `<i>${String(prop)}</i>` }
+      },
+      has(_target, prop) {
+        return true
+      },
     }
-  })
+  )
 })
 
 vi.mock('@/utils/request', () => {
@@ -47,7 +50,7 @@ vi.mock('@/utils/request', () => {
       currentUser: { method: 'GET', path: '/users/me' },
       updatePassword: { method: 'PUT', path: '/users/password' },
       updateProfile: { method: 'PUT', path: '/users/me/profile' },
-      refreshToken: { method: 'POST', path: '/users/refresh-token' }
+      refreshToken: { method: 'POST', path: '/users/refresh-token' },
     },
     novels: {
       list: { method: 'GET', path: '/novels' },
@@ -61,10 +64,13 @@ vi.mock('@/utils/request', () => {
       comments: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/comments` }),
       addComment: (novelId) => ({ method: 'POST', path: `/novels/${novelId}/comments` }),
       deleteComment: (novelId, commentId) => ({ method: 'DELETE', path: `/novels/${novelId}/comments/${commentId}` }),
-      replyComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/replies` }),
+      replyComment: (novelId, commentId) => ({
+        method: 'POST',
+        path: `/novels/${novelId}/comments/${commentId}/replies`,
+      }),
       getReplies: (novelId, commentId) => ({ method: 'GET', path: `/novels/${novelId}/comments/${commentId}/replies` }),
       likeComment: (novelId, commentId) => ({ method: 'POST', path: `/novels/${novelId}/comments/${commentId}/like` }),
-      purchase: { method: 'POST', path: '/users/me/purchases' }
+      purchase: { method: 'POST', path: '/users/me/purchases' },
     },
     reader: {
       hot: { method: 'GET', path: '/novels/hot' },
@@ -76,33 +82,33 @@ vi.mock('@/utils/request', () => {
       history: { method: 'GET', path: '/users/me/history' },
       historyProgress: (novelId) => ({ method: 'GET', path: `/users/me/history/${novelId}` }),
       recommendations: { method: 'GET', path: '/users/me/recommendations' },
-      stats: { method: 'GET', path: '/users/me/stats' }
+      stats: { method: 'GET', path: '/users/me/stats' },
     },
     chapters: {
       list: (novelId) => ({ method: 'GET', path: `/novels/${novelId}/chapters` }),
-      content: (novelId, id) => ({ method: 'GET', path: `/novels/${novelId}/chapters/${id}` })
+      content: (novelId, id) => ({ method: 'GET', path: `/novels/${novelId}/chapters/${id}` }),
     },
     wallet: {
       recharge: { method: 'POST', path: '/users/me/wallet/recharge' },
       balance: { method: 'GET', path: '/users/me/wallet/balance' },
       balanceDetail: { method: 'GET', path: '/users/me/wallet/balance/detail' },
-      rechargeHistory: { method: 'GET', path: '/users/me/wallet/recharges' }
+      rechargeHistory: { method: 'GET', path: '/users/me/wallet/recharges' },
     },
     purchases: {
       create: { method: 'POST', path: '/users/me/purchases' },
       list: { method: 'GET', path: '/users/me/purchases' },
       history: { method: 'GET', path: '/users/me/purchases/history' },
-      chapterIds: (novelId) => ({ method: 'GET', path: `/users/me/purchases/chapters/${novelId}` })
+      chapterIds: (novelId) => ({ method: 'GET', path: `/users/me/purchases/chapters/${novelId}` }),
     },
     orders: {
       list: { method: 'GET', path: '/users/me/orders' },
-      detail: (orderNo) => ({ method: 'GET', path: `/users/me/orders/${orderNo}` })
+      detail: (orderNo) => ({ method: 'GET', path: `/users/me/orders/${orderNo}` }),
     },
     favorites: {
       add: (novelId) => ({ method: 'POST', path: `/users/me/favorites/${novelId}` }),
       remove: (novelId) => ({ method: 'DELETE', path: `/users/me/favorites/${novelId}` }),
       check: (novelId) => ({ method: 'GET', path: `/users/me/favorites/${novelId}/status` }),
-      list: { method: 'GET', path: '/users/me/favorites' }
+      list: { method: 'GET', path: '/users/me/favorites' },
     },
     notification: {
       list: { method: 'GET', path: '/users/me/notifications' },
@@ -112,12 +118,12 @@ vi.mock('@/utils/request', () => {
       delete: (id) => ({ method: 'DELETE', path: `/users/me/notifications/${id}` }),
       active: { method: 'GET', path: '/notifications/active' },
       published: { method: 'GET', path: '/notifications/published' },
-      detail: (id) => ({ method: 'GET', path: `/notifications/${id}` })
+      detail: (id) => ({ method: 'GET', path: `/notifications/${id}` }),
     },
     ai: {
       chat: { method: 'POST', path: '/ai/chat' },
       expand: { method: 'POST', path: '/ai/expand' },
-      config: { method: 'GET', path: '/ai/config' }
+      config: { method: 'GET', path: '/ai/config' },
     },
     customer: {
       chat: { method: 'POST', path: '/customer/chat' },
@@ -127,16 +133,16 @@ vi.mock('@/utils/request', () => {
       close: (sessionId) => ({ method: 'POST', path: `/customer/close?sessionId=${sessionId}` }),
       transfer: (sessionId) => ({ method: 'POST', path: `/customer/transfer?sessionId=${sessionId}` }),
       rate: (sessionId, rating) => ({ method: 'POST', path: `/customer/rate?sessionId=${sessionId}&rating=${rating}` }),
-      quickReplies: { method: 'GET', path: '/customer/quick-replies' }
+      quickReplies: { method: 'GET', path: '/customer/quick-replies' },
     },
     feedback: {
       create: { method: 'POST', path: '/feedbacks' },
       myList: { method: 'GET', path: '/feedbacks/my' },
-      detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` })
+      detail: (id) => ({ method: 'GET', path: `/feedbacks/${id}` }),
     },
     upload: {
       cover: { method: 'POST', path: '/upload/cover' },
-      avatar: { method: 'POST', path: '/upload/avatar' }
+      avatar: { method: 'POST', path: '/upload/avatar' },
     },
     author: {
       apply: { method: 'POST', path: '/authors/apply' },
@@ -145,15 +151,15 @@ vi.mock('@/utils/request', () => {
       stats: { method: 'GET', path: '/authors/stats' },
       income: {
         stats: { method: 'GET', path: '/authors/income/stats' },
-        records: { method: 'GET', path: '/authors/income/records' }
-      }
+        records: { method: 'GET', path: '/authors/income/records' },
+      },
     },
     admin: {
       login: { method: 'POST', path: '/admin/login' },
       stats: { method: 'GET', path: '/admin/stats' },
       users: { method: 'GET', path: '/admin/users' },
-      novels: { method: 'GET', path: '/admin/novels' }
-    }
+      novels: { method: 'GET', path: '/admin/novels' },
+    },
   }
 
   const getFileUrl = (path) => {
@@ -189,7 +195,7 @@ vi.mock('@/utils/request', () => {
     API,
     getFileUrl,
     formatTime,
-    formatNumber
+    formatNumber,
   }
 })
 
@@ -203,14 +209,14 @@ vi.mock('vue-router', async () => {
       go: vi.fn(),
       back: vi.fn(),
       forward: vi.fn(),
-      currentRoute: { value: { query: {}, params: {}, path: '/' } }
+      currentRoute: { value: { query: {}, params: {}, path: '/' } },
     }),
     useRoute: () => ({
       query: {},
       params: {},
       path: '/',
-      meta: {}
-    })
+      meta: {},
+    }),
   }
 })
 
@@ -219,9 +225,9 @@ Object.defineProperty(window, 'localStorage', {
     getItem: vi.fn(() => null),
     setItem: vi.fn(),
     removeItem: vi.fn(),
-    clear: vi.fn()
+    clear: vi.fn(),
   },
-  writable: true
+  writable: true,
 })
 
 Object.defineProperty(window, 'sessionStorage', {
@@ -229,14 +235,14 @@ Object.defineProperty(window, 'sessionStorage', {
     getItem: vi.fn(() => null),
     setItem: vi.fn(),
     removeItem: vi.fn(),
-    clear: vi.fn()
+    clear: vi.fn(),
   },
-  writable: true
+  writable: true,
 })
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: vi.fn().mockImplementation(query => ({
+  value: vi.fn().mockImplementation((query) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -244,13 +250,13 @@ Object.defineProperty(window, 'matchMedia', {
     removeListener: vi.fn(),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn()
-  }))
+    dispatchEvent: vi.fn(),
+  })),
 })
 
 Object.defineProperty(window, 'scrollTo', {
   writable: true,
-  value: vi.fn()
+  value: vi.fn(),
 })
 
 Element.prototype.scrollTo = vi.fn()
@@ -260,8 +266,8 @@ HTMLElement.prototype.scrollTo = vi.fn()
 Object.assign(navigator, {
   clipboard: {
     writeText: vi.fn().mockResolvedValue(undefined),
-    readText: vi.fn().mockResolvedValue('')
-  }
+    readText: vi.fn().mockResolvedValue(''),
+  },
 })
 
 Object.defineProperty(window, 'IntersectionObserver', {
@@ -269,21 +275,21 @@ Object.defineProperty(window, 'IntersectionObserver', {
   value: vi.fn().mockImplementation(() => ({
     observe: vi.fn(),
     unobserve: vi.fn(),
-    disconnect: vi.fn()
-  }))
+    disconnect: vi.fn(),
+  })),
 })
 
 const ElButtonStub = {
   name: 'ElButton',
   props: ['loading', 'type', 'disabled', 'text', 'size', 'icon', 'round', 'plain'],
-  template: `<button :class="[$attrs.class]" :disabled="loading || disabled" @click="$emit('click', $event)"><slot /></button>`
+  template: `<button :class="[$attrs.class]" :disabled="loading || disabled" @click="$emit('click', $event)"><slot /></button>`,
 }
 
 const ElInputStub = {
   name: 'ElInput',
   props: ['modelValue', 'placeholder', 'type', 'size', 'disabled', 'showPassword', 'maxlength', 'clearable'],
   emits: ['update:modelValue', 'keyup.enter'],
-  template: `<input :class="[$attrs.class]" :value="modelValue" :placeholder="placeholder" :type="type" @input="$emit('update:modelValue', $event.target.value)" @keyup.enter="$emit('keyup.enter', $event)" />`
+  template: `<input :class="[$attrs.class]" :value="modelValue" :placeholder="placeholder" :type="type" @input="$emit('update:modelValue', $event.target.value)" @keyup.enter="$emit('keyup.enter', $event)" />`,
 }
 
 const ElFormStub = {
@@ -295,135 +301,135 @@ const ElFormStub = {
       return Promise.resolve(true)
     }),
     resetFields: vi.fn(),
-    validateField: vi.fn()
+    validateField: vi.fn(),
   },
-  template: `<form :class="[$attrs.class]"><slot /></form>`
+  template: `<form :class="[$attrs.class]"><slot /></form>`,
 }
 
 const ElFormItemStub = {
   name: 'ElFormItem',
   props: ['prop', 'label'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElIconStub = {
   name: 'ElIcon',
-  template: `<i><slot /></i>`
+  template: `<i><slot /></i>`,
 }
 
 const ElPaginationStub = {
   name: 'ElPagination',
   props: ['total', 'pageSize', 'currentPage'],
-  template: `<div class="el-pagination" />`
+  template: `<div class="el-pagination" />`,
 }
 
 const ElDrawerStub = {
   name: 'ElDrawer',
   props: ['modelValue', 'title', 'size', 'direction'],
   emits: ['update:modelValue'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElDialogStub = {
   name: 'ElDialog',
   props: ['modelValue', 'title', 'width'],
   emits: ['update:modelValue'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElTagStub = {
   name: 'ElTag',
   props: ['type', 'size', 'closable'],
-  template: `<span :class="[$attrs.class]"><slot /></span>`
+  template: `<span :class="[$attrs.class]"><slot /></span>`,
 }
 
 const ElEmptyStub = {
   name: 'ElEmpty',
   props: ['description'],
-  template: `<div :class="[$attrs.class]"><slot />{{ description }}</div>`
+  template: `<div :class="[$attrs.class]"><slot />{{ description }}</div>`,
 }
 
 const ElSliderStub = {
   name: 'ElSlider',
   props: ['modelValue', 'min', 'max', 'step'],
   emits: ['update:modelValue'],
-  template: `<input type="range" :class="[$attrs.class]" />`
+  template: `<input type="range" :class="[$attrs.class]" />`,
 }
 
 const ElTooltipStub = {
   name: 'ElTooltip',
   props: ['content', 'placement'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElAvatarStub = {
   name: 'ElAvatar',
   props: ['src', 'size', 'icon'],
-  template: `<img :class="[$attrs.class]" />`
+  template: `<img :class="[$attrs.class]" />`,
 }
 
 const ElRadioGroupStub = {
   name: 'ElRadioGroup',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElRadioButtonStub = {
   name: 'ElRadioButton',
   props: ['label'],
-  template: `<button :class="[$attrs.class]" />`
+  template: `<button :class="[$attrs.class]" />`,
 }
 
 const ElBadgeStub = {
   name: 'ElBadge',
   props: ['value', 'max'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElSkeletonStub = {
   name: 'ElSkeleton',
   props: ['loading', 'rows'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElUploadStub = {
   name: 'ElUpload',
   props: ['action', 'accept'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElSelectStub = {
   name: 'ElSelect',
   props: ['modelValue', 'placeholder'],
   emits: ['update:modelValue'],
-  template: `<select :class="[$attrs.class]"><slot /></select>`
+  template: `<select :class="[$attrs.class]"><slot /></select>`,
 }
 
 const ElOptionStub = {
   name: 'ElOption',
   props: ['label', 'value'],
-  template: `<option :class="[$attrs.class]" />`
+  template: `<option :class="[$attrs.class]" />`,
 }
 
 const ElSwitchStub = {
   name: 'ElSwitch',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: `<input type="checkbox" :class="[$attrs.class]" />`
+  template: `<input type="checkbox" :class="[$attrs.class]" />`,
 }
 
 const ElTabsStub = {
   name: 'ElTabs',
   props: ['modelValue'],
   emits: ['update:modelValue'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 const ElTabPaneStub = {
   name: 'ElTabPane',
   props: ['label', 'name'],
-  template: `<div :class="[$attrs.class]"><slot /></div>`
+  template: `<div :class="[$attrs.class]"><slot /></div>`,
 }
 
 config.global.stubs = {
@@ -451,7 +457,7 @@ config.global.stubs = {
   'el-tabs': ElTabsStub,
   'el-tab-pane': ElTabPaneStub,
   'router-link': true,
-  'router-view': true
+  'router-view': true,
 }
 
 beforeEach(() => {

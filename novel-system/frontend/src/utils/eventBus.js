@@ -21,7 +21,7 @@ export const AvatarEventBus = {
 
   emit(event, data) {
     if (listeners.has(event)) {
-      listeners.get(event).forEach(callback => {
+      listeners.get(event).forEach((callback) => {
         try {
           callback(data)
         } catch (error) {
@@ -29,13 +29,13 @@ export const AvatarEventBus = {
         }
       })
     }
-  }
+  },
 }
 
 export function emitAvatarUpdate(avatarUrl) {
   AvatarEventBus.emit(AvatarEventBus.AVATAR_UPDATE_EVENT, {
     avatar: avatarUrl,
-    timestamp: Date.now()
+    timestamp: Date.now(),
   })
 }
 

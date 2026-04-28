@@ -12,7 +12,7 @@ export function useLoading() {
     }
 
     loading.value = true
-    
+
     try {
       const result = await asyncFn()
       return result
@@ -34,7 +34,7 @@ export function useLoading() {
   return {
     loading,
     withLoading,
-    wrapHandler
+    wrapHandler,
   }
 }
 
@@ -42,7 +42,7 @@ export function createThrottle(fn, delay = 1000) {
   let lastTime = 0
   let timer = null
 
-  return function(...args) {
+  return function (...args) {
     const now = Date.now()
     const remaining = delay - (now - lastTime)
 
@@ -66,11 +66,11 @@ export function createThrottle(fn, delay = 1000) {
 export function createDebounce(fn, delay = 500) {
   let timer = null
 
-  return function(...args) {
+  return function (...args) {
     if (timer) {
       clearTimeout(timer)
     }
-    
+
     timer = setTimeout(() => {
       fn.apply(this, args)
       timer = null
