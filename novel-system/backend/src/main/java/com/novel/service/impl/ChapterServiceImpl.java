@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.PageResult;
 import com.novel.common.enums.StatusEnum;
+import com.novel.common.util.PriceCalculator;
 import com.novel.entity.Chapter;
 import com.novel.entity.Novel;
 import com.novel.entity.Purchase;
@@ -39,6 +40,9 @@ public class ChapterServiceImpl implements ChapterService {
 
     @Autowired(required = false)
     private PricingService pricingService;
+
+    @Autowired
+    private PriceCalculator priceCalculator;
 
     @Override
     public List<ChapterVO> getChapterList(Long novelId, Long userId) {
@@ -227,26 +231,14 @@ public class ChapterServiceImpl implements ChapterService {
         if (pricingService != null) {
             return pricingService.calculateChapterPrice(novel, chapter);
         }
-        return calculateFallbackChapterPrice(novel);
-    }
-
-    private BigDecimal calculateFallbackChapterPrice(Novel novel) {
-        java.math.BigDecimal novelPrice = novel.getPrice() != null ? novel.getPrice() : java.math.BigDecimal.ZERO;
-        java.math.BigDecimal chapterPrice = novelPrice.multiply(new java.math.BigDecimal("0.1"));
-        if (chapterPrice.compareTo(new java.math.BigDecimal("10")) < 0) {
-            chapterPrice = new java.math.BigDecimal("10");
-        }
-        if (chapterPrice.compareTo(new java.math.BigDecimal("50")) > 0) {
-            chapterPrice = new java.math.BigDecimal("50");
-        }
-        return chapterPrice.setScale(0, java.math.RoundingMode.HALF_UP);
+        return priceCalculator.calculateFallbackChapterPrice(novel, chapter);
     }
 
     private int getFreeChaptersCount() {
         if (pricingService != null) {
             return pricingService.getFreeChaptersCount();
         }
-        return 3;
+        return priceCalculator.getFreeChaptersCount();
     }
 
     private String generatePreviewContent(String content, int maxLength) {

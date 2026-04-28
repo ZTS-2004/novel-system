@@ -8,6 +8,7 @@ import com.novel.common.converter.EntityVOConverter;
 import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
+import com.novel.common.util.PriceCalculator;
 import com.novel.dto.AuthorApplyEnhancedDTO;
 import com.novel.dto.AuthorPricingConfigDTO;
 import com.novel.dto.CreateChapterDTO;
@@ -82,6 +83,9 @@ public class AuthorServiceImpl implements AuthorService {
 
     @Autowired
     private EntityVOConverter entityVOConverter;
+
+    @Autowired
+    private PriceCalculator priceCalculator;
 
     @Value("${upload.path}")
     private String uploadPath;
@@ -1065,23 +1069,8 @@ public class AuthorServiceImpl implements AuthorService {
             tempChapter.setNovelId(novel.getId());
             return pricingService.calculateChapterPrice(novel, tempChapter);
         }
-
-        BigDecimal novelPrice = novel.getPrice() != null ? novel.getPrice() : BigDecimal.ZERO;
-        if (novelPrice.compareTo(BigDecimal.ZERO) == 0) {
-            return BigDecimal.ZERO;
-        }
-
-        BigDecimal pricePerThousand = novelPrice.multiply(new BigDecimal("0.1"));
-        BigDecimal chapterPrice = pricePerThousand.multiply(new BigDecimal(wordCount))
-                .divide(new BigDecimal("1000"), 0, java.math.RoundingMode.HALF_UP);
-
-        if (chapterPrice.compareTo(new BigDecimal("10")) < 0) {
-            chapterPrice = new BigDecimal("10");
-        }
-        if (chapterPrice.compareTo(new BigDecimal("50")) > 0) {
-            chapterPrice = new BigDecimal("50");
-        }
-
-        return chapterPrice;
+        Chapter tempChapter = new Chapter();
+        tempChapter.setWordCount(wordCount);
+        return priceCalculator.calculateFallbackChapterPrice(novel, tempChapter);
     }
 }

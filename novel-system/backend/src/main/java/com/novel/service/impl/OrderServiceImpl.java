@@ -33,43 +33,29 @@ public class OrderServiceImpl implements OrderService {
     public PageResult<OrderVO> getUserOrders(Long userId, Integer status, int page, int size) {
         List<OrderVO> allOrders = new ArrayList<>();
 
-        boolean queryRecharge = (status == null);
-        boolean queryPurchase = (status == null);
-
-        if (status != null) {
-            switch (status) {
-                case 1:
-                    queryRecharge = true;
-                    queryPurchase = false;
-                    break;
-                case 2:
-                    queryRecharge = false;
-                    queryPurchase = true;
-                    break;
-                default:
-                    queryRecharge = true;
-                    queryPurchase = true;
-                    break;
-            }
-        }
+        boolean queryRecharge = (status == null || status == 1);
+        boolean queryPurchase = (status == null || status == 2);
 
         if (queryRecharge) {
+            Page<Recharge> rechargePage = new Page<>(page, size);
             LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
             rechargeWrapper.eq(Recharge::getUserId, userId);
             rechargeWrapper.orderByDesc(Recharge::getCreateTime);
-            List<Recharge> recharges = rechargeMapper.selectList(rechargeWrapper);
-            for (Recharge r : recharges) {
+            rechargeMapper.selectPage(rechargePage, rechargeWrapper);
+            
+            for (Recharge r : rechargePage.getRecords()) {
                 allOrders.add(toOrderVO(r));
             }
         }
 
         if (queryPurchase) {
+            Page<Purchase> purchasePage = new Page<>(page, size);
             LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
             purchaseWrapper.eq(Purchase::getUserId, userId);
             purchaseWrapper.orderByDesc(Purchase::getCreateTime);
-            List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
+            purchaseMapper.selectPage(purchasePage, purchaseWrapper);
 
-            Set<Long> novelIds = purchases.stream()
+            Set<Long> novelIds = purchasePage.getRecords().stream()
                     .map(Purchase::getNovelId)
                     .filter(id -> id != null)
                     .collect(Collectors.toSet());
@@ -81,7 +67,7 @@ public class OrderServiceImpl implements OrderService {
                         .collect(Collectors.toMap(Novel::getId, n -> n));
             }
 
-            for (Purchase p : purchases) {
+            for (Purchase p : purchasePage.getRecords()) {
                 allOrders.add(toOrderVO(p, novelMap));
             }
         }
@@ -89,8 +75,8 @@ public class OrderServiceImpl implements OrderService {
         allOrders.sort((a, b) -> b.getCreateTime().compareTo(a.getCreateTime()));
 
         int total = allOrders.size();
-        int start = (page - 1) * size;
-        int end = Math.min(start + size, total);
+        int start = 0;
+        int end = Math.min(size, total);
         List<OrderVO> pageData = start < total ? allOrders.subList(start, end) : new ArrayList<>();
 
         return new PageResult<>(pageData, total, page, size);

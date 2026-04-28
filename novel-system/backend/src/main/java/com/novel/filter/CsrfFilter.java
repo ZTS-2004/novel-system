@@ -16,7 +16,17 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-@Component
+/**
+ * CSRF过滤器（已禁用）
+ * 
+ * 禁用原因：
+ * 本项目采用JWT无状态认证方案，Token通过Authorization请求头传递，
+ * 而非浏览器自动携带的Cookie。CSRF攻击的前提是浏览器自动发送认证凭据，
+ * 因此JWT认证天然免疫CSRF攻击，无需额外防护。
+ * 
+ * 如果未来改为Cookie-based认证，请取消@Component注解并启用此过滤器。
+ */
+// @Component  // 已禁用，JWT认证天然免疫CSRF
 @Order(2)
 public class CsrfFilter extends OncePerRequestFilter {
 
@@ -54,6 +64,7 @@ public class CsrfFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        // 此过滤器已禁用，所有请求直接跳过
         return true;
     }
 
