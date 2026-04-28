@@ -1,13 +1,13 @@
 :root {
-  --color-ink: #1B4332;
-  --color-ink-light: #2D5A47;
-  --color-ink-dark: #0F2A1F;
-  --color-paper: #FAF6F0;
-  --color-paper-dark: #EDE8E0;
-  --color-vermilion: #C84B31;
-  --color-vermilion-light: #E05D42;
-  --color-vermilion-dark: #A33D26;
-  --color-bamboo: #8B9A6D;
+  --color-ink: #3b82f6;
+  --color-ink-light: #60a5fa;
+  --color-ink-dark: #1d4ed8;
+  --color-paper: #e2e8f0;
+  --color-paper-dark: #cbd5e1;
+  --color-vermilion: #ef4444;
+  --color-vermilion-light: #f87171;
+  --color-vermilion-dark: #dc2626;
+  --color-bamboo: #64748b;
   --color-bamboo-light: #A8B892;
   --color-gold: #B8860B;
   --color-gold-light: #DAA520;
@@ -25,26 +25,26 @@
 
   --color-border: #D4CFC7;
   --color-border-light: #E8E4DC;
-  --color-border-dark: #C4BFB7;
+  --color-border-dark: #3d4556;
 
-  --color-bg-primary: #FAF6F0;
-  --color-bg-secondary: #FFFFFF;
-  --color-bg-tertiary: #F5F0E6;
-  --color-bg-elevated: #FFFFFF;
-  --color-bg-card: #FFFFFF;
-  --color-bg-hover: rgba(27, 67, 50, 0.04);
-  --color-bg-active: rgba(27, 67, 50, 0.08);
-  --color-bg-mask: rgba(26, 26, 26, 0.6);
+  --color-bg-primary: #1a1f2e;
+  --color-bg-secondary: #242b3d;
+  --color-bg-tertiary: #2d3548;
+  --color-bg-elevated: #2d3548;
+  --color-bg-card: #2d3548;
+  --color-bg-hover: rgba(255, 255, 255, 0.06);
+  --color-bg-active: rgba(255, 255, 255, 0.1);
+  --color-bg-mask: rgba(0, 0, 0, 0.6);
 
-  --shadow-xs: 0 1px 2px rgba(27, 42, 31, 0.04);
-  --shadow-sm: 0 1px 4px rgba(27, 42, 31, 0.06);
-  --shadow-md: 0 2px 8px rgba(27, 42, 31, 0.08);
-  --shadow-lg: 0 4px 16px rgba(27, 42, 31, 0.1);
-  --shadow-xl: 0 8px 24px rgba(27, 42, 31, 0.12);
-  --shadow-inner: inset 0 1px 2px rgba(27, 42, 31, 0.04);
-  --shadow-card: 0 2px 8px rgba(27, 42, 31, 0.06);
-  --shadow-card-hover: 0 4px 16px rgba(27, 42, 31, 0.1);
-  --shadow-glow: 0 2px 12px rgba(200, 75, 49, 0.15);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-inner: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 2px 12px rgba(59, 130, 246, 0.2);
 
   --radius-xs: 2px;
   --radius-sm: 4px;
