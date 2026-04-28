@@ -885,33 +885,39 @@ public class AuthorServiceImpl implements AuthorService {
         int totalNovels = novels.size();
         int publishedNovels = (int) novels.stream().filter(n -> n.getStatus() == StatusEnum.NOVEL_ONLINE).count();
 
+        long totalReadCount = novels.stream()
+                .mapToLong(n -> n.getReadCount() != null ? n.getReadCount() : 0)
+                .sum();
+        int totalFavorites = novels.stream()
+                .mapToInt(n -> n.getCollectCount() != null ? n.getCollectCount() : 0)
+                .sum();
+
+        List<Long> novelIds = novels.stream().map(Novel::getId).collect(Collectors.toList());
+
         long totalWords = 0;
-        long totalReadCount = 0;
-        int totalFavorites = 0;
+        int totalChapters = 0;
         BigDecimal totalIncome = BigDecimal.ZERO;
         int totalComments = 0;
 
-        for (Novel novel : novels) {
-            totalReadCount += novel.getReadCount() != null ? novel.getReadCount() : 0;
-            totalFavorites += novel.getCollectCount() != null ? novel.getCollectCount() : 0;
-
+        if (!novelIds.isEmpty()) {
             LambdaQueryWrapper<Chapter> chWrapper = new LambdaQueryWrapper<>();
-            chWrapper.eq(Chapter::getNovelId, novel.getId());
-            List<Chapter> chapters = chapterMapper.selectList(chWrapper);
-            totalWords += chapters.stream()
+            chWrapper.in(Chapter::getNovelId, novelIds);
+            List<Chapter> allChapters = chapterMapper.selectList(chWrapper);
+            totalChapters = allChapters.size();
+            totalWords = allChapters.stream()
                     .mapToLong(c -> c.getContent() != null ? (long) c.getContent().length() : 0L)
                     .sum();
 
             LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
-            purchaseWrapper.eq(Purchase::getNovelId, novel.getId());
+            purchaseWrapper.in(Purchase::getNovelId, novelIds);
             List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
-            for (Purchase p : purchases) {
-                totalIncome = totalIncome.add(p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO);
-            }
+            totalIncome = purchases.stream()
+                    .map(p -> p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
-            commentWrapper.eq(Comment::getNovelId, novel.getId());
-            totalComments += Math.toIntExact(commentMapper.selectCount(commentWrapper));
+            commentWrapper.in(Comment::getNovelId, novelIds);
+            totalComments = Math.toIntExact(commentMapper.selectCount(commentWrapper));
         }
 
         String performanceLevel;
@@ -932,11 +938,7 @@ public class AuthorServiceImpl implements AuthorService {
                 .penName(author.getPenName())
                 .totalNovels(totalNovels)
                 .publishedNovels(publishedNovels)
-                .totalChapters(novels.stream().mapToInt(n -> {
-                    LambdaQueryWrapper<Chapter> cw = new LambdaQueryWrapper<>();
-                    cw.eq(Chapter::getNovelId, n.getId());
-                    return Math.toIntExact(chapterMapper.selectCount(cw));
-                }).sum())
+                .totalChapters(totalChapters)
                 .totalWords(totalWords)
                 .totalReadCount(totalReadCount)
                 .totalIncome(totalIncome)
