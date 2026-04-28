@@ -519,7 +519,7 @@
             >
               <div class="stat-header">
                 <div class="stat-icon pending">
-                  <el-icon><Warning /></el-icon>
+                  <el-icon><Clock /></el-icon>
                 </div>
                 <el-badge
                   :value="animatedStats.pendingTotal || 0"
