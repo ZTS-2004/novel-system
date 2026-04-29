@@ -63,10 +63,7 @@
                     v-for="child in item.children"
                     :key="child.key"
                     :class="['nav-item nav-item-child', { active: activeMenu === child.key }]"
-                    @click="
-                      activeMenu = child.key
-                      mobileMenuOpen = false
-                    "
+                    @click="activeMenu = child.key; mobileMenuOpen = false"
                   >
                     <div class="nav-item-icon">
                       <el-icon><component :is="child.icon" /></el-icon>
@@ -87,10 +84,7 @@
             <div
               v-else
               :class="['nav-item', { active: activeMenu === item.key }]"
-              @click="
-                activeMenu = item.key
-                mobileMenuOpen = false
-              "
+              @click="activeMenu = item.key; mobileMenuOpen = false"
             >
               <div class="nav-item-icon">
                 <el-icon><component :is="item.icon" /></el-icon>
@@ -2167,10 +2161,7 @@
           <el-button @click="showApplyDetailDialog = false">取消</el-button>
           <el-button
             type="danger"
-            @click="
-              showRejectDialog(currentApplyDetail)
-              showApplyDetailDialog = false
-            "
+            @click="showRejectDialog(currentApplyDetail); showApplyDetailDialog = false"
           >
             拒绝
           </el-button>
@@ -2284,10 +2275,7 @@
           <el-button @click="showNovelDetailDialog = false">关闭</el-button>
           <el-button
             type="success"
-            @click="
-              onlineNovel(currentNovelDetail)
-              showNovelDetailDialog = false
-            "
+            @click="onlineNovel(currentNovelDetail); showNovelDetailDialog = false"
           >
             上架
           </el-button>
@@ -2296,10 +2284,7 @@
           <el-button @click="showNovelDetailDialog = false">关闭</el-button>
           <el-button
             type="warning"
-            @click="
-              offlineNovel(currentNovelDetail)
-              showNovelDetailDialog = false
-            "
+            @click="offlineNovel(currentNovelDetail); showNovelDetailDialog = false"
           >
             下架
           </el-button>

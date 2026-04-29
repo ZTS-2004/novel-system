@@ -1,9 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import axios from 'axios'
-import { ElMessage } from 'element-plus'
+import type { RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
+import { ElMessage } from 'element-plus'
 
-const routes = [
+export type RoleType = 'USER' | 'AUTHOR' | 'ADMIN'
+
+export interface CustomRouteMeta {
+  title?: string
+  requiresAuth?: boolean
+  role?: RoleType
+  keepAlive?: boolean
+  hidden?: boolean
+}
+
+declare module 'vue-router' {
+  interface RouteMeta extends CustomRouteMeta {}
+}
+
+const routes: RouteRecordRaw[] = [
   {
     path: '/',
     redirect: '/home',
@@ -178,15 +192,22 @@ const router = createRouter({
   },
 })
 
-const apiClient = axios.create({
-  baseURL: '/api',
-  timeout: 10000,
-})
+const PUBLIC_PATHS = ['/home', '/search', '/hot', '/new', '/novel', '/chapter', '/login', '/register', '/admin/login']
+
+const isPublicPath = (path: string): boolean => {
+  return PUBLIC_PATHS.some((p) => path.startsWith(p))
+}
+
+const hasPermission = (userRole: RoleType | undefined, requiredRole: RoleType | undefined): boolean => {
+  if (!requiredRole) return true
+  if (userRole === 'ADMIN') return true
+  return userRole === requiredRole
+}
 
 let lastRefreshTime = 0
-const REFRESH_INTERVAL = 5 * 60 * 1000 // 5分钟缓存
+const REFRESH_INTERVAL = 5 * 60 * 1000
 
-const refreshUserFromServer = async () => {
+const refreshUserFromServer = async (): Promise<any> => {
   const now = Date.now()
 
   if (now - lastRefreshTime < REFRESH_INTERVAL) {
@@ -195,46 +216,31 @@ const refreshUserFromServer = async () => {
   }
 
   try {
-    const token = localStorage.getItem('token')
-    const res = await apiClient.get('/users/me', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    if (res.data?.code === 200 && res.data?.data) {
-      localStorage.setItem('user', JSON.stringify(res.data.data))
-      const userStore = useUserStore()
-      userStore.updateUser(res.data.data)
+    const userStore = useUserStore()
+    if (userStore.token) {
+      await userStore.refreshToken()
       lastRefreshTime = now
-      return res.data.data
+      return userStore.user
     }
   } catch (error) {
     console.error('刷新用户信息失败', error)
-    if (error.response?.status === 401 || error.response?.status === 403) {
-      const userStore = useUserStore()
-      userStore.logout()
-    }
+    const userStore = useUserStore()
+    userStore.logout()
   }
   return null
 }
 
-const hasPermission = (userRole, requiredRole) => {
-  if (!requiredRole) return true
-  if (userRole === 'ADMIN') return true
-  return userRole === requiredRole
-}
-
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, from) => {
   const token = localStorage.getItem('token')
-  let user = JSON.parse(localStorage.getItem('user') || 'null')
+  const userStore = useUserStore()
+  let user = userStore.user || JSON.parse(localStorage.getItem('user') || 'null')
 
   if (to.meta.requiresAuth && !token) {
     if (to.meta.role === 'ADMIN') {
-      next('/admin/login')
-    } else if (to.meta.role === 'AUTHOR') {
-      next('/login')
+      return '/admin/login'
     } else {
-      next('/login')
+      return '/login'
     }
-    return
   }
 
   if (to.meta.role && token) {
@@ -243,33 +249,30 @@ router.beforeEach(async (to, from, next) => {
       user = serverUser
     } else if (!user) {
       if (to.meta.role === 'ADMIN') {
-        next('/admin/login')
+        return '/admin/login'
       } else {
-        next('/login')
+        return '/login'
       }
-      return
     }
   }
 
   if (to.meta.role === 'ADMIN' && user?.role !== 'ADMIN') {
     ElMessage.error('无管理员权限')
-    next('/home')
-    return
+    return '/home'
   }
 
   if (to.meta.role && !hasPermission(user?.role, to.meta.role)) {
     if (user?.role === 'ADMIN') {
-      next()
+      return true
     } else if (to.meta.role === 'AUTHOR') {
       ElMessage.warning('您还没有作者权限，请先申请成为作者')
-      next('/user')
+      return '/user'
     } else {
-      next('/home')
+      return '/home'
     }
-    return
   }
 
-  next()
+  return true
 })
 
 export default router

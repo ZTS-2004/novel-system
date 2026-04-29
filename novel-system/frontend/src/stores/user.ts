@@ -1,46 +1,43 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import type { UserInfo } from '@/types'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
 
 export const useUserStore = defineStore('user', () => {
-  const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
-  const token = ref(localStorage.getItem('token') || '')
+  // 使用 ref 初始化，持久化插件会自动处理 localStorage
+  const user = ref<UserInfo | null>(null)
+  const token = ref<string>('')
 
   const isLoggedIn = computed(() => Boolean(token.value))
   const isAdmin = computed(() => user.value?.role === 'ADMIN')
   const isAuthor = computed(() => user.value?.role === 'AUTHOR')
 
-  function setToken(tokenValue) {
+  function setToken(tokenValue: string) {
     token.value = tokenValue
-    localStorage.setItem('token', tokenValue)
   }
 
-  function setUser(userData) {
+  function setUser(userData: UserInfo | null) {
     user.value = userData
-    localStorage.setItem('user', JSON.stringify(userData))
   }
 
-  function setUserInfo(userData, userToken) {
+  function setUserInfo(userData: UserInfo, userToken: string) {
     user.value = userData
     token.value = userToken
-    localStorage.setItem('user', JSON.stringify(userData))
-    localStorage.setItem('token', userToken)
   }
 
-  function updateUser(userData) {
+  function updateUser(userData: UserInfo) {
     user.value = userData
-    localStorage.setItem('user', JSON.stringify(userData))
   }
 
-  async function refreshToken() {
+  async function refreshToken(): Promise<boolean> {
     try {
       const res = await request({
         method: API.auth.refreshToken.method,
         url: API.auth.refreshToken.path,
       })
-      if (res.data) {
-        setUserInfo(res.data.user, res.data.token)
+      if ((res as any).data) {
+        setUserInfo((res as any).data.user, (res as any).data.token)
         return true
       }
       return false
@@ -53,8 +50,6 @@ export const useUserStore = defineStore('user', () => {
   function logout() {
     user.value = null
     token.value = ''
-    localStorage.removeItem('user')
-    localStorage.removeItem('token')
   }
 
   return {
@@ -69,5 +64,12 @@ export const useUserStore = defineStore('user', () => {
     updateUser,
     refreshToken,
     logout,
+  }
+}, {
+  // 配置持久化插件
+  persist: {
+    key: 'novel-user',
+    storage: localStorage,
+    paths: ['user', 'token']
   }
 })

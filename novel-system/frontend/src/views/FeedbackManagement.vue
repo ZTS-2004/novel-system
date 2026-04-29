@@ -332,10 +332,7 @@
         <el-button
           v-if="currentFeedback && currentFeedback.status !== 'CLOSED' && currentFeedback.status !== 'RESOLVED'"
           type="success"
-          @click="
-            showHandleDialog(currentFeedback)
-            detailVisible = false
-          "
+          @click="showHandleDialog(currentFeedback); detailVisible = false"
         >
           处理反馈
         </el-button>

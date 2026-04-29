@@ -425,10 +425,7 @@
         <el-button @click="detailVisible = false">关闭</el-button>
         <el-button
           type="primary"
-          @click="
-            showEditDialog(currentNews)
-            detailVisible = false
-          "
+          @click="showEditDialog(currentNews); detailVisible = false"
         >
           编辑资讯
         </el-button>

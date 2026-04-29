@@ -3,8 +3,17 @@ import request from '@/utils/request'
 
 const CACHE_DURATION = 30000
 
+interface UnreadCount {
+  novelAudit: number
+  chapterAudit: number
+  commentManage: number
+  authorApply: number
+  orderManage: number
+  feedbackManage: number
+}
+
 export const useMenuStore = defineStore('menu', {
-  state: () => ({
+  state: (): { unreadCount: UnreadCount; lastFetchTime: number } => ({
     unreadCount: {
       novelAudit: 0,
       chapterAudit: 0,
@@ -17,7 +26,7 @@ export const useMenuStore = defineStore('menu', {
   }),
 
   getters: {
-    isCacheValid() {
+    isCacheValid(): boolean {
       return Date.now() - this.lastFetchTime < CACHE_DURATION
     },
   },
@@ -29,7 +38,7 @@ export const useMenuStore = defineStore('menu', {
       }
 
       try {
-        const res = await request({
+        const res: any = await request({
           method: 'GET',
           url: '/admin/menu/unread-count',
         })
@@ -42,7 +51,7 @@ export const useMenuStore = defineStore('menu', {
       }
     },
 
-    clearUnreadCount(menuKey) {
+    clearUnreadCount(menuKey: keyof UnreadCount) {
       if (this.unreadCount[menuKey] !== undefined) {
         this.unreadCount[menuKey] = 0
       }

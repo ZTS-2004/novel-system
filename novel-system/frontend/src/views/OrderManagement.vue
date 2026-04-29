@@ -325,10 +325,7 @@
         <el-button
           v-if="currentOrder && currentOrder.status === 'PAID'"
           type="warning"
-          @click="
-            handleRefund(currentOrder)
-            detailVisible = false
-          "
+          @click="handleRefund(currentOrder); detailVisible = false"
         >
           退款处理
         </el-button>

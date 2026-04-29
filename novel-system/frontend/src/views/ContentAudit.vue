@@ -431,20 +431,14 @@
         <el-button
           v-if="currentNovel && (currentNovel.status === 'PENDING' || currentNovel.status === 0)"
           type="success"
-          @click="
-            handlePass('novel', currentNovel)
-            novelDetailVisible = false
-          "
+          @click="handlePass('novel', currentNovel); novelDetailVisible = false"
         >
           审核通过
         </el-button>
         <el-button
           v-if="currentNovel && (currentNovel.status === 'PENDING' || currentNovel.status === 0)"
           type="danger"
-          @click="
-            showRejectDialog('novel', currentNovel)
-            novelDetailVisible = false
-          "
+          @click="showRejectDialog('novel', currentNovel); novelDetailVisible = false"
         >
           驳回
         </el-button>
@@ -485,20 +479,14 @@
         <el-button
           v-if="currentChapter && (currentChapter.status === 'PENDING' || currentChapter.status === 0)"
           type="success"
-          @click="
-            handlePass('chapter', currentChapter)
-            chapterDetailVisible = false
-          "
+          @click="handlePass('chapter', currentChapter); chapterDetailVisible = false"
         >
           审核通过
         </el-button>
         <el-button
           v-if="currentChapter && (currentChapter.status === 'PENDING' || currentChapter.status === 0)"
           type="danger"
-          @click="
-            showRejectDialog('chapter', currentChapter)
-            chapterDetailVisible = false
-          "
+          @click="showRejectDialog('chapter', currentChapter); chapterDetailVisible = false"
         >
           驳回
         </el-button>
