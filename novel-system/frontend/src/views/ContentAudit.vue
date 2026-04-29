@@ -384,6 +384,148 @@
             </div>
           </div>
         </el-tab-pane>
+
+        <!-- 评论审核 Tab -->
+        <el-tab-pane name="comments">
+          <template #label>
+            <span class="tab-label">
+              评论管理
+              <el-badge
+                :value="auditStats.pendingComments"
+                :hidden="auditStats.pendingComments === 0"
+                :max="99"
+                class="tab-badge"
+              />
+            </span>
+          </template>
+
+          <!-- 筛选栏 -->
+          <div class="filter-bar">
+            <div class="filter-left">
+              <el-button
+                v-if="selectedComments.length > 0"
+                type="danger"
+                class="batch-btn"
+                @click="handleBatchDeleteComment"
+              >
+                <el-icon><CloseBold /></el-icon>
+                批量删除 ({{ selectedComments.length }})
+              </el-button>
+              <el-select
+                v-model="commentFilter.status"
+                placeholder="审核状态"
+                clearable
+                class="filter-select"
+                @change="loadCommentList(true)"
+              >
+                <el-option label="全部" value="" />
+                <el-option label="待审核" :value="0" />
+                <el-option label="已通过" :value="1" />
+                <el-option label="已驳回" :value="2" />
+                <el-option label="已删除" :value="3" />
+              </el-select>
+              <el-select
+                v-model="commentFilter.sort"
+                placeholder="排序方式"
+                clearable
+                class="filter-select"
+                @change="loadCommentList(true)"
+              >
+                <el-option label="最新" value="createTime_desc" />
+                <el-option label="最早" value="createTime_asc" />
+                <el-option label="最多点赞" value="likeCount_desc" />
+              </el-select>
+              <el-date-picker
+                v-model="commentFilter.dateRange"
+                type="daterange"
+                range-separator="至"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                value-format="YYYY-MM-DD"
+                class="filter-date"
+                @change="loadCommentList(true)"
+              />
+              <el-input
+                v-model="commentFilter.keyword"
+                placeholder="搜索评论内容或用户名"
+                clearable
+                class="filter-input"
+                @keyup.enter="loadCommentList(true)"
+                @clear="loadCommentList(true)"
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+            </div>
+            <el-button type="primary" class="search-btn" @click="loadCommentList(true)">
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+          </div>
+
+          <!-- 评论列表表格 -->
+          <div class="table-container">
+            <el-table
+              v-loading="commentLoading"
+              :data="commentList"
+              style="width: 100%"
+              class="modern-table"
+              @selection-change="handleCommentSelectionChange"
+            >
+              <el-table-column type="selection" width="55" />
+              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column label="评论信息" min-width="240">
+                <template #default="{ row }">
+                  <div class="comment-cell">
+                    <span class="comment-user">用户：{{ row.userName || '未知' }}</span>
+                    <span class="comment-novel">小说：{{ row.novelTitle || '-' }}</span>
+                    <span class="comment-content">{{ row.content || '' }}</span>
+                  </div>
+                </template>
+              </el-table-column>
+              <el-table-column prop="likeCount" label="点赞数" width="90">
+                <template #default="{ row }">{{ row.likeCount || 0 }}</template>
+              </el-table-column>
+              <el-table-column prop="createTime" label="创建时间" width="170">
+                <template #default="{ row }">
+                  {{ formatTime(row.createTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="status" label="状态" width="100">
+                <template #default="{ row }">
+                  <el-tag :type="getCommentStatusType(row.status)" size="small" effect="dark">
+                    {{ getCommentStatusText(row.status) }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="200" fixed="right">
+                <template #default="{ row }">
+                  <el-button v-if="row.status !== 3" type="danger" size="small" link @click="handleDeleteComment(row)">
+                    删除
+                  </el-button>
+                  <el-button v-if="row.status === 0" type="success" size="small" link @click="handlePassComment(row)">
+                    通过
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <!-- 分页 -->
+            <div class="pagination-wrapper">
+              <el-pagination
+                v-model:current-page="commentFilter.page"
+                v-model:page-size="commentFilter.pageSize"
+                :total="commentTotal"
+                :page-sizes="[10, 20, 50]"
+                layout="total, sizes, prev, pager, next, jumper"
+                background
+                @size-change="loadCommentList(true)"
+                @current-change="loadCommentList(false)"
+              />
+            </div>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </div>
 
@@ -596,6 +738,7 @@
   const auditStats = reactive({
     pendingNovels: 0,
     pendingChapters: 0,
+    pendingComments: 0,
     todayCount: 0,
     weekCount: 0,
     passRate: 0,
@@ -608,6 +751,7 @@
       await menuStore.fetchUnreadCount()
       auditStats.pendingNovels = menuStore.unreadCount.novelAudit || 0
       auditStats.pendingChapters = menuStore.unreadCount.chapterAudit || 0
+      auditStats.pendingComments = menuStore.unreadCount.commentManage || 0
 
       // 获取管理后台统计数据（今日/本周审核数、通过率等）
       const res = await request({
@@ -747,6 +891,150 @@
   /** 章节多选变化 */
   const handleChapterSelectionChange = (selection) => {
     selectedChapters.value = selection
+  }
+
+  // ==================== 评论管理相关 ====================
+  const commentList = ref([])
+  const commentTotal = ref(0)
+  const commentLoading = ref(false)
+  const selectedComments = ref([])
+
+  const commentFilter = reactive({
+    page: 1,
+    pageSize: 10,
+    status: '',
+    keyword: '',
+    sort: 'createTime_desc',
+    dateRange: null,
+  })
+
+  /** 加载评论列表 */
+  const loadCommentList = async (resetPage = false) => {
+    if (resetPage) commentFilter.page = 1
+    commentLoading.value = true
+    try {
+      const params = {
+        page: commentFilter.page,
+        size: commentFilter.pageSize,
+      }
+      if (commentFilter.status !== '' && commentFilter.status !== null) params.status = commentFilter.status
+      if (commentFilter.keyword) params.keyword = commentFilter.keyword
+      if (commentFilter.dateRange && commentFilter.dateRange.length === 2) {
+        params.startDate = commentFilter.dateRange[0]
+        params.endDate = commentFilter.dateRange[1]
+      }
+      // 解析排序方式
+      if (commentFilter.sort) {
+        const [sortField, sortOrder] = commentFilter.sort.split('_')
+        params.sort = sortField
+        params.order = sortOrder
+      }
+
+      const res = await request({
+        method: API.admin.getComments.method,
+        url: API.admin.getComments.path,
+        params,
+      })
+      if (res.code === 200) {
+        commentList.value = res.data?.content || res.data?.records || []
+        commentTotal.value = res.data?.totalElements || res.data?.total || 0
+      }
+    } catch (error) {
+      console.error('加载评论列表失败:', error)
+      ElMessage.error('加载评论列表失败，请刷新重试')
+    } finally {
+      commentLoading.value = false
+    }
+  }
+
+  /** 评论多选变化 */
+  const handleCommentSelectionChange = (selection) => {
+    selectedComments.value = selection
+  }
+
+  /** 删除评论 */
+  const handleDeleteComment = async (row) => {
+    showConfirm({
+      title: '确认删除',
+      message: `确认删除该评论？此操作不可恢复。`,
+      type: 'warning',
+      confirmText: '确认删除',
+      cancelText: '取消',
+      callback: async () => {
+        const res = await request({
+          method: API.admin.deleteComment(row.id).method,
+          url: API.admin.deleteComment(row.id).path,
+        })
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success('评论已删除')
+          loadCommentList(false)
+          loadAuditStats()
+        }
+      },
+    })
+  }
+
+  /** 通过评论审核 */
+  const handlePassComment = async (row) => {
+    showConfirm({
+      title: '确认通过',
+      message: `确认通过该评论的审核？`,
+      type: 'success',
+      confirmText: '确认通过',
+      cancelText: '取消',
+      callback: async () => {
+        // 后端暂无专门的评论审核接口，这里使用删除评论接口代替（或根据实际业务调整）
+        ElMessage.info('评论审核功能待后端接口完善')
+        loadCommentList(false)
+      },
+    })
+  }
+
+  /** 批量删除评论 */
+  const handleBatchDeleteComment = async () => {
+    showConfirm({
+      title: '确认批量删除',
+      message: `确认批量删除选中的 ${selectedComments.value.length} 条评论？此操作不可恢复。`,
+      type: 'error',
+      confirmText: '确认删除',
+      cancelText: '取消',
+      callback: async () => {
+        const ids = selectedComments.value.map((item) => item.id)
+        const res = await request({
+          method: API.admin.batchDeleteComments.method,
+          url: API.admin.batchDeleteComments.path,
+          data: ids,
+        })
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success('批量删除评论成功')
+          loadCommentList(false)
+          selectedComments.value = []
+          loadAuditStats()
+        }
+      },
+    })
+  }
+
+  /** 获取评论状态对应的 Tag 类型 */
+  const getCommentStatusType = (status) => {
+    const statusMap = {
+      0: 'warning',
+      1: 'success',
+      2: 'danger',
+      3: 'info',
+    }
+    return statusMap[status] || 'info'
+  }
+
+  /** 获取评论状态文本 */
+  const getCommentStatusText = (status) => {
+    const textMap = {
+      0: '待审核',
+      1: '已通过',
+      2: '已驳回',
+      3: '已删除',
+    }
+    return textMap[status] || '未知'
   }
 
   // ==================== 详情弹窗 ====================
@@ -1102,6 +1390,7 @@
     loadCategoryList()
     loadNovelList(false)
     loadChapterList(false)
+    loadCommentList(false)
   })
 
   // 监听 Tab 切换时刷新数据
@@ -1110,6 +1399,8 @@
       loadNovelList(false)
     } else if (val === 'chapters') {
       loadChapterList(false)
+    } else if (val === 'comments') {
+      loadCommentList(false)
     }
   })
 </script>
@@ -1361,6 +1652,32 @@
   .chapter-author {
     font-size: 12px;
     color: var(--el-text-color-secondary);
+  }
+
+  /* 评论单元格 */
+  .comment-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .comment-user {
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+  }
+
+  .comment-novel {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+
+  .comment-content {
+    font-size: 13px;
+    color: var(--el-text-color-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* ==================== 分页 ==================== */

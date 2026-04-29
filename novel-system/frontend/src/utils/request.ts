@@ -319,13 +319,14 @@ request.interceptors.response.use(
     const res = response.data
     const isGetRequest = config._isGetRequest
     if (res.code === 401 || res.code === 1003) {
+      const hadToken = Boolean(localStorage.getItem('token'))
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       if (!isPublicPath()) {
         router.push('/login')
       }
-      ElMessage.warning('登录已过期，请重新登录')
-      return Promise.reject(new Error(res.message || '登录已过期'))
+      ElMessage.warning(hadToken ? '登录已过期，请重新登录' : '请先登录')
+      return Promise.reject(new Error(res.message || (hadToken ? '登录已过期' : '请先登录')))
     }
     if (res.code !== 200 && res.code !== 201 && res.code !== 204) {
       if (!isGetRequest || !SILENT_ERROR_CODES.includes(res.code)) {
