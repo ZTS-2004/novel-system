@@ -204,72 +204,29 @@ const hasPermission = (userRole: RoleType | undefined, requiredRole: RoleType | 
   return userRole === requiredRole
 }
 
-let lastRefreshTime = 0
-const REFRESH_INTERVAL = 5 * 60 * 1000
-
-const refreshUserFromServer = async (): Promise<any> => {
-  const now = Date.now()
-
-  if (now - lastRefreshTime < REFRESH_INTERVAL) {
-    const cachedUser = JSON.parse(localStorage.getItem('user') || 'null')
-    return cachedUser
-  }
-
-  try {
-    const userStore = useUserStore()
-    if (userStore.token) {
-      await userStore.refreshToken()
-      lastRefreshTime = now
-      return userStore.user
-    }
-  } catch (error) {
-    console.error('刷新用户信息失败', error)
-    const userStore = useUserStore()
-    userStore.logout()
-  }
-  return null
-}
-
 router.beforeEach(async (to, from) => {
   const token = localStorage.getItem('token')
   const userStore = useUserStore()
-  let user = userStore.user || JSON.parse(localStorage.getItem('user') || 'null')
+  const user = userStore.user || JSON.parse(localStorage.getItem('user') || 'null')
 
+  // 需要登录的页面
   if (to.meta.requiresAuth && !token) {
     if (to.meta.role === 'ADMIN') {
       return '/admin/login'
-    } else {
-      return '/login'
     }
+    return '/login'
   }
 
-  if (to.meta.role && token) {
-    const serverUser = await refreshUserFromServer()
-    if (serverUser) {
-      user = serverUser
-    } else if (!user) {
-      if (to.meta.role === 'ADMIN') {
-        return '/admin/login'
-      } else {
-        return '/login'
-      }
-    }
-  }
-
+  // 管理员页面权限检查
   if (to.meta.role === 'ADMIN' && user?.role !== 'ADMIN') {
     ElMessage.error('无管理员权限')
     return '/home'
   }
 
-  if (to.meta.role && !hasPermission(user?.role, to.meta.role)) {
-    if (user?.role === 'ADMIN') {
-      return true
-    } else if (to.meta.role === 'AUTHOR') {
-      ElMessage.warning('您还没有作者权限，请先申请成为作者')
-      return '/user'
-    } else {
-      return '/home'
-    }
+  // 作者权限检查
+  if (to.meta.role === 'AUTHOR' && user?.role !== 'AUTHOR' && user?.role !== 'ADMIN') {
+    ElMessage.warning('您还没有作者权限，请先申请成为作者')
+    return '/user'
   }
 
   return true
