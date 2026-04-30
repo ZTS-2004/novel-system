@@ -51,7 +51,7 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public void createNews(News news) {
+    public News createNews(News news) {
         if (news.getPublishTime() == null) {
             news.setPublishTime(LocalDateTime.now());
         }
@@ -68,11 +68,14 @@ public class NewsServiceImpl implements NewsService {
             news.setIsCarousel(StatusEnum.NO);
         }
         newsMapper.insert(news);
+        return news;
     }
 
     @Override
-    public void updateNews(News news) {
+    public News updateNews(Long id, News news) {
+        news.setId(id);
         newsMapper.updateById(news);
+        return newsMapper.selectById(id);
     }
 
     @Override
@@ -81,7 +84,7 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public void updateStatus(Long id, Integer status) {
+    public void updateNewsStatus(Long id, Integer status) {
         News news = new News();
         news.setId(id);
         news.setStatus(status);
@@ -89,7 +92,7 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public void updateCarousel(Long id, Integer isCarousel) {
+    public void updateNewsCarousel(Long id, Integer isCarousel) {
         News news = new News();
         news.setId(id);
         news.setIsCarousel(isCarousel);
@@ -148,5 +151,31 @@ public class NewsServiceImpl implements NewsService {
                 newsMapper.updateById(news);
             }
         }
+    }
+
+    @Override
+    public java.util.Map<String, Object> getNewsStats() {
+        java.util.Map<String, Object> stats = new java.util.HashMap<>();
+
+        LambdaQueryWrapper<News> totalWrapper = new LambdaQueryWrapper<>();
+        Long total = newsMapper.selectCount(totalWrapper);
+        stats.put("totalNews", total);
+
+        LambdaQueryWrapper<News> publishedWrapper = new LambdaQueryWrapper<>();
+        publishedWrapper.eq(News::getStatus, StatusEnum.NEWS_PUBLISHED);
+        Long published = newsMapper.selectCount(publishedWrapper);
+        stats.put("publishedNews", published);
+
+        LambdaQueryWrapper<News> draftWrapper = new LambdaQueryWrapper<>();
+        draftWrapper.eq(News::getStatus, StatusEnum.NEWS_DRAFT);
+        Long draft = newsMapper.selectCount(draftWrapper);
+        stats.put("draftNews", draft);
+
+        LambdaQueryWrapper<News> carouselWrapper = new LambdaQueryWrapper<>();
+        carouselWrapper.eq(News::getIsCarousel, StatusEnum.YES);
+        Long carousel = newsMapper.selectCount(carouselWrapper);
+        stats.put("carouselNews", carousel);
+
+        return stats;
     }
 }

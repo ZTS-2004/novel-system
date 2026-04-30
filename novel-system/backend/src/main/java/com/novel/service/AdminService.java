@@ -78,4 +78,8 @@ public interface AdminService {
     ContentCheckResultVO preCheckChapter(Long chapterId);
     void resubmitNovel(Long novelId, Long userId);
     void resubmitChapter(Long chapterId, Long userId);
+
+    java.util.Map<String, Object> getFinancialTrend(Integer months);
+    java.util.Map<String, Object> getPaymentDistribution();
+    java.util.Map<String, Object> getFinancialComparison();
 }

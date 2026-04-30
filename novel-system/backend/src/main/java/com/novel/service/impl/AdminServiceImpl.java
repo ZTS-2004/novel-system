@@ -1974,4 +1974,134 @@ public class AdminServiceImpl implements AdminService {
 
         logger.info("章节重新提交审核 - chapterId={}, userId={}", chapterId, userId);
     }
+
+    @Override
+    public java.util.Map<String, Object> getFinancialTrend(Integer months) {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        java.util.List<String> monthLabels = new java.util.ArrayList<>();
+        java.util.List<String> incomeData = new java.util.ArrayList<>();
+        java.util.List<String> expenseData = new java.util.ArrayList<>();
+
+        java.time.LocalDate now = java.time.LocalDate.now();
+        for (int i = months - 1; i >= 0; i--) {
+            java.time.LocalDate monthDate = now.minusMonths(i);
+            String monthLabel = monthDate.getYear() + "-" + String.format("%02d", monthDate.getMonthValue());
+            monthLabels.add(monthLabel);
+
+            java.time.LocalDateTime monthStart = monthDate.withDayOfMonth(1).atStartOfDay();
+            java.time.LocalDateTime monthEnd = monthDate.withDayOfMonth(monthDate.lengthOfMonth()).atTime(23, 59, 59);
+
+            LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
+            rechargeWrapper.eq(Recharge::getStatus, 1);
+            rechargeWrapper.between(Recharge::getCreateTime, monthStart, monthEnd);
+            java.math.BigDecimal monthIncome = rechargeMapper.selectList(rechargeWrapper).stream()
+                    .map(Recharge::getAmount)
+                    .filter(java.util.Objects::nonNull)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+            LambdaQueryWrapper<Withdrawal> withdrawalWrapper = new LambdaQueryWrapper<>();
+            withdrawalWrapper.eq(Withdrawal::getStatus, 1);
+            withdrawalWrapper.between(Withdrawal::getCreateTime, monthStart, monthEnd);
+            java.math.BigDecimal monthExpense = withdrawalMapper.selectList(withdrawalWrapper).stream()
+                    .map(Withdrawal::getAmount)
+                    .filter(java.util.Objects::nonNull)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+            incomeData.add(monthIncome.toString());
+            expenseData.add(monthExpense.toString());
+        }
+
+        result.put("months", monthLabels);
+        result.put("income", incomeData);
+        result.put("expense", expenseData);
+        return result;
+    }
+
+    @Override
+    public java.util.Map<String, Object> getPaymentDistribution() {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+
+        LambdaQueryWrapper<Recharge> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Recharge::getStatus, 1);
+        java.util.List<Recharge> recharges = rechargeMapper.selectList(wrapper);
+
+        java.math.BigDecimal balance = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal alipay = java.math.BigDecimal.ZERO;
+        java.math.BigDecimal wechat = java.math.BigDecimal.ZERO;
+
+        for (Recharge r : recharges) {
+            String channel = r.getPaymentChannel() != null ? r.getPaymentChannel() : "BALANCE";
+            switch (channel.toUpperCase()) {
+                case "ALIPAY":
+                    alipay = alipay.add(r.getAmount() != null ? r.getAmount() : java.math.BigDecimal.ZERO);
+                    break;
+                case "WECHAT":
+                case "WECHAT_PAY":
+                    wechat = wechat.add(r.getAmount() != null ? r.getAmount() : java.math.BigDecimal.ZERO);
+                    break;
+                default:
+                    balance = balance.add(r.getAmount() != null ? r.getAmount() : java.math.BigDecimal.ZERO);
+                    break;
+            }
+        }
+
+        result.put("balance", balance.toString());
+        result.put("alipay", alipay.toString());
+        result.put("wechat", wechat.toString());
+        return result;
+    }
+
+    @Override
+    public java.util.Map<String, Object> getFinancialComparison() {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        java.util.List<String> monthLabels = new java.util.ArrayList<>();
+        java.util.List<String> rechargeData = new java.util.ArrayList<>();
+        java.util.List<String> withdrawalData = new java.util.ArrayList<>();
+        java.util.List<String> refundData = new java.util.ArrayList<>();
+
+        java.time.LocalDate now = java.time.LocalDate.now();
+        int months = 6;
+        for (int i = months - 1; i >= 0; i--) {
+            java.time.LocalDate monthDate = now.minusMonths(i);
+            String monthLabel = monthDate.getYear() + "-" + String.format("%02d", monthDate.getMonthValue());
+            monthLabels.add(monthLabel);
+
+            java.time.LocalDateTime monthStart = monthDate.withDayOfMonth(1).atStartOfDay();
+            java.time.LocalDateTime monthEnd = monthDate.withDayOfMonth(monthDate.lengthOfMonth()).atTime(23, 59, 59);
+
+            LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
+            rechargeWrapper.eq(Recharge::getStatus, 1);
+            rechargeWrapper.between(Recharge::getCreateTime, monthStart, monthEnd);
+            java.math.BigDecimal monthRecharge = rechargeMapper.selectList(rechargeWrapper).stream()
+                    .map(Recharge::getAmount)
+                    .filter(java.util.Objects::nonNull)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+            LambdaQueryWrapper<Withdrawal> withdrawalWrapper = new LambdaQueryWrapper<>();
+            withdrawalWrapper.eq(Withdrawal::getStatus, 1);
+            withdrawalWrapper.between(Withdrawal::getCreateTime, monthStart, monthEnd);
+            java.math.BigDecimal monthWithdrawal = withdrawalMapper.selectList(withdrawalWrapper).stream()
+                    .map(Withdrawal::getAmount)
+                    .filter(java.util.Objects::nonNull)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+            LambdaQueryWrapper<Recharge> refundWrapper = new LambdaQueryWrapper<>();
+            refundWrapper.eq(Recharge::getStatus, 3);
+            refundWrapper.between(Recharge::getCreateTime, monthStart, monthEnd);
+            java.math.BigDecimal monthRefund = rechargeMapper.selectList(refundWrapper).stream()
+                    .map(Recharge::getAmount)
+                    .filter(java.util.Objects::nonNull)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+            rechargeData.add(monthRecharge.toString());
+            withdrawalData.add(monthWithdrawal.toString());
+            refundData.add(monthRefund.toString());
+        }
+
+        result.put("months", monthLabels);
+        result.put("recharge", rechargeData);
+        result.put("withdrawal", withdrawalData);
+        result.put("refund", refundData);
+        return result;
+    }
 }

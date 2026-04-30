@@ -23,6 +23,27 @@ public class WalletController {
     @Autowired
     private WalletService walletService;
 
+    /**
+     * 别名路由：/wallet/balance -> /users/me/wallet/balance
+     * 兼容前端直接调用 /wallet/balance
+     */
+    @GetMapping("/wallet/balance")
+    public Result<BigDecimal> getBalanceAlias(@RequestAttribute("userId") Long userId) {
+        return Result.success(walletService.getBalance(userId));
+    }
+
+    /**
+     * 别名路由：/wallet/recharge -> /users/me/wallet/recharge
+     * 兼容前端直接调用 /wallet/recharge
+     */
+    @PostMapping("/wallet/recharge")
+    public Result<RechargeOrderVO> createRechargeOrderAlias(
+            @RequestAttribute("userId") Long userId,
+            @Valid @RequestBody RechargeDTO dto) {
+        ValidationUtil.validateRechargeAmount(dto.getAmount());
+        return Result.created(walletService.createRechargeOrder(userId, dto));
+    }
+
     @PostMapping("/recharge")
     public Result<RechargeOrderVO> createRechargeOrder(
             @RequestAttribute("userId") Long userId,

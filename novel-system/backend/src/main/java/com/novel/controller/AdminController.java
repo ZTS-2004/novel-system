@@ -685,4 +685,32 @@ public class AdminController {
                 return null;
         }
     }
+
+    /**
+     * 财务趋势统计
+     */
+    @RequireAdmin
+    @GetMapping("/stats/trend")
+    public Result<Map<String, Object>> getFinancialTrend(
+            @RequestParam(defaultValue = "6") Integer months) {
+        return Result.success(adminService.getFinancialTrend(months));
+    }
+
+    /**
+     * 支付方式分布统计
+     */
+    @RequireAdmin
+    @GetMapping("/stats/payment-distribution")
+    public Result<Map<String, Object>> getPaymentDistribution() {
+        return Result.success(adminService.getPaymentDistribution());
+    }
+
+    /**
+     * 财务数据对比统计
+     */
+    @RequireAdmin
+    @GetMapping("/stats/comparison")
+    public Result<Map<String, Object>> getFinancialComparison() {
+        return Result.success(adminService.getFinancialComparison());
+    }
 }
