@@ -164,17 +164,17 @@ public class NewsServiceImpl implements NewsService {
         LambdaQueryWrapper<News> publishedWrapper = new LambdaQueryWrapper<>();
         publishedWrapper.eq(News::getStatus, StatusEnum.NEWS_PUBLISHED);
         Long published = newsMapper.selectCount(publishedWrapper);
-        stats.put("publishedNews", published);
-
-        LambdaQueryWrapper<News> draftWrapper = new LambdaQueryWrapper<>();
-        draftWrapper.eq(News::getStatus, StatusEnum.NEWS_DRAFT);
-        Long draft = newsMapper.selectCount(draftWrapper);
-        stats.put("draftNews", draft);
+        stats.put("onlineCount", published);
 
         LambdaQueryWrapper<News> carouselWrapper = new LambdaQueryWrapper<>();
         carouselWrapper.eq(News::getIsCarousel, StatusEnum.YES);
         Long carousel = newsMapper.selectCount(carouselWrapper);
-        stats.put("carouselNews", carousel);
+        stats.put("carouselCount", carousel);
+
+        LambdaQueryWrapper<News> todayWrapper = new LambdaQueryWrapper<>();
+        todayWrapper.ge(News::getCreateTime, LocalDateTime.now().withHour(0).withMinute(0).withSecond(0));
+        Long todayNew = newsMapper.selectCount(todayWrapper);
+        stats.put("todayNewNews", todayNew);
 
         return stats;
     }
