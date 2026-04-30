@@ -181,6 +181,7 @@
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
+                    <mainClass>com.novel.NovelApplication</mainClass>
                 </configuration>
             </plugin>
 

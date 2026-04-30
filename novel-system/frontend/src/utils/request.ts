@@ -279,7 +279,22 @@ const request: AxiosInstance = axios.create({
 
 request.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('token')
+    // 从 Pinia store 的持久化 key 中读取 token
+    const storedUser = localStorage.getItem('novel-user')
+    let token: string | null = null
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser)
+        token = parsed.token || null
+      } catch (e) {
+        // 如果解析失败，尝试直接从 localStorage 读取
+        token = localStorage.getItem('token')
+      }
+    } else {
+      // 兼容旧的存储方式
+      token = localStorage.getItem('token')
+    }
+    
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -319,7 +334,8 @@ request.interceptors.response.use(
     const res = response.data
     const isGetRequest = config._isGetRequest
     if (res.code === 401 || res.code === 1003) {
-      const hadToken = Boolean(localStorage.getItem('token'))
+      const hadToken = Boolean(localStorage.getItem('novel-user') || localStorage.getItem('token'))
+      localStorage.removeItem('novel-user')
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       if (!isPublicPath()) {
@@ -360,6 +376,7 @@ request.interceptors.response.use(
     const isSilent = error.config?._silent
     if (error.response) {
       if (status === 401) {
+        localStorage.removeItem('novel-user')
         localStorage.removeItem('token')
         localStorage.removeItem('user')
         if (!isSilent && !isPublicPath()) {
