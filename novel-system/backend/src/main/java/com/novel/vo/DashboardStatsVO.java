@@ -28,6 +28,11 @@ public class DashboardStatsVO {
     private BigDecimal platformIncome;
     private BigDecimal authorIncome;
     private BigDecimal todayRecharge;
+    private Long todayNewNovels;
+    private BigDecimal todayIncome;
+    private BigDecimal totalIncome;
+    private Double userGrowthRate;
+    private Double incomeGrowthRate;
     private List<PurchaseVO> recentOrders;
     private List<UserVO> recentUsers;
 }

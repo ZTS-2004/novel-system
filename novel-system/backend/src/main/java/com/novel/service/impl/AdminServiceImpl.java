@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -712,6 +713,20 @@ public class AdminServiceImpl implements AdminService {
                 .map(u -> toUserVO(u, recentNovelCountMap, recentCommentCountMap))
                 .collect(Collectors.toList());
 
+        LambdaQueryWrapper<Novel> todayNovelWrapper = new LambdaQueryWrapper<>();
+        todayNovelWrapper.ge(Novel::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
+        Long todayNewNovels = novelMapper.selectCount(todayNovelWrapper);
+
+        BigDecimal todayIncome = todayRecharge;
+
+        BigDecimal totalIncome = totalRecharge;
+
+        Double userGrowthRate = monthNewUsers > 0 ? (monthNewUsers.doubleValue() / Math.max(totalUsers, 1)) * 100 : 0.0;
+
+        Double incomeGrowthRate = totalRecharge.compareTo(BigDecimal.ZERO) > 0
+                ? (todayRecharge.divide(totalRecharge, 4, RoundingMode.HALF_UP).doubleValue()) * 100
+                : 0.0;
+
         return DashboardStatsVO.builder()
                 .totalUsers(totalUsers)
                 .authorCount(authorCount)
@@ -732,6 +747,11 @@ public class AdminServiceImpl implements AdminService {
                 .platformIncome(platformIncome)
                 .authorIncome(authorIncome)
                 .todayRecharge(todayRecharge)
+                .todayNewNovels(todayNewNovels)
+                .todayIncome(todayIncome)
+                .totalIncome(totalIncome)
+                .userGrowthRate(userGrowthRate)
+                .incomeGrowthRate(incomeGrowthRate)
                 .recentOrders(recentOrders)
                 .recentUsers(recentUsers)
                 .build();
