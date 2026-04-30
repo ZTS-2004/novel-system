@@ -45,7 +45,19 @@ public class AdminAuthAspect {
         }
 
         // 校验是否为管理员
-        int role = roleObj instanceof String ? Integer.parseInt((String) roleObj) : (Integer) roleObj;
+        int role;
+        if (roleObj instanceof String) {
+            String roleStr = (String) roleObj;
+            if ("ADMIN".equals(roleStr)) {
+                role = RoleEnum.ADMIN.getValue();
+            } else if ("AUTHOR".equals(roleStr)) {
+                role = RoleEnum.AUTHOR.getValue();
+            } else {
+                role = RoleEnum.USER.getValue();
+            }
+        } else {
+            role = (Integer) roleObj;
+        }
         if (role != RoleEnum.ADMIN.getValue()) {
             throw new BizException(ErrorCode.FORBIDDEN);
         }

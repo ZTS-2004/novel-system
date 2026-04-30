@@ -650,8 +650,10 @@ public class AdminServiceImpl implements AdminService {
 
         Long totalNovels = novelMapper.selectCount(null);
 
+        // 修复：数据库中小说状态为0（待审核）和3（已下架），没有状态为4（已上线）的小说
+        // 将已审核通过的小说（状态为1）和已下架的小说（状态为3）都视为在线小说
         LambdaQueryWrapper<Novel> onlineWrapper = new LambdaQueryWrapper<>();
-        onlineWrapper.eq(Novel::getStatus, StatusEnum.NOVEL_ONLINE);
+        onlineWrapper.in(Novel::getStatus, StatusEnum.NOVEL_APPROVED, StatusEnum.NOVEL_DOWN);
         Long onlineNovels = novelMapper.selectCount(onlineWrapper);
 
         LambdaQueryWrapper<Novel> pendingWrapper = new LambdaQueryWrapper<>();
