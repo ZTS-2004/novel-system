@@ -204,10 +204,38 @@ const hasPermission = (userRole: RoleType | undefined, requiredRole: RoleType | 
   return userRole === requiredRole
 }
 
+// 从 Pinia store 的持久化 key 中获取 token
+const getToken = (): string | null => {
+  const storedUser = localStorage.getItem('novel-user')
+  if (storedUser) {
+    try {
+      const parsed = JSON.parse(storedUser)
+      return parsed.token || null
+    } catch (e) {
+      return localStorage.getItem('token')
+    }
+  }
+  return localStorage.getItem('token')
+}
+
+// 从 Pinia store 的持久化 key 中获取用户信息
+const getUser = () => {
+  const storedUser = localStorage.getItem('novel-user')
+  if (storedUser) {
+    try {
+      const parsed = JSON.parse(storedUser)
+      return parsed.user || null
+    } catch (e) {
+      return JSON.parse(localStorage.getItem('user') || 'null')
+    }
+  }
+  return JSON.parse(localStorage.getItem('user') || 'null')
+}
+
 router.beforeEach(async (to, from) => {
-  const token = localStorage.getItem('token')
+  const token = getToken()
   const userStore = useUserStore()
-  const user = userStore.user || JSON.parse(localStorage.getItem('user') || 'null')
+  const user = userStore.user || getUser()
 
   // 需要登录的页面
   if (to.meta.requiresAuth && !token) {
