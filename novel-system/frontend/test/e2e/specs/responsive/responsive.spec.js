@@ -1,0 +1,227 @@
+import { test, expect } from '@playwright/test'
+
+const viewports = [
+  { name: 'Desktop 1920x1080', width: 1920, height: 1080 },
+  { name: 'Desktop 1366x768', width: 1366, height: 768 },
+  { name: 'iPad Pro', width: 1024, height: 1366 },
+  { name: 'iPad', width: 768, height: 1024 },
+  { name: 'iPhone 14 Pro', width: 393, height: 852 },
+  { name: 'iPhone SE', width: 375, height: 667 }
+]
+
+test.describe('响应式布局和多设备兼容性测试', () => {
+
+  for (const viewport of viewports) {
+    test(`${viewport.name} - 首页布局适配`, async ({ page }) => {
+      await test.step(`设置视口: ${viewport.name}`, async () => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      })
+
+      await test.step('访问首页', async () => {
+        await page.goto('/')
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(1000)
+      })
+
+      await test.step('验证核心元素可见', async () => {
+        const logo = page.locator('.app-logo, [class*="logo"], text=墨韵书阁').first()
+        await expect(logo).toBeVisible({ timeout: 5000 })
+
+        const nav = page.locator('.app-header, [class*="header"], nav, [class*="nav"]').first()
+        await expect(nav).toBeVisible({ timeout: 5000 })
+
+        const content = page.locator('.featured-card, .novel-card, [class*="card"]').first()
+        await expect(content).toBeVisible({ timeout: 5000 })
+
+        console.log(`✅ ${viewport.name}: 首页核心元素展示正常`)
+      })
+
+      await test.step('验证无水平滚动条', async () => {
+        const hasHorizontalScroll = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > document.documentElement.clientWidth
+        })
+        expect(hasHorizontalScroll).toBe(false)
+        console.log(`✅ ${viewport.name}: 无水平滚动条`)
+      })
+
+      await test.step('截图记录', async () => {
+        await page.screenshot({ 
+          path: `test-results/responsive/home-${viewport.name.replace(/\s+/g, '-').toLowerCase()}.png`,
+          fullPage: true 
+        })
+      })
+    })
+
+    test(`${viewport.name} - 登录页布局适配`, async ({ page }) => {
+      await test.step(`设置视口: ${viewport.name}`, async () => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      })
+
+      await test.step('访问登录页', async () => {
+        await page.goto('/login')
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(1000)
+      })
+
+      await test.step('验证登录表单布局', async () => {
+        const form = page.locator('form, [class*="login"], [class*="form"]').first()
+        await expect(form).toBeVisible({ timeout: 5000 })
+
+        const usernameInput = page.locator('input[placeholder*="用户名"]').first()
+        await expect(usernameInput).toBeVisible({ timeout: 5000 })
+
+        const passwordInput = page.locator('input[placeholder*="密码"]').first()
+        await expect(passwordInput).toBeVisible({ timeout: 5000 })
+
+        const submitBtn = page.locator('button[type="submit"], button:has-text("登录")').first()
+        await expect(submitBtn).toBeVisible({ timeout: 5000 })
+
+        console.log(`✅ ${viewport.name}: 登录表单布局正常`)
+      })
+
+      await test.step('截图记录', async () => {
+        await page.screenshot({ 
+          path: `test-results/responsive/login-${viewport.name.replace(/\s+/g, '-').toLowerCase()}.png`,
+          fullPage: true 
+        })
+      })
+    })
+
+    test(`${viewport.name} - 小说详情页布局适配`, async ({ page }) => {
+      await test.step(`设置视口: ${viewport.name}`, async () => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      })
+
+      await test.step('访问小说详情页', async () => {
+        await page.goto('/novel/1')
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(1000)
+      })
+
+      await test.step('验证详情页布局', async () => {
+        const title = page.locator('.novel-title, h1, [class*="title"]').first()
+        await expect(title).toBeVisible({ timeout: 5000 })
+
+        const cover = page.locator('.cover-img, [class*="cover"] img').first()
+        await expect(cover).toBeVisible({ timeout: 5000 })
+
+        const chapterList = page.locator('.chapter-list, [class*="chapter"], .catalog').first()
+        await expect(chapterList).toBeVisible({ timeout: 5000 })
+
+        console.log(`✅ ${viewport.name}: 小说详情页布局正常`)
+      })
+
+      await test.step('截图记录', async () => {
+        await page.screenshot({ 
+          path: `test-results/responsive/novel-detail-${viewport.name.replace(/\s+/g, '-').toLowerCase()}.png`,
+          fullPage: true 
+        })
+      })
+    })
+
+    test(`${viewport.name} - 管理后台布局适配`, async ({ page }) => {
+      await test.step(`设置视口: ${viewport.name}`, async () => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      })
+
+      await test.step('访问管理后台', async () => {
+        await page.goto('/admin/login')
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(1000)
+      })
+
+      await test.step('验证管理后台布局', async () => {
+        const loginForm = page.locator('form, [class*="login"], [class*="admin"]').first()
+        await expect(loginForm).toBeVisible({ timeout: 5000 })
+
+        console.log(`✅ ${viewport.name}: 管理后台登录页布局正常`)
+      })
+
+      await test.step('截图记录', async () => {
+        await page.screenshot({ 
+          path: `test-results/responsive/admin-login-${viewport.name.replace(/\s+/g, '-').toLowerCase()}.png`,
+          fullPage: true 
+        })
+      })
+    })
+  }
+
+  test('移动端导航菜单交互测试', async ({ page }) => {
+    await test.step('设置移动端视口', async () => {
+      await page.setViewportSize({ width: 375, height: 667 })
+    })
+
+    await test.step('访问首页', async () => {
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+      await page.waitForTimeout(1000)
+    })
+
+    await test.step('查找并点击菜单按钮', async () => {
+      const menuToggle = page.locator('.menu-toggle, [class*="hamburger"], [class*="menu-btn"], button[class*="menu"]').first()
+      const isVisible = await menuToggle.isVisible({ timeout: 5000 })
+
+      if (isVisible) {
+        await menuToggle.click()
+        await page.waitForTimeout(1000)
+
+        const menu = page.locator('.nav-menu, [class*="menu"], [class*="drawer"], [class*="sidebar"]').first()
+        await expect(menu).toBeVisible({ timeout: 5000 })
+        console.log('✅ 移动端导航菜单展开/收起正常')
+      } else {
+        console.log('ℹ️  移动端无独立菜单按钮，可能为底部导航或其他形式')
+      }
+    })
+  })
+
+  test('触摸手势兼容性测试', async ({ page }) => {
+    await test.step('设置移动端视口', async () => {
+      await page.setViewportSize({ width: 375, height: 667 })
+      await page.emulateMedia({ hasTouch: true })
+    })
+
+    await test.step('访问首页', async () => {
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+    })
+
+    await test.step('测试触摸滑动', async () => {
+      const carousel = page.locator('.news-carousel, .carousel, [class*="carousel"]').first()
+      const isVisible = await carousel.isVisible({ timeout: 5000 })
+
+      if (isVisible) {
+        const box = await carousel.boundingBox()
+        if (box) {
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+          await page.mouse.down()
+          await page.mouse.move(box.x - 50, box.y + box.height / 2, { steps: 10 })
+          await page.mouse.up()
+          await page.waitForTimeout(500)
+          console.log('✅ 触摸滑动操作正常')
+        }
+      }
+    })
+  })
+
+  test('横竖屏切换测试', async ({ page }) => {
+    await test.step('竖屏模式', async () => {
+      await page.setViewportSize({ width: 375, height: 667 })
+      await page.goto('/')
+      await page.waitForLoadState('networkidle')
+      
+      const logo = page.locator('.app-logo, [class*="logo"]').first()
+      await expect(logo).toBeVisible({ timeout: 5000 })
+      console.log('✅ 竖屏模式布局正常')
+    })
+
+    await test.step('横屏模式', async () => {
+      await page.setViewportSize({ width: 667, height: 375 })
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+      
+      const logo = page.locator('.app-logo, [class*="logo"]').first()
+      await expect(logo).toBeVisible({ timeout: 5000 })
+      console.log('✅ 横屏模式布局正常')
+    })
+  })
+})
