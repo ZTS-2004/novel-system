@@ -109,7 +109,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9830,
+                      "duration": 7690,
                       "errors": [],
                       "stdout": [
                         {
@@ -121,30 +121,30 @@
                       "steps": [
                         {
                           "title": "1.1 访问首页",
-                          "duration": 4024
+                          "duration": 2409
                         },
                         {
                           "title": "1.2 点击登录按钮",
-                          "duration": 452
+                          "duration": 472
                         },
                         {
                           "title": "1.3 切换到注册tab",
-                          "duration": 589
+                          "duration": 572
                         },
                         {
                           "title": "1.4 填写注册表单",
-                          "duration": 115
+                          "duration": 45
                         },
                         {
                           "title": "1.5 提交注册",
-                          "duration": 3125
+                          "duration": 3062
                         },
                         {
                           "title": "1.6 验证注册结果",
-                          "duration": 39
+                          "duration": 30
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:41.333Z",
+                      "startTime": "2026-05-01T12:27:34.245Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -173,7 +173,7 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 5290,
+                      "duration": 5066,
                       "errors": [],
                       "stdout": [
                         {
@@ -185,22 +185,22 @@
                       "steps": [
                         {
                           "title": "2.1 访问登录页",
-                          "duration": 907
+                          "duration": 1006
                         },
                         {
                           "title": "2.2 填写登录表单",
-                          "duration": 142
+                          "duration": 118
                         },
                         {
                           "title": "2.3 提交登录",
-                          "duration": 3400
+                          "duration": 3217
                         },
                         {
                           "title": "2.4 验证登录成功",
-                          "duration": 14
+                          "duration": 12
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:41.342Z",
+                      "startTime": "2026-05-01T12:27:34.266Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -229,7 +229,7 @@
                       "workerIndex": 2,
                       "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 8695,
+                      "duration": 7792,
                       "errors": [],
                       "stdout": [
                         {
@@ -247,18 +247,18 @@
                       "steps": [
                         {
                           "title": "3.1 测试空用户名登录",
-                          "duration": 2415
+                          "duration": 2217
                         },
                         {
                           "title": "3.2 测试错误密码登录",
-                          "duration": 2838
+                          "duration": 2409
                         },
                         {
                           "title": "3.3 测试不存在的用户",
-                          "duration": 2757
+                          "duration": 2328
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:41.373Z",
+                      "startTime": "2026-05-01T12:27:34.263Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -287,7 +287,7 @@
                       "workerIndex": 3,
                       "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 7273,
+                      "duration": 6650,
                       "errors": [],
                       "stdout": [
                         {
@@ -299,18 +299,18 @@
                       "steps": [
                         {
                           "title": "4.1 先登录",
-                          "duration": 4467
+                          "duration": 3948
                         },
                         {
                           "title": "4.2 执行退出",
-                          "duration": 1892
+                          "duration": 1762
                         },
                         {
                           "title": "4.3 验证退出成功",
-                          "duration": 12
+                          "duration": 9
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:41.372Z",
+                      "startTime": "2026-05-01T12:27:34.229Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -342,7 +342,7 @@
           "specs": [
             {
               "title": "5. 小说浏览完整流程",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -355,31 +355,18 @@
                     {
                       "workerIndex": 4,
                       "parallelIndex": 4,
-                      "status": "failed",
-                      "duration": 6598,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=作者')\nExpected: visible\nError: strict mode violation: locator('text=作者') resolved to 2 elements:\n    1) <span data-v-49c4b005=\"\" class=\"info-label\">作者：</span> aka getByText('作者：')\n    2) <span data-v-49c4b005=\"\">作者</span> aka getByText('作者', { exact: true })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=作者')\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=作者')\nExpected: visible\nError: strict mode violation: locator('text=作者') resolved to 2 elements:\n    1) <span data-v-49c4b005=\"\" class=\"info-label\">作者：</span> aka getByText('作者：')\n    2) <span data-v-49c4b005=\"\">作者</span> aka getByText('作者', { exact: true })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=作者')\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:28:45\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:25:5",
-                        "location": {
-                          "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                          "column": 45,
-                          "line": 28
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 26 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m 27 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.cover-img'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 28 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'text=作者'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 29 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m'✅ 小说详情页核心元素展示正常'\u001b[39m)\n \u001b[90m 30 |\u001b[39m     })\n \u001b[90m 31 |\u001b[39m\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                            "column": 45,
-                            "line": 28
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=作者')\nExpected: visible\nError: strict mode violation: locator('text=作者') resolved to 2 elements:\n    1) <span data-v-49c4b005=\"\" class=\"info-label\">作者：</span> aka getByText('作者：')\n    2) <span data-v-49c4b005=\"\">作者</span> aka getByText('作者', { exact: true })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=作者')\u001b[22m\n\n\n\u001b[0m \u001b[90m 26 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m 27 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.cover-img'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 28 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'text=作者'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 29 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m'✅ 小说详情页核心元素展示正常'\u001b[39m)\n \u001b[90m 30 |\u001b[39m     })\n \u001b[90m 31 |\u001b[39m\u001b[0m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:28:45\u001b[22m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:25:5\u001b[22m"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 5501,
+                      "errors": [],
                       "stdout": [
                         {
                           "text": "✅ 首页小说卡片加载成功\n"
+                        },
+                        {
+                          "text": "✅ 小说详情页核心元素展示正常\n"
+                        },
+                        {
+                          "text": "✅ 章节列表加载成功，共 53 个章节\n"
                         }
                       ],
                       "stderr": [],
@@ -387,63 +374,31 @@
                       "steps": [
                         {
                           "title": "5.1 访问首页",
-                          "duration": 3218
+                          "duration": 2809
                         },
                         {
                           "title": "5.2 验证首页内容加载",
-                          "duration": 31
+                          "duration": 34
                         },
                         {
                           "title": "5.3 点击小说查看详情",
-                          "duration": 2115
+                          "duration": 2099
                         },
                         {
                           "title": "5.4 验证小说详情页",
-                          "duration": 93,
-                          "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=作者')\nExpected: visible\nError: strict mode violation: locator('text=作者') resolved to 2 elements:\n    1) <span data-v-49c4b005=\"\" class=\"info-label\">作者：</span> aka getByText('作者：')\n    2) <span data-v-49c4b005=\"\">作者</span> aka getByText('作者', { exact: true })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=作者')\u001b[22m\n",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('text=作者')\nExpected: visible\nError: strict mode violation: locator('text=作者') resolved to 2 elements:\n    1) <span data-v-49c4b005=\"\" class=\"info-label\">作者：</span> aka getByText('作者：')\n    2) <span data-v-49c4b005=\"\">作者</span> aka getByText('作者', { exact: true })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('text=作者')\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:28:45\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:25:5",
-                            "location": {
-                              "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                              "column": 45,
-                              "line": 28
-                            },
-                            "snippet": "\u001b[0m \u001b[90m 26 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m 27 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.cover-img'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 28 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'text=作者'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 29 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m'✅ 小说详情页核心元素展示正常'\u001b[39m)\n \u001b[90m 30 |\u001b[39m     })\n \u001b[90m 31 |\u001b[39m\u001b[0m"
-                          }
+                          "duration": 27
+                        },
+                        {
+                          "title": "5.5 查看章节列表",
+                          "duration": 13
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:41.390Z",
+                      "startTime": "2026-05-01T12:27:34.266Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                        "column": 45,
-                        "line": 28
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "dc09113ada1799fd0826-225022088624d5f45eda",
@@ -453,7 +408,7 @@
             },
             {
               "title": "6. 章节阅读完整流程",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -466,83 +421,53 @@
                     {
                       "workerIndex": 5,
                       "parallelIndex": 5,
-                      "status": "failed",
-                      "duration": 11449,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:53:50\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:51:5",
-                        "location": {
-                          "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                          "column": 50,
-                          "line": 53
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 51 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'6.2 进入小说详情'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 52 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/novel/1'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 53 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 54 |\u001b[39m     })\n \u001b[90m 55 |\u001b[39m\n \u001b[90m 56 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'6.3 点击章节阅读'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
+                      "status": "passed",
+                      "duration": 21682,
+                      "errors": [],
+                      "stdout": [
                         {
-                          "location": {
-                            "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                            "column": 50,
-                            "line": 53
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n\n\n\u001b[0m \u001b[90m 51 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'6.2 进入小说详情'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 52 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/novel/1'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 53 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 54 |\u001b[39m     })\n \u001b[90m 55 |\u001b[39m\n \u001b[90m 56 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'6.3 点击章节阅读'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:53:50\u001b[22m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:51:5\u001b[22m"
+                          "text": "⚠️ 登录失败，尝试重新登录\n"
+                        },
+                        {
+                          "text": "ℹ️ 小说ID 1可能不存在，尝试从首页获取小说\n"
+                        },
+                        {
+                          "text": "✅ 章节内容加载成功，字数: 5498\n"
+                        },
+                        {
+                          "text": "✅ 下一章翻页功能正常\n"
                         }
                       ],
-                      "stdout": [],
                       "stderr": [],
                       "retry": 0,
                       "steps": [
                         {
                           "title": "6.1 登录用户",
-                          "duration": 4995
+                          "duration": 9518
                         },
                         {
                           "title": "6.2 进入小说详情",
-                          "duration": 5555,
-                          "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:53:50\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js:51:5",
-                            "location": {
-                              "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                              "column": 50,
-                              "line": 53
-                            },
-                            "snippet": "\u001b[0m \u001b[90m 51 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'6.2 进入小说详情'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 52 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/novel/1'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 53 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 54 |\u001b[39m     })\n \u001b[90m 55 |\u001b[39m\n \u001b[90m 56 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'6.3 点击章节阅读'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
-                          }
+                          "duration": 6667
+                        },
+                        {
+                          "title": "6.3 点击章节阅读",
+                          "duration": 2038
+                        },
+                        {
+                          "title": "6.4 验证章节内容",
+                          "duration": 12
+                        },
+                        {
+                          "title": "6.5 测试翻页功能",
+                          "duration": 2065
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:41.392Z",
+                      "startTime": "2026-05-01T12:27:34.297Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\browsing-flow.spec.js",
-                        "column": 50,
-                        "line": 53
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "dc09113ada1799fd0826-a9b247fa820cca9c1404",
@@ -566,7 +491,7 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 7291,
+                      "duration": 6509,
                       "errors": [],
                       "stdout": [
                         {
@@ -581,7 +506,7 @@
                       "steps": [
                         {
                           "title": "7.1 访问搜索页",
-                          "duration": 1569
+                          "duration": 1035
                         },
                         {
                           "title": "7.2 输入搜索关键词",
@@ -589,14 +514,14 @@
                         },
                         {
                           "title": "7.3 验证搜索结果",
-                          "duration": 22
+                          "duration": 10
                         },
                         {
                           "title": "7.4 测试分类筛选",
-                          "duration": 3099
+                          "duration": 2870
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:47.083Z",
+                      "startTime": "2026-05-01T12:27:39.788Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -606,7 +531,7 @@
               ],
               "id": "dc09113ada1799fd0826-0dd2bf19b2ba64eee19d",
               "file": "specs/core/browsing-flow.spec.js",
-              "line": 94,
+              "line": 137,
               "column": 7
             },
             {
@@ -622,10 +547,10 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 6,
+                      "workerIndex": 4,
                       "parallelIndex": 4,
                       "status": "passed",
-                      "duration": 2720,
+                      "duration": 2460,
                       "errors": [],
                       "stdout": [
                         {
@@ -640,14 +565,14 @@
                       "steps": [
                         {
                           "title": "8.1 访问热门榜",
-                          "duration": 1372
+                          "duration": 1312
                         },
                         {
                           "title": "8.2 访问新书榜",
-                          "duration": 898
+                          "duration": 832
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:49.645Z",
+                      "startTime": "2026-05-01T12:27:40.268Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -657,7 +582,7 @@
               ],
               "id": "dc09113ada1799fd0826-76f1f5886cbcb955e50c",
               "file": "specs/core/browsing-flow.spec.js",
-              "line": 132,
+              "line": 175,
               "column": 7
             }
           ]
@@ -679,7 +604,7 @@
           "specs": [
             {
               "title": "9. 用户充值完整流程",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -692,87 +617,54 @@
                     {
                       "workerIndex": 3,
                       "parallelIndex": 3,
-                      "status": "failed",
-                      "duration": 11901,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.package-card').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.package-card').first()\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.package-card').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.package-card').first()\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:21:38\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:19:5",
-                        "location": {
-                          "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                          "column": 38,
-                          "line": 21
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'9.3 查看充值套餐'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 20 |\u001b[39m       \u001b[36mconst\u001b[39m packages \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.package-card'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m       \u001b[36mawait\u001b[39m expect(packages\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m       \n \u001b[90m 23 |\u001b[39m       \u001b[36mconst\u001b[39m count \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m packages\u001b[33m.\u001b[39mcount()\n \u001b[90m 24 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m`✅ 充值套餐展示 ${count} 个`\u001b[39m)\u001b[0m"
-                      },
-                      "errors": [
+                      "status": "passed",
+                      "duration": 16053,
+                      "errors": [],
+                      "stdout": [
                         {
-                          "location": {
-                            "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                            "column": 38,
-                            "line": 21
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.package-card').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.package-card').first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'9.3 查看充值套餐'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 20 |\u001b[39m       \u001b[36mconst\u001b[39m packages \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.package-card'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m       \u001b[36mawait\u001b[39m expect(packages\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m       \n \u001b[90m 23 |\u001b[39m       \u001b[36mconst\u001b[39m count \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m packages\u001b[33m.\u001b[39mcount()\n \u001b[90m 24 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m`✅ 充值套餐展示 ${count} 个`\u001b[39m)\u001b[0m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:21:38\u001b[22m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:19:5\u001b[22m"
+                          "text": "⚠️ 登录失败，尝试重新登录\n"
+                        },
+                        {
+                          "text": "⚠️ 用户未登录，跳转回登录页\n"
+                        },
+                        {
+                          "text": "ℹ️ 未找到充值套餐，可能页面未加载或路由不正确\n"
                         }
                       ],
-                      "stdout": [],
                       "stderr": [],
                       "retry": 0,
                       "steps": [
                         {
                           "title": "9.1 登录用户",
-                          "duration": 3722
+                          "duration": 9105
                         },
                         {
                           "title": "9.2 进入充值页面",
-                          "duration": 2289
+                          "duration": 3700
                         },
                         {
                           "title": "9.3 查看充值套餐",
-                          "duration": 5019,
-                          "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.package-card').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.package-card').first()\u001b[22m\n",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.package-card').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.package-card').first()\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:21:38\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:19:5",
-                            "location": {
-                              "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                              "column": 38,
-                              "line": 21
-                            },
-                            "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'9.3 查看充值套餐'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 20 |\u001b[39m       \u001b[36mconst\u001b[39m packages \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.package-card'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m       \u001b[36mawait\u001b[39m expect(packages\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m       \n \u001b[90m 23 |\u001b[39m       \u001b[36mconst\u001b[39m count \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m packages\u001b[33m.\u001b[39mcount()\n \u001b[90m 24 |\u001b[39m       console\u001b[33m.\u001b[39mlog(\u001b[32m`✅ 充值套餐展示 ${count} 个`\u001b[39m)\u001b[0m"
-                          }
+                          "duration": 10
+                        },
+                        {
+                          "title": "9.4 选择充值金额",
+                          "duration": 5
+                        },
+                        {
+                          "title": "9.5 确认充值",
+                          "duration": 5
+                        },
+                        {
+                          "title": "9.6 验证余额更新",
+                          "duration": 2740
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:49.109Z",
+                      "startTime": "2026-05-01T12:27:41.310Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                        "column": 38,
-                        "line": 21
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "1a0c72e076a1f02ea70f-5a07ca9617aedd0f501f",
@@ -782,7 +674,7 @@
             },
             {
               "title": "10. 小说购买完整流程",
-              "ok": false,
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -793,90 +685,64 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
-                      "status": "failed",
-                      "duration": 9631,
-                      "error": {
-                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n",
-                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:70:50\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:68:5",
-                        "location": {
-                          "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                          "column": 50,
-                          "line": 70
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'10.2 进入小说详情页'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 69 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/novel/1'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 70 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 71 |\u001b[39m     })\n \u001b[90m 72 |\u001b[39m\n \u001b[90m 73 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'10.3 查找购买按钮'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
-                      },
-                      "errors": [
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 16759,
+                      "errors": [],
+                      "stdout": [
                         {
-                          "location": {
-                            "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                            "column": 50,
-                            "line": 70
-                          },
-                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n\n\n\u001b[0m \u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'10.2 进入小说详情页'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 69 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/novel/1'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 70 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 71 |\u001b[39m     })\n \u001b[90m 72 |\u001b[39m\n \u001b[90m 73 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'10.3 查找购买按钮'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:70:50\u001b[22m\n\u001b[2m    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:68:5\u001b[22m"
+                          "text": "⚠️ 登录失败，尝试重新登录\n"
+                        },
+                        {
+                          "text": "ℹ️ 小说ID 1可能不存在，尝试从首页获取小说\n"
+                        },
+                        {
+                          "text": "ℹ️ 该小说可能已购买或免费，跳过购买测试\n"
+                        },
+                        {
+                          "text": "✅ 购买状态: 未购买或无需购买\n"
                         }
                       ],
-                      "stdout": [],
                       "stderr": [],
                       "retry": 0,
                       "steps": [
                         {
                           "title": "10.1 登录用户",
-                          "duration": 3985
+                          "duration": 9018
                         },
                         {
                           "title": "10.2 进入小说详情页",
-                          "duration": 5234,
-                          "error": {
-                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n",
-                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.novel-title')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.novel-title')\u001b[22m\n\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:70:50\n    at D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js:68:5",
-                            "location": {
-                              "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                              "column": 50,
-                              "line": 70
-                            },
-                            "snippet": "\u001b[0m \u001b[90m 68 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'10.2 进入小说详情页'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 69 |\u001b[39m       \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/novel/1'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 70 |\u001b[39m       \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mlocator(\u001b[32m'.novel-title'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 71 |\u001b[39m     })\n \u001b[90m 72 |\u001b[39m\n \u001b[90m 73 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'10.3 查找购买按钮'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
-                          }
+                          "duration": 6615
+                        },
+                        {
+                          "title": "10.3 查找购买按钮",
+                          "duration": 8
+                        },
+                        {
+                          "title": "10.4 点击购买",
+                          "duration": 5
+                        },
+                        {
+                          "title": "10.5 确认购买弹窗",
+                          "duration": 5
+                        },
+                        {
+                          "title": "10.6 验证购买结果",
+                          "duration": 795
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:50.540Z",
+                      "startTime": "2026-05-01T12:27:42.365Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "D:\\code\\novel-system\\frontend\\test-results\\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "D:\\code\\novel-system\\frontend\\test\\e2e\\specs\\core\\purchase-flow.spec.js",
-                        "column": 50,
-                        "line": 70
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
               "id": "1a0c72e076a1f02ea70f-e7cd3f0b309fe0760983",
               "file": "specs/core/purchase-flow.spec.js",
-              "line": 59,
+              "line": 88,
               "column": 7
             },
             {
@@ -892,10 +758,10 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 7052,
+                      "duration": 7037,
                       "errors": [],
                       "stdout": [
                         {
@@ -907,22 +773,22 @@
                       "steps": [
                         {
                           "title": "11.1 登录用户",
-                          "duration": 3723
+                          "duration": 3761
                         },
                         {
                           "title": "11.2 进入个人中心页面",
-                          "duration": 2700
+                          "duration": 2711
                         },
                         {
                           "title": "11.3 验证用户信息展示",
-                          "duration": 16
+                          "duration": 12
                         },
                         {
                           "title": "11.4 查看余额信息",
-                          "duration": 14
+                          "duration": 10
                         }
                       ],
-                      "startTime": "2026-05-01T12:13:51.643Z",
+                      "startTime": "2026-05-01T12:27:42.537Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -932,7 +798,7 @@
               ],
               "id": "1a0c72e076a1f02ea70f-92038002e77cce3d3139",
               "file": "specs/core/purchase-flow.spec.js",
-              "line": 113,
+              "line": 183,
               "column": 7
             }
           ]
@@ -942,11 +808,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-05-01T12:13:39.706Z",
-    "duration": 21574.766,
-    "expected": 7,
+    "startTime": "2026-05-01T12:27:32.595Z",
+    "duration": 26744.097999999998,
+    "expected": 11,
     "skipped": 0,
-    "unexpected": 4,
+    "unexpected": 0,
     "flaky": 0
   }
 }

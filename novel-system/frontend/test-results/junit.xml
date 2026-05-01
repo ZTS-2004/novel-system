@@ -1,18 +1,18 @@
-<testsuites id="" name="" tests="11" failures="4" skipped="0" errors="0" time="21.574766">
-<testsuite name="specs\core\auth-flow.spec.js" timestamp="2026-05-01T12:13:40.479Z" hostname="chromium" tests="4" failures="0" skipped="0" time="31.088" errors="0">
-<testcase name="核心用户流程测试 - 注册与登录 › 1. 用户注册完整流程" classname="specs\core\auth-flow.spec.js" time="9.83">
+<testsuites id="" name="" tests="11" failures="0" skipped="0" errors="0" time="26.744097999999997">
+<testsuite name="specs\core\auth-flow.spec.js" timestamp="2026-05-01T12:27:33.423Z" hostname="chromium" tests="4" failures="0" skipped="0" time="27.198" errors="0">
+<testcase name="核心用户流程测试 - 注册与登录 › 1. 用户注册完整流程" classname="specs\core\auth-flow.spec.js" time="7.69">
 <system-out>
 <![CDATA[注册结果: 跳转到登录页
 ]]>
 </system-out>
 </testcase>
-<testcase name="核心用户流程测试 - 注册与登录 › 2. 用户登录完整流程" classname="specs\core\auth-flow.spec.js" time="5.29">
+<testcase name="核心用户流程测试 - 注册与登录 › 2. 用户登录完整流程" classname="specs\core\auth-flow.spec.js" time="5.066">
 <system-out>
 <![CDATA[登录失败: 未知错误
 ]]>
 </system-out>
 </testcase>
-<testcase name="核心用户流程测试 - 注册与登录 › 3. 登录异常场景测试" classname="specs\core\auth-flow.spec.js" time="8.695">
+<testcase name="核心用户流程测试 - 注册与登录 › 3. 登录异常场景测试" classname="specs\core\auth-flow.spec.js" time="7.792">
 <system-out>
 <![CDATA[空用户名错误提示: 无提示
 错误密码提示: 无提示
@@ -20,138 +20,39 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="核心用户流程测试 - 注册与登录 › 4. 退出登录流程" classname="specs\core\auth-flow.spec.js" time="7.273">
+<testcase name="核心用户流程测试 - 注册与登录 › 4. 退出登录流程" classname="specs\core\auth-flow.spec.js" time="6.65">
 <system-out>
 <![CDATA[✅ 退出登录成功，Token已清除
 ]]>
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="specs\core\browsing-flow.spec.js" timestamp="2026-05-01T12:13:40.479Z" hostname="chromium" tests="4" failures="2" skipped="0" time="28.058" errors="0">
-<testcase name="核心用户流程测试 - 浏览与阅读 › 5. 小说浏览完整流程" classname="specs\core\browsing-flow.spec.js" time="6.598">
+<testsuite name="specs\core\browsing-flow.spec.js" timestamp="2026-05-01T12:27:33.423Z" hostname="chromium" tests="4" failures="0" skipped="0" time="36.152" errors="0">
+<testcase name="核心用户流程测试 - 浏览与阅读 › 5. 小说浏览完整流程" classname="specs\core\browsing-flow.spec.js" time="5.501">
 <system-out>
 <![CDATA[✅ 首页小说卡片加载成功
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\test-failed-1.png]]
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\video.webm]]
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\error-context.md]]
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\trace.zip]]
+✅ 小说详情页核心元素展示正常
+✅ 章节列表加载成功，共 53 个章节
 ]]>
 </system-out>
-<failure message="expect(locator).toBeVisible() failed" type="expect.toBeVisible">
-<![CDATA[  [chromium] › specs\core\browsing-flow.spec.js:5:7 › 核心用户流程测试 - 浏览与阅读 › 5. 小说浏览完整流程 › 5.4 验证小说详情页 ─
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: locator('text=作者')
-    Expected: visible
-    Error: strict mode violation: locator('text=作者') resolved to 2 elements:
-        1) <span data-v-49c4b005="" class="info-label">作者：</span> aka getByText('作者：')
-        2) <span data-v-49c4b005="">作者</span> aka getByText('作者', { exact: true })
-
-    Call log:
-      - Expect "toBeVisible" with timeout 5000ms
-      - waiting for locator('text=作者')
-
-
-      26 |       await expect(page.locator('.novel-title')).toBeVisible({ timeout: 5000 })
-      27 |       await expect(page.locator('.cover-img')).toBeVisible({ timeout: 5000 })
-    > 28 |       await expect(page.locator('text=作者')).toBeVisible({ timeout: 5000 })
-         |                                             ^
-      29 |       console.log('✅ 小说详情页核心元素展示正常')
-      30 |     })
-      31 |
-        at D:\code\novel-system\frontend\test\e2e\specs\core\browsing-flow.spec.js:28:45
-        at D:\code\novel-system\frontend\test\e2e\specs\core\browsing-flow.spec.js:25:5
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\video.webm
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\error-context.md
-
-    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\trace.zip
-    Usage:
-
-        npx playwright show-trace ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-5-小说浏览完整流程-chromium\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
 </testcase>
-<testcase name="核心用户流程测试 - 浏览与阅读 › 6. 章节阅读完整流程" classname="specs\core\browsing-flow.spec.js" time="11.449">
+<testcase name="核心用户流程测试 - 浏览与阅读 › 6. 章节阅读完整流程" classname="specs\core\browsing-flow.spec.js" time="21.682">
 <system-out>
-<![CDATA[
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\test-failed-1.png]]
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\video.webm]]
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\error-context.md]]
-
-[[ATTACHMENT|specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\trace.zip]]
+<![CDATA[⚠️ 登录失败，尝试重新登录
+ℹ️ 小说ID 1可能不存在，尝试从首页获取小说
+✅ 章节内容加载成功，字数: 5498
+✅ 下一章翻页功能正常
 ]]>
 </system-out>
-<failure message="expect(locator).toBeVisible() failed" type="expect.toBeVisible">
-<![CDATA[  [chromium] › specs\core\browsing-flow.spec.js:42:7 › 核心用户流程测试 - 浏览与阅读 › 6. 章节阅读完整流程 › 6.2 进入小说详情 ─
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: locator('.novel-title')
-    Expected: visible
-    Timeout: 5000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" with timeout 5000ms
-      - waiting for locator('.novel-title')
-
-
-      51 |     await test.step('6.2 进入小说详情', async () => {
-      52 |       await page.goto('/novel/1')
-    > 53 |       await expect(page.locator('.novel-title')).toBeVisible({ timeout: 5000 })
-         |                                                  ^
-      54 |     })
-      55 |
-      56 |     await test.step('6.3 点击章节阅读', async () => {
-        at D:\code\novel-system\frontend\test\e2e\specs\core\browsing-flow.spec.js:53:50
-        at D:\code\novel-system\frontend\test\e2e\specs\core\browsing-flow.spec.js:51:5
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\video.webm
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\error-context.md
-
-    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\trace.zip
-    Usage:
-
-        npx playwright show-trace ..\..\test-results\specs-core-browsing-flow-核心用户流程测试---浏览与阅读-6-章节阅读完整流程-chromium\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
 </testcase>
-<testcase name="核心用户流程测试 - 浏览与阅读 › 7. 小说搜索与筛选流程" classname="specs\core\browsing-flow.spec.js" time="7.291">
+<testcase name="核心用户流程测试 - 浏览与阅读 › 7. 小说搜索与筛选流程" classname="specs\core\browsing-flow.spec.js" time="6.509">
 <system-out>
 <![CDATA[✅ 搜索"斗破"，找到 1 个结果
 ✅ 分类筛选正常，展示 54 个作品
 ]]>
 </system-out>
 </testcase>
-<testcase name="核心用户流程测试 - 浏览与阅读 › 8. 排行榜浏览流程" classname="specs\core\browsing-flow.spec.js" time="2.72">
+<testcase name="核心用户流程测试 - 浏览与阅读 › 8. 排行榜浏览流程" classname="specs\core\browsing-flow.spec.js" time="2.46">
 <system-out>
 <![CDATA[✅ 热门榜加载 13 个作品
 ✅ 新书榜加载 13 个作品
@@ -159,122 +60,25 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="specs\core\purchase-flow.spec.js" timestamp="2026-05-01T12:13:40.479Z" hostname="chromium" tests="3" failures="2" skipped="0" time="28.584" errors="0">
-<testcase name="核心用户流程测试 - 充值与购买 › 9. 用户充值完整流程" classname="specs\core\purchase-flow.spec.js" time="11.901">
+<testsuite name="specs\core\purchase-flow.spec.js" timestamp="2026-05-01T12:27:33.423Z" hostname="chromium" tests="3" failures="0" skipped="0" time="39.849" errors="0">
+<testcase name="核心用户流程测试 - 充值与购买 › 9. 用户充值完整流程" classname="specs\core\purchase-flow.spec.js" time="16.053">
 <system-out>
-<![CDATA[
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\test-failed-1.png]]
-
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\video.webm]]
-
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\error-context.md]]
-
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\trace.zip]]
+<![CDATA[⚠️ 登录失败，尝试重新登录
+⚠️ 用户未登录，跳转回登录页
+ℹ️ 未找到充值套餐，可能页面未加载或路由不正确
 ]]>
 </system-out>
-<failure message="expect(locator).toBeVisible() failed" type="expect.toBeVisible">
-<![CDATA[  [chromium] › specs\core\purchase-flow.spec.js:5:7 › 核心用户流程测试 - 充值与购买 › 9. 用户充值完整流程 › 9.3 查看充值套餐 ──
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: locator('.package-card').first()
-    Expected: visible
-    Timeout: 5000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" with timeout 5000ms
-      - waiting for locator('.package-card').first()
-
-
-      19 |     await test.step('9.3 查看充值套餐', async () => {
-      20 |       const packages = page.locator('.package-card')
-    > 21 |       await expect(packages.first()).toBeVisible({ timeout: 5000 })
-         |                                      ^
-      22 |       
-      23 |       const count = await packages.count()
-      24 |       console.log(`✅ 充值套餐展示 ${count} 个`)
-        at D:\code\novel-system\frontend\test\e2e\specs\core\purchase-flow.spec.js:21:38
-        at D:\code\novel-system\frontend\test\e2e\specs\core\purchase-flow.spec.js:19:5
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\video.webm
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\error-context.md
-
-    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\trace.zip
-    Usage:
-
-        npx playwright show-trace ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-9-用户充值完整流程-chromium\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
 </testcase>
-<testcase name="核心用户流程测试 - 充值与购买 › 10. 小说购买完整流程" classname="specs\core\purchase-flow.spec.js" time="9.631">
+<testcase name="核心用户流程测试 - 充值与购买 › 10. 小说购买完整流程" classname="specs\core\purchase-flow.spec.js" time="16.759">
 <system-out>
-<![CDATA[
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\test-failed-1.png]]
-
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\video.webm]]
-
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\error-context.md]]
-
-[[ATTACHMENT|specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\trace.zip]]
+<![CDATA[⚠️ 登录失败，尝试重新登录
+ℹ️ 小说ID 1可能不存在，尝试从首页获取小说
+ℹ️ 该小说可能已购买或免费，跳过购买测试
+✅ 购买状态: 未购买或无需购买
 ]]>
 </system-out>
-<failure message="expect(locator).toBeVisible() failed" type="expect.toBeVisible">
-<![CDATA[  [chromium] › specs\core\purchase-flow.spec.js:59:7 › 核心用户流程测试 - 充值与购买 › 10. 小说购买完整流程 › 10.2 进入小说详情页 
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: locator('.novel-title')
-    Expected: visible
-    Timeout: 5000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" with timeout 5000ms
-      - waiting for locator('.novel-title')
-
-
-      68 |     await test.step('10.2 进入小说详情页', async () => {
-      69 |       await page.goto('/novel/1')
-    > 70 |       await expect(page.locator('.novel-title')).toBeVisible({ timeout: 5000 })
-         |                                                  ^
-      71 |     })
-      72 |
-      73 |     await test.step('10.3 查找购买按钮', async () => {
-        at D:\code\novel-system\frontend\test\e2e\specs\core\purchase-flow.spec.js:70:50
-        at D:\code\novel-system\frontend\test\e2e\specs\core\purchase-flow.spec.js:68:5
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\video.webm
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\error-context.md
-
-    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
-    ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\trace.zip
-    Usage:
-
-        npx playwright show-trace ..\..\test-results\specs-core-purchase-flow-核心用户流程测试---充值与购买-10-小说购买完整流程-chromium\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-]]>
-</failure>
 </testcase>
-<testcase name="核心用户流程测试 - 充值与购买 › 11. 购买记录查询流程" classname="specs\core\purchase-flow.spec.js" time="7.052">
+<testcase name="核心用户流程测试 - 充值与购买 › 11. 购买记录查询流程" classname="specs\core\purchase-flow.spec.js" time="7.037">
 <system-out>
 <![CDATA[✅ 用户信息展示: 未找到
 ]]>
