@@ -1,1 +1,1 @@
-UPDATE user SET password = '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi' WHERE username = 'admin';
+UPDATE user SET password = '$2a$10$lfdBLwlnXfxJeBQM7ispkuGiTKB8LoYz84vvKV7dmy8M2qSD/8W7S' WHERE username = 'admin';

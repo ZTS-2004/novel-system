@@ -3592,7 +3592,7 @@
     try {
       const res = await request({
         method: 'GET',
-        url: '/admin/menu/unread-count',
+        url: '/api/admin/menu/unread-count',
       })
       if (res.code === 200) {
         menuStore.unreadCount = res.data
