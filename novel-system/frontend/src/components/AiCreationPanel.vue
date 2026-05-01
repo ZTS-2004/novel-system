@@ -362,7 +362,7 @@
 
     loading.value = true
     try {
-      const res = await request.post('/ai/expand', {
+      const res = await request.post('/api/ai/expand', {
         context: expandForm.context.trim(),
         length: expandForm.length,
         prompt: expandForm.prompt || '小说续写',
@@ -398,7 +398,7 @@
 
     loading.value = true
     try {
-      const res = await request.post('/ai/polish', {
+      const res = await request.post('/api/ai/polish', {
         originalText: polishForm.originalText.trim(),
         polishType: polishForm.polishType,
         style: polishForm.style || '',
@@ -433,7 +433,7 @@
 
     loading.value = true
     try {
-      const res = await request.post('/ai/naming', {
+      const res = await request.post('/api/ai/naming', {
         nameType: namingForm.nameType,
         description: namingForm.description || '',
         count: namingForm.count,
@@ -462,7 +462,7 @@
 
     loading.value = true
     try {
-      const res = await request.post('/ai/evaluate', {
+      const res = await request.post('/api/ai/evaluate', {
         text: evaluateForm.text.trim(),
       })
 

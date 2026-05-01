@@ -513,7 +513,7 @@
 
     try {
       const res = await request({
-        url: `/novels/${props.novelId}/comments`,
+        url: `/api/novels/${props.novelId}/comments`,
         method: 'GET',
         params: {
           page: currentPage.value,
@@ -590,7 +590,7 @@
 
     try {
       const res = await request({
-        url: `/novels/${props.novelId}/comments`,
+        url: `/api/novels/${props.novelId}/comments`,
         method: 'POST',
         data: {
           content: commentContent.value.trim(),
@@ -683,14 +683,14 @@
         })
 
         await request({
-          url: `/novels/${props.novelId}/comments/${comment.id}/like`,
+          url: `/api/novels/${props.novelId}/comments/${comment.id}/like`,
           method: 'DELETE',
         })
         comment.isLiked = false
         comment.likeCount = Math.max(0, (comment.likeCount || 0) - 1)
       } else {
         await request({
-          url: `/novels/${props.novelId}/comments/${comment.id}/like`,
+          url: `/api/novels/${props.novelId}/comments/${comment.id}/like`,
           method: 'POST',
         })
         comment.isLiked = true
@@ -750,7 +750,7 @@
       }
 
       const res = await request({
-        url: `/novels/${props.novelId}/comments`,
+        url: `/api/novels/${props.novelId}/comments`,
         method: 'POST',
         data: {
           content: content,
@@ -822,7 +822,7 @@
   const refreshCommentReplies = async (comment) => {
     try {
       const res = await request({
-        url: `/novels/${props.novelId}/comments/${comment.id}/replies`,
+        url: `/api/novels/${props.novelId}/comments/${comment.id}/replies`,
         method: 'GET',
       })
       if (res.code === 200) {
@@ -846,7 +846,7 @@
       })
 
       const res = await request({
-        url: `/novels/${props.novelId}/comments/${comment.id}`,
+        url: `/api/novels/${props.novelId}/comments/${comment.id}`,
         method: 'DELETE',
       })
 

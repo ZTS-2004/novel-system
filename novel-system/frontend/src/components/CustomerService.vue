@@ -458,7 +458,7 @@
     try {
       const res = await request({
         method: 'POST',
-        url: '/ai/chat',
+        url: '/api/ai/chat',
         data: {
           message: message,
         },

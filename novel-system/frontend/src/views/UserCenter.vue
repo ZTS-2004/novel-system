@@ -893,7 +893,7 @@
     Close,
   } from '@element-plus/icons-vue'
   import request from '@/utils/request'
-  import { API, getFileUrl } from '@/utils/request'
+  import { API, getFileUrl, getToken } from '@/utils/request'
   import { useUserStore } from '@/stores/user'
   import AppLogo from '@/components/AppLogo.vue'
   import FeedbackDialog from '@/components/FeedbackDialog.vue'
@@ -949,7 +949,7 @@
   }
 
   const uploadUrl = import.meta.env.VITE_API_BASE_URL + '/upload/avatar'
-  const uploadHeaders = { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  const uploadHeaders = computed(() => ({ Authorization: `Bearer ${getToken()}` }))
 
   const rechargeOptions = [
     { amount: 50, bonus: 0 },
@@ -1772,8 +1772,7 @@
 
   onMounted(async () => {
     // 检查是否已登录
-    const token = localStorage.getItem('token')
-    if (!token) {
+    if (!getToken()) {
       ElMessage.warning('请先登录')
       router.push('/login')
       return

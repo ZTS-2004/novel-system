@@ -207,7 +207,7 @@
         params.chapterId = props.chapterId
       }
 
-      const response = await request.get('/pricing/purchase-info', { params })
+      const response = await request.get('/api/pricing/purchase-info', { params })
       purchaseInfo.value = response.data
 
       if (props.chapterId) {
@@ -226,7 +226,7 @@
 
   const fetchBalance = async () => {
     try {
-      const response = await request.get('/wallet/balance')
+      const response = await request.get('/api/wallet/balance')
       balance.value = response.data?.totalBalance || 0
     } catch (error) {
       console.error('获取余额失败:', error)
@@ -236,7 +236,7 @@
   const fetchRecommendedPackages = async () => {
     try {
       const targetAmount = selectedPrice.value - balance.value
-      const response = await request.get('/pricing/recharge-packages', {
+      const response = await request.get('/api/pricing/recharge-packages', {
         params: targetAmount > 0 ? { targetAmount } : {},
       })
       recommendedPackages.value = (response.data || []).slice(0, 3)
@@ -273,7 +273,7 @@
         purchaseData.chapterId = props.chapterId
       }
 
-      await request.post('/users/me/purchases', purchaseData)
+      await request.post('/api/users/me/purchases', purchaseData)
 
       ElMessage.success('购买成功！')
       emit('purchase-success')
@@ -300,7 +300,7 @@
         amount: pkg.price,
       }
 
-      await request.post('/wallet/recharge', rechargeData)
+      await request.post('/api/wallet/recharge', rechargeData)
 
       ElMessage.success(`充值成功！到账 ${pkg.totalCoins} 书币`)
 

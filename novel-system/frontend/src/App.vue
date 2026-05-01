@@ -8,10 +8,10 @@
 <script setup>
   import { computed } from 'vue'
   import CustomerService from '@/components/CustomerService.vue'
+  import { useUserStore } from '@/stores/user'
 
-  const isLoggedIn = computed(() => {
-    return Boolean(localStorage.getItem('token'))
-  })
+  const userStore = useUserStore()
+  const isLoggedIn = computed(() => userStore.isLoggedIn)
 </script>
 
 <style>

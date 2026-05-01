@@ -451,6 +451,23 @@ const requestWithCache = async (method: string, url: string, config: RequestWith
 
 export { API, request, requestWithCache, cacheManager }
 
+/**
+ * 获取当前登录用户的 token
+ * 兼容 Pinia 持久化插件的存储格式和旧的独立 token 存储格式
+ */
+export const getToken = (): string | null => {
+  const storedUser = localStorage.getItem('novel-user')
+  if (storedUser) {
+    try {
+      const parsed = JSON.parse(storedUser)
+      return parsed.token || null
+    } catch (e) {
+      return localStorage.getItem('token')
+    }
+  }
+  return localStorage.getItem('token')
+}
+
 export const formatNumber = (num: number | string): string => {
   if (!num) return '0'
   const numVal = typeof num === 'string' ? parseFloat(num) : num

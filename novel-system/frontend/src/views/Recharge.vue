@@ -271,7 +271,7 @@
     CircleCheckFilled,
     Loading,
   } from '@element-plus/icons-vue'
-  import request, { API } from '@/utils/request'
+  import request, { API, getToken } from '@/utils/request'
   import { useUserStore } from '@/stores/user'
   import AppLogo from '@/components/AppLogo.vue'
   import NotificationBell from '@/components/NotificationBell.vue'
@@ -626,8 +626,7 @@
 
   onMounted(async () => {
     // 检查登录状态
-    const token = localStorage.getItem('token')
-    if (!token) {
+    if (!getToken()) {
       ElMessage.warning('请先登录后再进行充值')
       router.push('/login')
       return

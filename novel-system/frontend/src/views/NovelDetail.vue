@@ -437,7 +437,7 @@
     try {
       const res = await request({
         method: 'GET',
-        url: '/pricing/whole-book-price',
+        url: '/api/pricing/whole-book-price',
         params: { novelId: novelId.value },
       })
       if (res.code === 200) {
