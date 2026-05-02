@@ -737,8 +737,7 @@ public class AdminServiceImpl implements AdminService {
                                 .set(Purchase::getNovelId, newId);
                     purchaseMapper.update(null, updateWrapper);
                 });
-            },
-            "Novel"
+            }
         );
 
         // 4. 清理缓存
@@ -1077,7 +1076,8 @@ public class AdminServiceImpl implements AdminService {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             if (user != null) {
                 Integer oldRole = user.getRole();
-                if (!RoleEnum.AUTHOR.getValue().equals(oldRole)) {
+                int authorRoleValue = RoleEnum.AUTHOR.getValue();
+                if (oldRole == null || oldRole != authorRoleValue) {
                     LambdaUpdateWrapper<User> userUpdateWrapper = new LambdaUpdateWrapper<>();
                     userUpdateWrapper.eq(User::getId, user.getId());
                     userUpdateWrapper.set(User::getRole, RoleEnum.AUTHOR.getValue());
@@ -1797,8 +1797,7 @@ public class AdminServiceImpl implements AdminService {
                                 .set(ReadingHistory::getChapterId, newId);
                     readingHistoryMapper.update(null, updateWrapper);
                 });
-            },
-            "Chapter"
+            }
         );
         
         log.info("[删除章节] 删除完成并执行ID重排 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), chapter.getNovelId());
@@ -2037,8 +2036,7 @@ public class AdminServiceImpl implements AdminService {
                                 .set(Novel::getAuthorId, newId);
                     novelMapper.update(null, updateWrapper);
                 });
-            },
-            "User"
+            }
         );
         
         log.info("[删除用户] 用户及其关联数据删除完成，ID重排完成 - userId={}", id);
@@ -2436,8 +2434,7 @@ public class AdminServiceImpl implements AdminService {
                                 .set(CommentLike::getCommentId, newId);
                     commentLikeMapper.update(null, updateWrapper);
                 });
-            },
-            "Comment"
+            }
         );
         
         log.info("[删除评论] 删除完成并执行ID重排 - commentId={}, maxDeletedId={}", id, maxDeletedId);

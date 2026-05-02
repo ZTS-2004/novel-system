@@ -21,8 +21,10 @@ public class NewsController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) Integer isCarousel,
-            @RequestParam(required = false) String keyword) {
-        return Result.success(newsService.getNewsList(page, size, category, status, isCarousel, keyword));
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "id") String sortField,
+            @RequestParam(required = false, defaultValue = "desc") String sortOrder) {
+        return Result.success(newsService.getNewsList(page, size, category, status, isCarousel, keyword, sortField, sortOrder));
     }
 
     @GetMapping("/carousel")

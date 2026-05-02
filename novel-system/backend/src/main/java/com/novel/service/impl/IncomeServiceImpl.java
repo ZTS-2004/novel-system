@@ -316,19 +316,8 @@ public class IncomeServiceImpl implements IncomeService {
             deduction.setStatus(1);
             deduction.setCreateTime(LocalDateTime.now());
             authorIncomeMapper.insert(deduction);
-
-            // 记录平台支出记录
-            PlatformExpense expense = new PlatformExpense();
-            expense.setOrderId(withdrawal.getId());
-            expense.setOrderType("WITHDRAWAL");
-            expense.setUserId(withdrawal.getUserId());
-            expense.setAmount(withdrawal.getAmount());
-            expense.setExpenseType("WITHDRAWAL");
-            expense.setDescription("用户提现支出 - 提现单号：" + withdrawal.getId());
-            expense.setCreateTime(LocalDateTime.now());
-            platformExpenseMapper.insert(expense);
-            log.info("[提现] 记录平台支出 - expenseId={}, withdrawalId={}, amount={}", 
-                    expense.getId(), withdrawal.getId(), withdrawal.getAmount());
+            log.info("[提现] 记录作者提现扣减 - incomeId={}, withdrawalId={}, amount={}", 
+                    deduction.getId(), withdrawal.getId(), withdrawal.getAmount());
         } else {
             withdrawal.setStatus(WithdrawalStatusEnum.REJECTED.getCode());
             withdrawal.setReason(reason);

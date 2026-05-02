@@ -83,6 +83,9 @@ public class CustomerController {
 
     private Long getUserIdFromRequest(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        return userId != null ? userId : 0L;
+        if (userId == null) {
+            throw new com.novel.exception.BizException(401, "用户未登录");
+        }
+        return userId;
     }
 }

@@ -700,7 +700,10 @@ public class AdminController {
      */
     private Long getUserIdFromRequest(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        return userId != null ? userId : 0L;
+        if (userId == null) {
+            throw new BizException(ErrorCode.UNAUTHORIZED);
+        }
+        return userId;
     }
 
     /**

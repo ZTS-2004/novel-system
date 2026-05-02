@@ -149,10 +149,11 @@ public class AuthorServiceImpl implements AuthorService {
         AuthorApply existApply = authorApplyMapper.selectOne(wrapper);
 
         if (existApply != null) {
-            if (StatusEnum.APPLY_PENDING == existApply.getStatus().intValue()) {
+            Integer existStatus = existApply.getStatus();
+            if (existStatus != null && StatusEnum.APPLY_PENDING == existStatus) {
                 throw new BizException(ErrorCode.AUTHOR_APPLY_EXISTS);
             }
-            if (StatusEnum.APPLY_APPROVED == existApply.getStatus().intValue()) {
+            if (existStatus != null && StatusEnum.APPLY_APPROVED == existStatus) {
                 throw new BizException(ErrorCode.ALREADY_AUTHOR);
             }
             existApply.setStatus(StatusEnum.APPLY_PENDING);
@@ -370,7 +371,8 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setIntro(dto.getIntro());
         novel.setPrice(dto.getPrice() != null ? dto.getPrice() : BigDecimal.ZERO);
         // 修改后重置状态为待审核，确保内容变更需要重新审核
-        if (StatusEnum.NOVEL_APPROVED.equals(novel.getStatus())) {
+        Integer novelStatus = novel.getStatus();
+        if (novelStatus != null && StatusEnum.NOVEL_APPROVED == novelStatus) {
             novel.setStatus(StatusEnum.NOVEL_PENDING);
             notifyAdmins(
                 novel.getAuthorName(),
@@ -461,8 +463,7 @@ public class AuthorServiceImpl implements AuthorService {
                                 .set(Purchase::getNovelId, newId);
                     purchaseMapper.update(null, updateWrapper);
                 });
-            },
-            "Novel"
+            }
         );
 
         // 4. 清理缓存
