@@ -2953,36 +2953,61 @@ public class AdminServiceImpl implements AdminService {
 
         long expectedId = 1;
         int reorganizeCount = 0;
+        
+        // 第一阶段：收集需要调整的ID映射
+        Map<Long, Long> idMapping = new java.util.LinkedHashMap<>();
         for (Novel novel : novels) {
-            if (!novel.getId().equals(expectedId)) {
-                LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(Novel::getId, novel.getId())
-                            .set(Novel::getId, expectedId);
-                novelMapper.update(null, updateWrapper);
-
-                Long oldId = novel.getId();
-                Long newId = expectedId;
-
-                LambdaUpdateWrapper<Chapter> chapterUpdate = new LambdaUpdateWrapper<>();
-                chapterUpdate.eq(Chapter::getNovelId, oldId).set(Chapter::getNovelId, newId);
-                chapterMapper.update(null, chapterUpdate);
-
-                LambdaUpdateWrapper<Comment> commentUpdate = new LambdaUpdateWrapper<>();
-                commentUpdate.eq(Comment::getNovelId, oldId).set(Comment::getNovelId, newId);
-                commentMapper.update(null, commentUpdate);
-
-                LambdaUpdateWrapper<Favorite> favoriteUpdate = new LambdaUpdateWrapper<>();
-                favoriteUpdate.eq(Favorite::getNovelId, oldId).set(Favorite::getNovelId, newId);
-                favoriteMapper.update(null, favoriteUpdate);
-
-                LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
-                purchaseUpdate.eq(Purchase::getNovelId, oldId).set(Purchase::getNovelId, newId);
-                purchaseMapper.update(null, purchaseUpdate);
-
-                sb.append(String.format("  小说ID %d -> %d (标题: %s)\n", oldId, newId, novel.getTitle()));
-                reorganizeCount++;
+            Long oldId = novel.getId();
+            if (!oldId.equals(expectedId)) {
+                idMapping.put(oldId, expectedId);
             }
             expectedId++;
+        }
+        
+        if (idMapping.isEmpty()) {
+            sb.append("ID已连续，无需重排\n");
+            return sb.toString();
+        }
+        
+        // 第二阶段：使用临时ID策略避免主键冲突
+        // 先将所有需要更新的ID改为临时负数ID
+        long tempIdCounter = -1;
+        Map<Long, Long> oldIdToTempId = new java.util.LinkedHashMap<>();
+        for (Long oldId : idMapping.keySet()) {
+            long tempId = tempIdCounter--;
+            int updated = novelMapper.updateNovelId(oldId, tempId);
+            oldIdToTempId.put(oldId, tempId);
+            log.info("[小说ID重排] 旧ID {} -> 临时ID {}, 影响行数: {}", oldId, tempId, updated);
+        }
+        
+        // 第三阶段：将临时ID更新为目标ID，同时更新关联表
+        for (Map.Entry<Long, Long> entry : idMapping.entrySet()) {
+            Long oldId = entry.getKey();
+            Long newId = entry.getValue();
+            Long tempId = oldIdToTempId.get(oldId);
+            
+            // 更新小说主键
+            int updated = novelMapper.updateNovelId(tempId, newId);
+            log.info("[小说ID重排] 临时ID {} -> 新ID {}, 影响行数: {}", tempId, newId, updated);
+            
+            // 更新关联表的novelId外键
+            LambdaUpdateWrapper<Chapter> chapterUpdate = new LambdaUpdateWrapper<>();
+            chapterUpdate.eq(Chapter::getNovelId, oldId).set(Chapter::getNovelId, newId);
+            chapterMapper.update(null, chapterUpdate);
+
+            LambdaUpdateWrapper<Comment> commentUpdate = new LambdaUpdateWrapper<>();
+            commentUpdate.eq(Comment::getNovelId, oldId).set(Comment::getNovelId, newId);
+            commentMapper.update(null, commentUpdate);
+
+            LambdaUpdateWrapper<Favorite> favoriteUpdate = new LambdaUpdateWrapper<>();
+            favoriteUpdate.eq(Favorite::getNovelId, oldId).set(Favorite::getNovelId, newId);
+            favoriteMapper.update(null, favoriteUpdate);
+
+            LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
+            purchaseUpdate.eq(Purchase::getNovelId, oldId).set(Purchase::getNovelId, newId);
+            purchaseMapper.update(null, purchaseUpdate);
+
+            reorganizeCount++;
         }
 
         sb.append(String.format("小说表重排完成，共调整 %d 条记录\n", reorganizeCount));
@@ -3005,23 +3030,46 @@ public class AdminServiceImpl implements AdminService {
 
         long expectedId = 1;
         int reorganizeCount = 0;
+        
+        // 第一阶段：收集需要调整的ID映射
+        Map<Long, Long> idMapping = new java.util.LinkedHashMap<>();
         for (Chapter chapter : chapters) {
-            if (!chapter.getId().equals(expectedId)) {
-                Long oldId = chapter.getId();
-                Long newId = expectedId;
-
-                LambdaUpdateWrapper<Chapter> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(Chapter::getId, oldId).set(Chapter::getId, newId);
-                chapterMapper.update(null, updateWrapper);
-
-                LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
-                purchaseUpdate.eq(Purchase::getChapterId, oldId).set(Purchase::getChapterId, newId);
-                purchaseMapper.update(null, purchaseUpdate);
-
-                sb.append(String.format("  章节ID %d -> %d (标题: %s)\n", oldId, newId, chapter.getTitle()));
-                reorganizeCount++;
+            Long oldId = chapter.getId();
+            if (!oldId.equals(expectedId)) {
+                idMapping.put(oldId, expectedId);
             }
             expectedId++;
+        }
+        
+        if (idMapping.isEmpty()) {
+            sb.append("ID已连续，无需重排\n");
+            return sb.toString();
+        }
+        
+        // 第二阶段：使用临时ID策略避免主键冲突
+        long tempIdCounter = -1;
+        Map<Long, Long> oldIdToTempId = new java.util.LinkedHashMap<>();
+        for (Long oldId : idMapping.keySet()) {
+            long tempId = tempIdCounter--;
+            int updated = chapterMapper.updateChapterId(oldId, tempId);
+            oldIdToTempId.put(oldId, tempId);
+            log.info("[章节ID重排] 旧ID {} -> 临时ID {}, 影响行数: {}", oldId, tempId, updated);
+        }
+        
+        // 第三阶段：将临时ID更新为目标ID，同时更新关联表
+        for (Map.Entry<Long, Long> entry : idMapping.entrySet()) {
+            Long oldId = entry.getKey();
+            Long newId = entry.getValue();
+            Long tempId = oldIdToTempId.get(oldId);
+            
+            int updated = chapterMapper.updateChapterId(tempId, newId);
+            log.info("[章节ID重排] 临时ID {} -> 新ID {}, 影响行数: {}", tempId, newId, updated);
+            
+            LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
+            purchaseUpdate.eq(Purchase::getChapterId, oldId).set(Purchase::getChapterId, newId);
+            purchaseMapper.update(null, purchaseUpdate);
+
+            reorganizeCount++;
         }
 
         sb.append(String.format("章节表重排完成，共调整 %d 条记录\n", reorganizeCount));
@@ -3045,13 +3093,11 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (User user : users) {
-            if (!user.getId().equals(expectedId)) {
-                Long oldId = user.getId();
+            Long oldId = user.getId();
+            if (!oldId.equals(expectedId)) {
                 Long newId = expectedId;
 
-                LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(User::getId, oldId).set(User::getId, newId);
-                userMapper.update(null, updateWrapper);
+                userMapper.updateUserId(oldId, newId);
 
                 LambdaUpdateWrapper<Notification> notifUpdate = new LambdaUpdateWrapper<>();
                 notifUpdate.eq(Notification::getUserId, oldId).set(Notification::getUserId, newId);
@@ -3120,13 +3166,11 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (Comment comment : comments) {
-            if (!comment.getId().equals(expectedId)) {
-                Long oldId = comment.getId();
+            Long oldId = comment.getId();
+            if (!oldId.equals(expectedId)) {
                 Long newId = expectedId;
 
-                LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(Comment::getId, oldId).set(Comment::getId, newId);
-                commentMapper.update(null, updateWrapper);
+                commentMapper.updateCommentId(oldId, newId);
 
                 LambdaUpdateWrapper<CommentLike> likeUpdate = new LambdaUpdateWrapper<>();
                 likeUpdate.eq(CommentLike::getCommentId, oldId).set(CommentLike::getCommentId, newId);
@@ -3159,13 +3203,13 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (Purchase purchase : purchases) {
-            if (!purchase.getId().equals(expectedId)) {
-                LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(Purchase::getId, purchase.getId())
-                            .set(Purchase::getId, expectedId);
-                purchaseMapper.update(null, updateWrapper);
+            Long oldId = purchase.getId();
+            if (!oldId.equals(expectedId)) {
+                Long newId = expectedId;
 
-                sb.append(String.format("  订单ID %d -> %d\n", purchase.getId(), expectedId));
+                purchaseMapper.updatePurchaseId(oldId, newId);
+
+                sb.append(String.format("  订单ID %d -> %d\n", oldId, newId));
                 reorganizeCount++;
             }
             expectedId++;
@@ -3192,13 +3236,13 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (News news : newsList) {
-            if (!news.getId().equals(expectedId)) {
-                LambdaUpdateWrapper<News> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(News::getId, news.getId())
-                            .set(News::getId, expectedId);
-                newsMapper.update(null, updateWrapper);
+            Long oldId = news.getId();
+            if (!oldId.equals(expectedId)) {
+                Long newId = expectedId;
 
-                sb.append(String.format("  新闻ID %d -> %d (标题: %s)\n", news.getId(), expectedId, news.getTitle()));
+                newsMapper.updateNewsId(oldId, newId);
+
+                sb.append(String.format("  新闻ID %d -> %d (标题: %s)\n", oldId, newId, news.getTitle()));
                 reorganizeCount++;
             }
             expectedId++;
@@ -3225,13 +3269,13 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (Feedback feedback : feedbacks) {
-            if (!feedback.getId().equals(expectedId)) {
-                LambdaUpdateWrapper<Feedback> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(Feedback::getId, feedback.getId())
-                            .set(Feedback::getId, expectedId);
-                feedbackMapper.update(null, updateWrapper);
+            Long oldId = feedback.getId();
+            if (!oldId.equals(expectedId)) {
+                Long newId = expectedId;
 
-                sb.append(String.format("  反馈ID %d -> %d\n", feedback.getId(), expectedId));
+                feedbackMapper.updateFeedbackId(oldId, newId);
+
+                sb.append(String.format("  反馈ID %d -> %d\n", oldId, newId));
                 reorganizeCount++;
             }
             expectedId++;
@@ -3258,13 +3302,13 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (AiConfig config : configs) {
-            if (!config.getId().equals(expectedId)) {
-                LambdaUpdateWrapper<AiConfig> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(AiConfig::getId, config.getId())
-                            .set(AiConfig::getId, expectedId);
-                aiConfigMapper.update(null, updateWrapper);
+            Long oldId = config.getId();
+            if (!oldId.equals(expectedId)) {
+                Long newId = expectedId;
 
-                sb.append(String.format("  AI配置ID %d -> %d (名称: %s)\n", config.getId(), expectedId, config.getName()));
+                aiConfigMapper.updateAiConfigId(oldId, newId);
+
+                sb.append(String.format("  AI配置ID %d -> %d (名称: %s)\n", oldId, newId, config.getName()));
                 reorganizeCount++;
             }
             expectedId++;
@@ -3291,13 +3335,13 @@ public class AdminServiceImpl implements AdminService {
         long expectedId = 1;
         int reorganizeCount = 0;
         for (AuthorApply apply : applies) {
-            if (!apply.getId().equals(expectedId)) {
-                LambdaUpdateWrapper<AuthorApply> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(AuthorApply::getId, apply.getId())
-                            .set(AuthorApply::getId, expectedId);
-                authorApplyMapper.update(null, updateWrapper);
+            Long oldId = apply.getId();
+            if (!oldId.equals(expectedId)) {
+                Long newId = expectedId;
 
-                sb.append(String.format("  作者申请ID %d -> %d\n", apply.getId(), expectedId));
+                authorApplyMapper.updateAuthorApplyId(oldId, newId);
+
+                sb.append(String.format("  作者申请ID %d -> %d\n", oldId, newId));
                 reorganizeCount++;
             }
             expectedId++;

@@ -5,12 +5,11 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * 通用ID重排工具类
@@ -29,83 +28,58 @@ public class IdReorganizer {
     /**
      * 执行ID重排（适用于无外键关联的简单表）
      * 
-     * @param mapper MyBatis-Plus Mapper接口
-     * @param entityClass 实体类Class
+     * @param jdbcTemplate Spring JdbcTemplate，用于执行原生SQL更新主键
+     * @param tableName 数据库表名
      * @param deletedId 被删除的记录ID
-     * @param <T> 实体类型
      * @return 受影响的记录数量
      */
     @Transactional(rollbackFor = Exception.class)
-    public static <T> int reorganizeIds(
-            BaseMapper<T> mapper,
-            Class<T> entityClass,
+    public static int reorganizeIds(
+            JdbcTemplate jdbcTemplate,
+            String tableName,
             Long deletedId) {
         
-        return reorganizeIdsWithCallback(mapper, entityClass, deletedId, null, null);
+        return reorganizeIdsWithCallback(jdbcTemplate, tableName, deletedId, null);
     }
 
     /**
      * 执行ID重排（带关联表更新回调）
      * 
-     * @param mapper MyBatis-Plus Mapper接口
-     * @param entityClass 实体类Class
+     * @param jdbcTemplate Spring JdbcTemplate，用于执行原生SQL更新主键
+     * @param tableName 数据库表名
      * @param deletedId 被删除的记录ID
      * @param relationUpdater 关联表更新回调函数，接收旧ID和新ID
-     * @param <T> 实体类型
      * @return 受影响的记录数量
      */
     @Transactional(rollbackFor = Exception.class)
-    public static <T> int reorganizeIdsWithCallback(
-            BaseMapper<T> mapper,
-            Class<T> entityClass,
+    public static int reorganizeIdsWithCallback(
+            JdbcTemplate jdbcTemplate,
+            String tableName,
             Long deletedId,
             RelationUpdater relationUpdater) {
         
-        return reorganizeIdsWithCallback(mapper, entityClass, deletedId, relationUpdater, null);
-    }
-
-    /**
-     * 执行ID重排（完整版，支持关联表更新和自定义日志）
-     * 
-     * @param mapper MyBatis-Plus Mapper接口
-     * @param entityClass 实体类Class
-     * @param deletedId 被删除的记录ID
-     * @param relationUpdater 关联表更新回调函数，接收旧ID和新ID
-     * @param tableName 表名（用于日志记录）
-     * @param <T> 实体类型
-     * @return 受影响的记录数量
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public static <T> int reorganizeIdsWithCallback(
-            BaseMapper<T> mapper,
-            Class<T> entityClass,
-            Long deletedId,
-            RelationUpdater relationUpdater,
-            String tableName) {
-        
         long startTime = System.currentTimeMillis();
-        String logTableName = tableName != null ? tableName : entityClass.getSimpleName();
         
         try {
             // 1. 查询所有ID大于被删除ID的记录
-            LambdaQueryWrapper<T> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.gt(T::getId, deletedId)
-                       .orderByAsc(T::getId);
+            List<Long> ids = jdbcTemplate.queryForList(
+                "SELECT id FROM " + tableName + " WHERE id > ? ORDER BY id ASC",
+                Long.class,
+                deletedId
+            );
             
-            List<T> records = mapper.selectList(queryWrapper);
-            
-            if (records.isEmpty()) {
-                log.info("[{}] 无需重排ID：没有ID大于{}的记录", logTableName, deletedId);
+            if (ids.isEmpty()) {
+                log.info("[{}] 无需重排ID：没有ID大于{}的记录", tableName, deletedId);
                 return 0;
             }
             
-            log.info("[{}] 开始重排ID：被删除ID={}, 受影响记录数={}", logTableName, deletedId, records.size());
+            log.info("[{}] 开始重排ID：被删除ID={}, 受影响记录数={}", tableName, deletedId, ids.size());
             
             // 2. 构建ID映射关系：旧ID -> 新ID
-            Map<Long, Long> idMapping = buildIdMapping(records, deletedId);
+            Map<Long, Long> idMapping = buildIdMapping(ids, deletedId);
             
-            // 3. 批量更新ID（使用两步更新法避免主键冲突）
-            int affectedCount = batchUpdateIds(mapper, records, idMapping);
+            // 3. 使用原生SQL批量更新ID（避免MyBatis-Plus对自增主键的更新限制）
+            int affectedCount = batchUpdateIds(jdbcTemplate, tableName, idMapping);
             
             // 4. 更新关联表的外键引用
             if (relationUpdater != null) {
@@ -113,12 +87,12 @@ public class IdReorganizer {
             }
             
             long endTime = System.currentTimeMillis();
-            log.info("[{}] ID重排完成：耗时={}ms, 受影响记录数={}", logTableName, (endTime - startTime), affectedCount);
+            log.info("[{}] ID重排完成：耗时={}ms, 受影响记录数={}", tableName, (endTime - startTime), affectedCount);
             
             return affectedCount;
             
         } catch (Exception e) {
-            log.error("[{}] ID重排失败：被删除ID={}", logTableName, deletedId, e);
+            log.error("[{}] ID重排失败：被删除ID={}", tableName, deletedId, e);
             throw new RuntimeException("ID重排失败", e);
         }
     }
@@ -126,16 +100,15 @@ public class IdReorganizer {
     /**
      * 构建ID映射关系
      * 
-     * @param records 需要重排的记录列表
+     * @param ids 需要重排的ID列表
      * @param deletedId 被删除的记录ID
      * @return 旧ID到新ID的映射
      */
-    private static <T> Map<Long, Long> buildIdMapping(List<T> records, Long deletedId) {
+    private static Map<Long, Long> buildIdMapping(List<Long> ids, Long deletedId) {
         Map<Long, Long> idMapping = new java.util.LinkedHashMap<>();
         long newId = deletedId;
         
-        for (T record : records) {
-            Long oldId = record.getId();
+        for (Long oldId : ids) {
             newId++;
             idMapping.put(oldId, newId);
         }
@@ -145,47 +118,28 @@ public class IdReorganizer {
 
     /**
      * 批量更新ID
-     * 使用两步更新法避免主键冲突：
-     * 1. 先将所有ID更新为负数（临时ID）
-     * 2. 再将临时ID更新为目标ID
+     * 使用原生SQL直接更新主键，绕过MyBatis-Plus对自增主键的更新限制
      * 
-     * @param mapper MyBatis-Plus Mapper接口
-     * @param records 需要更新的记录列表
+     * @param jdbcTemplate Spring JdbcTemplate
+     * @param tableName 数据库表名
      * @param idMapping ID映射关系
      * @return 受影响的记录数量
      */
-    private static <T> int batchUpdateIds(
-            BaseMapper<T> mapper,
-            List<T> records,
+    private static int batchUpdateIds(
+            JdbcTemplate jdbcTemplate,
+            String tableName,
             Map<Long, Long> idMapping) {
         
         int affectedCount = 0;
         
         try {
-            // 第一步：将所有ID更新为负数（临时ID）
-            for (T record : records) {
-                Long oldId = record.getId();
-                Long tempId = -oldId;
+            for (Map.Entry<Long, Long> entry : idMapping.entrySet()) {
+                Long oldId = entry.getKey();
+                Long newId = entry.getValue();
                 
-                LambdaUpdateWrapper<T> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(T::getId, oldId)
-                            .set(T::getId, tempId);
-                
-                mapper.update(null, updateWrapper);
-            }
-            
-            // 第二步：将临时ID更新为目标ID
-            for (T record : records) {
-                Long oldId = record.getId();
-                Long tempId = -oldId;
-                Long newId = idMapping.get(oldId);
-                
-                LambdaUpdateWrapper<T> updateWrapper = new LambdaUpdateWrapper<>();
-                updateWrapper.eq(T::getId, tempId)
-                            .set(T::getId, newId);
-                
-                mapper.update(null, updateWrapper);
-                affectedCount++;
+                String sql = "UPDATE " + tableName + " SET id = ? WHERE id = ?";
+                int updated = jdbcTemplate.update(sql, newId, oldId);
+                affectedCount += updated;
             }
             
         } catch (Exception e) {
