@@ -4274,7 +4274,7 @@
   const loadNovelChapters = async (novelId) => {
     chaptersLoading.value = true
     try {
-      const res = await request.get(`/novels/${novelId}/chapters`)
+      const res = await request.get(`/api/novels/${novelId}/chapters`)
       if (res.data && res.data.records) {
         novelChapters.value = res.data.records.map((chapter) => ({
           ...chapter,
@@ -4605,10 +4605,18 @@
         url: API.admin.pendingChapters.path,
         params: params,
       })
-      pendingChapters.value = res.data.records || res.data
-      chaptersTotal.value = res.data.total || 0
+      if (res.data) {
+        pendingChapters.value = res.data.records || res.data || []
+        chaptersTotal.value = res.data.total || 0
+      } else {
+        pendingChapters.value = []
+        chaptersTotal.value = 0
+      }
     } catch (error) {
-      console.error('加载章节失败', error)
+      console.error('加载章节列表失败', error)
+      ElMessage.error('加载章节列表失败，请检查网络或稍后重试')
+      pendingChapters.value = []
+      chaptersTotal.value = 0
     } finally {
       chaptersLoading.value = false
     }
@@ -4992,7 +5000,7 @@
       activeMenu.value = 'novelReview'
       if (item.relatedId) {
         try {
-          const res = await request.get(`/novels/${item.relatedId}`)
+          const res = await request.get(`/api/novels/${item.relatedId}`)
           if (res.data) {
             currentNovelDetail.value = res.data
             novelRejectReason.value = ''
