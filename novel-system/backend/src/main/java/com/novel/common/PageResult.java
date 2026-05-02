@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class PageResult<T> {
 
+    /** 分页数据列表（records和list为同义词，保持向后兼容） */
     private List<T> records;
     private List<T> list;
     private long total;
@@ -22,8 +23,8 @@ public class PageResult<T> {
     private boolean hasMore;
 
     public PageResult(List<T> list, long total, int page, int size) {
-        this.list = list;
         this.records = list;
+        this.list = list;
         this.total = total;
         this.page = page;
         this.size = size;
@@ -35,11 +36,13 @@ public class PageResult<T> {
         return new PageResult<>(list, total, page, size);
     }
 
+    /** 设置数据列表，同时更新records和list保持同步 */
     public void setList(List<T> list) {
         this.list = list;
         this.records = list;
     }
 
+    /** 设置数据列表，同时更新records和list保持同步 */
     public void setRecords(List<T> records) {
         this.records = records;
         this.list = records;

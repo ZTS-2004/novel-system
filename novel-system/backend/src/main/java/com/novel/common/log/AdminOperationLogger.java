@@ -7,6 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Component
 public class AdminOperationLogger {
@@ -15,9 +17,6 @@ public class AdminOperationLogger {
 
     @Autowired
     private OperationLogMapper operationLogMapper;
-
-    @Autowired(required = false)
-    private HttpServletRequest request;
 
     public void logOperation(Long operatorId, String operatorName, String operatorRole,
                             String action, String targetType, Long targetId,
@@ -35,7 +34,10 @@ public class AdminOperationLogger {
             operationLog.setErrorMessage(errorMessage);
             operationLog.setCreateTime(java.time.LocalDateTime.now());
 
-            if (request != null) {
+            // 通过RequestContextHolder获取当前请求
+            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            if (attributes != null) {
+                HttpServletRequest request = attributes.getRequest();
                 operationLog.setIp(getClientIp(request));
                 operationLog.setUserAgent(request.getHeader("User-Agent"));
             }
