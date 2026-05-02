@@ -1110,24 +1110,12 @@
 
   /** 获取评论状态对应的 Tag 类型 */
   const getCommentStatusType = (status) => {
-    const statusMap = {
-      0: 'warning',
-      1: 'success',
-      2: 'danger',
-      3: 'info',
-    }
-    return statusMap[status] || 'info'
+    return COMMENT_STATUS_MAP.type[status] || 'info'
   }
 
   /** 获取评论状态文本 */
   const getCommentStatusText = (status) => {
-    const textMap = {
-      0: '待审核',
-      1: '已通过',
-      2: '已驳回',
-      3: '已删除',
-    }
-    return textMap[status] || '未知'
+    return COMMENT_STATUS_MAP.text[status] || '未知'
   }
 
   // ==================== 详情弹窗 ====================
