@@ -6,32 +6,47 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import java.time.LocalDateTime;
 
+/**
+ * AI会话实体
+ */
 @Data
 @TableName("ai_conversation")
 public class AiConversation {
 
+    /** 主键ID */
     @TableId(type = IdType.AUTO)
     private Long id;
 
+    /** 用户ID */
     private Long userId;
 
+    /** 会话ID（唯一标识） */
     private String sessionId;
 
+    /** 会话状态：0-进行中，1-已结束，2-已转人工 */
     private Integer status;
 
+    /** 意图类型 */
     private String intentType;
 
+    /** 会话来源 */
     private String source;
 
+    /** 接待的AI代理ID */
     private Long agentId;
 
+    /** 会话开始时间 */
     private LocalDateTime startTime;
 
+    /** 会话结束时间 */
     private LocalDateTime endTime;
 
+    /** 用户评分 */
     private Integer rating;
 
-    private LocalDateTime createdTime;
+    /** 创建时间 */
+    private LocalDateTime createTime;
 
-    private LocalDateTime updatedTime;
+    /** 更新时间 */
+    private LocalDateTime updateTime;
 }

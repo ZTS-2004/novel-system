@@ -453,8 +453,8 @@ public class CustomerServiceImpl implements CustomerService {
         conversation.setIntentType("OTHER");
         conversation.setSource("USER");
         conversation.setStartTime(LocalDateTime.now());
-        conversation.setCreatedTime(LocalDateTime.now());
-        conversation.setUpdatedTime(LocalDateTime.now());
+        conversation.setCreateTime(LocalDateTime.now());
+        conversation.setUpdateTime(LocalDateTime.now());
         conversationMapper.insert(conversation);
 
         String welcome = "您好！我是墨韵书阁智能客服，很高兴为您服务~\n\n" +
@@ -475,7 +475,7 @@ public class CustomerServiceImpl implements CustomerService {
     public List<ConversationVO> getUserConversations(Long userId) {
         LambdaQueryWrapper<AiConversation> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AiConversation::getUserId, userId)
-                .orderByDesc(AiConversation::getCreatedTime)
+                .orderByDesc(AiConversation::getCreateTime)
                 .last("LIMIT 50");
 
         List<AiConversation> conversations = conversationMapper.selectList(wrapper);
@@ -508,7 +508,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         LambdaQueryWrapper<AiMessage> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AiMessage::getConversationId, conversation.getId())
-                .orderByAsc(AiMessage::getCreatedTime);
+                .orderByAsc(AiMessage::getCreateTime);
 
         List<AiMessage> messages = messageMapper.selectList(wrapper);
 
@@ -520,7 +520,7 @@ public class CustomerServiceImpl implements CustomerService {
             vo.setContent(msg.getEncrypted() == 1 ? aesEncryptUtil.decrypt(msg.getContent()) : msg.getContent());
             vo.setMessageType(msg.getMessageType());
             vo.setMetadata(msg.getMetadata());
-            vo.setCreatedTime(msg.getCreatedTime());
+            vo.setCreateTime(msg.getCreateTime());
             return vo;
         }).collect(Collectors.toList());
     }
@@ -624,7 +624,7 @@ public class CustomerServiceImpl implements CustomerService {
                     ChatMessage cm = new ChatMessage();
                     cm.setRole(m.getSenderType().equals("USER") ? "user" : "assistant");
                     cm.setContent(m.getContent());
-                    cm.setTimestamp((long) m.getCreatedTime().toString().hashCode());
+                    cm.setTimestamp((long) m.getCreateTime().toString().hashCode());
                     return cm;
                 })
                 .collect(Collectors.toList());
@@ -1215,8 +1215,8 @@ public class CustomerServiceImpl implements CustomerService {
             conversation.setIntentType("OTHER");
             conversation.setSource("USER");
             conversation.setStartTime(LocalDateTime.now());
-            conversation.setCreatedTime(LocalDateTime.now());
-            conversation.setUpdatedTime(LocalDateTime.now());
+            conversation.setCreateTime(LocalDateTime.now());
+            conversation.setUpdateTime(LocalDateTime.now());
             conversationMapper.insert(conversation);
         }
 
@@ -1241,7 +1241,7 @@ public class CustomerServiceImpl implements CustomerService {
         message.setEncrypted(1);
         message.setMessageType(messageType != null ? messageType : "TEXT");
         message.setMetadata(metadata);
-        message.setCreatedTime(LocalDateTime.now());
+        message.setCreateTime(LocalDateTime.now());
         messageMapper.insert(message);
     }
 
@@ -1618,7 +1618,7 @@ public class CustomerServiceImpl implements CustomerService {
         AiAgent agent = agentMapper.selectById(agentId);
         if (agent == null) return false;
         agent.setStatus(status);
-        agent.setUpdatedTime(LocalDateTime.now());
+        agent.setUpdateTime(LocalDateTime.now());
         if (status == ConversationStatusEnum.ACTIVE.getCode()) {
             agent.setCurrentConversations(0);
         }
@@ -1689,7 +1689,7 @@ public class CustomerServiceImpl implements CustomerService {
         if (status != null) {
             wrapper.eq(AiConversation::getStatus, status);
         }
-        wrapper.orderByDesc(AiConversation::getUpdatedTime);
+        wrapper.orderByDesc(AiConversation::getUpdateTime);
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<AiConversation> result = conversationMapper.selectPage(pageParam, wrapper);
 
         com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.novel.vo.ConversationVO> voPage =
@@ -1733,10 +1733,10 @@ public class CustomerServiceImpl implements CustomerService {
     public com.novel.vo.ServiceQualityVO getServiceQuality(String startDate, String endDate) {
         LambdaQueryWrapper<AiConversation> wrapper = new LambdaQueryWrapper<>();
         if (startDate != null && !startDate.isEmpty()) {
-            wrapper.ge(AiConversation::getCreatedTime, java.time.LocalDate.parse(startDate).atStartOfDay());
+            wrapper.ge(AiConversation::getCreateTime, java.time.LocalDate.parse(startDate).atStartOfDay());
         }
         if (endDate != null && !endDate.isEmpty()) {
-            wrapper.le(AiConversation::getCreatedTime, java.time.LocalDate.parse(endDate).atTime(23, 59, 59));
+            wrapper.le(AiConversation::getCreateTime, java.time.LocalDate.parse(endDate).atTime(23, 59, 59));
         }
 
         List<AiConversation> conversations = conversationMapper.selectList(wrapper);
@@ -1811,7 +1811,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .currentConversations(agent.getCurrentConversations())
                 .totalServed(agent.getTotalServed())
                 .avgRating(agent.getAvgRating())
-                .createdTime(agent.getCreatedTime())
+                .createTime(agent.getCreateTime())
                 .build();
     }
 

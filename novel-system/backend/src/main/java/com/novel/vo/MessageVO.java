@@ -11,5 +11,5 @@ public class MessageVO {
     private String content;
     private String messageType;
     private String metadata;
-    private LocalDateTime createdTime;
+    private LocalDateTime createTime;
 }

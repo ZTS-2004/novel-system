@@ -22,8 +22,8 @@ public class FeedbackVO {
     private String handlerName;
     private String handleResult;
     private LocalDateTime handleTime;
-    private LocalDateTime createdTime;
-    private LocalDateTime updatedTime;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
     private String department;
     private String category;
     private Boolean userSatisfied;

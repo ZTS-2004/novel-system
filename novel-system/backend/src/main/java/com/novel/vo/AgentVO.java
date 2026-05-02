@@ -18,5 +18,5 @@ public class AgentVO {
     private Integer currentConversations;
     private Integer totalServed;
     private BigDecimal avgRating;
-    private LocalDateTime createdTime;
+    private LocalDateTime createTime;
 }
