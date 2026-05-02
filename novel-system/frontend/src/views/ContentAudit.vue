@@ -1744,6 +1744,11 @@
     flex-wrap: wrap;
   }
 
+  .meta-row.reject-reason {
+    color: #f56c6c;
+    font-weight: 500;
+  }
+
   .detail-body {
     padding-top: 4px;
   }

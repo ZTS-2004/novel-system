@@ -285,17 +285,22 @@ public class AdminServiceImpl implements AdminService {
         if (isPass) {
             Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
             if (chapterNovel != null) {
-                LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
-                chapterWrapper.eq(Chapter::getNovelId, chapter.getNovelId());
-                chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
-                chapterWrapper.ne(Chapter::getId, id);
-                long otherApprovedCount = chapterMapper.selectCount(chapterWrapper);
-                if (otherApprovedCount == 0 && chapterNovel.getStatus() != null && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
+                if (chapterNovel.getStatus() != null && chapterNovel.getStatus() == StatusEnum.NOVEL_PENDING) {
                     LambdaUpdateWrapper<Novel> novelUpdateWrapper = new LambdaUpdateWrapper<>();
                     novelUpdateWrapper.eq(Novel::getId, chapter.getNovelId())
-                            .set(Novel::getStatus, StatusEnum.NOVEL_DOWN)
+                            .set(Novel::getStatus, StatusEnum.NOVEL_APPROVED)
                             .set(Novel::getUpdateTime, LocalDateTime.now());
                     novelMapper.update(null, novelUpdateWrapper);
+                    if (notificationService != null) {
+                        notificationService.sendNotification(
+                                chapterNovel.getAuthorId(),
+                                "SYSTEM",
+                                "作品审核通过通知",
+                                "恭喜！您的作品《" + chapterNovel.getTitle() + "》已通过审核，现已正式上线",
+                                chapterNovel.getId(),
+                                "NOVEL"
+                        );
+                    }
                 }
             }
         } else {
@@ -332,9 +337,9 @@ public class AdminServiceImpl implements AdminService {
                 String title = isPass ? "章节审核通过" : "章节审核被拒绝";
                 String content;
                 if (isPass) {
-                    content = "您的章节《" + chapter.getTitle() + "》已审核通过！所有章节已审核完成，您可以执行上架操作将小说发布到前台。";
+                    content = "您的章节《" + chapter.getTitle() + "》已审核通过！";
                 } else {
-                    content = "您的章节《" + chapter.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
+                    content = "您的章节《" + chapter.getTitle() + "》审核未通过。拒绝理由：" + (dto.getReason() != null && !dto.getReason().isEmpty() ? dto.getReason() : "无");
                 }
                 notificationService.sendNotification(
                         chapterNovel.getAuthorId(),

@@ -459,7 +459,7 @@
   const goToNotifications = () => {
     router.push('/notifications')
   }
-  const categories = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑']
+  const categories = ref([])
   const novelForm = reactive({ title: '', cover: '', category: '', price: 0, intro: '' })
   const chapterForm = reactive({ title: '', content: '' })
   const aiWritingDialogVisible = ref(false)
@@ -834,7 +834,21 @@
     }
     loadNovels()
     loadUnreadCount()
+    loadCategories()
   })
+
+  const loadCategories = async () => {
+    try {
+      const res = await request({
+        method: 'GET',
+        url: API.reader.categories.path,
+      })
+      categories.value = res.data || []
+    } catch (error) {
+      console.error('加载分类列表失败:', error)
+      categories.value = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑', '恐怖', '军事', '游戏', '体育', '奇幻', '武侠']
+    }
+  }
 </script>
 
 <style scoped>

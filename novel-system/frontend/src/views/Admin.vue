@@ -3600,6 +3600,19 @@
     }
   }
 
+  const loadCategoryList = async () => {
+    try {
+      const res = await request({
+        method: 'GET',
+        url: API.reader.categories.path,
+      })
+      categoryList.value = res.data || []
+    } catch (error) {
+      console.error('加载分类列表失败:', error)
+      categoryList.value = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑', '恐怖', '军事', '游戏', '体育', '奇幻', '武侠']
+    }
+  }
+
   const loadNovels = async (resetPage = false) => {
     if (resetPage) {
       novelFilter.value.page = 1
@@ -6068,6 +6081,7 @@
     loadStats()
     loadPendingCounts()
     loadUnreadCount()
+    loadCategoryList()
     updateDateTime()
     initCommentSearchHistory()
     timeInterval = setInterval(updateDateTime, 1000)
