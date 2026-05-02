@@ -4274,7 +4274,7 @@
   const loadNovelChapters = async (novelId) => {
     chaptersLoading.value = true
     try {
-      const res = await request.get(`/api/novels/${novelId}/chapters`)
+      const res = await request.get(`/api/admin/novels/${novelId}/chapters`)
       if (res.data && res.data.records) {
         novelChapters.value = res.data.records.map((chapter) => ({
           ...chapter,
