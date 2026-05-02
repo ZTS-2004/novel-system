@@ -503,7 +503,7 @@
         }
       })
 
-      const res = await request.get('/admin/users', { params })
+      const res = await request.get('/api/admin/users', { params })
 
       if (res.code === 200 && res.data) {
         // 处理分页响应数据
