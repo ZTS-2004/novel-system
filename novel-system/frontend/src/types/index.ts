@@ -212,3 +212,75 @@ export interface AuditInfo {
   status: number
   createTime: string
 }
+
+// 消费订单信息（管理后台）
+export interface PurchaseOrder {
+  id: number
+  userId: number
+  username: string
+  novelId: number
+  novelTitle: string
+  chapterId: number | null
+  chapterTitle: string | null
+  amount: number
+  status: number
+  statusText: string
+  cancelReason: string | null
+  operateName: string | null
+  createTime: string
+  updateTime: string
+}
+
+// 充值订单信息（管理后台）
+export interface RechargeOrder {
+  id: number
+  userId: number
+  username: string
+  amount: number
+  bonus: number
+  status: number
+  statusText: string
+  orderNo: string
+  createTime: string
+}
+
+// 充值订单列表响应（包含分页数据和统计信息）
+export interface RechargeListResponse {
+  pageResult: PageResult<RechargeOrder>
+  totalAmount: number
+  completedCount: number
+  pendingCount: number
+}
+
+// 订单筛选参数
+export interface OrderFilterParams {
+  page: number
+  pageSize: number
+  keyword: string
+  status: number | null
+}
+
+// 充值订单筛选参数
+export interface RechargeFilterParams {
+  page: number
+  pageSize: number
+  keyword: string
+  status: number | null
+  sortBy: string
+  sortOrder: string
+}
+
+// 订单状态枚举
+export enum PurchaseStatus {
+  UNPAID = 0,
+  PAID = 1,
+  CANCELLED = 2,
+  REFUNDED = 3,
+}
+
+// 充值状态枚举
+export enum RechargeStatus {
+  PENDING = 0,
+  COMPLETED = 1,
+  CANCELLED = 2,
+}

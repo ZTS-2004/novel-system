@@ -69,6 +69,7 @@
 <script setup>
   import { ref, onMounted, onUnmounted } from 'vue'
   import { useRouter } from 'vue-router'
+  import { ElMessage } from 'element-plus'
   import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
   import request from '@/utils/request'
   import { API } from '@/utils/request'

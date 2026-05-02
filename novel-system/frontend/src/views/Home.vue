@@ -281,7 +281,6 @@
   import { API, formatNumber, formatTime } from '@/utils/request'
   import AppHeader from '@/components/AppHeader.vue'
   import NovelCover from '@/components/NovelCover.vue'
-  import NotificationCarousel from '@/components/NotificationCarousel.vue'
   import NewsCarousel from '@/components/NewsCarousel.vue'
 
   const router = useRouter()
@@ -386,12 +385,6 @@
   const loadMore = () => {
     page.value++
     loadNovels(true)
-  }
-
-  const handlePageChange = (newPage) => {
-    page.value = newPage
-    loadNovels()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const goNovelDetail = (id) => router.push(`/novel/${id}`)

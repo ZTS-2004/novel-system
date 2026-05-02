@@ -36,7 +36,10 @@
 
 <script setup>
   import { ref, computed } from 'vue'
+  import { useRouter } from 'vue-router'
   import { getFileUrl } from '@/utils/request'
+
+  const router = useRouter()
 
   const DEFAULT_COVER = '/default-cover.jpg'
 
@@ -104,7 +107,7 @@
   const handleClick = () => {
     emit('click')
     if (props.novelId) {
-      window.location.href = `/novel/${props.novelId}`
+      router.push(`/novel/${props.novelId}`)
     }
   }
 </script>

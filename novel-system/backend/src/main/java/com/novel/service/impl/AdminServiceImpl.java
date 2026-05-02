@@ -1454,6 +1454,9 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
+        User adminUser = userMapper.selectById(adminId);
+        String adminName = adminUser != null ? adminUser.getUsername() : "管理员";
+
         BigDecimal refundRechargeAmount = recharge.getRechargeAmount() != null ? recharge.getRechargeAmount() : BigDecimal.ZERO;
         BigDecimal refundGiftAmount = recharge.getGiftAmount() != null ? recharge.getGiftAmount() : BigDecimal.ZERO;
 
@@ -1484,6 +1487,11 @@ public class AdminServiceImpl implements AdminService {
         recharge.setUpdateTime(LocalDateTime.now());
         rechargeMapper.updateById(recharge);
 
+        operationLogger.logSuccess(adminId, adminName, "ADMIN",
+                "REFUND_RECHARGE", "RECHARGE", rechargeId,
+                String.format("订单ID:%d, 用户:%s, 订单号:%s, 退款金额:%s元, 原因:%s",
+                        rechargeId, user.getUsername(), recharge.getOrderNo(), recharge.getAmount(), reason));
+
         if (notificationService != null) {
             notificationService.sendNotification(
                     recharge.getUserId(),
@@ -1508,8 +1516,18 @@ public class AdminServiceImpl implements AdminService {
         if (recharge.getStatus() != null && recharge.getStatus() == RechargeStatusEnum.CANCELLED.getCode()) {
             throw new BizException(ErrorCode.RECHARGE_ORDER_ALREADY_CANCELLED);
         }
+
+        User user = userMapper.selectById(recharge.getUserId());
+        User adminUser = userMapper.selectById(adminId);
+        String adminName = adminUser != null ? adminUser.getUsername() : "管理员";
+
         recharge.setStatus(RechargeStatusEnum.CANCELLED.getCode());
         rechargeMapper.updateById(recharge);
+
+        operationLogger.logSuccess(adminId, adminName, "ADMIN",
+                "CANCEL_RECHARGE", "RECHARGE", rechargeId,
+                String.format("订单ID:%d, 用户:%s, 订单号:%s, 金额:%s元",
+                        rechargeId, user != null ? user.getUsername() : "未知", recharge.getOrderNo(), recharge.getAmount()));
     }
 
     @Override
@@ -1882,6 +1900,12 @@ public class AdminServiceImpl implements AdminService {
         if (purchase.getStatus() != 3) {
             throw new BizException(ErrorCode.ORDER_DELETE_NOT_ALLOWED);
         }
+
+        User user = userMapper.selectById(purchase.getUserId());
+        String detail = String.format("订单ID:%d, 用户:%s, 小说:%s, 金额:%s元",
+                id, user != null ? user.getUsername() : "未知", purchase.getNovelId(), purchase.getAmount());
+        logger.info("[管理员操作] 删除订单 - {}", detail);
+
         purchaseMapper.deleteById(id);
     }
 

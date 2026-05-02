@@ -523,8 +523,8 @@ public class ReaderServiceImpl implements ReaderService {
                 .status(novel.getStatus())
                 .readCount(novel.getReadCount())
                 .wordCount(novel.getWordCount() != null ? novel.getWordCount() : 0)
-                .chapterCount(0)
-                .collectCount(0)
+                .chapterCount(novel.getChapterCount() != null ? novel.getChapterCount() : 0)
+                .collectCount(novel.getCollectCount() != null ? novel.getCollectCount() : 0)
                 .createTime(novel.getCreateTime())
                 .updateTime(novel.getUpdateTime())
                 .build();
