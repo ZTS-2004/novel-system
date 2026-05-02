@@ -45,7 +45,6 @@ public class ContentComplianceServiceImpl implements ContentComplianceService {
 
     private static final int MIN_TITLE_LENGTH = 2;
     private static final int MAX_TITLE_LENGTH = 50;
-    private static final int MIN_CHAPTER_WORDS = 1000;
     private static final int MAX_CHAPTER_WORDS = 50000;
 
     @Override
