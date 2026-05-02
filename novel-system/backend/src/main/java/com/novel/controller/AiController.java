@@ -83,15 +83,25 @@ public class AiController {
             if (params == null) {
                 return Result.error("请求参数不能为空");
             }
-            String context = (String) params.get("context");
+            String context = (String) params.get("originalText");
+            if (context == null || context.trim().isEmpty()) {
+                context = (String) params.get("context");
+            }
             if (context == null || context.trim().isEmpty()) {
                 return Result.error("前文内容不能为空");
             }
             String prompt = (String) params.get("prompt");
+            String style = (String) params.get("style");
             Integer length = params.get("length") != null ? ((Number) params.get("length")).intValue() : 1000;
+            if (params.get("maxLength") != null) {
+                length = ((Number) params.get("maxLength")).intValue();
+            }
 
-            // 构建更专业的扩写 Prompt
-            String expandPrompt = buildExpandPrompt(context, length, prompt != null ? prompt : "小说续写");
+            if (prompt == null || prompt.isEmpty()) {
+                prompt = style != null && !style.isEmpty() ? style + "小说续写" : "小说续写";
+            }
+
+            String expandPrompt = buildExpandPrompt(context, length, prompt);
             String result = aiConfigService.callAi(context, length, expandPrompt);
             return Result.success(result);
         } catch (Exception e) {
