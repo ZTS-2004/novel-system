@@ -35,6 +35,9 @@ backend/.env.production
 # Uploads
 backend/uploads/
 
+# Database
+backend/sql/novel_system_data.sql
+
 # Docker volumes (local)
 mysql_data/
 redis_data/
