@@ -63,7 +63,12 @@
               <div class="stat-value">
                 {{ stats.activeUsers || 0 }}
               </div>
-              <div class="stat-label">活跃用户</div>
+              <div class="stat-label">
+                活跃用户
+                <el-tooltip content="近7天内有登录记录的用户" placement="top">
+                  <el-icon style="margin-left: 4px; cursor: help; font-size: 14px;"><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </div>
             </div>
             <div class="stat-icon active">
               <el-icon><Star /></el-icon>
@@ -139,10 +144,10 @@
         <!-- 排序选择 -->
         <div class="filter-item">
           <el-select v-model="sortBy" placeholder="排序方式" @change="handleSortChange">
-            <el-option label="注册时间降序" value="createdAt_desc" />
-            <el-option label="注册时间升序" value="createdAt_asc" />
-            <el-option label="最后登录降序" value="lastLogin_desc" />
-            <el-option label="最后登录升序" value="lastLogin_asc" />
+            <el-option label="注册时间降序" value="createTime_desc" />
+            <el-option label="注册时间升序" value="createTime_asc" />
+            <el-option label="最后登录降序" value="lastLoginTime_desc" />
+            <el-option label="最后登录升序" value="lastLoginTime_asc" />
           </el-select>
         </div>
 
@@ -365,6 +370,7 @@
     EditPen,
     Delete,
     Refresh,
+    QuestionFilled,
   } from '@element-plus/icons-vue'
   import request from '@/utils/request'
 
@@ -568,7 +574,7 @@
     searchQuery.value = ''
     filters.role = ''
     filters.status = ''
-    sortBy.value = 'createdAt_desc'
+    sortBy.value = 'createTime_desc'
     pagination.currentPage = 1
     loadUserList()
   }
@@ -587,7 +593,7 @@
   const handleTableSort = ({ prop, order }) => {
     if (!prop || !order) return
 
-    const sortField = prop === 'createdAt' ? 'createdAt' : 'lastLoginTime'
+    const sortField = prop === 'createTime' ? 'createTime' : 'lastLoginTime'
     const sortOrder = order === 'ascending' ? 'asc' : 'desc'
     sortBy.value = `${sortField}_${sortOrder}`
 
@@ -770,6 +776,7 @@
       if (res.code === 200 || res.code === 204) {
         ElMessage.success(`成功删除 ${selectedIds.value.length} 个用户`)
         selectedIds.value = []
+        tableRef.value?.clearSelection()
         loadUserList()
         loadStats()
       }
@@ -783,9 +790,12 @@
 
   // ==================== 生命周期 ====================
 
-  onMounted(() => {
-    loadUserList()
-    loadStats()
+  onMounted(async () => {
+    // 优先加载用户列表（包含统计数据），仅在统计数据缺失时调用 loadStats
+    await loadUserList()
+    if (!stats.totalUsers) {
+      await loadStats()
+    }
   })
 </script>
 

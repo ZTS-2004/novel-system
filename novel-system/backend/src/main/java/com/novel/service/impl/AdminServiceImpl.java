@@ -78,6 +78,24 @@ public class AdminServiceImpl implements AdminService {
     private FavoriteMapper favoriteMapper;
 
     @Autowired
+    private CommentLikeMapper commentLikeMapper;
+
+    @Autowired
+    private ReadingHistoryMapper readingHistoryMapper;
+
+    @Autowired
+    private WithdrawalMapper withdrawalMapper;
+
+    @Autowired
+    private VipMemberMapper vipMemberMapper;
+
+    @Autowired
+    private AiConversationMapper aiConversationMapper;
+
+    @Autowired
+    private NotificationMapper notificationMapper;
+
+    @Autowired
     private JwtUtil jwtUtil;
 
     @Autowired
@@ -405,12 +423,8 @@ public class AdminServiceImpl implements AdminService {
     
     private Integer convertRoleToValue(String role) {
         if (role == null) return null;
-        switch (role.toUpperCase()) {
-            case "USER": return 0;
-            case "AUTHOR": return 1;
-            case "ADMIN": return 2;
-            default: return 0;
-        }
+        RoleEnum roleEnum = RoleEnum.fromCode(role.toUpperCase());
+        return roleEnum != null ? roleEnum.getValue() : RoleEnum.USER.getValue();
     }
 
     @Override
@@ -441,14 +455,35 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional
     public void updateUserRole(Long id, String role) {
         User user = userMapper.selectById(id);
         if (user == null) {
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
+        Integer oldRole = user.getRole();
         Integer roleValue = convertRoleToValue(role);
         user.setRole(roleValue);
         userMapper.updateById(user);
+        
+        if (notificationService != null && !oldRole.equals(roleValue)) {
+            String oldRoleName = getRoleName(oldRole);
+            String newRoleName = getRoleName(roleValue);
+            notificationService.sendNotification(
+                user.getId(),
+                "SYSTEM",
+                "角色变更通知",
+                "您的账号角色已从「" + oldRoleName + "」变更为「" + newRoleName + "」，如有疑问请联系管理员。",
+                user.getId(),
+                "USER"
+            );
+        }
+    }
+    
+    private String getRoleName(Integer role) {
+        if (role == null) return "未知";
+        RoleEnum roleEnum = RoleEnum.fromValue(role);
+        return roleEnum != null ? roleEnum.getDescription() : "未知";
     }
 
     @Override
@@ -644,6 +679,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Deprecated
     @Transactional
     public void approveAuthorApply(Long userId) {
         User user = userMapper.selectById(userId);
@@ -659,10 +695,13 @@ public class AdminServiceImpl implements AdminService {
         logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR", userId, user.getUsername(), oldRole, RoleEnum.AUTHOR.getDescription());
 
         LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AuthorApply::getUserId, userId);
-        AuthorApply apply = authorApplyMapper.selectOne(wrapper);
-        if (apply != null) {
+        wrapper.eq(AuthorApply::getUserId, userId)
+               .eq(AuthorApply::getStatus, StatusEnum.APPLY_PENDING);
+        List<AuthorApply> applies = authorApplyMapper.selectList(wrapper);
+        for (AuthorApply apply : applies) {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
+            apply.setAdminId(null);
+            apply.setHandleTime(LocalDateTime.now());
             authorApplyMapper.updateById(apply);
             logger.info("【作者申请审批】申请ID:{}, 用户ID:{}, 审批结果:APPROVED", apply.getId(), userId);
         }
@@ -893,15 +932,7 @@ public class AdminServiceImpl implements AdminService {
             wrapper.eq(AuthorApply::getStatus, status);
         }
         if (keyword != null && !keyword.isEmpty()) {
-            LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
-            userWrapper.like(User::getUsername, keyword);
-            List<User> users = userMapper.selectList(userWrapper);
-            if (!users.isEmpty()) {
-                List<Long> userIds = users.stream().map(User::getId).collect(Collectors.toList());
-                wrapper.in(AuthorApply::getUserId, userIds);
-            } else {
-                return PageResult.of(List.of(), 0L, page, size);
-            }
+            wrapper.apply("EXISTS (SELECT 1 FROM user u WHERE u.id = user_id AND u.username LIKE CONCAT('%', {0}, '%'))", keyword);
         }
         wrapper.orderByDesc(AuthorApply::getId);
 
@@ -1000,7 +1031,7 @@ public class AdminServiceImpl implements AdminService {
     private String uploadPath;
 
     @Override
-    public PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder) {
+    public RechargeListVO getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -1013,7 +1044,12 @@ public class AdminServiceImpl implements AdminService {
                 List<Long> userIds = users.stream().map(User::getId).collect(Collectors.toList());
                 wrapper.in(Recharge::getUserId, userIds);
             } else {
-                return PageResult.of(List.of(), 0L, page, size);
+                return RechargeListVO.builder()
+                        .pageResult(PageResult.of(List.of(), 0L, page, size))
+                        .totalAmount(BigDecimal.ZERO)
+                        .completedCount(0L)
+                        .pendingCount(0L)
+                        .build();
             }
         }
         if (status != null) {
@@ -1044,7 +1080,35 @@ public class AdminServiceImpl implements AdminService {
                 .map(r -> toRechargeVO(r, rechargeUserMap))
                 .collect(Collectors.toList());
 
-        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+        PageResult<RechargeVO> pageResultVO = PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+
+        LambdaQueryWrapper<Recharge> statsWrapper = new LambdaQueryWrapper<>();
+        if (username != null && !username.isEmpty()) {
+            LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
+            userWrapper.like(User::getUsername, username);
+            List<User> users = userMapper.selectList(userWrapper);
+            if (!users.isEmpty()) {
+                List<Long> userIds = users.stream().map(User::getId).collect(Collectors.toList());
+                statsWrapper.in(Recharge::getUserId, userIds);
+            }
+        }
+        if (status != null) {
+            statsWrapper.eq(Recharge::getStatus, status);
+        }
+        List<Recharge> allRecharges = rechargeMapper.selectList(statsWrapper);
+        BigDecimal totalAmount = allRecharges.stream()
+                .map(Recharge::getAmount)
+                .filter(a -> a != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long completedCount = allRecharges.stream().filter(r -> r.getStatus() != null && r.getStatus() == RechargeStatusEnum.COMPLETED.getCode()).count();
+        long pendingCount = allRecharges.stream().filter(r -> r.getStatus() != null && r.getStatus() == RechargeStatusEnum.PENDING.getCode()).count();
+
+        return RechargeListVO.builder()
+                .pageResult(pageResultVO)
+                .totalAmount(totalAmount)
+                .completedCount(completedCount)
+                .pendingCount(pendingCount)
+                .build();
     }
 
     @Override
@@ -1106,10 +1170,15 @@ public class AdminServiceImpl implements AdminService {
         Long novelCount = novelCountMap != null ? novelCountMap.getOrDefault(user.getId(), 0L) : 0L;
         Long commentCount = commentCountMap != null ? commentCountMap.getOrDefault(user.getId(), 0L) : 0L;
         
+        // 昵称优先使用笔名，笔名为空时使用用户名
+        String nickname = (user.getPenName() != null && !user.getPenName().isEmpty()) 
+                ? user.getPenName() 
+                : user.getUsername();
+        
         return UserVO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
-                .nickname(user.getPenName())
+                .nickname(nickname)
                 .role(convertRoleToString(user.getRole()))
                 .balance(rechargeBalance.add(giftBalance))
                 .rechargeBalance(rechargeBalance)
@@ -1284,9 +1353,6 @@ public class AdminServiceImpl implements AdminService {
                 .updateTime(purchase.getUpdateTime())
                 .build();
     }
-
-    @Autowired
-    private WithdrawalMapper withdrawalMapper;
 
     @Autowired
     private IncomeService incomeService;
@@ -1544,6 +1610,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long id) {
         User user = userMapper.selectById(id);
         if (user == null) {
@@ -1552,14 +1619,200 @@ public class AdminServiceImpl implements AdminService {
         if (user.getStatus() != 0) {
             throw new BizException(ErrorCode.USER_DELETE_NOT_ALLOWED);
         }
+        
+        logger.info("[删除用户] 开始删除用户及其关联数据 - userId={}, username={}", id, user.getUsername());
+        
+        // 1. 删除用户的通知记录
+        LambdaQueryWrapper<Notification> notificationWrapper = new LambdaQueryWrapper<>();
+        notificationWrapper.eq(Notification::getUserId, id);
+        notificationMapper.delete(notificationWrapper);
+        
+        // 2. 删除用户的收藏记录
+        LambdaQueryWrapper<Favorite> favoriteWrapper = new LambdaQueryWrapper<>();
+        favoriteWrapper.eq(Favorite::getUserId, id);
+        favoriteMapper.delete(favoriteWrapper);
+        
+        // 3. 删除用户的评论记录
+        LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+        commentWrapper.eq(Comment::getUserId, id);
+        commentMapper.delete(commentWrapper);
+        
+        // 4. 删除用户的评论点赞记录
+        LambdaQueryWrapper<CommentLike> commentLikeWrapper = new LambdaQueryWrapper<>();
+        commentLikeWrapper.eq(CommentLike::getUserId, id);
+        commentLikeMapper.delete(commentLikeWrapper);
+        
+        // 5. 删除用户的阅读历史
+        LambdaQueryWrapper<ReadingHistory> historyWrapper = new LambdaQueryWrapper<>();
+        historyWrapper.eq(ReadingHistory::getUserId, id);
+        readingHistoryMapper.delete(historyWrapper);
+        
+        // 6. 删除用户的充值记录
+        LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
+        rechargeWrapper.eq(Recharge::getUserId, id);
+        rechargeMapper.delete(rechargeWrapper);
+        
+        // 7. 删除用户的购买记录
+        LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+        purchaseWrapper.eq(Purchase::getUserId, id);
+        purchaseMapper.delete(purchaseWrapper);
+        
+        // 8. 删除用户的反馈记录
+        LambdaQueryWrapper<Feedback> feedbackWrapper = new LambdaQueryWrapper<>();
+        feedbackWrapper.eq(Feedback::getUserId, id);
+        feedbackMapper.delete(feedbackWrapper);
+        
+        // 9. 删除用户的提现记录
+        LambdaQueryWrapper<Withdrawal> withdrawalWrapper = new LambdaQueryWrapper<>();
+        withdrawalWrapper.eq(Withdrawal::getUserId, id);
+        withdrawalMapper.delete(withdrawalWrapper);
+        
+        // 10. 删除用户的VIP会员记录
+        LambdaQueryWrapper<VipMember> vipWrapper = new LambdaQueryWrapper<>();
+        vipWrapper.eq(VipMember::getUserId, id);
+        vipMemberMapper.delete(vipWrapper);
+        
+        // 11. 删除用户的作者申请记录
+        LambdaQueryWrapper<AuthorApply> applyWrapper = new LambdaQueryWrapper<>();
+        applyWrapper.eq(AuthorApply::getUserId, id);
+        authorApplyMapper.delete(applyWrapper);
+        
+        // 12. 删除用户作为作者的小说（先删除小说关联的章节）
+        LambdaQueryWrapper<Novel> novelWrapper = new LambdaQueryWrapper<>();
+        novelWrapper.eq(Novel::getAuthorId, id);
+        List<Novel> novels = novelMapper.selectList(novelWrapper);
+        for (Novel novel : novels) {
+            // 删除小说的章节
+            LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
+            chapterWrapper.eq(Chapter::getNovelId, novel.getId());
+            chapterMapper.delete(chapterWrapper);
+            
+            // 删除小说的评论
+            LambdaQueryWrapper<Comment> novelCommentWrapper = new LambdaQueryWrapper<>();
+            novelCommentWrapper.eq(Comment::getNovelId, novel.getId());
+            commentMapper.delete(novelCommentWrapper);
+            
+            // 删除小说的收藏
+            LambdaQueryWrapper<Favorite> novelFavoriteWrapper = new LambdaQueryWrapper<>();
+            novelFavoriteWrapper.eq(Favorite::getNovelId, novel.getId());
+            favoriteMapper.delete(novelFavoriteWrapper);
+            
+            // 删除小说的购买记录
+            LambdaQueryWrapper<Purchase> novelPurchaseWrapper = new LambdaQueryWrapper<>();
+            novelPurchaseWrapper.eq(Purchase::getNovelId, novel.getId());
+            purchaseMapper.delete(novelPurchaseWrapper);
+            
+            // 删除小说的审核记录
+            LambdaQueryWrapper<Review> novelReviewWrapper = new LambdaQueryWrapper<>();
+            novelReviewWrapper.eq(Review::getTargetId, novel.getId())
+                    .eq(Review::getTargetType, Constants.TARGET_TYPE_NOVEL);
+            reviewMapper.delete(novelReviewWrapper);
+        }
+        // 删除小说
+        novelMapper.delete(novelWrapper);
+        
+        // 13. 删除用户的AI对话记录
+        LambdaQueryWrapper<AiConversation> aiWrapper = new LambdaQueryWrapper<>();
+        aiWrapper.eq(AiConversation::getUserId, id);
+        aiConversationMapper.delete(aiWrapper);
+        
+        // 14. 最后删除用户本身
         userMapper.deleteById(id);
+        
+        logger.info("[删除用户] 用户及其关联数据删除完成 - userId={}", id);
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void batchDeleteUsers(List<Long> ids) {
-        for (Long id : ids) {
-            deleteUser(id);
+        if (ids == null || ids.isEmpty()) {
+            return;
         }
+        
+        logger.info("[批量删除用户] 开始批量删除 - count={}", ids.size());
+        
+        // 批量查询用户信息，验证状态
+        List<User> users = userMapper.selectBatchIds(ids);
+        Set<Long> validIds = new HashSet<>();
+        for (User user : users) {
+            if (user.getStatus() == 0) {
+                validIds.add(user.getId());
+            } else {
+                logger.warn("[批量删除用户] 用户状态不为禁用，跳过删除 - userId={}, status={}", user.getId(), user.getStatus());
+            }
+        }
+        
+        if (validIds.isEmpty()) {
+            throw new BizException(ErrorCode.USER_DELETE_NOT_ALLOWED);
+        }
+        
+        // 批量删除关联数据
+        // 1. 删除通知记录
+        notificationMapper.delete(new LambdaQueryWrapper<Notification>().in(Notification::getUserId, validIds));
+        
+        // 2. 删除收藏记录
+        favoriteMapper.delete(new LambdaQueryWrapper<Favorite>().in(Favorite::getUserId, validIds));
+        
+        // 3. 删除评论记录
+        commentMapper.delete(new LambdaQueryWrapper<Comment>().in(Comment::getUserId, validIds));
+        
+        // 4. 删除评论点赞记录
+        commentLikeMapper.delete(new LambdaQueryWrapper<CommentLike>().in(CommentLike::getUserId, validIds));
+        
+        // 5. 删除阅读历史
+        readingHistoryMapper.delete(new LambdaQueryWrapper<ReadingHistory>().in(ReadingHistory::getUserId, validIds));
+        
+        // 6. 删除充值记录
+        rechargeMapper.delete(new LambdaQueryWrapper<Recharge>().in(Recharge::getUserId, validIds));
+        
+        // 7. 删除购买记录
+        purchaseMapper.delete(new LambdaQueryWrapper<Purchase>().in(Purchase::getUserId, validIds));
+        
+        // 8. 删除反馈记录
+        feedbackMapper.delete(new LambdaQueryWrapper<Feedback>().in(Feedback::getUserId, validIds));
+        
+        // 9. 删除提现记录
+        withdrawalMapper.delete(new LambdaQueryWrapper<Withdrawal>().in(Withdrawal::getUserId, validIds));
+        
+        // 10. 删除VIP会员记录
+        vipMemberMapper.delete(new LambdaQueryWrapper<VipMember>().in(VipMember::getUserId, validIds));
+        
+        // 11. 删除作者申请记录
+        authorApplyMapper.delete(new LambdaQueryWrapper<AuthorApply>().in(AuthorApply::getUserId, validIds));
+        
+        // 12. 删除AI对话记录
+        aiConversationMapper.delete(new LambdaQueryWrapper<AiConversation>().in(AiConversation::getUserId, validIds));
+        
+        // 13. 批量删除小说及其关联数据
+        List<Novel> novels = novelMapper.selectList(new LambdaQueryWrapper<Novel>().in(Novel::getAuthorId, validIds));
+        if (!novels.isEmpty()) {
+            Set<Long> novelIds = novels.stream().map(Novel::getId).collect(Collectors.toSet());
+            
+            // 删除章节
+            chapterMapper.delete(new LambdaQueryWrapper<Chapter>().in(Chapter::getNovelId, novelIds));
+            
+            // 删除小说评论
+            commentMapper.delete(new LambdaQueryWrapper<Comment>().in(Comment::getNovelId, novelIds));
+            
+            // 删除小说收藏
+            favoriteMapper.delete(new LambdaQueryWrapper<Favorite>().in(Favorite::getNovelId, novelIds));
+            
+            // 删除小说购买记录
+            purchaseMapper.delete(new LambdaQueryWrapper<Purchase>().in(Purchase::getNovelId, novelIds));
+            
+            // 删除小说审核记录
+            reviewMapper.delete(new LambdaQueryWrapper<Review>()
+                    .in(Review::getTargetId, novelIds)
+                    .eq(Review::getTargetType, Constants.TARGET_TYPE_NOVEL));
+            
+            // 删除小说
+            novelMapper.delete(new LambdaQueryWrapper<Novel>().in(Novel::getId, novelIds));
+        }
+        
+        // 14. 批量删除用户
+        userMapper.deleteBatchIds(validIds);
+        
+        logger.info("[批量删除用户] 批量删除完成 - successCount={}", validIds.size());
     }
 
     @Override
