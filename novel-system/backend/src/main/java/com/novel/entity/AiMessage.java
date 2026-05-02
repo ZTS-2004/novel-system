@@ -36,5 +36,6 @@ public class AiMessage {
     private String metadata;
 
     /** 创建时间 */
+    @com.baomidou.mybatisplus.annotation.TableField("created_time")
     private LocalDateTime createTime;
 }

@@ -43,8 +43,10 @@ public class AiAgent {
     private BigDecimal avgRating;
 
     /** 创建时间 */
+    @com.baomidou.mybatisplus.annotation.TableField("created_time")
     private LocalDateTime createTime;
 
     /** 更新时间 */
+    @com.baomidou.mybatisplus.annotation.TableField("updated_time")
     private LocalDateTime updateTime;
 }
