@@ -4274,14 +4274,18 @@
     chaptersLoading.value = true
     try {
       const res = await request.get(`/novels/${novelId}/chapters`)
-      if (res.data) {
-        novelChapters.value = res.data.map((chapter) => ({
+      if (res.data && res.data.records) {
+        novelChapters.value = res.data.records.map((chapter) => ({
           ...chapter,
           createTime: formatTime(chapter.createTime),
         }))
+      } else {
+        novelChapters.value = []
       }
     } catch (error) {
+      console.error('加载章节列表失败', error)
       ElMessage.error('加载章节列表失败')
+      novelChapters.value = []
     } finally {
       chaptersLoading.value = false
     }
