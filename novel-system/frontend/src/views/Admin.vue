@@ -787,6 +787,29 @@
                   <el-icon><Search /></el-icon>
                 </template>
               </el-input>
+              <el-select
+                v-model="novelFilter.sortField"
+                placeholder="排序字段"
+                clearable
+                class="filter-select"
+                style="width: 120px"
+                @change="handleNovelSortChange"
+              >
+                <el-option label="ID" value="id" />
+                <el-option label="创建时间" value="createTime" />
+                <el-option label="阅读量" value="readCount" />
+              </el-select>
+              <el-select
+                v-model="novelFilter.sortOrder"
+                placeholder="排序方向"
+                clearable
+                class="filter-select"
+                style="width: 110px"
+                @change="handleNovelSortChange"
+              >
+                <el-option label="降序" value="desc" />
+                <el-option label="升序" value="asc" />
+              </el-select>
             </div>
             <el-button type="primary" class="search-btn" @click="loadNovels(true)">
               <el-icon><Search /></el-icon>
@@ -1044,6 +1067,28 @@
                   <el-icon><Search /></el-icon>
                 </template>
               </el-input>
+              <el-select
+                v-model="chapterFilter.sortField"
+                placeholder="排序字段"
+                clearable
+                class="filter-select"
+                style="width: 120px"
+                @change="handleChapterSortChange"
+              >
+                <el-option label="ID" value="id" />
+                <el-option label="创建时间" value="createTime" />
+              </el-select>
+              <el-select
+                v-model="chapterFilter.sortOrder"
+                placeholder="排序方向"
+                clearable
+                class="filter-select"
+                style="width: 110px"
+                @change="handleChapterSortChange"
+              >
+                <el-option label="降序" value="desc" />
+                <el-option label="升序" value="asc" />
+              </el-select>
             </div>
             <el-button type="primary" class="search-btn" @click="loadPendingChapters(true)">
               <el-icon><Search /></el-icon>
@@ -1713,6 +1758,27 @@
                   <el-icon><Search /></el-icon>
                 </template>
               </el-input>
+              <el-select
+                v-model="newsFilter.sortField"
+                placeholder="排序字段"
+                clearable
+                style="width: 120px; margin-left: 10px"
+                @change="handleNewsSortChange"
+              >
+                <el-option label="ID" value="id" />
+                <el-option label="创建时间" value="createTime" />
+                <el-option label="浏览量" value="viewCount" />
+              </el-select>
+              <el-select
+                v-model="newsFilter.sortOrder"
+                placeholder="排序方向"
+                clearable
+                style="width: 110px; margin-left: 10px"
+                @change="handleNewsSortChange"
+              >
+                <el-option label="降序" value="desc" />
+                <el-option label="升序" value="asc" />
+              </el-select>
             </div>
             <el-button type="primary" @click="loadNews(true)">
               <el-icon><Search /></el-icon>
@@ -1861,6 +1927,29 @@
                   <el-icon><Search /></el-icon>
                 </template>
               </el-input>
+              <el-select
+                v-model="feedbackFilter.sortField"
+                placeholder="排序字段"
+                clearable
+                class="filter-select"
+                style="width: 120px"
+                @change="handleFeedbackSortChange"
+              >
+                <el-option label="ID" value="id" />
+                <el-option label="创建时间" value="createTime" />
+                <el-option label="优先级" value="priority" />
+              </el-select>
+              <el-select
+                v-model="feedbackFilter.sortOrder"
+                placeholder="排序方向"
+                clearable
+                class="filter-select"
+                style="width: 110px"
+                @change="handleFeedbackSortChange"
+              >
+                <el-option label="降序" value="desc" />
+                <el-option label="升序" value="asc" />
+              </el-select>
             </div>
             <el-button type="primary" @click="loadFeedbacks(true)">
               <el-icon><Search /></el-icon>
@@ -2981,7 +3070,7 @@
   const novelsTotal = ref(0)
   const novelsLoading = ref(false)
   const categoryList = ref([])
-  const novelFilter = ref({ page: 1, status: null, category: null, keyword: '' })
+  const novelFilter = ref({ page: 1, status: null, category: null, keyword: '', sortField: 'id', sortOrder: 'desc' })
 
   const users = ref([])
   const selectedUsers = ref([])
@@ -3015,7 +3104,7 @@
   const selectedChapters = ref([])
   const chaptersTotal = ref(0)
   const chaptersLoading = ref(false)
-  const chapterFilter = ref({ page: 1, keyword: '', status: null })
+  const chapterFilter = ref({ page: 1, keyword: '', status: null, sortField: 'id', sortOrder: 'desc' })
   const currentChapterDetail = ref(null)
   const showChapterDetailDialog = ref(false)
   const rejectChapterForm = ref({ reason: '' })
@@ -3077,7 +3166,7 @@
   const feedbacksLoading = ref(false)
   const feedbacksTotal = ref(0)
   const selectedFeedbacks = ref([])
-  const feedbackFilter = ref({ page: 1, type: '', status: null, priority: null, keyword: '' })
+  const feedbackFilter = ref({ page: 1, type: '', status: null, priority: null, keyword: '', sortField: 'id', sortOrder: 'desc' })
   const showFeedbackDetail = ref(false)
   const currentFeedback = ref(null)
   const showHandleFeedbackDialog = ref(false)
@@ -3089,7 +3178,7 @@
   const newsTotal = ref(0)
   const newsLoading = ref(false)
   const selectedNews = ref([])
-  const newsFilter = ref({ page: 1, category: null, status: null, isCarousel: null, keyword: '' })
+  const newsFilter = ref({ page: 1, category: null, status: null, isCarousel: null, keyword: '', sortField: 'id', sortOrder: 'desc' })
   const showNewsDialog = ref(false)
   const isEditingNews = ref(false)
   const newsFormRef = ref(null)
@@ -3131,6 +3220,8 @@
           status: newsFilter.value.status,
           isCarousel: newsFilter.value.isCarousel,
           keyword: newsFilter.value.keyword || null,
+          sortField: newsFilter.value.sortField || 'id',
+          sortOrder: newsFilter.value.sortOrder || 'desc',
         },
       })
       if (res.code === 200) {
@@ -3151,6 +3242,12 @@
   const handleNewsPageChange = (page) => {
     newsFilter.value.page = page
     loadNews()
+  }
+  
+  const handleNewsSortChange = () => {
+    localStorage.setItem('news_sort_field', newsFilter.value.sortField)
+    localStorage.setItem('news_sort_order', newsFilter.value.sortOrder)
+    loadNews(true)
   }
 
   const openAddNews = () => {
@@ -3387,6 +3484,8 @@
           status: feedbackFilter.value.status,
           priority: feedbackFilter.value.priority,
           keyword: feedbackFilter.value.keyword || null,
+          sortField: feedbackFilter.value.sortField || 'id',
+          sortOrder: feedbackFilter.value.sortOrder || 'desc',
         },
       })
       if (res.code === 200) {
@@ -3398,6 +3497,12 @@
     } finally {
       feedbacksLoading.value = false
     }
+  }
+  
+  const handleFeedbackSortChange = () => {
+    localStorage.setItem('feedback_sort_field', feedbackFilter.value.sortField)
+    localStorage.setItem('feedback_sort_order', feedbackFilter.value.sortOrder)
+    loadFeedbacks(true)
   }
 
   const handleFeedbackSelectionChange = (selection) => {
@@ -3641,7 +3746,15 @@
       const res = await request({
         method: 'GET',
         url: API.admin.novels.path,
-        params: { ...novelFilter.value, size: 10 },
+        params: { 
+          page: novelFilter.value.page, 
+          size: 10,
+          status: novelFilter.value.status,
+          category: novelFilter.value.category,
+          keyword: novelFilter.value.keyword || null,
+          sortField: novelFilter.value.sortField || 'id',
+          sortOrder: novelFilter.value.sortOrder || 'desc'
+        },
       })
       novels.value = res.data.records || res.data
       novelsTotal.value = res.data.total || 0
@@ -4606,6 +4719,13 @@
     novelFilter.value.page = page
     loadNovels()
   }
+  
+  const handleNovelSortChange = () => {
+    localStorage.setItem('novel_sort_field', novelFilter.value.sortField)
+    localStorage.setItem('novel_sort_order', novelFilter.value.sortOrder)
+    loadNovels(true)
+  }
+  
   const handleUserPageChange = (page) => {
     userFilter.value.page = page
     loadUsers()
@@ -4634,6 +4754,12 @@
     chapterFilter.value.page = page
     loadPendingChapters()
   }
+  
+  const handleChapterSortChange = () => {
+    localStorage.setItem('chapter_sort_field', chapterFilter.value.sortField)
+    localStorage.setItem('chapter_sort_order', chapterFilter.value.sortOrder)
+    loadPendingChapters(true)
+  }
 
   const loadPendingChapters = async (resetPage = false) => {
     if (resetPage) {
@@ -4641,9 +4767,13 @@
     }
     chaptersLoading.value = true
     try {
-      const params = { ...chapterFilter.value, size: 10 }
-      if (params.status === null) {
-        delete params.status
+      const params = { 
+        page: chapterFilter.value.page, 
+        size: 10,
+        keyword: chapterFilter.value.keyword || null,
+        status: chapterFilter.value.status,
+        sortField: chapterFilter.value.sortField || 'id',
+        sortOrder: chapterFilter.value.sortOrder || 'desc'
       }
       console.log('[章节审核] 请求参数:', params)
       const res = await request({

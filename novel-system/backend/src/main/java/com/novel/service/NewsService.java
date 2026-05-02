@@ -6,7 +6,7 @@ import com.novel.entity.News;
 import java.util.List;
 
 public interface NewsService {
-    PageResult<News> getNewsList(Integer page, Integer size, String category, Integer status, Integer isCarousel, String keyword);
+    PageResult<News> getNewsList(Integer page, Integer size, String category, Integer status, Integer isCarousel, String keyword, String sortField, String sortOrder);
     News getNewsById(Long id);
     News createNews(News news);
     News updateNews(Long id, News news);

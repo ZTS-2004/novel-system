@@ -511,7 +511,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category) {
+    public PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category, String sortField, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -530,7 +530,28 @@ public class AdminServiceImpl implements AdminService {
         if (category != null && !category.isEmpty()) {
             wrapper.eq(Novel::getCategory, category);
         }
-        wrapper.orderByDesc(Novel::getId);
+        
+        if ("id".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Novel::getId);
+            } else {
+                wrapper.orderByDesc(Novel::getId);
+            }
+        } else if ("createTime".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Novel::getCreateTime);
+            } else {
+                wrapper.orderByDesc(Novel::getCreateTime);
+            }
+        } else if ("readCount".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Novel::getReadCount);
+            } else {
+                wrapper.orderByDesc(Novel::getReadCount);
+            }
+        } else {
+            wrapper.orderByDesc(Novel::getId);
+        }
 
         Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);
 

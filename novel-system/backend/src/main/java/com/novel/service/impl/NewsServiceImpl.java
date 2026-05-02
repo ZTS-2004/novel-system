@@ -23,7 +23,7 @@ public class NewsServiceImpl implements NewsService {
     private NewsMapper newsMapper;
 
     @Override
-    public PageResult<News> getNewsList(Integer page, Integer size, String category, Integer status, Integer isCarousel, String keyword) {
+    public PageResult<News> getNewsList(Integer page, Integer size, String category, Integer status, Integer isCarousel, String keyword, String sortField, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -40,7 +40,28 @@ public class NewsServiceImpl implements NewsService {
         if (StringUtils.hasText(keyword)) {
             wrapper.like(News::getTitle, keyword);
         }
-        wrapper.orderByDesc(News::getPublishTime);
+        
+        if ("id".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(News::getId);
+            } else {
+                wrapper.orderByDesc(News::getId);
+            }
+        } else if ("createTime".equals(sortField) || "publishTime".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(News::getPublishTime);
+            } else {
+                wrapper.orderByDesc(News::getPublishTime);
+            }
+        } else if ("viewCount".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(News::getViewCount);
+            } else {
+                wrapper.orderByDesc(News::getViewCount);
+            }
+        } else {
+            wrapper.orderByDesc(News::getPublishTime);
+        }
 
         Page<News> pageResult = newsMapper.selectPage(new Page<>(page, size), wrapper);
         return PageResult.of(pageResult.getRecords(), pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());

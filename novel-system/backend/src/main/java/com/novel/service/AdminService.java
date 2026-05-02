@@ -37,7 +37,7 @@ public interface AdminService {
     PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter, Integer status, String sort);
     void updateUserStatus(Long id, Integer status);
     void updateUserRole(Long id, String role);
-    PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category);
+    PageResult<NovelVO> getAllNovels(Integer page, Integer size, String keyword, Integer status, String category, String sortField, String sortOrder);
     PageResult<ChapterVO> getNovelChapters(Long novelId, Integer page, Integer size);
     void offlineNovel(Long id);
     void onlineNovel(Long id);

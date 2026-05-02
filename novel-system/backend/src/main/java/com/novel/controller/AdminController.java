@@ -385,8 +385,10 @@ public class AdminController {
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer status,
-            @RequestParam(required = false) String category) {
-        return Result.success(adminService.getAllNovels(page, size, keyword, status, category));
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false, defaultValue = "id") String sortField,
+            @RequestParam(required = false, defaultValue = "desc") String sortOrder) {
+        return Result.success(adminService.getAllNovels(page, size, keyword, status, category, sortField, sortOrder));
     }
 
     /**

@@ -13,7 +13,7 @@ public interface FeedbackService {
     void createFeedback(Long userId, String userNickname, CreateFeedbackDTO dto);
     Page<FeedbackVO> getUserFeedbacks(Long userId, int page, int size);
     FeedbackVO getFeedbackById(Long id);
-    Page<FeedbackVO> getAllFeedbacks(int page, int size, String type, Integer status, Integer priority, String keyword);
+    Page<FeedbackVO> getAllFeedbacks(int page, int size, String type, Integer status, Integer priority, String keyword, String sortField, String sortOrder);
     void handleFeedback(Long feedbackId, HandleFeedbackDTO dto, Long handlerId, String handlerName);
     void deleteFeedback(Long id);
     void batchDeleteFeedbacks(List<Long> ids);

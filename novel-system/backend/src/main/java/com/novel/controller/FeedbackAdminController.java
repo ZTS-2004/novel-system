@@ -35,9 +35,11 @@ public class FeedbackAdminController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) Integer status,
             @RequestParam(required = false) Integer priority,
-            @RequestParam(required = false) String keyword) {
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "id") String sortField,
+            @RequestParam(required = false, defaultValue = "desc") String sortOrder) {
         checkAdmin(role);
-        Page<FeedbackVO> result = feedbackService.getAllFeedbacks(page, size, type, status, priority, keyword);
+        Page<FeedbackVO> result = feedbackService.getAllFeedbacks(page, size, type, status, priority, keyword, sortField, sortOrder);
         return Result.success(new PageResult<>(result.getRecords(), result.getTotal(), page, size));
     }
 

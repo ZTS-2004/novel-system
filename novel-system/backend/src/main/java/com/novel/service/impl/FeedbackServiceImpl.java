@@ -105,7 +105,7 @@ public class FeedbackServiceImpl implements FeedbackService {
     }
 
     @Override
-    public Page<FeedbackVO> getAllFeedbacks(int page, int size, String type, Integer status, Integer priority, String keyword) {
+    public Page<FeedbackVO> getAllFeedbacks(int page, int size, String type, Integer status, Integer priority, String keyword, String sortField, String sortOrder) {
         Page<Feedback> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
         if (type != null && !type.isEmpty()) {
@@ -122,7 +122,29 @@ public class FeedbackServiceImpl implements FeedbackService {
                     .or().like(Feedback::getUserNickname, keyword)
                     .or().like(Feedback::getTargetTitle, keyword));
         }
-        wrapper.orderByDesc(Feedback::getPriority).orderByDesc(Feedback::getCreatedTime);
+        
+        if ("id".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Feedback::getId);
+            } else {
+                wrapper.orderByDesc(Feedback::getId);
+            }
+        } else if ("createTime".equals(sortField) || "createdTime".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Feedback::getCreatedTime);
+            } else {
+                wrapper.orderByDesc(Feedback::getCreatedTime);
+            }
+        } else if ("priority".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Feedback::getPriority);
+            } else {
+                wrapper.orderByDesc(Feedback::getPriority);
+            }
+        } else {
+            wrapper.orderByDesc(Feedback::getPriority).orderByDesc(Feedback::getCreatedTime);
+        }
+        
         Page<Feedback> feedbackPage = feedbackMapper.selectPage(pageParam, wrapper);
         return convertToVOPage(feedbackPage);
     }
