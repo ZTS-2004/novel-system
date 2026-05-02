@@ -28,7 +28,7 @@ public class RequestIdFilter implements Filter {
 
         String requestId = httpRequest.getHeader(REQUEST_ID_HEADER);
         if (requestId == null || requestId.isEmpty()) {
-            requestId = UUID.randomUUID().toString().replace("-", "");
+            requestId = UUID.randomUUID().toString();
         }
 
         MDC.put(MDC_REQUEST_ID, requestId);

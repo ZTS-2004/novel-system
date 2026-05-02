@@ -89,6 +89,21 @@ public class RedisCacheUtil {
         return redisTemplate != null;
     }
 
+    public Long increment(String key, long timeout, TimeUnit unit) {
+        if (redisTemplate != null) {
+            try {
+                Long count = redisTemplate.opsForValue().increment(key);
+                if (count != null && count == 1) {
+                    redisTemplate.expire(key, timeout, unit);
+                }
+                return count;
+            } catch (Exception e) {
+                logger.warn("Redis原子递增失败, key={}: {}", key, e.getMessage());
+            }
+        }
+        return null;
+    }
+
     public <T> void setCacheList(String key, java.util.List<T> list, long timeoutMinutes) {
         if (redisTemplate != null && list != null) {
             try {

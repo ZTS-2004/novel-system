@@ -3,6 +3,7 @@ package com.novel.filter;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -12,6 +13,7 @@ import java.io.IOException;
  * 对请求参数进行HTML转义，防止跨站脚本攻击
  */
 @Component
+@Order(3)
 public class XssFilter implements Filter {
 
     @Override
@@ -19,7 +21,7 @@ public class XssFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         String contentType = httpRequest.getContentType();
-        
+
         // 仅对表单数据和URL参数进行XSS过滤，JSON数据由@Valid处理
         if (contentType == null || contentType.contains("application/x-www-form-urlencoded")) {
             XssHttpServletRequestWrapper xssRequest = new XssHttpServletRequestWrapper(httpRequest);
@@ -70,8 +72,8 @@ public class XssFilter implements Filter {
             if (value == null || value.isEmpty()) {
                 return value;
             }
-            // 移除script标签
-            value = value.replaceAll("(?i)<script.*?>.*?</script.*?>", "");
+            // 移除script标签（支持多行匹配）
+            value = value.replaceAll("(?is)<script.*?>.*?</script.*?>", "");
             // 移除javascript:协议
             value = value.replaceAll("(?i)javascript\\s*:", "");
             // 移除vbscript:协议

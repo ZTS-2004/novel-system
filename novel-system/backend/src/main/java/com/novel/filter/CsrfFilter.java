@@ -6,15 +6,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * CSRF过滤器（已禁用）
@@ -27,40 +25,16 @@ import java.util.Set;
  * 如果未来改为Cookie-based认证，请取消@Component注解并启用此过滤器。
  */
 // @Component  // 已禁用，JWT认证天然免疫CSRF
-@Order(2)
 public class CsrfFilter extends OncePerRequestFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(CsrfFilter.class);
 
-    private static final List<String> SAFE_METHODS = Arrays.asList("GET", "HEAD", "OPTIONS");
     private static final String CSRF_HEADER = "X-CSRF-Token";
-    private static final List<String> EXCLUDED_PATHS = List.of(
-            "/users/login",
-            "/users/register",
-            "/users/refresh-token",
-            "/users/password",
-            "/users/me/profile",
-            "/users/me/wallet",
-            "/users/me/purchases",
-            "/users/me/favorites",
-            "/users/me/comments",
-            "/admin/login",
-            "/admin/",
-            "/upload",
-            "/ai",
-            "/customer",
-            "/novels/",
-            "/chapters/",
-            "/comments",
-            "/ratings",
-            "/recharge-packages",
-            "/recharges/"
-    );
 
     @Value("${cors.allowed-origins:*}")
     private String allowedOrigins;
 
-    private Set<String> cachedAllowedHosts;
+    private volatile Set<String> cachedAllowedHosts;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -74,7 +48,7 @@ public class CsrfFilter extends OncePerRequestFilter {
 
         String method = request.getMethod();
 
-        if (SAFE_METHODS.contains(method)) {
+        if ("GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -128,19 +102,26 @@ public class CsrfFilter extends OncePerRequestFilter {
     }
 
     private Set<String> getAllowedHosts() {
-        if (cachedAllowedHosts == null) {
-            cachedAllowedHosts = Arrays.stream(allowedOrigins.split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .map(s -> {
-                        try {
-                            return new URI(s).getHost();
-                        } catch (Exception e) {
-                            return s.replaceAll("^https?://", "").split(":")[0];
-                        }
-                    })
-                    .collect(java.util.stream.Collectors.toSet());
+        Set<String> current = cachedAllowedHosts;
+        if (current == null) {
+            synchronized (this) {
+                current = cachedAllowedHosts;
+                if (current == null) {
+                    current = Arrays.stream(allowedOrigins.split(","))
+                            .map(String::trim)
+                            .filter(s -> !s.isEmpty())
+                            .map(s -> {
+                                try {
+                                    return new URI(s).getHost();
+                                } catch (Exception e) {
+                                    return s.replaceAll("^https?://", "").split(":")[0];
+                                }
+                            })
+                            .collect(java.util.stream.Collectors.toCollection(ConcurrentHashMap::newKeySet));
+                    cachedAllowedHosts = current;
+                }
+            }
         }
-        return cachedAllowedHosts;
+        return current;
     }
 }
