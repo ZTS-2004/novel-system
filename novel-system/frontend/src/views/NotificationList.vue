@@ -143,18 +143,33 @@
         params.type = filterType.value
       }
 
+      console.log('[通知页面] 开始加载通知数据，参数:', params)
+
       const res = await request({
         method: 'GET',
         url: API.notification.list.path,
         params,
       })
 
+      console.log('[通知页面] 通知数据加载成功:', res.data)
+
       notifications.value = res.data.records || []
       total.value = res.data.total || 0
       unreadCount.value = res.data.unreadCount || 0
+
+      console.log('[通知页面] 数据绑定完成，通知数量:', notifications.value.length, '总数:', total.value, '未读:', unreadCount.value)
     } catch (error) {
-      console.error('加载通知失败', error)
-      ElMessage.error('加载通知失败')
+      console.error('[通知页面] 加载通知失败', error)
+      const errorMsg = error.response?.data?.message || error.message || '加载通知失败'
+      ElMessage.error(errorMsg)
+      
+      // 如果是401错误，提示用户登录
+      if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
+        console.log('[通知页面] 用户未登录，显示空数据')
+        notifications.value = []
+        total.value = 0
+        unreadCount.value = 0
+      }
     } finally {
       loading.value = false
     }
@@ -167,14 +182,17 @@
 
   const markAsRead = async (item) => {
     try {
+      console.log('[通知页面] 标记通知为已读，ID:', item.id)
       await request({
         method: 'PATCH',
         url: API.notification.markRead(item.id).path,
       })
       item.isRead = 1
       unreadCount.value = Math.max(0, unreadCount.value - 1)
+      console.log('[通知页面] 标记已读成功，未读数量:', unreadCount.value)
       ElMessage.success('已标记为已读')
     } catch (error) {
+      console.error('[通知页面] 标记已读失败', error)
       ElMessage.error('操作失败')
     }
   }
@@ -187,6 +205,7 @@
         type: 'warning',
       })
 
+      console.log('[通知页面] 开始标记全部已读')
       await request({
         method: 'PATCH',
         url: API.notification.markAllRead.path,
@@ -194,9 +213,11 @@
 
       notifications.value.forEach((item) => (item.isRead = 1))
       unreadCount.value = 0
+      console.log('[通知页面] 全部标记已读成功')
       ElMessage.success('已全部标记为已读')
     } catch (error) {
       if (error !== 'cancel') {
+        console.error('[通知页面] 标记全部已读失败', error)
         ElMessage.error('操作失败')
       }
     }
@@ -210,6 +231,7 @@
         type: 'warning',
       })
 
+      console.log('[通知页面] 开始删除通知，ID:', item.id)
       await request({
         method: 'DELETE',
         url: API.notification.delete(item.id).path,
@@ -220,15 +242,19 @@
         unreadCount.value = Math.max(0, unreadCount.value - 1)
       }
       total.value = Math.max(0, total.value - 1)
+      console.log('[通知页面] 删除通知成功，剩余数量:', notifications.value.length)
       ElMessage.success('删除成功')
     } catch (error) {
       if (error !== 'cancel') {
+        console.error('[通知页面] 删除通知失败', error)
         ElMessage.error('删除失败')
       }
     }
   }
 
   const handleNotificationClick = async (item) => {
+    console.log('[通知页面] 点击通知，ID:', item.id, '类型:', item.type, '已读状态:', item.isRead)
+    
     if (item.isRead === 0) {
       try {
         await request({
@@ -237,8 +263,9 @@
         })
         item.isRead = 1
         unreadCount.value = Math.max(0, unreadCount.value - 1)
+        console.log('[通知页面] 点击通知自动标记已读成功')
       } catch (error) {
-        console.error('标记已读失败', error)
+        console.error('[通知页面] 点击通知标记已读失败', error)
       }
     }
 
