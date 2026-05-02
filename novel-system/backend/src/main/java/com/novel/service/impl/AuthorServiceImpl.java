@@ -472,9 +472,6 @@ public class AuthorServiceImpl implements AuthorService {
         checkNovelOwnership(userId, novel);
 
         int wordCount = dto.getContent() != null ? dto.getContent().replaceAll("<[^>]*>", "").length() : 0;
-        if (wordCount < 1000) {
-            throw new BizException(ErrorCode.CHAPTER_WORD_COUNT_INSUFFICIENT);
-        }
 
         LambdaQueryWrapper<Chapter> orderWrapper = new LambdaQueryWrapper<>();
         orderWrapper.eq(Chapter::getNovelId, dto.getNovelId());

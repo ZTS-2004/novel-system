@@ -113,9 +113,6 @@ public class ContentComplianceServiceImpl implements ContentComplianceService {
             riskItems.add("章节内容不能为空");
         } else {
             int wordCount = content.replaceAll("<[^>]*>", "").trim().length();
-            if (wordCount < MIN_CHAPTER_WORDS) {
-                riskItems.add("章节字数不足" + MIN_CHAPTER_WORDS + "字，当前" + wordCount + "字");
-            }
             if (wordCount > MAX_CHAPTER_WORDS) {
                 riskItems.add("章节字数超过" + MAX_CHAPTER_WORDS + "字限制");
             }

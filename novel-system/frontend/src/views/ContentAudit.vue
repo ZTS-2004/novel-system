@@ -820,8 +820,8 @@
       }
 
       const res = await request({
-        method: API.admin.pendingNovels.method,
-        url: API.admin.pendingNovels.path,
+        method: API.admin.novels.method,
+        url: API.admin.novels.path,
         params,
       })
       if (res.code === 200) {
