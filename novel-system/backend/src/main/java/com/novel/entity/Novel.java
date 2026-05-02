@@ -36,7 +36,7 @@ public class Novel {
     /** 作者笔名 */
     private String authorName;
     
-    /** 价格（单位：元） */
+    /** 价格（单位：阅币） */
     private BigDecimal price;
     
     /** 总字数 */

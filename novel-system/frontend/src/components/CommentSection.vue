@@ -198,11 +198,17 @@
             <div v-if="comment.replies && comment.replies.length > 0" class="replies-section">
               <div class="replies-header">
                 <span class="replies-count">{{ comment.replies.length }} 条回复</span>
-                <button class="expand-toggle" @click="toggleRepliesExpand(comment.id)">
-                  {{ expandedReplies.includes(comment.id) ? '收起' : '展开' }}
-                  <el-icon :class="{ rotated: expandedReplies.includes(comment.id) }">
-                    <ArrowDown />
-                  </el-icon>
+                <button class="expand-toggle" @click="toggleRepliesExpand(comment.id)" :disabled="loadingRepliesMap[comment.id]">
+                  <template v-if="loadingRepliesMap[comment.id]">
+                    <el-icon class="is-loading"><Loading /></el-icon>
+                    加载中...
+                  </template>
+                  <template v-else>
+                    {{ expandedReplies.includes(comment.id) ? '收起' : '展开' }}
+                    <el-icon :class="{ rotated: expandedReplies.includes(comment.id) }">
+                      <ArrowDown />
+                    </el-icon>
+                  </template>
                 </button>
               </div>
 

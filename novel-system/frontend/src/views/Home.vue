@@ -412,9 +412,11 @@
 
   onMounted(() => {
     loadCategories()
-    loadHotNovels()
-    loadRecentUpdates()
-    loadNovels()
+    Promise.all([
+      loadHotNovels(),
+      loadRecentUpdates(),
+      loadNovels()
+    ])
   })
 </script>
 
