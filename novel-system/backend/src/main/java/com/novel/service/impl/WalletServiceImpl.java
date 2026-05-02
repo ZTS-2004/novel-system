@@ -378,12 +378,15 @@ public class WalletServiceImpl implements WalletService {
                 newGiftBalance = totalBalance.subtract(totalRefund);
             }
 
+            BigDecimal newTotalBalance = newRechargeBalance.add(newGiftBalance);
+
             LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
             updateWrapper.eq(User::getId, user.getId())
                     .eq(User::getRechargeBalance, currentRechargeBalance)
                     .eq(User::getGiftBalance, currentGiftBalance)
                     .set(User::getRechargeBalance, newRechargeBalance)
-                    .set(User::getGiftBalance, newGiftBalance);
+                    .set(User::getGiftBalance, newGiftBalance)
+                    .set(User::getBalance, newTotalBalance);
             int updated = userMapper.update(null, updateWrapper);
             if (updated <= 0) {
                 throw new BizException(ErrorCode.BALANCE_UPDATE_FAILED);
@@ -462,12 +465,14 @@ public class WalletServiceImpl implements WalletService {
             BigDecimal currentGiftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
             BigDecimal newRechargeBalance = currentRechargeBalance.add(rechargeAmount);
             BigDecimal newGiftBalance = currentGiftBalance.add(giftAmount);
+            BigDecimal newTotalBalance = newRechargeBalance.add(newGiftBalance);
             LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
             updateWrapper.eq(User::getId, userId)
                     .eq(User::getRechargeBalance, currentRechargeBalance)
                     .eq(User::getGiftBalance, currentGiftBalance)
                     .set(User::getRechargeBalance, newRechargeBalance)
-                    .set(User::getGiftBalance, newGiftBalance);
+                    .set(User::getGiftBalance, newGiftBalance)
+                    .set(User::getBalance, newTotalBalance);
             int updated = userMapper.update(null, updateWrapper);
             if (updated > 0) {
                 return;
@@ -486,6 +491,23 @@ public class WalletServiceImpl implements WalletService {
     }
 
     private BigDecimal calculateBonus(BigDecimal amount) {
+        List<RechargePackage> packages = rechargePackageMapper.selectList(
+                new LambdaQueryWrapper<RechargePackage>()
+                        .eq(RechargePackage::getStatus, 1)
+                        .orderByAsc(RechargePackage::getPrice)
+        );
+        if (packages != null && !packages.isEmpty()) {
+            BigDecimal bestBonus = BigDecimal.ZERO;
+            for (RechargePackage pkg : packages) {
+                if (pkg.getPrice() != null && amount.compareTo(pkg.getPrice()) >= 0) {
+                    BigDecimal pkgBonus = pkg.getBonusCoins() != null ? new BigDecimal(pkg.getBonusCoins()) : BigDecimal.ZERO;
+                    if (pkgBonus.compareTo(bestBonus) > 0) {
+                        bestBonus = pkgBonus;
+                    }
+                }
+            }
+            return bestBonus;
+        }
         if (amount.compareTo(new BigDecimal("500")) >= 0) {
             return REWARD_500;
         } else if (amount.compareTo(new BigDecimal("200")) >= 0) {

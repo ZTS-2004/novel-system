@@ -317,6 +317,15 @@ public class AuthorServiceImpl implements AuthorService {
             throw new BizException(ErrorCode.AUTHOR_NOT_APPROVED);
         }
 
+        // 校验标题唯一性：同一作者不能创建同名小说
+        LambdaQueryWrapper<Novel> titleCheckWrapper = new LambdaQueryWrapper<>();
+        titleCheckWrapper.eq(Novel::getAuthorId, userId)
+                .eq(Novel::getTitle, dto.getTitle())
+                .eq(Novel::getDeleted, 0);
+        if (novelMapper.selectCount(titleCheckWrapper) > 0) {
+            throw new BizException(ErrorCode.NOVEL_TITLE_DUPLICATE);
+        }
+
         Novel novel = new Novel();
         novel.setTitle(dto.getTitle());
         novel.setCover(dto.getCover());

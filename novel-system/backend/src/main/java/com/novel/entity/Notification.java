@@ -43,12 +43,24 @@ public class Notification {
 
     private String lastError;
 
+    /** 已废弃，使用 relatedId + relatedType 替代 */
+    @Deprecated
+    @TableField(exist = false)
     private String targetType;
 
+    /** 已废弃，使用 relatedId + relatedType 替代 */
+    @Deprecated
+    @TableField(exist = false)
     private String targetValue;
 
+    /** 已废弃，使用 relatedId + relatedType 替代 */
+    @Deprecated
+    @TableField(exist = false)
     private Long novelId;
 
+    /** 已废弃，使用 relatedId + relatedType 替代 */
+    @Deprecated
+    @TableField(exist = false)
     private Long chapterId;
 
     private String jumpPath;

@@ -120,11 +120,16 @@
   let cropperInstance = null
   let currentRotation = 0
 
+  // 统一使用与 request.ts 相同的 getFileUrl 逻辑
   const getFullUrl = (path) => {
     if (!path) return ''
     if (path.startsWith('http')) return path
-    if (path.startsWith('/upload')) return path
-    return `/upload/${path}`
+    if (path.startsWith('/default-cover')) return path
+    if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
+    if (path.startsWith('/upload')) return `/api${path}`
+    // 文件名拼接 /api/upload/ 前缀
+    const normalizedPath = path.startsWith('/') ? path.slice(1) : path
+    return `/api/upload/${normalizedPath}`
   }
 
   watch(

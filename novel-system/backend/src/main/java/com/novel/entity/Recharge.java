@@ -27,19 +27,22 @@ public class Recharge {
     /** 充值套餐ID */
     private Long packageId;
     
-    /** 充值金额（单位：元） */
+    /** 充值金额（单位：元），即用户实际支付的金额 */
     private BigDecimal amount;
     
-    /** 实际到账金额（单位：元） */
+    /** 实际到账金额（单位：元），已废弃，使用 amount + bonus 计算 */
+    @Deprecated
     private BigDecimal rechargeAmount;
     
-    /** 赠送金额（单位：元） */
+    /** 赠送金额（单位：元），已废弃，使用 bonus 字段 */
+    @Deprecated
     private BigDecimal giftAmount;
     
-    /** 实际支付金额（单位：元） */
+    /** 实际支付金额（单位：元），已废弃，与 amount 字段相同 */
+    @Deprecated
     private BigDecimal actualAmount;
     
-    /** 额外奖励金额 */
+    /** 额外奖励金额（单位：元），充值时赠送的金额 */
     private BigDecimal bonus;
     
     /** 支付方式: alipay/wechat */

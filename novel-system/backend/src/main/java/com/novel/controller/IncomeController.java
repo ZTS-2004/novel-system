@@ -2,13 +2,14 @@ package com.novel.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Result;
+import com.novel.dto.WithdrawalDTO;
 import com.novel.entity.AuthorIncome;
 import com.novel.entity.Withdrawal;
 import com.novel.service.IncomeService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,21 +42,8 @@ public class IncomeController {
     @PostMapping("/withdrawals")
     public Result<Void> applyWithdrawal(
             @RequestAttribute("userId") Long userId,
-            @RequestBody Map<String, Object> params) {
-        if (params == null || !params.containsKey("amount")) {
-            return com.novel.common.Result.badRequest("提现金额不能为空");
-        }
-        BigDecimal amount = new BigDecimal(params.get("amount").toString());
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            return com.novel.common.Result.badRequest("提现金额必须大于0");
-        }
-        if (amount.compareTo(new BigDecimal("100000")) > 0) {
-            return com.novel.common.Result.badRequest("单次提现金额不能超过100000");
-        }
-        String bankName = params.getOrDefault("bankName", "").toString();
-        String bankCard = params.getOrDefault("bankCard", "").toString();
-        String realName = params.getOrDefault("realName", "").toString();
-        incomeService.applyWithdrawal(userId, amount, bankName, bankCard, realName);
+            @Valid @RequestBody WithdrawalDTO dto) {
+        incomeService.applyWithdrawalWithIdempotency(userId, dto.getAmount(), dto.getBankName(), dto.getBankCard(), dto.getRealName(), dto.getRequestId());
         return Result.created(null);
     }
 

@@ -86,6 +86,15 @@
                   申请被拒绝（查看原因）
                 </el-button>
               </div>
+              <div v-if="userFeedbacks.length > 0" class="feedback-pagination">
+                <el-pagination
+                  v-model:current-page="feedbackPage"
+                  :page-size="feedbackPageSize"
+                  :total="feedbackTotal"
+                  layout="prev, pager, next"
+                  @current-change="handleFeedbackPageChange"
+                />
+              </div>
             </div>
           </div>
 
@@ -958,6 +967,9 @@
   const feedbackDialogRef = ref(null)
   const currentFeedbackDetail = ref(null)
   const showFeedbackDetailDialog = ref(false)
+  const feedbackPage = ref(1)
+  const feedbackPageSize = ref(10)
+  const feedbackTotal = ref(0)
 
   const getFeedbackTypeTagType = (type) => {
     const map = { NOVEL: 'danger', CHAPTER: 'warning', COMMENT: 'info', ORDER: 'success' }
@@ -976,20 +988,27 @@
       const res = await request({
         method: 'GET',
         url: API.feedback.myList.path,
-        params: { page: 1, size: 50 },
+        params: { page: feedbackPage.value, size: feedbackPageSize.value },
       })
       if (res.code === 200) {
         userFeedbacks.value = res.data.records || []
+        feedbackTotal.value = res.data.total || 0
       }
     } catch (error) {
       if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
         userFeedbacks.value = []
+        feedbackTotal.value = 0
         return
       }
       ElMessage.error(error.message || '加载反馈列表失败')
     } finally {
       feedbackLoading.value = false
     }
+  }
+
+  const handleFeedbackPageChange = (page) => {
+    feedbackPage.value = page
+    loadUserFeedbacks()
   }
 
   const openFeedbackDialog = () => {
@@ -2690,6 +2709,13 @@
 
   .feedback-list-container {
     min-height: 200px;
+  }
+
+  .feedback-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    padding: 12px 0;
   }
 
   .feedback-list {

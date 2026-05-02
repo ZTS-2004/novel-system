@@ -488,14 +488,8 @@
       }
     } catch (error) {
       console.error('加载收益统计失败', error)
-      // 接口不存在时使用模拟数据，方便前端调试展示
-      Object.assign(incomeStats, {
-        totalIncome: 12856.5,
-        monthIncome: 2380.0,
-        pendingAmount: 680.3,
-        withdrawnAmount: 8576.2,
-        availableBalance: 3600.0,
-      })
+      // 不再使用硬编码模拟数据，保持数据一致性
+      ElMessage.error('加载收益统计失败，请稍后重试')
     }
   }
 

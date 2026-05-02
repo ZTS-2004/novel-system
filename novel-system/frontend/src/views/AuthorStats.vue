@@ -412,8 +412,8 @@
       }
     } catch (error) {
       console.error('加载统计数据失败', error)
-      // 使用模拟数据作为兜底
-      initMockData()
+      // 不再使用模拟数据，保持数据一致性
+      ElMessage.error('加载统计数据失败，请稍后重试')
     }
   }
 

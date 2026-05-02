@@ -1403,13 +1403,26 @@ public class AdminServiceImpl implements AdminService {
         BigDecimal refundAmount = purchase.getAmount();
         BigDecimal currentRecharge = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal currentGift = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+
+        BigDecimal newRechargeBalance;
+        BigDecimal newGiftBalance;
         if (currentRecharge.compareTo(refundAmount) >= 0) {
-            user.setRechargeBalance(currentRecharge.subtract(refundAmount));
+            newRechargeBalance = currentRecharge.subtract(refundAmount);
+            newGiftBalance = currentGift;
         } else {
-            user.setRechargeBalance(BigDecimal.ZERO);
-            user.setGiftBalance(currentGift.subtract(refundAmount.subtract(currentRecharge)));
+            newRechargeBalance = BigDecimal.ZERO;
+            newGiftBalance = currentGift.subtract(refundAmount.subtract(currentRecharge));
         }
-        userMapper.updateById(user);
+        BigDecimal newTotalBalance = newRechargeBalance.add(newGiftBalance);
+
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, user.getId())
+                .eq(User::getRechargeBalance, currentRecharge)
+                .eq(User::getGiftBalance, currentGift)
+                .set(User::getRechargeBalance, newRechargeBalance)
+                .set(User::getGiftBalance, newGiftBalance)
+                .set(User::getBalance, newTotalBalance);
+        userMapper.update(null, updateWrapper);
 
         purchase.setStatus(StatusEnum.PURCHASE_REFUNDED);
         purchase.setCancelReason(reason);
@@ -1464,25 +1477,37 @@ public class AdminServiceImpl implements AdminService {
         BigDecimal currentRecharge = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal currentGift = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
 
+        BigDecimal newRechargeBalance = currentRecharge;
+        BigDecimal newGiftBalance = currentGift;
+
         if (currentRecharge.compareTo(refundRechargeAmount) >= 0) {
-            user.setRechargeBalance(currentRecharge.subtract(refundRechargeAmount));
+            newRechargeBalance = currentRecharge.subtract(refundRechargeAmount);
         } else {
             BigDecimal shortage = refundRechargeAmount.subtract(currentRecharge);
-            user.setRechargeBalance(BigDecimal.ZERO);
+            newRechargeBalance = BigDecimal.ZERO;
             if (currentGift.compareTo(shortage) >= 0) {
-                user.setGiftBalance(currentGift.subtract(shortage));
+                newGiftBalance = currentGift.subtract(shortage);
             } else {
-                user.setGiftBalance(BigDecimal.ZERO);
+                newGiftBalance = BigDecimal.ZERO;
             }
         }
 
-        if (currentGift.compareTo(refundGiftAmount) >= 0) {
-            user.setGiftBalance(user.getGiftBalance().subtract(refundGiftAmount));
+        if (newGiftBalance.compareTo(refundGiftAmount) >= 0) {
+            newGiftBalance = newGiftBalance.subtract(refundGiftAmount);
         } else {
-            user.setGiftBalance(BigDecimal.ZERO);
+            newGiftBalance = BigDecimal.ZERO;
         }
 
-        userMapper.updateById(user);
+        BigDecimal newTotalBalance = newRechargeBalance.add(newGiftBalance);
+
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, user.getId())
+                .eq(User::getRechargeBalance, currentRecharge)
+                .eq(User::getGiftBalance, currentGift)
+                .set(User::getRechargeBalance, newRechargeBalance)
+                .set(User::getGiftBalance, newGiftBalance)
+                .set(User::getBalance, newTotalBalance);
+        userMapper.update(null, updateWrapper);
 
         recharge.setStatus(RechargeStatusEnum.CANCELLED.getCode());
         recharge.setUpdateTime(LocalDateTime.now());

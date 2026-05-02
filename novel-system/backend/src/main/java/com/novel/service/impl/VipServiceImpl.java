@@ -1,6 +1,7 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.novel.common.enums.ErrorCode;
 import com.novel.dto.VipPurchaseDTO;
 import com.novel.entity.User;
@@ -83,14 +84,33 @@ public class VipServiceImpl implements VipService {
         }
 
         BigDecimal price = pkg.getPrice();
-        if (user.getBalance().compareTo(price) < 0) {
-            logger.warn("[VIP] Insufficient balance - userId={}, balance={}, price={}", userId, user.getBalance(), price);
+        BigDecimal rechargeBalance = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal giftBalance = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+        BigDecimal totalBalance = rechargeBalance.add(giftBalance);
+
+        if (totalBalance.compareTo(price) < 0) {
+            logger.warn("[VIP] Insufficient balance - userId={}, balance={}, price={}", userId, totalBalance, price);
             throw new BizException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
-        user.setBalance(user.getBalance().subtract(price));
-        userMapper.updateById(user);
-        logger.info("[VIP] Balance deducted - userId={}, amount={}, remainingBalance={}", userId, price, user.getBalance());
+        BigDecimal deductFromRecharge = price.min(rechargeBalance);
+        BigDecimal deductFromGift = price.subtract(deductFromRecharge);
+
+        BigDecimal newRechargeBalance = rechargeBalance.subtract(deductFromRecharge);
+        BigDecimal newGiftBalance = giftBalance.subtract(deductFromGift);
+        BigDecimal newTotalBalance = newRechargeBalance.add(newGiftBalance);
+
+        LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(User::getId, userId)
+                .eq(User::getRechargeBalance, rechargeBalance)
+                .eq(User::getGiftBalance, giftBalance)
+                .set(User::getRechargeBalance, newRechargeBalance)
+                .set(User::getGiftBalance, newGiftBalance)
+                .set(User::getBalance, newTotalBalance);
+        userMapper.update(null, updateWrapper);
+
+        logger.info("[VIP] Balance deducted - userId={}, amount={}, rechargeBalance={}, giftBalance={}, totalBalance={}",
+                userId, price, newRechargeBalance, newGiftBalance, newTotalBalance);
 
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime endTime = now.plusDays(pkg.getDurationDays());

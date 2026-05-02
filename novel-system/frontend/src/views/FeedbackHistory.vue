@@ -210,10 +210,9 @@
           status: filterStatus.value,
         },
       })
-      if (res.code === 200) {
-        feedbacks.value = res.data.records || []
-        total.value = res.data.total || 0
-      }
+      // request拦截器已处理code !== 200的情况，直接取data即可
+      feedbacks.value = res.data?.records || []
+      total.value = res.data?.total || 0
     } catch (error) {
       ElMessage.error(error.message || '加载反馈列表失败')
     } finally {

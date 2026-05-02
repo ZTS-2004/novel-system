@@ -480,7 +480,19 @@
   const novelRules = {
     title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
     category: [{ required: true, message: '请选择分类', trigger: 'change' }],
-    cover: [{ required: true, message: '请上传封面图片', trigger: 'change' }],
+    // 封面验证使用自定义验证器，适配 CoverUpload 组件的 update:modelValue 事件
+    cover: [
+      {
+        validator: (rule, value, callback) => {
+          if (!value || value.trim() === '') {
+            callback(new Error('请上传封面图片'))
+          } else {
+            callback()
+          }
+        },
+        trigger: 'change',
+      },
+    ],
     intro: [{ required: true, message: '请输入简介', trigger: 'blur' }],
   }
 

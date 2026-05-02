@@ -13,6 +13,8 @@ import com.novel.mapper.UserMapper;
 import com.novel.mapper.WithdrawalMapper;
 import com.novel.service.IncomeService;
 import com.novel.service.NotificationService;
+import com.novel.utils.DistributedLockUtil;
+import com.novel.utils.RedisCacheUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,8 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -38,6 +42,12 @@ public class IncomeServiceImpl implements IncomeService {
 
     @Autowired(required = false)
     private NotificationService notificationService;
+
+    @Autowired(required = false)
+    private DistributedLockUtil distributedLockUtil;
+
+    @Autowired(required = false)
+    private RedisCacheUtil redisCacheUtil;
 
     @Override
     public void addIncome(Long authorId, Long novelId, Long orderId, BigDecimal amount, String type) {
@@ -86,37 +96,18 @@ public class IncomeServiceImpl implements IncomeService {
 
     @Override
     public BigDecimal getTotalIncome(Long authorId) {
-        LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AuthorIncome::getAuthorId, authorId);
-        wrapper.eq(AuthorIncome::getStatus, 1);
-        wrapper.ne(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
-        return authorIncomeMapper.selectList(wrapper).stream()
-                .map(AuthorIncome::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return authorIncomeMapper.sumTotalIncome(authorId);
     }
 
     @Override
     public BigDecimal getMonthIncome(Long authorId) {
         LocalDateTime monthStart = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
-        LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AuthorIncome::getAuthorId, authorId);
-        wrapper.eq(AuthorIncome::getStatus, 1);
-        wrapper.ge(AuthorIncome::getCreateTime, monthStart);
-        wrapper.ne(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
-        return authorIncomeMapper.selectList(wrapper).stream()
-                .map(AuthorIncome::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return authorIncomeMapper.sumMonthIncome(authorId, monthStart);
     }
 
     @Override
     public BigDecimal getPendingAmount(Long authorId) {
-        LambdaQueryWrapper<AuthorIncome> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(AuthorIncome::getAuthorId, authorId);
-        wrapper.eq(AuthorIncome::getSettleStatus, 0);
-        wrapper.ne(AuthorIncome::getType, "WITHDRAWAL_DEDUCTION");
-        return authorIncomeMapper.selectList(wrapper).stream()
-                .map(AuthorIncome::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return authorIncomeMapper.sumPendingAmount(authorId);
     }
 
     @Override
@@ -148,6 +139,48 @@ public class IncomeServiceImpl implements IncomeService {
     @Override
     @Transactional
     public void applyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName) {
+        applyWithdrawalWithIdempotency(userId, amount, bankName, bankAccount, realName, null);
+    }
+
+    @Override
+    @Transactional
+    public void applyWithdrawalWithIdempotency(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName, String requestId) {
+        String lockKey = "lock:withdrawal:" + userId;
+        String lockValue = null;
+        
+        // 使用分布式锁防止并发提现
+        if (distributedLockUtil != null) {
+            lockValue = distributedLockUtil.tryLock(lockKey, 3, 10, TimeUnit.SECONDS);
+            if (lockValue == null) {
+                log.warn("[提现] 提现请求处理中，请勿重复提交 - userId={}", userId);
+                throw new BizException(429, "提现请求处理中，请勿重复提交");
+            }
+        }
+        
+        try {
+            // 幂等性检查：如果提供了requestId，检查是否已处理过
+            if (requestId != null && redisCacheUtil != null && redisCacheUtil.isAvailable()) {
+                String idempotentKey = "idempotent:withdrawal:" + requestId;
+                if (redisCacheUtil.hasKey(idempotentKey)) {
+                    log.warn("[提现] 重复请求，已处理过 - userId={}, requestId={}", userId, requestId);
+                    throw new BizException(429, "请勿重复提交提现申请");
+                }
+                // 标记请求已处理，缓存24小时
+                redisCacheUtil.set(idempotentKey, "1", 24, TimeUnit.HOURS);
+            }
+            
+            doApplyWithdrawal(userId, amount, bankName, bankAccount, realName);
+        } finally {
+            if (distributedLockUtil != null && lockValue != null) {
+                distributedLockUtil.unlock(lockKey, lockValue);
+            }
+        }
+    }
+    
+    /**
+     * 执行提现申请核心逻辑
+     */
+    private void doApplyWithdrawal(Long userId, BigDecimal amount, String bankName, String bankAccount, String realName) {
         log.info("[提现] 申请提现请求 - userId={}, amount={}, bankName={}, realName={}", userId, amount, bankName, realName);
 
         LocalDateTime todayStart = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
@@ -184,9 +217,10 @@ public class IncomeServiceImpl implements IncomeService {
             log.warn("[提现] 银行账号为空 - userId={}", userId);
             throw new BizException(400, "银行账号不能为空");
         }
-        if (!bankAccount.matches("\\d{16,19}")) {
+        // 放宽银行卡号校验：16-25位数字
+        if (!bankAccount.matches("\\d{16,25}")) {
             log.warn("[提现] 银行账号格式错误 - userId={}, bankAccount={}", userId, bankAccount);
-            throw new BizException(400, "银行账号格式不正确");
+            throw new BizException(400, "银行账号格式不正确（16-25位数字）");
         }
         if (realName == null || realName.trim().isEmpty()) {
             log.warn("[提现] 真实姓名为空 - userId={}", userId);
