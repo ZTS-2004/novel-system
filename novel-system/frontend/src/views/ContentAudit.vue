@@ -952,6 +952,22 @@
     selectedChapters.value = selection
   }
 
+  // ==================== 状态配置常量 ====================
+  const COMMENT_STATUS_MAP = {
+    type: { 0: 'warning', 1: 'success', 2: 'danger', 3: 'info' },
+    text: { 0: '待审核', 1: '已通过', 2: '已驳回', 3: '已删除' },
+  }
+
+  const NOVEL_STATUS_MAP = {
+    type: { 0: 'warning', 1: 'success', 2: 'danger', 3: 'info', 4: 'primary' },
+    text: { 0: '待审核', 1: '已通过', 2: '已驳回', 3: '已下架', 4: '已上架' },
+  }
+
+  const CHAPTER_STATUS_MAP = {
+    type: { 0: 'warning', 1: 'success', 2: 'danger', 3: 'info' },
+    text: { 0: '待审核', 1: '已通过', 2: '已驳回', 3: '已下架' },
+  }
+
   // ==================== 评论管理相关 ====================
   const commentList = ref([])
   const commentTotal = ref(0)
