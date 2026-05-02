@@ -101,7 +101,7 @@
                 <span class="balance-gift">赠送余额: {{ giftBalance }}</span>
               </div>
             </div>
-            <el-button type="primary" class="recharge-btn" @click="showRecharge = true">
+            <el-button type="primary" class="recharge-btn" @click="$router.push('/recharge')">
               <el-icon><Plus /></el-icon>
               充值
             </el-button>
@@ -725,33 +725,6 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showRecharge" title="充值书币" width="400px" class="recharge-dialog">
-      <div class="recharge-options">
-        <div
-          v-for="option in rechargeOptions"
-          :key="option.amount"
-          :class="['recharge-option', { selected: rechargeForm.amount === option.amount }]"
-          @click="rechargeForm.amount = option.amount"
-        >
-          <div class="option-amount">
-            {{ option.amount }}
-          </div>
-          <div class="option-unit">书币</div>
-          <div v-if="option.bonus" class="option-bonus">+{{ option.bonus }} 赠送</div>
-        </div>
-      </div>
-      <div class="custom-amount">
-        <span>自定义金额：</span>
-        <el-input v-model="rechargeForm.amount" type="number" placeholder="输入金额" style="width: 140px">
-          <template #append>书币</template>
-        </el-input>
-      </div>
-      <template #footer>
-        <el-button @click="showRecharge = false">取消</el-button>
-        <el-button type="primary" :loading="rechargeLoading" @click="handleRecharge">确认充值</el-button>
-      </template>
-    </el-dialog>
-
     <el-dialog v-model="showAuthorApply" title="申请成为作者" width="450px">
       <el-form :model="authorApplyForm" label-position="top">
         <el-form-item label="笔名" required>
@@ -927,8 +900,6 @@
     { value: 1, label: '充值' },
     { value: 2, label: '购买' },
   ]
-  const showRecharge = ref(false)
-  const rechargeLoading = ref(false)
   const passwordLoading = ref(false)
   const passwordFormRef = ref(null)
   const readingDays = ref(0)
@@ -951,14 +922,6 @@
   const uploadUrl = import.meta.env.VITE_API_BASE_URL + '/upload/avatar'
   const uploadHeaders = computed(() => ({ Authorization: `Bearer ${getToken()}` }))
 
-  const rechargeOptions = [
-    { amount: 50, bonus: 0 },
-    { amount: 100, bonus: 10 },
-    { amount: 200, bonus: 30 },
-    { amount: 500, bonus: 100 },
-  ]
-
-  const rechargeForm = reactive({ amount: 100 })
   const passwordForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
 
   const showAuthorApply = ref(false)
@@ -1247,46 +1210,6 @@
       ElMessage.success('已移出书架')
     } catch (error) {
       ElMessage.error(error.message || '操作失败')
-    }
-  }
-
-  const handleRecharge = async () => {
-    if (!rechargeForm.amount || rechargeForm.amount <= 0) {
-      ElMessage.warning('请输入有效金额')
-      return
-    }
-    rechargeLoading.value = true
-    try {
-      await request({
-        method: 'POST',
-        url: API.wallet.recharge.path,
-        data: { amount: rechargeForm.amount },
-      })
-      ElMessage.success('充值成功')
-      showRecharge.value = false
-      loadBalance()
-
-      const pendingNovelId = sessionStorage.getItem('pendingPurchaseNovelId')
-      const redirectPath = sessionStorage.getItem('redirectAfterRecharge')
-      if (pendingNovelId && redirectPath) {
-        sessionStorage.removeItem('pendingPurchaseNovelId')
-        sessionStorage.removeItem('redirectAfterRecharge')
-        setTimeout(() => {
-          ElMessageBox.confirm('充值成功，是否继续购买该小说？', '提示', {
-            confirmButtonText: '继续购买',
-            cancelButtonText: '稍后再说',
-            type: 'success',
-          })
-            .then(() => {
-              router.push(redirectPath)
-            })
-            .catch(() => {})
-        }, 500)
-      }
-    } catch (error) {
-      ElMessage.error(error.message || '充值失败')
-    } finally {
-      rechargeLoading.value = false
     }
   }
 
@@ -2571,59 +2494,6 @@
     .settings-card {
       max-width: 100%;
     }
-  }
-
-  .recharge-options {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .recharge-option {
-    padding: 14px;
-    border: 2px solid var(--border-color);
-    border-radius: 8px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .recharge-option:hover {
-    border-color: var(--primary-color);
-  }
-
-  .recharge-option.selected {
-    border-color: var(--primary-color);
-    background: var(--primary-50);
-  }
-
-  .option-amount {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-primary);
-  }
-
-  .option-unit {
-    font-size: 11px;
-    color: var(--text-tertiary);
-  }
-
-  .option-bonus {
-    margin-top: 3px;
-    font-size: 11px;
-    color: var(--primary-color);
-    font-weight: 500;
-  }
-
-  .custom-amount {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-color);
-    font-size: 13px;
-    color: var(--text-secondary);
   }
 
   @media (max-width: 768px) {

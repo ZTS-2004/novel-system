@@ -1243,6 +1243,7 @@ public class AdminServiceImpl implements AdminService {
                 .title(chapter.getTitle())
                 .content(chapter.getContent())
                 .chapterOrder(chapter.getChapterOrder())
+                .volumeName(chapter.getVolumeName())
                 .wordCount(chapter.getWordCount())
                 .status(chapter.getStatus())
                 .reviewReason(chapter.getReviewReason())

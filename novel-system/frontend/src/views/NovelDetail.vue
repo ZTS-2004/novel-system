@@ -146,22 +146,12 @@
             <div class="author-card">
               <div class="author-avatar">
                 <el-avatar
-                  v-if="novel.authorAvatar"
                   :size="80"
-                  :src="getFileUrl(novel.authorAvatar)"
-                  @error="
-                    (e) => {
-                      e.target.style.display = 'none'
-                      e.target.nextElementSibling.style.display = 'flex'
-                    }
-                  "
-                />
-                <div v-else class="avatar-placeholder" style="display: flex">
+                  :src="novel.authorAvatar ? getFileUrl(novel.authorAvatar) : ''"
+                  :alt="novel.authorName"
+                >
                   <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
-                </div>
-                <div v-if="novel.authorAvatar" class="avatar-placeholder" style="display: none">
-                  <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
-                </div>
+                </el-avatar>
               </div>
               <div class="author-info">
                 <div class="author-badge">
@@ -270,9 +260,33 @@
   const groupedChapters = computed(() => {
     if (!novel.value?.chapters || novel.value.chapters.length === 0) return []
 
-    // 简单按每 100 章分为一卷
-    const groups = []
     const chapters = novel.value.chapters
+    const hasVolumeName = chapters.some((c) => c.volumeName && c.volumeName.trim() !== '')
+
+    if (hasVolumeName) {
+      const volumeMap = new Map()
+      chapters.forEach((ch) => {
+        const volName = ch.volumeName || '未分卷'
+        if (!volumeMap.has(volName)) {
+          volumeMap.set(volName, [])
+        }
+        volumeMap.get(volName).push(ch)
+      })
+
+      const groups = []
+      volumeMap.forEach((volumeChapters, volumeName) => {
+        volumeChapters.sort((a, b) => (a.chapterOrder || 0) - (b.chapterOrder || 0))
+        groups.push({
+          volumeName,
+          chapters: volumeChapters,
+          startChapter: volumeChapters[0].chapterOrder,
+          endChapter: volumeChapters[volumeChapters.length - 1].chapterOrder,
+        })
+      })
+      return groups
+    }
+
+    const groups = []
     const pageSize = 100
 
     for (let i = 0; i < chapters.length; i += pageSize) {

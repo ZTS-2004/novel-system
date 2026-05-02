@@ -36,6 +36,9 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private LoginSecurityServiceImpl loginSecurityService;
+
     @Override
     public LoginVO register(RegisterDTO dto) {
         log.info("[注册] 用户注册请求 - username={}", dto.getUsername());
@@ -57,6 +60,23 @@ public class AuthServiceImpl implements AuthService {
             throw new BizException(ErrorCode.USERNAME_EXISTS);
         }
 
+        // 邮箱格式验证和唯一性检查
+        if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
+            String email = dto.getEmail().trim();
+            // 验证邮箱格式
+            if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+                log.warn("[注册] 邮箱格式不正确 - username={}, email={}", dto.getUsername(), email);
+                throw new BizException(ErrorCode.BAD_REQUEST, "邮箱格式不正确");
+            }
+            // 检查邮箱唯一性
+            LambdaQueryWrapper<User> emailWrapper = new LambdaQueryWrapper<>();
+            emailWrapper.eq(User::getEmail, email);
+            if (userMapper.selectCount(emailWrapper) > 0) {
+                log.warn("[注册] 邮箱已被使用 - username={}, email={}", dto.getUsername(), email);
+                throw new BizException(ErrorCode.BAD_REQUEST, "该邮箱已被注册");
+            }
+        }
+
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -64,6 +84,9 @@ public class AuthServiceImpl implements AuthService {
         user.setRechargeBalance(BigDecimal.ZERO);
         user.setGiftBalance(BigDecimal.ZERO);
         user.setStatus(StatusEnum.NORMAL);
+        if (dto.getEmail() != null && !dto.getEmail().trim().isEmpty()) {
+            user.setEmail(dto.getEmail().trim());
+        }
         userMapper.insert(user);
         
         log.info("[注册] 用户注册成功 - userId={}, username={}", user.getId(), user.getUsername());
@@ -80,17 +103,26 @@ public class AuthServiceImpl implements AuthService {
     public LoginVO login(LoginDTO dto) {
         log.info("[登录] 用户登录请求 - username={}", dto.getUsername());
         
+        // 检查账号是否被锁定
+        if (loginSecurityService.isAccountLocked(dto.getUsername())) {
+            long remainingTime = loginSecurityService.getRemainingLockTime(dto.getUsername());
+            log.warn("[登录] 账号已锁定 - username={}, 剩余锁定时间={}分钟", dto.getUsername(), remainingTime);
+            throw new BizException(ErrorCode.ACCOUNT_LOCKED, remainingTime);
+        }
+        
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, dto.getUsername());
         User user = userMapper.selectOne(wrapper);
 
         if (user == null) {
             log.warn("[登录] 用户不存在 - username={}", dto.getUsername());
+            loginSecurityService.recordLoginFailure(dto.getUsername());
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             log.warn("[登录] 密码错误 - username={}, userId={}", dto.getUsername(), user.getId());
+            loginSecurityService.recordLoginFailure(dto.getUsername());
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
@@ -98,6 +130,9 @@ public class AuthServiceImpl implements AuthService {
             log.warn("[登录] 账号已禁用 - username={}, userId={}", dto.getUsername(), user.getId());
             throw new BizException(ErrorCode.USER_DISABLED);
         }
+
+        // 登录成功，清除失败记录
+        loginSecurityService.clearLoginFailure(dto.getUsername());
 
         String roleString = convertRoleToString(user.getRole());
         String token = jwtUtil.generateToken(user.getId(), roleString);

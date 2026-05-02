@@ -252,6 +252,7 @@ public class ChapterServiceImpl implements ChapterService {
                 .novelTitle(novel != null ? novel.getTitle() : "")
                 .title(chapter.getTitle())
                 .chapterOrder(chapter.getChapterOrder())
+                .volumeName(chapter.getVolumeName())
                 .status(chapter.getStatus())
                 .isFree(isFree)
                 .isPurchased(isPurchased)

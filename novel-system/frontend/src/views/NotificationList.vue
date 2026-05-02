@@ -106,6 +106,18 @@
     WITHDRAWAL: { icon: Wallet, class: 'icon-income', desc: '提现通知' },
     CHAPTER_UPDATE: { icon: Document, class: 'icon-review', desc: '章节更新' },
     FEEDBACK: { icon: Warning, class: 'icon-system', desc: '反馈通知' },
+    PLATFORM_NEWS: { icon: Promotion, class: 'icon-system', desc: '平台公告' },
+    AUTHOR_STATUS: { icon: Warning, class: 'icon-system', desc: '作者状态' },
+    AUTHOR_REJECTED: { icon: Warning, class: 'icon-system', desc: '作者申请被拒绝' },
+    RATING: { icon: Message, class: 'icon-comment', desc: '评分通知' },
+    COMMENT_REPLY: { icon: Message, class: 'icon-comment', desc: '评论回复' },
+    COMMENT_LIKE: { icon: Message, class: 'icon-comment', desc: '评论点赞' },
+    SUBSCRIBE: { icon: Document, class: 'icon-review', desc: '订阅通知' },
+    NOVEL: { icon: Document, class: 'icon-review', desc: '小说通知' },
+    CHAPTER: { icon: Document, class: 'icon-review', desc: '章节通知' },
+    PURCHASE: { icon: Wallet, class: 'icon-income', desc: '购买通知' },
+    RECHARGE: { icon: Wallet, class: 'icon-income', desc: '充值通知' },
+    NEWS: { icon: Promotion, class: 'icon-system', desc: '新闻通知' },
   }
 
   const getTypeIcon = (type) => {

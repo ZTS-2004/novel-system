@@ -120,6 +120,7 @@
 
   const uploadImages = async () => {
     const images = []
+    const failedFiles = []
     for (const file of fileList.value) {
       if (file.raw) {
         const formData = new FormData()
@@ -133,12 +134,15 @@
           })
           images.push(res.data)
         } catch (error) {
-          ElMessage.error('图片上传失败')
-          throw error
+          failedFiles.push(file.name || '未知文件')
+          ElMessage.error(`图片 ${file.name || '未知文件'} 上传失败`)
         }
       } else if (file.url) {
         images.push(file.url)
       }
+    }
+    if (failedFiles.length > 0) {
+      fileList.value = fileList.value.filter((f) => !failedFiles.includes(f.name || '未知文件'))
     }
     return images.join(',')
   }

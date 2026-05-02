@@ -1030,6 +1030,60 @@
     }
   }
 
+  const offlineDB = (() => {
+    let db = null
+    const DB_NAME = 'novelOfflineDB'
+    const STORE_NAME = 'chapters'
+    const VERSION = 1
+
+    const init = () => {
+      return new Promise((resolve, reject) => {
+        if (db) {
+          resolve(db)
+          return
+        }
+        const request = indexedDB.open(DB_NAME, VERSION)
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: 'chapterId' })
+          }
+        }
+        request.onsuccess = (e) => {
+          db = e.target.result
+          resolve(db)
+        }
+        request.onerror = (e) => {
+          reject(e.target.error)
+        }
+      })
+    }
+
+    const save = async (data) => {
+      const database = await init()
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_NAME, 'readwrite')
+        const store = tx.objectStore(STORE_NAME)
+        store.put(data)
+        tx.oncomplete = () => resolve()
+        tx.onerror = (e) => reject(e.target.error)
+      })
+    }
+
+    const saveBatch = async (dataArray) => {
+      const database = await init()
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_NAME, 'readwrite')
+        const store = tx.objectStore(STORE_NAME)
+        dataArray.forEach((data) => store.put(data))
+        tx.oncomplete = () => resolve()
+        tx.onerror = (e) => reject(e.target.error)
+      })
+    }
+
+    return { save, saveBatch }
+  })()
+
   const downloadChapter = async () => {
     try {
       const novelId = Number(route.params.novelId)
@@ -1044,11 +1098,12 @@
         chapterId: chapterData.id,
         chapterTitle: chapterData.title,
         novelTitle: chapterData.novelTitle,
+        novelId: chapterData.novelId,
         content: chapterData.content,
         timestamp: Date.now(),
       }
 
-      localStorage.setItem(`offline_chapter_${chapterData.id}`, JSON.stringify(offlineData))
+      await offlineDB.save(offlineData)
       ElMessage.success('章节已下载')
     } catch (error) {
       ElMessage.error('下载失败')
@@ -1071,18 +1126,18 @@
         })
 
         const chapterData = chapterRes.data
-        const offlineData = {
+        return {
           chapterId: chapterData.id,
           chapterTitle: chapterData.title,
           novelTitle: chapterData.novelTitle,
+          novelId: chapterData.novelId,
           content: chapterData.content,
           timestamp: Date.now(),
         }
-
-        localStorage.setItem(`offline_chapter_${chapterData.id}`, JSON.stringify(offlineData))
       })
 
-      await Promise.all(downloadPromises)
+      const offlineDataList = await Promise.all(downloadPromises)
+      await offlineDB.saveBatch(offlineDataList)
       ElMessage.success('全部章节已下载')
     } catch (error) {
       ElMessage.error('下载失败')

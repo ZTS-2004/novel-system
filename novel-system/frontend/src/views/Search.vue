@@ -122,6 +122,9 @@
   const size = ref(20)
   const total = ref(0)
   const loading = ref(false)
+  
+  // 防抖定时器
+  let searchTimer = null
 
   const handleSearch = async () => {
     const trimmedKeyword = keyword.value.trim()
@@ -131,9 +134,17 @@
       return
     }
 
-    page.value = 1
-    router.push({ path: '/search', query: { keyword: trimmedKeyword } })
-    loadSearchResult()
+    // 清除之前的定时器
+    if (searchTimer) {
+      clearTimeout(searchTimer)
+    }
+
+    // 防抖处理：延迟300ms执行搜索
+    searchTimer = setTimeout(() => {
+      page.value = 1
+      router.push({ path: '/search', query: { keyword: trimmedKeyword } })
+      loadSearchResult()
+    }, 300)
   }
 
   const loadSearchResult = async () => {

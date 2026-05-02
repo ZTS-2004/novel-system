@@ -34,6 +34,8 @@ public class NewsController {
 
     @GetMapping("/{id}")
     public Result<News> getNewsDetail(@PathVariable Long id) {
+        // 增加浏览量
+        newsService.incrementViewCount(id);
         return Result.success(newsService.getNewsById(id));
     }
 

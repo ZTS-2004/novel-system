@@ -30,6 +30,9 @@ public class Chapter {
     /** 章节排序 */
     private Integer chapterOrder;
     
+    /** 卷名 */
+    private String volumeName;
+    
     /** 字数 */
     private Integer wordCount;
     

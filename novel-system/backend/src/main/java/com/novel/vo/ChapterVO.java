@@ -20,6 +20,7 @@ public class ChapterVO {
     private String title;
     private String content;
     private Integer chapterOrder;
+    private String volumeName;
     private Integer wordCount;
     private Integer status;
     private LocalDateTime createTime;
