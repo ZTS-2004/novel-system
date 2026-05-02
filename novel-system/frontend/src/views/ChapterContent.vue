@@ -990,17 +990,21 @@
   const handleSearch = () => {
     if (!searchKeyword.value.trim()) return
 
-    const content = chapter.value.content
+    const rawContent = chapter.value.content
     const keyword = searchKeyword.value
     const results = []
 
-    // 简单实现搜索功能
-    const paragraphs = content.split('\n')
+    const plainText = rawContent.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ')
+    const paragraphs = plainText.split('\n').filter((p) => p.trim())
+
     paragraphs.forEach((paragraph, index) => {
       if (paragraph.includes(keyword)) {
-        const start = Math.max(0, paragraph.indexOf(keyword) - 20)
-        const end = Math.min(paragraph.length, paragraph.indexOf(keyword) + keyword.length + 20)
-        const text = paragraph.substring(start, end).replace(keyword, `<span class="highlight">${keyword}</span>`)
+        const keywordIndex = paragraph.indexOf(keyword)
+        const start = Math.max(0, keywordIndex - 20)
+        const end = Math.min(paragraph.length, keywordIndex + keyword.length + 20)
+        const text = paragraph
+          .substring(start, end)
+          .replace(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), `<span class="highlight">${keyword}</span>`)
         const position = (index / paragraphs.length) * 100
 
         results.push({
@@ -1093,19 +1097,23 @@
   let hideControlsTimeout = null
 
   const handleBeforeUnload = () => {
-    if (currentProgress.value > 0 && userStore.isLoggedIn) {
+    if (currentProgress.value > 0 && userStore.isLoggedIn && chapter.value) {
       const currentIndex = chapters.value.findIndex((c) => c.id === chapter.value?.id)
-      const data = JSON.stringify({
-        novelId: chapter.value?.novelId,
-        chapterId: chapter.value?.id,
-        chapterOrder: currentIndex + 1 || chapter.value?.chapterOrder || 0,
+      const payload = {
+        novelId: chapter.value.novelId,
+        chapterId: chapter.value.id,
+        chapterOrder: currentIndex + 1 || chapter.value.chapterOrder || 0,
         progress: Math.round(currentProgress.value),
-      })
+      }
 
-      navigator.sendBeacon(
-        `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8088'}${API.reader.saveHistory.path}`,
-        new Blob([JSON.stringify({ ...JSON.parse(data), _beacon: true })], { type: 'application/json' })
-      )
+      try {
+        navigator.sendBeacon(
+          `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8088'}${API.reader.saveHistory.path}`,
+          new Blob([JSON.stringify(payload)], { type: 'application/json' })
+        )
+      } catch (e) {
+        console.warn('sendBeacon failed', e)
+      }
     }
   }
 

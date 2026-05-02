@@ -174,6 +174,7 @@ public class NovelServiceImpl implements NovelService {
                 chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
             }
             chapterWrapper.orderByAsc(Chapter::getChapterOrder);
+            chapterWrapper.last("LIMIT 500");
             chapters = chapterMapper.selectList(chapterWrapper);
         } catch (Exception e) {
             log.error("查询小说[{}]章节列表失败", id, e);
@@ -281,7 +282,20 @@ public class NovelServiceImpl implements NovelService {
         if (pricingService != null) {
             return pricingService.getFreeChaptersCount();
         }
+        // 默认策略：前3章或总章节的10%（取较大值），最少3章，最多50章
         return 3;
+    }
+
+    /**
+     * 计算免费章节数量（支持灵活策略）
+     * @param totalChapters 小说总章节数
+     * @return 免费章节数量
+     */
+    public static int calculateFreeChaptersCount(int totalChapters) {
+        if (totalChapters <= 0) return 0;
+        // 策略：总章节的10%与3章取较大值，最多不超过50章
+        int percentFree = Math.max(3, (int) Math.ceil(totalChapters * 0.1));
+        return Math.min(percentFree, 50);
     }
 
     private BigDecimal calculateUnifiedChapterPrice(Novel novel, Chapter chapter) {

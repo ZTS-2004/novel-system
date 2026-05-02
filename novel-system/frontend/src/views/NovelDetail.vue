@@ -106,7 +106,7 @@
                 <!-- 分卷展示 -->
                 <div v-for="(volumeChapters, volumeIndex) in groupedChapters" :key="volumeIndex" class="volume-group">
                   <div v-if="volumeChapters.volumeName" class="volume-title">
-                    {{ volumeChapters.volumeName }} · 共{{ volumeChapters.chapters.length }}章
+                    {{ volumeChapters.volumeName }}（第{{ volumeChapters.startChapter }}-{{ volumeChapters.endChapter }}章）
                   </div>
                   <div class="chapter-grid">
                     <div
@@ -279,11 +279,14 @@
       const end = Math.min(i + pageSize, chapters.length)
       const volumeChapters = chapters.slice(i, end)
       const volumeNum = Math.floor(i / pageSize) + 1
-      const chapterCount = end - i
+      const startChapter = chapters[i].chapterOrder
+      const endChapter = chapters[end - 1].chapterOrder
 
       groups.push({
         volumeName: `第${volumeNum}卷`,
         chapters: volumeChapters,
+        startChapter,
+        endChapter,
       })
     }
 
@@ -553,6 +556,12 @@
   }
 
   const calculateChapterPrice = (novelPrice) => {
+    if (novel.value?.chapters && novel.value.chapters.length > 0) {
+      const firstPaidChapter = novel.value.chapters.find((c) => !c.isFree)
+      if (firstPaidChapter && firstPaidChapter.price) {
+        return Number(firstPaidChapter.price)
+      }
+    }
     return 10
   }
 

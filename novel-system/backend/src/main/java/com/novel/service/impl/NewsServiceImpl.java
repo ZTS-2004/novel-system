@@ -14,6 +14,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class NewsServiceImpl implements NewsService {
@@ -132,24 +133,26 @@ public class NewsServiceImpl implements NewsService {
     @Override
     public void batchUpdateStatus(List<Long> ids, Integer status) {
         if (ids != null && !ids.isEmpty()) {
-            for (Long id : ids) {
+            List<News> newsList = ids.stream().map(id -> {
                 News news = new News();
                 news.setId(id);
                 news.setStatus(status);
-                newsMapper.updateById(news);
-            }
+                return news;
+            }).collect(Collectors.toList());
+            newsMapper.updateBatchById(newsList);
         }
     }
 
     @Override
     public void batchUpdateCarousel(List<Long> ids, Integer isCarousel) {
         if (ids != null && !ids.isEmpty()) {
-            for (Long id : ids) {
+            List<News> newsList = ids.stream().map(id -> {
                 News news = new News();
                 news.setId(id);
                 news.setIsCarousel(isCarousel);
-                newsMapper.updateById(news);
-            }
+                return news;
+            }).collect(Collectors.toList());
+            newsMapper.updateBatchById(newsList);
         }
     }
 

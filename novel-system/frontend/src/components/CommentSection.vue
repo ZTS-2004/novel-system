@@ -371,6 +371,8 @@
   const isMobile = ref(false)
   const expandedReplies = ref([])
   const showAllRepliesMap = ref({})
+  const loadedRepliesMap = ref({}) // 跟踪哪些评论的子回复已加载
+  const loadingRepliesMap = ref({}) // 跟踪正在加载子回复的评论
   const inlineReplyTo = ref(null)
   const inlineReplyContent = ref('')
   const inlineReplyToUser = ref(null)
@@ -798,12 +800,38 @@
   }
 
   // ==================== 回复展开/收起 ====================
-  const toggleRepliesExpand = (commentId) => {
+  const toggleRepliesExpand = async (commentId) => {
     const index = expandedReplies.value.indexOf(commentId)
     if (index > -1) {
+      // 收起回复
       expandedReplies.value.splice(index, 1)
     } else {
+      // 展开回复，如果未加载则先加载
       expandedReplies.value.push(commentId)
+      
+      if (!loadedRepliesMap.value[commentId]) {
+        loadingRepliesMap.value[commentId] = true
+        try {
+          const res = await request({
+            url: `/api/novels/${props.novelId}/comments/${commentId}/replies`,
+            method: 'GET',
+            params: { page: 1, size: 50 },
+          })
+          if (res.code === 200) {
+            // 更新对应评论的回复列表
+            const comment = comments.value.find(c => c.id === commentId)
+            if (comment) {
+              comment.replies = res.data || []
+            }
+            loadedRepliesMap.value[commentId] = true
+          }
+        } catch (error) {
+          console.error('加载子回复失败:', error)
+          ElMessage.error('加载回复失败')
+        } finally {
+          loadingRepliesMap.value[commentId] = false
+        }
+      }
     }
   }
 
