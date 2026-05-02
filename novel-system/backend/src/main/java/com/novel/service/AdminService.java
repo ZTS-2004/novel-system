@@ -85,4 +85,11 @@ public interface AdminService {
     java.util.Map<String, Object> getFinancialTrend(Integer months);
     java.util.Map<String, Object> getPaymentDistribution();
     java.util.Map<String, Object> getFinancialComparison();
+    
+    /**
+     * 全量重排指定表的ID，修复历史删除造成的ID断层
+     * @param tableName 表名（novel/chapter/user/comment/order/news/feedback/aiconfig/authorapply）
+     * @return 重排结果信息
+     */
+    String reorganizeAllIds(String tableName);
 }

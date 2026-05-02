@@ -98,6 +98,12 @@ public class AdminServiceImpl implements AdminService {
     private NotificationMapper notificationMapper;
 
     @Autowired
+    private NewsMapper newsMapper;
+
+    @Autowired
+    private AiConfigMapper aiConfigMapper;
+
+    @Autowired
     private JwtUtil jwtUtil;
 
     @Autowired
@@ -2884,5 +2890,421 @@ public class AdminServiceImpl implements AdminService {
         result.put("withdrawal", withdrawalData);
         result.put("refund", refundData);
         return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String reorganizeAllIds(String tableName) {
+        StringBuilder result = new StringBuilder();
+        result.append("开始全量ID重排...\n");
+
+        try {
+            switch (tableName.toLowerCase()) {
+                case "novel":
+                    result.append(reorganizeNovelIds());
+                    break;
+                case "chapter":
+                    result.append(reorganizeChapterIds());
+                    break;
+                case "user":
+                    result.append(reorganizeUserIds());
+                    break;
+                case "comment":
+                    result.append(reorganizeCommentIds());
+                    break;
+                case "purchase":
+                    result.append(reorganizePurchaseIds());
+                    break;
+                case "news":
+                    result.append(reorganizeNewsIds());
+                    break;
+                case "feedback":
+                    result.append(reorganizeFeedbackIds());
+                    break;
+                case "aiconfig":
+                    result.append(reorganizeAiConfigIds());
+                    break;
+                case "authorapply":
+                    result.append(reorganizeAuthorApplyIds());
+                    break;
+                default:
+                    return "错误：不支持的表名 '" + tableName + "'。支持的表名：novel/chapter/user/comment/purchase/news/feedback/aiconfig/authorapply";
+            }
+        } catch (Exception e) {
+            log.error("全量ID重排失败: tableName={}", tableName, e);
+            return "重排失败: " + e.getMessage();
+        }
+
+        return result.toString();
+    }
+
+    private String reorganizeNovelIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 小说表ID重排 ===\n");
+
+        LambdaQueryWrapper<Novel> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(Novel::getId);
+        List<Novel> novels = novelMapper.selectList(wrapper);
+
+        if (novels.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (Novel novel : novels) {
+            if (!novel.getId().equals(expectedId)) {
+                LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(Novel::getId, novel.getId())
+                            .set(Novel::getId, expectedId);
+                novelMapper.update(null, updateWrapper);
+
+                Long oldId = novel.getId();
+                Long newId = expectedId;
+
+                LambdaUpdateWrapper<Chapter> chapterUpdate = new LambdaUpdateWrapper<>();
+                chapterUpdate.eq(Chapter::getNovelId, oldId).set(Chapter::getNovelId, newId);
+                chapterMapper.update(null, chapterUpdate);
+
+                LambdaUpdateWrapper<Comment> commentUpdate = new LambdaUpdateWrapper<>();
+                commentUpdate.eq(Comment::getNovelId, oldId).set(Comment::getNovelId, newId);
+                commentMapper.update(null, commentUpdate);
+
+                LambdaUpdateWrapper<Favorite> favoriteUpdate = new LambdaUpdateWrapper<>();
+                favoriteUpdate.eq(Favorite::getNovelId, oldId).set(Favorite::getNovelId, newId);
+                favoriteMapper.update(null, favoriteUpdate);
+
+                LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
+                purchaseUpdate.eq(Purchase::getNovelId, oldId).set(Purchase::getNovelId, newId);
+                purchaseMapper.update(null, purchaseUpdate);
+
+                sb.append(String.format("  小说ID %d -> %d (标题: %s)\n", oldId, newId, novel.getTitle()));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("小说表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 小说表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeChapterIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 章节表ID重排 ===\n");
+
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(Chapter::getId);
+        List<Chapter> chapters = chapterMapper.selectList(wrapper);
+
+        if (chapters.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (Chapter chapter : chapters) {
+            if (!chapter.getId().equals(expectedId)) {
+                Long oldId = chapter.getId();
+                Long newId = expectedId;
+
+                LambdaUpdateWrapper<Chapter> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(Chapter::getId, oldId).set(Chapter::getId, newId);
+                chapterMapper.update(null, updateWrapper);
+
+                LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
+                purchaseUpdate.eq(Purchase::getChapterId, oldId).set(Purchase::getChapterId, newId);
+                purchaseMapper.update(null, purchaseUpdate);
+
+                sb.append(String.format("  章节ID %d -> %d (标题: %s)\n", oldId, newId, chapter.getTitle()));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("章节表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 章节表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeUserIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 用户表ID重排 ===\n");
+
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(User::getId);
+        List<User> users = userMapper.selectList(wrapper);
+
+        if (users.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (User user : users) {
+            if (!user.getId().equals(expectedId)) {
+                Long oldId = user.getId();
+                Long newId = expectedId;
+
+                LambdaUpdateWrapper<User> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(User::getId, oldId).set(User::getId, newId);
+                userMapper.update(null, updateWrapper);
+
+                LambdaUpdateWrapper<Notification> notifUpdate = new LambdaUpdateWrapper<>();
+                notifUpdate.eq(Notification::getUserId, oldId).set(Notification::getUserId, newId);
+                notificationMapper.update(null, notifUpdate);
+
+                LambdaUpdateWrapper<Favorite> favUpdate = new LambdaUpdateWrapper<>();
+                favUpdate.eq(Favorite::getUserId, oldId).set(Favorite::getUserId, newId);
+                favoriteMapper.update(null, favUpdate);
+
+                LambdaUpdateWrapper<Comment> commentUpdate = new LambdaUpdateWrapper<>();
+                commentUpdate.eq(Comment::getUserId, oldId).set(Comment::getUserId, newId);
+                commentMapper.update(null, commentUpdate);
+
+                LambdaUpdateWrapper<AuthorApply> applyUpdate = new LambdaUpdateWrapper<>();
+                applyUpdate.eq(AuthorApply::getUserId, oldId).set(AuthorApply::getUserId, newId);
+                authorApplyMapper.update(null, applyUpdate);
+
+                LambdaUpdateWrapper<Purchase> purchaseUpdate = new LambdaUpdateWrapper<>();
+                purchaseUpdate.eq(Purchase::getUserId, oldId).set(Purchase::getUserId, newId);
+                purchaseMapper.update(null, purchaseUpdate);
+
+                LambdaUpdateWrapper<Recharge> rechargeUpdate = new LambdaUpdateWrapper<>();
+                rechargeUpdate.eq(Recharge::getUserId, oldId).set(Recharge::getUserId, newId);
+                rechargeMapper.update(null, rechargeUpdate);
+
+                LambdaUpdateWrapper<Withdrawal> withdrawalUpdate = new LambdaUpdateWrapper<>();
+                withdrawalUpdate.eq(Withdrawal::getUserId, oldId).set(Withdrawal::getUserId, newId);
+                withdrawalMapper.update(null, withdrawalUpdate);
+
+                LambdaUpdateWrapper<Feedback> feedbackUpdate = new LambdaUpdateWrapper<>();
+                feedbackUpdate.eq(Feedback::getUserId, oldId).set(Feedback::getUserId, newId);
+                feedbackMapper.update(null, feedbackUpdate);
+
+                LambdaUpdateWrapper<Novel> novelUpdate = new LambdaUpdateWrapper<>();
+                novelUpdate.eq(Novel::getAuthorId, oldId).set(Novel::getAuthorId, newId);
+                novelMapper.update(null, novelUpdate);
+
+                LambdaUpdateWrapper<Review> reviewUpdate = new LambdaUpdateWrapper<>();
+                reviewUpdate.eq(Review::getReviewerId, oldId).set(Review::getReviewerId, newId);
+                reviewMapper.update(null, reviewUpdate);
+
+                sb.append(String.format("  用户ID %d -> %d (用户名: %s)\n", oldId, newId, user.getUsername()));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("用户表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 用户表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeCommentIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 评论表ID重排 ===\n");
+
+        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(Comment::getId);
+        List<Comment> comments = commentMapper.selectList(wrapper);
+
+        if (comments.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (Comment comment : comments) {
+            if (!comment.getId().equals(expectedId)) {
+                Long oldId = comment.getId();
+                Long newId = expectedId;
+
+                LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(Comment::getId, oldId).set(Comment::getId, newId);
+                commentMapper.update(null, updateWrapper);
+
+                LambdaUpdateWrapper<CommentLike> likeUpdate = new LambdaUpdateWrapper<>();
+                likeUpdate.eq(CommentLike::getCommentId, oldId).set(CommentLike::getCommentId, newId);
+                commentLikeMapper.update(null, likeUpdate);
+
+                sb.append(String.format("  评论ID %d -> %d\n", oldId, newId));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("评论表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 评论表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizePurchaseIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 订单表ID重排 ===\n");
+
+        LambdaQueryWrapper<Purchase> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(Purchase::getId);
+        List<Purchase> purchases = purchaseMapper.selectList(wrapper);
+
+        if (purchases.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (Purchase purchase : purchases) {
+            if (!purchase.getId().equals(expectedId)) {
+                LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(Purchase::getId, purchase.getId())
+                            .set(Purchase::getId, expectedId);
+                purchaseMapper.update(null, updateWrapper);
+
+                sb.append(String.format("  订单ID %d -> %d\n", purchase.getId(), expectedId));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("订单表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 订单表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeNewsIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 新闻表ID重排 ===\n");
+
+        LambdaQueryWrapper<News> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(News::getId);
+        List<News> newsList = newsMapper.selectList(wrapper);
+
+        if (newsList.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (News news : newsList) {
+            if (!news.getId().equals(expectedId)) {
+                LambdaUpdateWrapper<News> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(News::getId, news.getId())
+                            .set(News::getId, expectedId);
+                newsMapper.update(null, updateWrapper);
+
+                sb.append(String.format("  新闻ID %d -> %d (标题: %s)\n", news.getId(), expectedId, news.getTitle()));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("新闻表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 新闻表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeFeedbackIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 反馈表ID重排 ===\n");
+
+        LambdaQueryWrapper<Feedback> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(Feedback::getId);
+        List<Feedback> feedbacks = feedbackMapper.selectList(wrapper);
+
+        if (feedbacks.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (Feedback feedback : feedbacks) {
+            if (!feedback.getId().equals(expectedId)) {
+                LambdaUpdateWrapper<Feedback> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(Feedback::getId, feedback.getId())
+                            .set(Feedback::getId, expectedId);
+                feedbackMapper.update(null, updateWrapper);
+
+                sb.append(String.format("  反馈ID %d -> %d\n", feedback.getId(), expectedId));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("反馈表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 反馈表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeAiConfigIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== AI配置表ID重排 ===\n");
+
+        LambdaQueryWrapper<AiConfig> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(AiConfig::getId);
+        List<AiConfig> configs = aiConfigMapper.selectList(wrapper);
+
+        if (configs.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (AiConfig config : configs) {
+            if (!config.getId().equals(expectedId)) {
+                LambdaUpdateWrapper<AiConfig> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(AiConfig::getId, config.getId())
+                            .set(AiConfig::getId, expectedId);
+                aiConfigMapper.update(null, updateWrapper);
+
+                sb.append(String.format("  AI配置ID %d -> %d (名称: %s)\n", config.getId(), expectedId, config.getName()));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("AI配置表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] AI配置表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
+    }
+
+    private String reorganizeAuthorApplyIds() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== 作者申请表ID重排 ===\n");
+
+        LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByAsc(AuthorApply::getId);
+        List<AuthorApply> applies = authorApplyMapper.selectList(wrapper);
+
+        if (applies.isEmpty()) {
+            sb.append("无数据，跳过\n");
+            return sb.toString();
+        }
+
+        long expectedId = 1;
+        int reorganizeCount = 0;
+        for (AuthorApply apply : applies) {
+            if (!apply.getId().equals(expectedId)) {
+                LambdaUpdateWrapper<AuthorApply> updateWrapper = new LambdaUpdateWrapper<>();
+                updateWrapper.eq(AuthorApply::getId, apply.getId())
+                            .set(AuthorApply::getId, expectedId);
+                authorApplyMapper.update(null, updateWrapper);
+
+                sb.append(String.format("  作者申请ID %d -> %d\n", apply.getId(), expectedId));
+                reorganizeCount++;
+            }
+            expectedId++;
+        }
+
+        sb.append(String.format("作者申请表重排完成，共调整 %d 条记录\n", reorganizeCount));
+        log.info("[全量ID重排] 作者申请表重排完成，调整 {} 条记录", reorganizeCount);
+        return sb.toString();
     }
 }

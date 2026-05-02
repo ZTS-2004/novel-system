@@ -750,4 +750,18 @@ public class AdminController {
     public Result<Map<String, Object>> getFinancialComparison() {
         return Result.success(adminService.getFinancialComparison());
     }
+
+    /**
+     * 全量重排指定表的ID，修复历史删除造成的ID断层
+     * @param tableName 表名（novel/chapter/user/comment/purchase/news/feedback/aiconfig/authorapply）
+     */
+    @RequireAdmin
+    @PostMapping("/reorganize-ids")
+    @Operation(summary = "全量ID重排", description = "修复历史删除造成的ID断层，使ID从1开始连续排列")
+    public Result<String> reorganizeAllIds(
+            @Parameter(description = "表名：novel/chapter/user/comment/purchase/news/feedback/aiconfig/authorapply")
+            @RequestParam String tableName) {
+        String result = adminService.reorganizeAllIds(tableName);
+        return Result.success(result);
+    }
 }
