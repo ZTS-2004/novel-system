@@ -764,6 +764,7 @@
                 <el-option label="已通过" :value="1" />
                 <el-option label="已拒绝" :value="2" />
                 <el-option label="已下架" :value="3" />
+                <el-option label="已上架" :value="4" />
               </el-select>
               <el-select
                 v-model="novelFilter.category"
