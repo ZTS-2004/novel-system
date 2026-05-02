@@ -283,7 +283,7 @@ public class AdminServiceImpl implements AdminService {
                 chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
                 chapterWrapper.ne(Chapter::getId, id);
                 long otherApprovedCount = chapterMapper.selectCount(chapterWrapper);
-                if (otherApprovedCount == 0 && StatusEnum.NOVEL_APPROVED.equals(chapterNovel.getStatus())) {
+                if (otherApprovedCount == 0 && chapterNovel.getStatus() != null && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
                     LambdaUpdateWrapper<Novel> novelUpdateWrapper = new LambdaUpdateWrapper<>();
                     novelUpdateWrapper.eq(Novel::getId, chapter.getNovelId())
                             .set(Novel::getStatus, StatusEnum.NOVEL_DOWN)
@@ -293,7 +293,7 @@ public class AdminServiceImpl implements AdminService {
             }
         } else {
             Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
-            if (chapterNovel != null && StatusEnum.NOVEL_APPROVED.equals(chapterNovel.getStatus())) {
+            if (chapterNovel != null && chapterNovel.getStatus() != null && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
                 LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
                 approvedWrapper.eq(Chapter::getNovelId, chapter.getNovelId());
                 approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
@@ -520,13 +520,13 @@ public class AdminServiceImpl implements AdminService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        if (StatusEnum.NOVEL_PENDING.equals(novel.getStatus())) {
+        if (novel.getStatus() != null && novel.getStatus() == StatusEnum.NOVEL_PENDING) {
             throw new BizException(ErrorCode.NOVEL_NOT_APPROVED);
         }
-        if (StatusEnum.NOVEL_REJECTED.equals(novel.getStatus())) {
+        if (novel.getStatus() != null && novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
             throw new BizException(ErrorCode.NOVEL_REVIEW_REJECTED);
         }
-        if (StatusEnum.NOVEL_ONLINE.equals(novel.getStatus())) {
+        if (novel.getStatus() != null && novel.getStatus() == StatusEnum.NOVEL_ONLINE) {
             throw new BizException(ErrorCode.NOVEL_ALREADY_ONLINE);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
@@ -580,7 +580,7 @@ public class AdminServiceImpl implements AdminService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        if (!StatusEnum.NOVEL_REJECTED.equals(novel.getStatus()) && !StatusEnum.NOVEL_DOWN.equals(novel.getStatus())) {
+        if (novel.getStatus() != null && novel.getStatus() != StatusEnum.NOVEL_REJECTED && novel.getStatus() != StatusEnum.NOVEL_DOWN) {
             throw new BizException(ErrorCode.NOVEL_DELETE_NOT_ALLOWED);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
@@ -1922,9 +1922,9 @@ public class AdminServiceImpl implements AdminService {
                 reviewDTO.setReason(dto.getReason());
 
                 if ("NOVEL".equals(dto.getTargetType())) {
-                    reviewNovel(targetId, reviewDTO);
+                    reviewNovel(targetId, reviewDTO, 0L);
                 } else if ("CHAPTER".equals(dto.getTargetType())) {
-                    reviewChapter(targetId, reviewDTO);
+                    reviewChapter(targetId, reviewDTO, 0L);
                 } else {
                     failIds.add(targetId);
                     failReasons.add("不支持的目标类型: " + dto.getTargetType());
