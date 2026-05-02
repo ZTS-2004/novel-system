@@ -30,11 +30,11 @@ public class FeedbackLog {
     private String content;
 
     /** 操作前状态 */
-    private String previousStatus;
+    private Integer beforeStatus;
 
     /** 操作后状态 */
-    private String newStatus;
+    private Integer afterStatus;
 
-    @TableField(fill = FieldFill.INSERT)
+    @TableField("created_time")
     private LocalDateTime createTime;
 }

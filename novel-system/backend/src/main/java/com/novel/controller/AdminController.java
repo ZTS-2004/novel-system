@@ -149,8 +149,10 @@ public class AdminController {
     @PostMapping("/reviews/novels/{id}")
     public Result<Void> reviewNovel(
             @Parameter(description = "小说ID") @PathVariable Long id,
-            @Valid @RequestBody ReviewDTO dto) {
-        adminService.reviewNovel(id, dto);
+            @Valid @RequestBody ReviewDTO dto,
+            HttpServletRequest request) {
+        Long adminId = getUserIdFromRequest(request);
+        adminService.reviewNovel(id, dto, adminId);
         return Result.noContent();
     }
 
@@ -176,8 +178,10 @@ public class AdminController {
     @PostMapping("/reviews/chapters/{id}")
     public Result<Void> reviewChapter(
             @Parameter(description = "章节ID") @PathVariable Long id,
-            @Valid @RequestBody ReviewDTO dto) {
-        adminService.reviewChapter(id, dto);
+            @Valid @RequestBody ReviewDTO dto,
+            HttpServletRequest request) {
+        Long adminId = getUserIdFromRequest(request);
+        adminService.reviewChapter(id, dto, adminId);
         return Result.noContent();
     }
 

@@ -75,8 +75,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(userId);
         log.setOperatorName(userNickname);
         log.setAction("CREATE");
-        log.setPreviousStatus(null);
-        log.setNewStatus(String.valueOf(FeedbackStatusEnum.PENDING.getCode()));
+        log.setBeforeStatus(null);
+        log.setAfterStatus(FeedbackStatusEnum.PENDING.getCode());
         log.setContent("用户提交反馈");
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
@@ -152,8 +152,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(handlerId);
         log.setOperatorName(handlerName);
         log.setAction("HANDLE");
-        log.setPreviousStatus(oldStatus != null ? String.valueOf(oldStatus.getCode()) : null);
-        log.setNewStatus(String.valueOf(dto.getStatus()));
+        log.setBeforeStatus(oldStatus != null ? oldStatus.getCode() : null);
+        log.setAfterStatus(dto.getStatus());
         log.setContent("处理反馈: " + dto.getHandleResult());
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
@@ -174,8 +174,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(null);
         log.setOperatorName("SYSTEM");
         log.setAction("DELETE");
-        log.setPreviousStatus(String.valueOf(feedback.getStatus()));
-        log.setNewStatus(null);
+        log.setBeforeStatus(feedback.getStatus());
+        log.setAfterStatus(null);
         log.setContent("删除反馈");
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
@@ -332,8 +332,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(operatorId);
         log.setOperatorName(operatorName);
         log.setAction("CLASSIFY");
-        log.setPreviousStatus(oldStatus);
-        log.setNewStatus(String.valueOf(FeedbackStatusEnum.CLASSIFIED.getCode()));
+        log.setBeforeStatus(Integer.parseInt(oldStatus));
+        log.setAfterStatus(FeedbackStatusEnum.CLASSIFIED.getCode());
         log.setContent("自动分类为: " + category + "，建议分派至: " + CATEGORY_DEPARTMENT.getOrDefault(category, "综合部"));
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
@@ -362,8 +362,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(operatorId);
         log.setOperatorName(operatorName);
         log.setAction("ASSIGN");
-        log.setPreviousStatus(oldStatus);
-        log.setNewStatus(String.valueOf(FeedbackStatusEnum.ASSIGNED.getCode()));
+        log.setBeforeStatus(Integer.parseInt(oldStatus));
+        log.setAfterStatus(FeedbackStatusEnum.ASSIGNED.getCode());
         log.setContent("分派至: " + feedback.getDepartment() + " - " + dto.getHandlerName()
                 + (dto.getAssignNote() != null ? "，备注: " + dto.getAssignNote() : ""));
         log.setCreateTime(LocalDateTime.now());
@@ -395,8 +395,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(handlerId);
         log.setOperatorName(handlerName);
         log.setAction("RESOLVE");
-        log.setPreviousStatus(oldStatus);
-        log.setNewStatus(String.valueOf(FeedbackStatusEnum.USER_CONFIRMING.getCode()));
+        log.setBeforeStatus(Integer.parseInt(oldStatus));
+        log.setAfterStatus(FeedbackStatusEnum.USER_CONFIRMING.getCode());
         log.setContent("标记已解决: " + handleResult);
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
@@ -433,8 +433,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(userId);
         log.setOperatorName("用户");
         log.setAction("CONFIRM");
-        log.setPreviousStatus(oldStatus);
-        log.setNewStatus(String.valueOf(feedback.getStatus()));
+        log.setBeforeStatus(Integer.parseInt(oldStatus));
+        log.setAfterStatus(feedback.getStatus());
         log.setContent(dto.getSatisfied()
                 ? "用户确认满意"
                 : "用户不满意，需继续处理" + (dto.getUserComment() != null ? "，意见: " + dto.getUserComment() : ""));
@@ -468,8 +468,8 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setOperatorId(operatorId);
         log.setOperatorName(operatorName);
         log.setAction("CLOSE");
-        log.setPreviousStatus(oldStatus);
-        log.setNewStatus(String.valueOf(FeedbackStatusEnum.CLOSED.getCode()));
+        log.setBeforeStatus(Integer.parseInt(oldStatus));
+        log.setAfterStatus(FeedbackStatusEnum.CLOSED.getCode());
         log.setContent("关闭反馈");
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
@@ -504,8 +504,8 @@ public class FeedbackServiceImpl implements FeedbackService {
                 .operatorName(log.getOperatorName())
                 .action(log.getAction())
                 .content(log.getContent())
-                .previousStatus(log.getPreviousStatus())
-                .newStatus(log.getNewStatus())
+                .beforeStatus(log.getBeforeStatus())
+                .afterStatus(log.getAfterStatus())
                 .createTime(log.getCreateTime())
                 .build();
     }

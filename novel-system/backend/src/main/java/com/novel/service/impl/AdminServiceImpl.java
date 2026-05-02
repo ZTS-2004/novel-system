@@ -146,8 +146,8 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional
     @CacheEvict(value = {"novelDetail", "hotRank"}, allEntries = true)
-    public void reviewNovel(Long id, ReviewDTO dto) {
-        logger.info("[小说审核] 审核小说请求 - novelId={}, result={}, reason={}", id, dto.getResult(), dto.getReason());
+    public void reviewNovel(Long id, ReviewDTO dto, Long reviewerId) {
+        logger.info("[小说审核] 审核小说请求 - novelId={}, result={}, reason={}, reviewerId={}", id, dto.getResult(), dto.getReason(), reviewerId);
 
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
@@ -155,7 +155,9 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
-        Integer newStatus = dto.getResult() == Constants.REVIEW_PASS
+        boolean isPass = Constants.REVIEW_PASS == (dto.getResult() != null ? dto.getResult() : 0);
+
+        Integer newStatus = isPass
                 ? StatusEnum.NOVEL_APPROVED
                 : StatusEnum.NOVEL_REJECTED;
         logger.debug("[小说审核] 状态变更 - novelId={}, oldStatus={}, newStatus={}", id, novel.getStatus(), newStatus);
@@ -171,15 +173,15 @@ public class AdminServiceImpl implements AdminService {
         Review review = new Review();
         review.setTargetType(Constants.TARGET_TYPE_NOVEL);
         review.setTargetId(id);
-        review.setReviewerId(1L);
+        review.setReviewerId(reviewerId);
         review.setResult(dto.getResult());
         review.setReason(dto.getReason());
         reviewMapper.insert(review);
-        logger.debug("[小说审核] 审核记录创建 - novelId={}, reviewResult={}", id, dto.getResult());
+        logger.debug("[小说审核] 审核记录创建 - novelId={}, reviewResult={}, reviewerId={}", id, dto.getResult(), reviewerId);
 
         if (notificationService != null) {
-            String title = dto.getResult() == Constants.REVIEW_PASS ? "小说审核通过" : "小说审核被拒绝";
-            String content = dto.getResult() == Constants.REVIEW_PASS
+            String title = isPass ? "小说审核通过" : "小说审核被拒绝";
+            String content = isPass
                     ? "您的小说《" + novel.getTitle() + "》已审核通过！由于平台规则，作品初始状态为下架，您可以在作者后台执行上架操作。"
                     : "您的小说《" + novel.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
             notificationService.sendNotification(
@@ -246,13 +248,15 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public void reviewChapter(Long id, ReviewDTO dto) {
+    public void reviewChapter(Long id, ReviewDTO dto, Long reviewerId) {
         Chapter chapter = chapterMapper.selectById(id);
         if (chapter == null) {
             throw new BizException(ErrorCode.CHAPTER_NOT_FOUND);
         }
 
-        Integer newStatus = dto.getResult() == Constants.REVIEW_PASS 
+        boolean isPass = Constants.REVIEW_PASS == (dto.getResult() != null ? dto.getResult() : 0);
+
+        Integer newStatus = isPass 
                 ? StatusEnum.CHAPTER_APPROVED 
                 : StatusEnum.CHAPTER_REJECTED;
         
@@ -266,12 +270,12 @@ public class AdminServiceImpl implements AdminService {
         Review review = new Review();
         review.setTargetType(Constants.TARGET_TYPE_CHAPTER);
         review.setTargetId(id);
-        review.setReviewerId(1L);
+        review.setReviewerId(reviewerId);
         review.setResult(dto.getResult());
         review.setReason(dto.getReason());
         reviewMapper.insert(review);
 
-        if (dto.getResult() == Constants.REVIEW_PASS) {
+        if (isPass) {
             Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
             if (chapterNovel != null) {
                 LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
@@ -279,7 +283,7 @@ public class AdminServiceImpl implements AdminService {
                 chapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
                 chapterWrapper.ne(Chapter::getId, id);
                 long otherApprovedCount = chapterMapper.selectCount(chapterWrapper);
-                if (otherApprovedCount == 0 && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
+                if (otherApprovedCount == 0 && StatusEnum.NOVEL_APPROVED.equals(chapterNovel.getStatus())) {
                     LambdaUpdateWrapper<Novel> novelUpdateWrapper = new LambdaUpdateWrapper<>();
                     novelUpdateWrapper.eq(Novel::getId, chapter.getNovelId())
                             .set(Novel::getStatus, StatusEnum.NOVEL_DOWN)
@@ -289,7 +293,7 @@ public class AdminServiceImpl implements AdminService {
             }
         } else {
             Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
-            if (chapterNovel != null && chapterNovel.getStatus() == StatusEnum.NOVEL_APPROVED) {
+            if (chapterNovel != null && StatusEnum.NOVEL_APPROVED.equals(chapterNovel.getStatus())) {
                 LambdaQueryWrapper<Chapter> approvedWrapper = new LambdaQueryWrapper<>();
                 approvedWrapper.eq(Chapter::getNovelId, chapter.getNovelId());
                 approvedWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_APPROVED);
@@ -318,9 +322,9 @@ public class AdminServiceImpl implements AdminService {
         if (notificationService != null) {
             Novel chapterNovel = novelMapper.selectById(chapter.getNovelId());
             if (chapterNovel != null) {
-                String title = dto.getResult() == Constants.REVIEW_PASS ? "章节审核通过" : "章节审核被拒绝";
+                String title = isPass ? "章节审核通过" : "章节审核被拒绝";
                 String content;
-                if (dto.getResult() == Constants.REVIEW_PASS) {
+                if (isPass) {
                     content = "您的章节《" + chapter.getTitle() + "》已审核通过！所有章节已审核完成，您可以执行上架操作将小说发布到前台。";
                 } else {
                     content = "您的章节《" + chapter.getTitle() + "》审核未通过。拒绝理由：" + dto.getReason();
@@ -516,13 +520,13 @@ public class AdminServiceImpl implements AdminService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        if (novel.getStatus() == StatusEnum.NOVEL_PENDING) {
+        if (StatusEnum.NOVEL_PENDING.equals(novel.getStatus())) {
             throw new BizException(ErrorCode.NOVEL_NOT_APPROVED);
         }
-        if (novel.getStatus() == StatusEnum.NOVEL_REJECTED) {
+        if (StatusEnum.NOVEL_REJECTED.equals(novel.getStatus())) {
             throw new BizException(ErrorCode.NOVEL_REVIEW_REJECTED);
         }
-        if (novel.getStatus() == StatusEnum.NOVEL_ONLINE) {
+        if (StatusEnum.NOVEL_ONLINE.equals(novel.getStatus())) {
             throw new BizException(ErrorCode.NOVEL_ALREADY_ONLINE);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
@@ -576,7 +580,7 @@ public class AdminServiceImpl implements AdminService {
         if (novel == null) {
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
-        if (novel.getStatus() != 2 && novel.getStatus() != 3) {
+        if (!StatusEnum.NOVEL_REJECTED.equals(novel.getStatus()) && !StatusEnum.NOVEL_DOWN.equals(novel.getStatus())) {
             throw new BizException(ErrorCode.NOVEL_DELETE_NOT_ALLOWED);
         }
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();

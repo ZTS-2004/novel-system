@@ -14,7 +14,7 @@ public class FeedbackLogVO {
     private String operatorName;
     private String action;
     private String content;
-    private String previousStatus;
-    private String newStatus;
+    private Integer beforeStatus;
+    private Integer afterStatus;
     private LocalDateTime createTime;
 }

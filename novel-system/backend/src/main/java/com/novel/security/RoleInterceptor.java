@@ -31,7 +31,8 @@ public class RoleInterceptor implements HandlerInterceptor {
             }
         }
 
-        if (path.startsWith("/api/admin") && !path.contains("/login")) {
+        // 修复：同时匹配 /api/admin 和 /admin 开头的路径
+        if ((path.startsWith("/api/admin") || path.startsWith("/admin")) && !path.contains("/login")) {
             if (!Constants.ROLE_ADMIN.equals(role)) {
                 throw new BizException(ErrorCode.FORBIDDEN);
             }

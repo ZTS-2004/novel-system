@@ -4237,33 +4237,6 @@
     }
   }
 
-  const reviewNovel = async (novel, status) => {
-    try {
-      const reason =
-        status === 2
-          ? await ElMessageBox.prompt('请输入拒绝原因', '拒绝审核', {
-              inputPattern: /.+/,
-              inputErrorMessage: '请输入拒绝原因',
-            })
-          : null
-      await request({
-        method: 'POST',
-        url: API.admin.reviewNovel(novel.id).path,
-        data: { result: status, reason: reason?.value },
-      })
-      if (status === 1) {
-        ElMessage.success('审核通过')
-      } else {
-        ElMessage.success('已拒绝')
-      }
-      loadNovels()
-      loadStats()
-      loadPendingCounts()
-    } catch (error) {
-      if (error !== 'cancel') ElMessage.error(error.message || '操作失败')
-    }
-  }
-
   const viewNovel = (novel) => {
     currentNovelDetail.value = novel
     novelRejectReason.value = ''
@@ -5063,7 +5036,7 @@
     else if (val === 'feedbacks') loadFeedbacks()
     else if (val === 'newsManage') loadNews()
     else if (val === 'recharges') loadRecharges()
-  })
+  }, { immediate: true })
 
   let timeInterval = null
 
@@ -6101,6 +6074,18 @@
     updateDateTime()
     initCommentSearchHistory()
     timeInterval = setInterval(updateDateTime, 1000)
+
+    // 根据初始菜单加载对应数据
+    if (activeMenu.value === 'novelReview') loadNovels()
+    else if (activeMenu.value === 'chapterReview') loadPendingChapters()
+    else if (activeMenu.value === 'commentManage') loadComments()
+    else if (activeMenu.value === 'userInfo') loadUsers()
+    else if (activeMenu.value === 'authorApplies') loadAuthorApplies()
+    else if (activeMenu.value === 'orders') loadOrders()
+    else if (activeMenu.value === 'feedbacks') loadFeedbacks()
+    else if (activeMenu.value === 'newsManage') loadNews()
+    else if (activeMenu.value === 'recharges') loadRecharges()
+    else if (activeMenu.value === 'aiConfig') loadAiConfigs()
 
     unsubscribe = onAvatarUpdate((data) => {
       if (data?.avatar) {
