@@ -74,6 +74,7 @@ public interface AdminService {
     PageResult<AdminCommentVO> getCommentList(Integer page, Integer size, String keyword, String sort, String order, Integer status);
     void deleteComment(Long id);
     void batchDeleteComments(List<Long> ids);
+    void reviewComment(Long id, ReviewDTO dto, Long reviewerId);
 
     BatchReviewResultVO batchReview(BatchReviewDTO dto, Long adminId);
     ContentCheckResultVO preCheckNovel(Long novelId);

@@ -360,6 +360,18 @@ public class AdminController {
     }
 
     /**
+     * 审核评论
+     */
+    @RequireAdmin
+    @PutMapping("/comments/{id}/review")
+    public Result<Void> reviewComment(
+            @PathVariable Long id,
+            @RequestBody ReviewDTO dto) {
+        adminService.reviewComment(id, dto, null);
+        return Result.noContent();
+    }
+
+    /**
      * 获取所有小说列表
      */
     @RequireAdmin

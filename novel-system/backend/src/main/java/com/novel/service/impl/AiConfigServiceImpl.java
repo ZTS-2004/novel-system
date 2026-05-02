@@ -4,14 +4,14 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.novel.entity.AiConfig;
 import com.novel.mapper.AiConfigMapper;
 import com.novel.service.AiConfigService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +19,13 @@ import java.util.Map;
 @Service
 public class AiConfigServiceImpl implements AiConfigService {
 
+    private static final Logger log = LoggerFactory.getLogger(AiConfigServiceImpl.class);
+
     @Autowired
     private AiConfigMapper aiConfigMapper;
+
+    @Autowired
+    private RestTemplate restTemplate;
 
     private static final Map<String, String> DEFAULT_API_URLS = new HashMap<>();
     private static final Map<String, String> DEFAULT_MODELS = new HashMap<>();
@@ -100,6 +105,7 @@ public class AiConfigServiceImpl implements AiConfigService {
     public String callAi(String originalText, int maxLength, String style) {
         AiConfig config = getDefaultConfig();
         if (config == null) {
+            log.error("AI服务未配置，请先在管理后台配置AI服务");
             throw new RuntimeException("请先配置AI服务");
         }
 
@@ -121,27 +127,51 @@ public class AiConfigServiceImpl implements AiConfigService {
         message.put("content", prompt);
         requestBody.put("messages", new Object[]{message});
 
-        RestTemplate restTemplate = new RestTemplate();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("Authorization", "Bearer " + config.getApiKey());
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
+        log.info("开始调用AI服务: provider={}, model={}, apiUrl={}", config.getProvider(), model, apiUrl);
+        long startTime = System.currentTimeMillis();
+
         try {
             ResponseEntity<Map> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, Map.class);
+            long costTime = System.currentTimeMillis() - startTime;
+            log.info("AI服务调用成功: provider={}, model={}, 耗时={}ms", config.getProvider(), model, costTime);
+
             Map<String, Object> body = response.getBody();
             if (body != null && body.containsKey("choices")) {
                 List<Map<String, Object>> choices = (List<Map<String, Object>>) body.get("choices");
                 if (choices != null && !choices.isEmpty()) {
                     Map<String, Object> choice = choices.get(0);
                     Map<String, Object> msg = (Map<String, Object>) choice.get("message");
-                    return (String) msg.get("content");
+                    String content = (String) msg.get("content");
+                    log.info("AI返回内容长度: {} 字符", content != null ? content.length() : 0);
+                    return content;
                 }
             }
+            log.error("AI返回格式异常: {}", body);
             throw new RuntimeException("AI返回格式异常");
+        } catch (RestClientException e) {
+            long costTime = System.currentTimeMillis() - startTime;
+            log.error("AI服务调用失败: provider={}, model={}, apiUrl={}, 耗时={}ms, 错误={}",
+                    config.getProvider(), model, apiUrl, costTime, e.getMessage(), e);
+
+            if (e.getMessage() != null && e.getMessage().contains("401")) {
+                throw new RuntimeException("AI服务认证失败，请检查API密钥是否正确");
+            } else if (e.getMessage() != null && e.getMessage().contains("429")) {
+                throw new RuntimeException("AI服务请求过于频繁，请稍后重试");
+            } else if (e.getMessage() != null && (e.getMessage().contains("timeout") || e.getMessage().contains("Timeout"))) {
+                throw new RuntimeException("AI服务响应超时，请稍后重试");
+            } else {
+                throw new RuntimeException("AI服务调用失败: " + e.getMessage());
+            }
         } catch (Exception e) {
-            throw new RuntimeException("AI调用失败: " + e.getMessage());
+            long costTime = System.currentTimeMillis() - startTime;
+            log.error("AI服务未知异常: provider={}, model={}, 耗时={}ms", config.getProvider(), model, costTime, e);
+            throw new RuntimeException("AI服务异常: " + e.getMessage());
         }
     }
 

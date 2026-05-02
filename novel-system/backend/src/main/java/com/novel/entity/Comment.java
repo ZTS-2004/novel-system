@@ -32,7 +32,7 @@ public class Comment {
     /** 点赞数 */
     private Integer likeCount;
     
-    /** 状态: 0-待审核, 1-正常, 2-已删除 */
+    /** 状态: 0-待审核, 1-已通过, 2-已驳回, 3-已删除 */
     private Integer status;
     
     /** 是否被举报: 0-否, 1-是 */

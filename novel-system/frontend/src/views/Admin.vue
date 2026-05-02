@@ -893,7 +893,7 @@
                 v-model="applyFilter.keyword"
                 placeholder="搜索申请人"
                 clearable
-                style="width: 160px; margin-right: 10px"
+                style="width: 200px; margin-right: 10px"
                 @keyup.enter="loadAuthorApplies(true)"
                 @clear="loadAuthorApplies(true)"
               >
@@ -963,6 +963,11 @@
               <el-table-column prop="adminName" label="处理人" width="120">
                 <template #default="{ row }">
                   {{ row.adminName || '-' }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="handleTime" label="处理时间" width="180">
+                <template #default="{ row }">
+                  {{ row.handleTime ? formatTime(row.handleTime) : '-' }}
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="180" fixed="right">
@@ -2109,7 +2114,7 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="showApplyDetailDialog" title="申请详情" width="500px" class="modern-dialog">
+    <el-dialog v-model="showApplyDetailDialog" title="申请详情" width="600px" class="modern-dialog">
       <div v-if="currentApplyDetail" class="apply-detail-content">
         <div class="detail-item">
           <span class="label">申请人：</span>
@@ -4165,6 +4170,38 @@
     return names[provider] || provider
   }
 
+  const AI_PROVIDER_DEFAULTS = {
+    qwen: { url: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', model: 'qwen-plus' },
+    deepseek: { url: 'https://api.deepseek.com/v1/chat/completions', model: 'deepseek-chat' },
+    openai: { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-3.5-turbo' },
+    siliconflow: { url: 'https://api.siliconflow.cn/v1/chat/completions', model: 'Qwen/Qwen2.5-7B-Instruct' },
+    zhipu: { url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4-flash' },
+  }
+
+  const isValidUrl = (url) => {
+    try {
+      new URL(url)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  watch(
+    () => aiConfigForm.value.provider,
+    (newProvider) => {
+      if (newProvider && AI_PROVIDER_DEFAULTS[newProvider] && !editingAiConfig.value) {
+        const defaults = AI_PROVIDER_DEFAULTS[newProvider]
+        if (!aiConfigForm.value.apiUrl) {
+          aiConfigForm.value.apiUrl = defaults.url
+        }
+        if (!aiConfigForm.value.model) {
+          aiConfigForm.value.model = defaults.model
+        }
+      }
+    }
+  )
+
   const loadAiConfigs = async () => {
     aiConfigsLoading.value = true
     try {
@@ -4203,6 +4240,10 @@
     }
     if (!aiConfigForm.value.apiKey && !aiConfigForm.value.originalApiKey) {
       ElMessage.warning('请输入API密钥')
+      return
+    }
+    if (aiConfigForm.value.apiUrl && !isValidUrl(aiConfigForm.value.apiUrl)) {
+      ElMessage.warning('API地址格式不正确，请输入有效的URL')
       return
     }
     aiConfigLoading.value = true

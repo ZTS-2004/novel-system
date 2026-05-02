@@ -971,17 +971,21 @@ public class AdminServiceImpl implements AdminService {
             apply.setStatus(StatusEnum.APPLY_APPROVED);
             if (user != null) {
                 Integer oldRole = user.getRole();
-                LambdaUpdateWrapper<User> userUpdateWrapper = new LambdaUpdateWrapper<>();
-                userUpdateWrapper.eq(User::getId, user.getId());
-                userUpdateWrapper.set(User::getRole, RoleEnum.AUTHOR.getValue());
-                if (apply.getPenName() != null && !apply.getPenName().isEmpty()) {
-                    userUpdateWrapper.set(User::getPenName, apply.getPenName());
+                if (!RoleEnum.AUTHOR.getValue().equals(oldRole)) {
+                    LambdaUpdateWrapper<User> userUpdateWrapper = new LambdaUpdateWrapper<>();
+                    userUpdateWrapper.eq(User::getId, user.getId());
+                    userUpdateWrapper.set(User::getRole, RoleEnum.AUTHOR.getValue());
+                    if (apply.getPenName() != null && !apply.getPenName().isEmpty()) {
+                        userUpdateWrapper.set(User::getPenName, apply.getPenName());
+                    }
+                    int userUpdateResult = userMapper.update(null, userUpdateWrapper);
+                    user.setRole(RoleEnum.AUTHOR.getValue());
+                    logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR, 审批管理员ID:{}", user.getId(), user.getUsername(), oldRole, adminId);
+                    logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
+                    newToken = jwtUtil.generateToken(user.getId(), Constants.ROLE_AUTHOR);
+                } else {
+                    logger.info("【权限变更跳过】用户ID:{} 已为AUTHOR角色，无需重复更新", user.getId());
                 }
-                int userUpdateResult = userMapper.update(null, userUpdateWrapper);
-                user.setRole(RoleEnum.AUTHOR.getValue());
-                logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR, 审批管理员ID:{}", user.getId(), user.getUsername(), oldRole, adminId);
-                logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
-                newToken = jwtUtil.generateToken(user.getId(), Constants.ROLE_AUTHOR);
             } else {
                 logger.warn("未找到申请对应的用户 - applyId:{}, userId:{}", applyId, apply.getUserId());
             }
@@ -1438,8 +1442,34 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
+        BigDecimal refundRechargeAmount = recharge.getRechargeAmount() != null ? recharge.getRechargeAmount() : BigDecimal.ZERO;
+        BigDecimal refundGiftAmount = recharge.getGiftAmount() != null ? recharge.getGiftAmount() : BigDecimal.ZERO;
+
+        BigDecimal currentRecharge = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
+        BigDecimal currentGift = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
+
+        if (currentRecharge.compareTo(refundRechargeAmount) >= 0) {
+            user.setRechargeBalance(currentRecharge.subtract(refundRechargeAmount));
+        } else {
+            BigDecimal shortage = refundRechargeAmount.subtract(currentRecharge);
+            user.setRechargeBalance(BigDecimal.ZERO);
+            if (currentGift.compareTo(shortage) >= 0) {
+                user.setGiftBalance(currentGift.subtract(shortage));
+            } else {
+                user.setGiftBalance(BigDecimal.ZERO);
+            }
+        }
+
+        if (currentGift.compareTo(refundGiftAmount) >= 0) {
+            user.setGiftBalance(user.getGiftBalance().subtract(refundGiftAmount));
+        } else {
+            user.setGiftBalance(BigDecimal.ZERO);
+        }
+
+        userMapper.updateById(user);
+
         recharge.setStatus(RechargeStatusEnum.CANCELLED.getCode());
-        // recharge.setUpdateTime(LocalDateTime.now());
+        recharge.setUpdateTime(LocalDateTime.now());
         rechargeMapper.updateById(recharge);
 
         if (notificationService != null) {
@@ -1982,10 +2012,13 @@ public class AdminServiceImpl implements AdminService {
             }
         }
 
-        if ("asc".equalsIgnoreCase(order)) {
-            wrapper.orderBy(true, true, Comment::getCreateTime);
+        // 动态排序：根据sort参数决定排序字段，根据order参数决定排序方向
+        boolean isAsc = "asc".equalsIgnoreCase(order);
+        if ("likeCount".equalsIgnoreCase(sort)) {
+            wrapper.orderBy(true, isAsc, Comment::getLikeCount);
         } else {
-            wrapper.orderBy(true, false, Comment::getCreateTime);
+            // 默认按创建时间排序
+            wrapper.orderBy(true, isAsc, Comment::getCreateTime);
         }
 
         Page<Comment> resultPage = commentMapper.selectPage(commentPage, wrapper);
@@ -2059,14 +2092,25 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
-        LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
-        replyWrapper.eq(Comment::getParentId, id);
-        List<Comment> replies = commentMapper.selectList(replyWrapper);
-        for (Comment reply : replies) {
-            commentMapper.deleteById(reply.getId());
-        }
+        // 递归删除所有子回复
+        deleteCommentAndReplies(id);
+    }
 
-        commentMapper.deleteById(id);
+    /**
+     * 递归删除评论及其所有子回复
+     */
+    private void deleteCommentAndReplies(Long parentId) {
+        LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
+        replyWrapper.eq(Comment::getParentId, parentId);
+        List<Comment> replies = commentMapper.selectList(replyWrapper);
+        
+        for (Comment reply : replies) {
+            // 递归删除子回复
+            deleteCommentAndReplies(reply.getId());
+        }
+        
+        // 删除当前评论
+        commentMapper.deleteById(parentId);
     }
 
     @Override
@@ -2079,15 +2123,38 @@ public class AdminServiceImpl implements AdminService {
         for (Long id : ids) {
             Comment comment = commentMapper.selectById(id);
             if (comment != null) {
-                LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
-                replyWrapper.eq(Comment::getParentId, id);
-                List<Comment> replies = commentMapper.selectList(replyWrapper);
-                for (Comment reply : replies) {
-                    commentMapper.deleteById(reply.getId());
-                }
-                commentMapper.deleteById(id);
+                // 递归删除所有子回复
+                deleteCommentAndReplies(id);
             }
         }
+    }
+
+    @Override
+    @Transactional
+    public void reviewComment(Long id, ReviewDTO dto, Long reviewerId) {
+        if (id == null) {
+            throw new BizException(ErrorCode.COMMENT_ID_REQUIRED);
+        }
+
+        Comment comment = commentMapper.selectById(id);
+        if (comment == null) {
+            throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
+        }
+
+        if (comment.getStatus() != 0) {
+            throw new BizException(ErrorCode.REVIEW_ALREADY_PROCESSED);
+        }
+
+        Integer reviewResult = dto.getResult();
+        if (reviewResult == null || (reviewResult != 1 && reviewResult != 2)) {
+            throw new BizException(ErrorCode.BAD_REQUEST);
+        }
+
+        comment.setStatus(reviewResult);
+        comment.setUpdateTime(LocalDateTime.now());
+        commentMapper.updateById(comment);
+
+        log.info("[评论审核] 评论审核完成 - commentId={}, result={}, reviewerId={}", id, reviewResult, reviewerId);
     }
 
     private Map<Long, Novel> batchLoadNovels(List<Chapter> chapters) {

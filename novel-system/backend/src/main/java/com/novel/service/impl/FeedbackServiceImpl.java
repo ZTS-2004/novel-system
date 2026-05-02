@@ -22,6 +22,7 @@ import com.novel.service.FeedbackService;
 import com.novel.service.NotificationService;
 import com.novel.vo.FeedbackLogVO;
 import com.novel.vo.FeedbackVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class FeedbackServiceImpl implements FeedbackService {
 
@@ -186,9 +188,25 @@ public class FeedbackServiceImpl implements FeedbackService {
     @Override
     @Transactional
     public void batchDeleteFeedbacks(List<Long> ids) {
-        for (Long id : ids) {
-            deleteFeedback(id);
+        if (ids == null || ids.isEmpty()) {
+            return;
         }
+        for (Long id : ids) {
+            Feedback feedback = feedbackMapper.selectById(id);
+            if (feedback != null) {
+                FeedbackLog log = new FeedbackLog();
+                log.setFeedbackId(id);
+                log.setOperatorId(null);
+                log.setOperatorName("SYSTEM");
+                log.setAction("DELETE");
+                log.setBeforeStatus(feedback.getStatus());
+                log.setAfterStatus(null);
+                log.setContent("批量删除反馈");
+                log.setCreateTime(LocalDateTime.now());
+                feedbackLogMapper.insert(log);
+            }
+        }
+        feedbackMapper.deleteBatchIds(ids);
     }
 
     @Override
@@ -211,6 +229,7 @@ public class FeedbackServiceImpl implements FeedbackService {
         try {
             messagingTemplate.convertAndSend("/topic/admin/feedback", feedbackId);
         } catch (Exception e) {
+            log.warn("WebSocket通知管理员失败: feedbackId={}, error={}", feedbackId, e.getMessage());
         }
     }
 
@@ -231,6 +250,7 @@ public class FeedbackServiceImpl implements FeedbackService {
         try {
             messagingTemplate.convertAndSend("/topic/user/" + userId + "/feedback", feedbackId);
         } catch (Exception e) {
+            log.warn("WebSocket通知用户失败: userId={}, feedbackId={}, error={}", userId, feedbackId, e.getMessage());
         }
     }
 

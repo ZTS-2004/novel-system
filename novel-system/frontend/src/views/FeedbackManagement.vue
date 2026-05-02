@@ -274,17 +274,17 @@
           <el-descriptions-item label="提交用户">
             <div class="user-cell-inline">
               <el-avatar :size="28" :src="getUserAvatar(currentFeedback.userAvatar)" :icon="UserFilled" />
-              <span>{{ currentFeedback.username || '未知用户' }}</span>
+              <span>{{ currentFeedback.userNickname || currentFeedback.username || '未知用户' }}</span>
             </div>
           </el-descriptions-item>
           <el-descriptions-item label="联系方式">
             {{ currentFeedback.contact || '未提供' }}
           </el-descriptions-item>
           <el-descriptions-item label="提交时间">
-            {{ formatDateTime(currentFeedback.createdAt) }}
+            {{ formatDateTime(currentFeedback.createdTime || currentFeedback.createdAt) }}
           </el-descriptions-item>
           <el-descriptions-item label="最后更新">
-            {{ formatDateTime(currentFeedback.updatedAt) || '-' }}
+            {{ formatDateTime(currentFeedback.updatedTime || currentFeedback.updatedAt) || '-' }}
           </el-descriptions-item>
         </el-descriptions>
 
@@ -330,7 +330,7 @@
       <template #footer>
         <el-button @click="detailVisible = false">关闭</el-button>
         <el-button
-          v-if="currentFeedback && currentFeedback.status !== 'CLOSED' && currentFeedback.status !== 'RESOLVED'"
+          v-if="currentFeedback && currentFeedback.status !== 7 && currentFeedback.status !== 4"
           type="success"
           @click="showHandleDialog(currentFeedback); detailVisible = false"
         >
@@ -365,9 +365,9 @@
 
           <el-form-item label="处理状态" prop="status">
             <el-select v-model="handleForm.status" placeholder="请选择处理状态" style="width: 100%">
-              <el-option label="处理中" value="PROCESSING" />
-              <el-option label="已解决" value="RESOLVED" />
-              <el-option label="已关闭" value="CLOSED" />
+              <el-option label="处理中" :value="3" />
+              <el-option label="已解决" :value="4" />
+              <el-option label="已关闭" :value="7" />
             </el-select>
           </el-form-item>
 
@@ -919,7 +919,7 @@
     try {
       const res = await request.post(`/api/admin/feedbacks/${currentHandleFeedback.value.id}/handle`, {
         status: handleForm.status,
-        result: handleForm.result.trim(),
+        handleResult: handleForm.result.trim(),
       })
 
       if (res.code === 200 || res.code === 204) {
@@ -954,8 +954,8 @@
       )
 
       const res = await request.post(`/api/admin/feedbacks/${feedback.id}/handle`, {
-        status: 'CLOSED',
-        result: '管理员手动关闭',
+        status: 7,
+        handleResult: '管理员手动关闭',
       })
 
       if (res.code === 200 || res.code === 204) {

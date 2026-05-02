@@ -154,7 +154,10 @@ public class FeedbackAdminController {
     }
 
     @PostMapping("/auto-classify")
-    public Result<String> autoClassify(@RequestBody java.util.Map<String, String> body) {
+    public Result<String> autoClassify(
+            @RequestAttribute("role") String role,
+            @RequestBody java.util.Map<String, String> body) {
+        checkAdmin(role);
         String content = body.get("content");
         String type = body.get("type");
         return Result.success(feedbackService.autoClassify(content, type));

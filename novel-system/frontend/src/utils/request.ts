@@ -219,6 +219,7 @@ const API = {
     getComments: { method: 'GET', path: '/api/admin/comments' },
     deleteComment: (id: number) => ({ method: 'DELETE', path: `/api/admin/comments/${id}` }),
     batchDeleteComments: { method: 'DELETE', path: '/api/admin/comments' },
+    reviewComment: (id: number) => ({ method: 'PUT', path: `/api/admin/comments/${id}/review` }),
     feedbacks: { method: 'GET', path: '/api/admin/feedbacks' },
     feedbackDetail: (id: number) => ({ method: 'GET', path: `/api/admin/feedbacks/${id}` }),
     handleFeedback: (id: number) => ({ method: 'POST', path: `/api/admin/feedbacks/${id}/handle` }),

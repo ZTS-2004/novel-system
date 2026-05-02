@@ -453,6 +453,7 @@
                 placeholder="搜索评论内容或用户名"
                 clearable
                 class="filter-input"
+                @input="handleCommentSearchInput"
                 @keyup.enter="loadCommentList(true)"
                 @clear="loadCommentList(true)"
               >
@@ -956,6 +957,7 @@
   const commentTotal = ref(0)
   const commentLoading = ref(false)
   const selectedComments = ref([])
+  let commentSearchTimer = null
 
   const commentFilter = reactive({
     page: 1,
@@ -965,6 +967,16 @@
     sort: 'createTime_desc',
     dateRange: null,
   })
+
+  /** 评论搜索输入防抖处理 */
+  const handleCommentSearchInput = () => {
+    if (commentSearchTimer) {
+      clearTimeout(commentSearchTimer)
+    }
+    commentSearchTimer = setTimeout(() => {
+      loadCommentList(true)
+    }, 300)
+  }
 
   /** 加载评论列表 */
   const loadCommentList = async (resetPage = false) => {
@@ -1041,9 +1053,16 @@
       confirmText: '确认通过',
       cancelText: '取消',
       callback: async () => {
-        // 后端暂无专门的评论审核接口，这里使用删除评论接口代替（或根据实际业务调整）
-        ElMessage.info('评论审核功能待后端接口完善')
-        loadCommentList(false)
+        const res = await request({
+          method: API.admin.reviewComment(row.id).method,
+          url: API.admin.reviewComment(row.id).path,
+          data: { result: 1 },
+        })
+        if (res.code === 200 || res.code === 204) {
+          ElMessage.success('评论审核通过')
+          loadCommentList(false)
+          loadAuditStats()
+        }
       },
     })
   }
