@@ -281,9 +281,6 @@
               驳回: {{ chapter.reviewReason }}
             </span>
             <span class="chapter-words">{{ chapter.content?.length || 0 }}字</span>
-            <span v-if="chapter.isFree === true" class="chapter-price">免费</span>
-            <span v-else-if="chapter.isVip === true" class="chapter-price">VIP专属</span>
-            <span v-else class="chapter-price">{{ chapter.price || 0 }}币</span>
             <div class="chapter-actions">
               <el-button text type="primary" size="small" @click="editChapter(chapter)">编辑</el-button>
               <el-button text type="danger" size="small" @click="deleteChapter(chapter)">删除</el-button>
@@ -316,41 +313,6 @@
           </div>
         </el-form-item>
         <div class="word-count">已输入 {{ chapterForm.content?.length || 0 }} 字</div>
-        <el-form-item label="定价设置" class="pricing-setting">
-          <el-space wrap>
-            <el-form-item label="是否免费">
-              <el-switch
-                v-model="chapterForm.isFree"
-                :active-value="1"
-                :inactive-value="0"
-                active-text="免费"
-                inactive-text="付费"
-              />
-            </el-form-item>
-            <el-form-item label="VIP专属">
-              <el-switch
-                v-model="chapterForm.isVip"
-                :active-value="1"
-                :inactive-value="0"
-                active-text="是"
-                inactive-text="否"
-              />
-            </el-form-item>
-            <el-form-item v-if="chapterForm.isFree === 0" label="自定义价格">
-              <el-input-number
-                v-model="chapterForm.price"
-                :min="0"
-                :max="999"
-                placeholder="留空按规则计算"
-                style="width: 120px"
-              />
-              <span class="price-unit">书币/章</span>
-            </el-form-item>
-          </el-space>
-          <div v-if="chapterForm.isFree === 0 && !chapterForm.price" class="pricing-hint">
-            默认价格 = 小说价格 × 10%，最低10币，最高50币
-          </div>
-        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="showAddChapterDialog = false">取消</el-button>
@@ -499,7 +461,7 @@
   }
   const categories = ['玄幻', '都市', '穿越', '科幻', '仙侠', '历史', '言情', '悬疑']
   const novelForm = reactive({ title: '', cover: '', category: '', price: 0, intro: '' })
-  const chapterForm = reactive({ title: '', content: '', price: null, isFree: 0, isVip: 0 })
+  const chapterForm = reactive({ title: '', content: '' })
   const aiWritingDialogVisible = ref(false)
   const aiWritingForm = reactive({
     originalText: '',
@@ -685,9 +647,6 @@
     editingChapter.value = null
     chapterForm.title = ''
     chapterForm.content = ''
-    chapterForm.price = null
-    chapterForm.isFree = 0
-    chapterForm.isVip = 0
     showAddChapterDialog.value = true
   }
 
@@ -695,9 +654,6 @@
     editingChapter.value = chapter
     chapterForm.title = chapter.title
     chapterForm.content = chapter.content
-    chapterForm.price = chapter.price || null
-    chapterForm.isFree = chapter.isFree ? 1 : 0
-    chapterForm.isVip = chapter.isVip ? 1 : 0
     showAddChapterDialog.value = true
   }
 

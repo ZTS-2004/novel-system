@@ -487,16 +487,7 @@ public class AuthorServiceImpl implements AuthorService {
         chapter.setCreateTime(LocalDateTime.now());
         chapter.setUpdateTime(LocalDateTime.now());
 
-        chapter.setIsFree(dto.getIsFree() != null ? dto.getIsFree() : StatusEnum.DISABLED);
-        chapter.setIsVip(dto.getIsVip() != null ? dto.getIsVip() : StatusEnum.DISABLED);
-
-        if (dto.getIsFree() != null && dto.getIsFree() == StatusEnum.NORMAL) {
-            chapter.setPrice(BigDecimal.ZERO);
-        } else if (dto.getPrice() != null && dto.getPrice().compareTo(BigDecimal.ZERO) > 0) {
-            chapter.setPrice(dto.getPrice());
-        } else {
-            chapter.setPrice(calculateChapterPrice(novel, wordCount));
-        }
+        chapter.setPrice(calculateChapterPrice(novel, wordCount));
 
         chapterMapper.insert(chapter);
 
@@ -535,21 +526,8 @@ public class AuthorServiceImpl implements AuthorService {
         chapter.setStatus(StatusEnum.CHAPTER_PENDING);
         chapter.setUpdateTime(LocalDateTime.now());
 
-        if (dto.getIsFree() != null) {
-            chapter.setIsFree(dto.getIsFree());
-        }
-        if (dto.getIsVip() != null) {
-            chapter.setIsVip(dto.getIsVip());
-        }
-
         int wordCount = dto.getContent() != null ? dto.getContent().replaceAll("<[^>]*>", "").length() : 0;
-        if (dto.getIsFree() != null && dto.getIsFree() == StatusEnum.NORMAL) {
-            chapter.setPrice(BigDecimal.ZERO);
-        } else if (dto.getPrice() != null && dto.getPrice().compareTo(BigDecimal.ZERO) > 0) {
-            chapter.setPrice(dto.getPrice());
-        } else if (novel != null) {
-            chapter.setPrice(calculateChapterPrice(novel, wordCount));
-        }
+        chapter.setPrice(calculateChapterPrice(novel, wordCount));
 
         chapterMapper.updateById(chapter);
 

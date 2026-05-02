@@ -424,6 +424,18 @@ public class AdminController {
     }
 
     /**
+     * 获取小说章节列表（管理员）
+     */
+    @RequireAdmin
+    @GetMapping("/novels/{novelId}/chapters")
+    public Result<PageResult<ChapterVO>> getNovelChapters(
+            @PathVariable Long novelId,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "50") Integer size) {
+        return Result.success(adminService.getNovelChapters(novelId, page, size));
+    }
+
+    /**
      * 通过作者申请
      */
     @RequireAdmin

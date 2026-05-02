@@ -2839,7 +2839,7 @@
   // 快捷面板数据
   const recentUsers = ref([])
 
-  const menuItems = reactive([
+  const menuItems = [
     { key: 'dashboard', label: '仪表盘', icon: HomeFilled, badge: null },
     {
       key: 'novelManage',
@@ -2874,7 +2874,7 @@
         { key: 'feedbacks', label: '反馈管理', icon: Message, badge: null },
       ],
     },
-  ])
+  ]
 
   const currentPageTitle = computed(() => {
     for (const item of menuItems) {
@@ -4600,20 +4600,25 @@
       if (params.status === null) {
         delete params.status
       }
+      console.log('[章节审核] 请求参数:', params)
       const res = await request({
         method: 'GET',
         url: API.admin.pendingChapters.path,
         params: params,
       })
+      console.log('[章节审核] 接口返回:', res)
       if (res.data) {
-        pendingChapters.value = res.data.records || res.data || []
+        const records = res.data.records || res.data.list || []
+        console.log('[章节审核] 解析数据:', records, '总数:', res.data.total)
+        pendingChapters.value = records
         chaptersTotal.value = res.data.total || 0
       } else {
+        console.warn('[章节审核] 返回数据为空')
         pendingChapters.value = []
         chaptersTotal.value = 0
       }
     } catch (error) {
-      console.error('加载章节列表失败', error)
+      console.error('[章节审核] 加载失败', error)
       ElMessage.error('加载章节列表失败，请检查网络或稍后重试')
       pendingChapters.value = []
       chaptersTotal.value = 0

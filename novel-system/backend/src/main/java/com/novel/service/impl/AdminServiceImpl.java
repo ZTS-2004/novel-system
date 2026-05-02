@@ -467,6 +467,37 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public PageResult<ChapterVO> getNovelChapters(Long novelId, Integer page, Integer size) {
+        page = page == null ? 1 : page;
+        size = size == null ? Constants.PAGE_SIZE : size;
+
+        LambdaQueryWrapper<Chapter> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Chapter::getNovelId, novelId);
+        wrapper.orderByAsc(Chapter::getChapterOrder);
+
+        Page<Chapter> pageResult = chapterMapper.selectPage(new Page<>(page, size), wrapper);
+
+        Novel novel = novelMapper.selectById(novelId);
+
+        List<ChapterVO> records = pageResult.getRecords().stream()
+                .map(chapter -> {
+                    ChapterVO vo = new ChapterVO();
+                    vo.setId(chapter.getId());
+                    vo.setNovelId(chapter.getNovelId());
+                    vo.setTitle(chapter.getTitle());
+                    vo.setChapterOrder(chapter.getChapterOrder());
+                    vo.setWordCount(chapter.getWordCount());
+                    vo.setStatus(chapter.getStatus());
+                    vo.setCreateTime(chapter.getCreateTime());
+                    vo.setUpdateTime(chapter.getUpdateTime());
+                    return vo;
+                })
+                .collect(Collectors.toList());
+
+        return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
+    }
+
+    @Override
     @Transactional
     public void offlineNovel(Long id) {
         Novel novel = novelMapper.selectById(id);
