@@ -280,7 +280,7 @@
             <span v-if="chapter.status === 2 && chapter.reviewReason" class="chapter-reject-reason">
               驳回: {{ chapter.reviewReason }}
             </span>
-            <span class="chapter-words">{{ chapter.content?.length || 0 }}字</span>
+            <span class="chapter-words">{{ calculateWordCount(chapter.content) }}字</span>
             <div class="chapter-actions">
               <el-button text type="primary" size="small" @click="editChapter(chapter)">编辑</el-button>
               <el-button text type="danger" size="small" @click="deleteChapter(chapter)">删除</el-button>
@@ -312,7 +312,7 @@
             </el-button>
           </div>
         </el-form-item>
-        <div class="word-count">已输入 {{ chapterForm.content?.length || 0 }} 字</div>
+        <div class="word-count">已输入 {{ calculateWordCount(chapterForm.content) }} 字</div>
       </el-form>
       <template #footer>
         <el-button @click="showAddChapterDialog = false">取消</el-button>
@@ -635,7 +635,6 @@
         url: API.author.chapters(novel.id).path,
       })
       chapters.value = res.data
-      stats.totalChapters = chapters.value.length
     } catch (error) {
       console.error('加载章节失败', error)
       ElMessage.error('加载章节失败')
@@ -825,6 +824,11 @@
     if (!num) return '0'
     if (num >= 10000) return (num / 10000).toFixed(1) + '万'
     return num.toString()
+  }
+
+  const calculateWordCount = (content) => {
+    if (!content) return 0
+    return content.replace(/<[^>]*>/g, '').length
   }
 
   onMounted(() => {

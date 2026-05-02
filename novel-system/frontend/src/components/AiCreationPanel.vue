@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-  import { ref, reactive, watch, nextTick } from 'vue'
+  import { ref, reactive, watch, nextTick, onUnmounted } from 'vue'
   import { ElMessage } from 'element-plus'
   import * as echarts from 'echarts'
   import request from '@/utils/request'
@@ -363,9 +363,9 @@
     loading.value = true
     try {
       const res = await request.post('/api/ai/expand', {
-        context: expandForm.context.trim(),
-        length: expandForm.length,
-        prompt: expandForm.prompt || '小说续写',
+        originalText: expandForm.context.trim(),
+        maxLength: expandForm.length,
+        style: expandForm.prompt || '小说续写',
       })
 
       if (res.code === 200 && res.data) {
@@ -500,11 +500,21 @@
   }
 
   // ==================== 生命周期 ====================
+  onUnmounted(() => {
+    if (radarChartInstance) {
+      radarChartInstance.dispose()
+      radarChartInstance = null
+    }
+  })
+
   watch(
     () => resultDialogVisible.value,
     (val) => {
       if (!val) {
-        radarChartInstance = null
+        if (radarChartInstance) {
+          radarChartInstance.dispose()
+          radarChartInstance = null
+        }
       }
     }
   )
