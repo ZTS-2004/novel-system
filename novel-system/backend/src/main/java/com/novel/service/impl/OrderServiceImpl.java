@@ -30,14 +30,14 @@ public class OrderServiceImpl implements OrderService {
     private NovelMapper novelMapper;
 
     @Override
-    public PageResult<OrderVO> getUserOrders(Long userId, Integer status, int page, int size) {
+    public PageResult<OrderVO> getUserOrders(Long userId, Integer orderType, int page, int size) {
         List<OrderVO> allOrders = new ArrayList<>();
 
-        boolean queryRecharge = (status == null || status == 1);
-        boolean queryPurchase = (status == null || status == 2);
+        boolean queryRecharge = (orderType == null || orderType == 0 || orderType == 1);
+        boolean queryPurchase = (orderType == null || orderType == 0 || orderType == 2);
 
         if (queryRecharge) {
-            Page<Recharge> rechargePage = new Page<>(page, size);
+            Page<Recharge> rechargePage = new Page<>(1, 200);
             LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
             rechargeWrapper.eq(Recharge::getUserId, userId);
             rechargeWrapper.orderByDesc(Recharge::getCreateTime);
@@ -49,7 +49,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         if (queryPurchase) {
-            Page<Purchase> purchasePage = new Page<>(page, size);
+            Page<Purchase> purchasePage = new Page<>(1, 200);
             LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
             purchaseWrapper.eq(Purchase::getUserId, userId);
             purchaseWrapper.orderByDesc(Purchase::getCreateTime);
@@ -75,8 +75,8 @@ public class OrderServiceImpl implements OrderService {
         allOrders.sort((a, b) -> b.getCreateTime().compareTo(a.getCreateTime()));
 
         int total = allOrders.size();
-        int start = 0;
-        int end = Math.min(size, total);
+        int start = (page - 1) * size;
+        int end = Math.min(start + size, total);
         List<OrderVO> pageData = start < total ? allOrders.subList(start, end) : new ArrayList<>();
 
         return new PageResult<>(pageData, total, page, size);

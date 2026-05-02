@@ -17,12 +17,12 @@ public class OrderController {
 
     @GetMapping
     public Result<PageResult<OrderVO>> getUserOrders(
-            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) Integer orderType,
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
-        return Result.success(orderService.getUserOrders(userId, status, page, size));
+        return Result.success(orderService.getUserOrders(userId, orderType, page, size));
     }
 
     @GetMapping("/{orderNo}")
