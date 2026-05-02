@@ -27,44 +27,57 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // 可选JWT拦截器：允许未登录访问，但登录后会解析用户信息
         registry.addInterceptor(optionalJwtInterceptor)
-                .addPathPatterns("/upload/**", "/novels/**", "/novels/*/chapters/**", "/notifications/**", "/news/**", "/users/me/notifications/**");
+                .addPathPatterns(
+                        "/upload/**",
+                        "/novels/**",
+                        "/news/**",
+                        "/notifications/**"
+                );
 
+        // 强制JWT拦截器：必须登录才能访问，排除公开接口
         registry.addInterceptor(jwtInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns(
+                        // 认证相关
                         "/users/login",
                         "/users/register",
                         "/admin/login",
+                        // 公开查询接口
                         "/novels/**",
                         "/search",
                         "/categories",
                         "/news/**",
                         "/notifications/**",
-                        "/users/me/notifications/**",
-                        "/ai/chat",
-                        "/ai/expand",
-                        "/ai/config",
-                        "/ai/config/default",
-                        "/ai/config/default/{id}",
-                        "/customer/quick-replies",
                         "/recommend/**",
                         "/recommendations/**",
+                        // AI功能
+                        "/ai/**",
+                        // 客服快捷回复
+                        "/customer/quick-replies",
+                        // 系统接口
                         "/error",
+                        // 上传文件
                         "/upload/**",
                         "/api/upload/**"
                 );
 
+        // 角色权限拦截器：校验用户角色权限
         registry.addInterceptor(roleInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns(
+                        // 认证相关
                         "/users/login",
                         "/users/register",
                         "/admin/login",
+                        // 公开查询接口
                         "/novels/**",
                         "/search",
                         "/categories",
+                        // AI功能
                         "/ai/**",
+                        // 系统接口
                         "/error"
                 );
     }
@@ -72,9 +85,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // 配置上传文件的静态资源映射
-        // 将 /api/upload/** 请求映射到本地文件系统
         String uploadLocation = uploadPath.endsWith("/") ? uploadPath : uploadPath + "/";
-        registry.addResourceHandler("/api/upload/**")
+        // 将 /api/upload/** 和 /upload/** 请求映射到本地文件系统
+        registry.addResourceHandler("/api/upload/**", "/upload/**")
                 .addResourceLocations("file:" + uploadLocation);
     }
 }

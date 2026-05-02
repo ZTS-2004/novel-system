@@ -1,5 +1,6 @@
 package com.novel.config;
 
+import jakarta.annotation.PreDestroy;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -38,12 +39,22 @@ public class RestTemplateConfig {
     private static final int MAX_PER_ROUTE_CONNECTIONS = 20;
 
     /**
+     * 连接池管理器，用于优雅关闭
+     */
+    private PoolingHttpClientConnectionManager connectionManager;
+
+    /**
+     * HttpClient 实例，用于优雅关闭
+     */
+    private CloseableHttpClient httpClient;
+
+    /**
      * 创建配置了连接池和超时的 RestTemplate 单例
      */
     @Bean
     public RestTemplate restTemplate() {
         // 创建连接池管理器
-        PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
+        connectionManager = new PoolingHttpClientConnectionManager();
         connectionManager.setMaxTotal(MAX_TOTAL_CONNECTIONS);
         connectionManager.setDefaultMaxPerRoute(MAX_PER_ROUTE_CONNECTIONS);
 
@@ -53,7 +64,7 @@ public class RestTemplateConfig {
                 .setResponseTimeout(Timeout.ofMilliseconds(READ_TIMEOUT))
                 .build();
 
-        CloseableHttpClient httpClient = HttpClients.custom()
+        httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
                 .setDefaultRequestConfig(requestConfig)
                 .build();
@@ -62,5 +73,22 @@ public class RestTemplateConfig {
         HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
 
         return new RestTemplate(requestFactory);
+    }
+
+    /**
+     * 应用关闭时优雅释放连接池资源
+     */
+    @PreDestroy
+    public void destroy() {
+        try {
+            if (httpClient != null) {
+                httpClient.close();
+            }
+        } catch (Exception e) {
+            // 忽略关闭异常
+        }
+        if (connectionManager != null) {
+            connectionManager.close();
+        }
     }
 }

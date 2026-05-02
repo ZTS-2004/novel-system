@@ -20,7 +20,7 @@ public class CorsConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         
-        // 允许的源
+        // 允许的源：当配置为"*"且允许携带凭证时，使用allowedOriginPattern避免浏览器安全规范冲突
         if ("*".equals(allowedOrigins)) {
             config.addAllowedOriginPattern("*");
         } else {
