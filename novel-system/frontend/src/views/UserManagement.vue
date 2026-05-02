@@ -727,7 +727,7 @@
         }
       )
 
-      const res = await request.delete(`/admin/users/${user.id}`)
+      const res = await request.delete(`/api/admin/users/${user.id}`)
 
       if (res.code === 200 || res.code === 204) {
         ElMessage.success('删除成功')
@@ -763,7 +763,7 @@
         }
       )
 
-      const res = await request.delete('/admin/users', {
+      const res = await request.delete('/api/admin/users', {
         data: { ids: selectedIds.value },
       })
 
