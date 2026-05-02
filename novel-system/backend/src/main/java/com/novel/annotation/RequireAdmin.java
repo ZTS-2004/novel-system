@@ -9,7 +9,7 @@ import java.lang.annotation.Target;
  * 管理员权限校验注解
  * 用于标记需要管理员权限才能访问的接口
  */
-@Target(ElementType.METHOD)
+@Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RequireAdmin {
 }

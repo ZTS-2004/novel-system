@@ -91,6 +91,7 @@ public class AiConfigServiceImpl implements AiConfigService {
             IdReorganizer.reorganizeIds(
                 aiConfigMapper,
                 AiConfig.class,
+                "ai_config",
                 id
             );
             

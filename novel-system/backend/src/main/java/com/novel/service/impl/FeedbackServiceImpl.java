@@ -212,6 +212,7 @@ public class FeedbackServiceImpl implements FeedbackService {
         IdReorganizer.reorganizeIds(
             feedbackMapper,
             Feedback.class,
+            "feedback",
             id
         );
         

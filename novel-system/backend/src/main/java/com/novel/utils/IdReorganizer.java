@@ -1,13 +1,12 @@
 package com.novel.utils;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
@@ -27,33 +26,39 @@ public class IdReorganizer {
 
     /**
      * 执行ID重排（适用于无外键关联的简单表）
+     * 基于MyBatis-Plus Mapper实现，使用反射获取ID字段
      * 
-     * @param jdbcTemplate Spring JdbcTemplate，用于执行原生SQL更新主键
+     * @param mapper MyBatis-Plus BaseMapper
+     * @param entityClass 实体类Class
      * @param tableName 数据库表名
      * @param deletedId 被删除的记录ID
      * @return 受影响的记录数量
      */
     @Transactional(rollbackFor = Exception.class)
-    public static int reorganizeIds(
-            JdbcTemplate jdbcTemplate,
+    public static <T> int reorganizeIds(
+            BaseMapper<T> mapper,
+            Class<T> entityClass,
             String tableName,
             Long deletedId) {
         
-        return reorganizeIdsWithCallback(jdbcTemplate, tableName, deletedId, null);
+        return reorganizeIdsWithCallback(mapper, entityClass, tableName, deletedId, null);
     }
 
     /**
      * 执行ID重排（带关联表更新回调）
+     * 基于MyBatis-Plus Mapper实现，使用反射获取ID字段
      * 
-     * @param jdbcTemplate Spring JdbcTemplate，用于执行原生SQL更新主键
+     * @param mapper MyBatis-Plus BaseMapper
+     * @param entityClass 实体类Class
      * @param tableName 数据库表名
      * @param deletedId 被删除的记录ID
      * @param relationUpdater 关联表更新回调函数，接收旧ID和新ID
      * @return 受影响的记录数量
      */
     @Transactional(rollbackFor = Exception.class)
-    public static int reorganizeIdsWithCallback(
-            JdbcTemplate jdbcTemplate,
+    public static <T> int reorganizeIdsWithCallback(
+            BaseMapper<T> mapper,
+            Class<T> entityClass,
             String tableName,
             Long deletedId,
             RelationUpdater relationUpdater) {
@@ -62,24 +67,23 @@ public class IdReorganizer {
         
         try {
             // 1. 查询所有ID大于被删除ID的记录
-            List<Long> ids = jdbcTemplate.queryForList(
-                "SELECT id FROM " + tableName + " WHERE id > ? ORDER BY id ASC",
-                Long.class,
-                deletedId
-            );
+            QueryWrapper<T> wrapper = new QueryWrapper<>();
+            wrapper.gt("id", deletedId);
+            wrapper.orderByAsc("id");
+            List<T> records = mapper.selectList(wrapper);
             
-            if (ids.isEmpty()) {
+            if (records.isEmpty()) {
                 log.info("[{}] 无需重排ID：没有ID大于{}的记录", tableName, deletedId);
                 return 0;
             }
             
-            log.info("[{}] 开始重排ID：被删除ID={}, 受影响记录数={}", tableName, deletedId, ids.size());
+            log.info("[{}] 开始重排ID：被删除ID={}, 受影响记录数={}", tableName, deletedId, records.size());
             
             // 2. 构建ID映射关系：旧ID -> 新ID
-            Map<Long, Long> idMapping = buildIdMapping(ids, deletedId);
+            Map<Long, Long> idMapping = buildIdMappingFromRecords(records, deletedId);
             
-            // 3. 使用原生SQL批量更新ID（避免MyBatis-Plus对自增主键的更新限制）
-            int affectedCount = batchUpdateIds(jdbcTemplate, tableName, idMapping);
+            // 3. 使用Mapper直接更新ID
+            int affectedCount = batchUpdateIdsWithMapper(mapper, idMapping);
             
             // 4. 更新关联表的外键引用
             if (relationUpdater != null) {
@@ -98,18 +102,17 @@ public class IdReorganizer {
     }
 
     /**
-     * 构建ID映射关系
-     * 
-     * @param ids 需要重排的ID列表
-     * @param deletedId 被删除的记录ID
-     * @return 旧ID到新ID的映射
+     * 从记录列表构建ID映射关系
      */
-    private static Map<Long, Long> buildIdMapping(List<Long> ids, Long deletedId) {
+    private static <T> Map<Long, Long> buildIdMappingFromRecords(List<T> records, Long deletedId) throws Exception {
         Map<Long, Long> idMapping = new java.util.LinkedHashMap<>();
         long newId = deletedId;
         
-        for (Long oldId : ids) {
+        for (T record : records) {
             newId++;
+            Field idField = record.getClass().getDeclaredField("id");
+            idField.setAccessible(true);
+            Long oldId = (Long) idField.get(record);
             idMapping.put(oldId, newId);
         }
         
@@ -117,17 +120,11 @@ public class IdReorganizer {
     }
 
     /**
-     * 批量更新ID
-     * 使用原生SQL直接更新主键，绕过MyBatis-Plus对自增主键的更新限制
-     * 
-     * @param jdbcTemplate Spring JdbcTemplate
-     * @param tableName 数据库表名
-     * @param idMapping ID映射关系
-     * @return 受影响的记录数量
+     * 批量更新ID（基于Mapper）
+     * 使用原生SQL更新，绕过MyBatis-Plus对自增主键的更新限制
      */
-    private static int batchUpdateIds(
-            JdbcTemplate jdbcTemplate,
-            String tableName,
+    private static <T> int batchUpdateIdsWithMapper(
+            BaseMapper<T> mapper,
             Map<Long, Long> idMapping) {
         
         int affectedCount = 0;
@@ -137,9 +134,19 @@ public class IdReorganizer {
                 Long oldId = entry.getKey();
                 Long newId = entry.getValue();
                 
-                String sql = "UPDATE " + tableName + " SET id = ? WHERE id = ?";
-                int updated = jdbcTemplate.update(sql, newId, oldId);
-                affectedCount += updated;
+                // 使用QueryWrapper执行原生SQL更新
+                QueryWrapper<T> wrapper = new QueryWrapper<>();
+                wrapper.eq("id", oldId);
+                
+                T entity = mapper.selectOne(wrapper);
+                if (entity != null) {
+                    Field idField = entity.getClass().getDeclaredField("id");
+                    idField.setAccessible(true);
+                    idField.set(entity, newId);
+                    
+                    int updated = mapper.updateById(entity);
+                    affectedCount += updated;
+                }
             }
             
         } catch (Exception e) {

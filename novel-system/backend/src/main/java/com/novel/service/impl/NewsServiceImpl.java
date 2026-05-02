@@ -9,6 +9,7 @@ import com.novel.entity.News;
 import com.novel.mapper.NewsMapper;
 import com.novel.service.NewsService;
 import com.novel.utils.IdReorganizer;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,8 +17,8 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class NewsServiceImpl implements NewsService {
 
@@ -112,6 +113,7 @@ public class NewsServiceImpl implements NewsService {
         IdReorganizer.reorganizeIds(
             newsMapper,
             News.class,
+            "news",
             id
         );
         
@@ -167,26 +169,24 @@ public class NewsServiceImpl implements NewsService {
     @Override
     public void batchUpdateStatus(List<Long> ids, Integer status) {
         if (ids != null && !ids.isEmpty()) {
-            List<News> newsList = ids.stream().map(id -> {
+            for (Long id : ids) {
                 News news = new News();
                 news.setId(id);
                 news.setStatus(status);
-                return news;
-            }).collect(Collectors.toList());
-            newsMapper.updateBatchById(newsList);
+                newsMapper.updateById(news);
+            }
         }
     }
 
     @Override
     public void batchUpdateCarousel(List<Long> ids, Integer isCarousel) {
         if (ids != null && !ids.isEmpty()) {
-            List<News> newsList = ids.stream().map(id -> {
+            for (Long id : ids) {
                 News news = new News();
                 news.setId(id);
                 news.setIsCarousel(isCarousel);
-                return news;
-            }).collect(Collectors.toList());
-            newsMapper.updateBatchById(newsList);
+                newsMapper.updateById(news);
+            }
         }
     }
 

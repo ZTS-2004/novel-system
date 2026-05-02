@@ -432,6 +432,7 @@ public class AuthorServiceImpl implements AuthorService {
         IdReorganizer.reorganizeIdsWithCallback(
             novelMapper,
             Novel.class,
+            "novel",
             novelId,
             idMapping -> {
                 idMapping.forEach((oldId, newId) -> {
@@ -619,6 +620,7 @@ public class AuthorServiceImpl implements AuthorService {
         IdReorganizer.reorganizeIds(
             chapterMapper,
             Chapter.class,
+            "chapter",
             chapterId
         );
         

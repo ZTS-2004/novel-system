@@ -23,8 +23,7 @@ import com.novel.service.NotificationService;
 import com.novel.vo.*;
 import com.novel.utils.PasswordEncoder;
 import com.novel.utils.IdReorganizer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
@@ -44,10 +43,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class AdminServiceImpl implements AdminService {
-
-    private static final Logger logger = LoggerFactory.getLogger(AdminServiceImpl.class);
 
     @Autowired
     private UserMapper userMapper;
@@ -114,25 +112,25 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public LoginVO adminLogin(LoginDTO dto) {
-        logger.info("[管理员登录] 管理员登录请求 - username={}", dto.getUsername());
+        log.info("[管理员登录] 管理员登录请求 - username={}", dto.getUsername());
         
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, dto.getUsername());
         User user = userMapper.selectOne(wrapper);
 
         if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            logger.warn("[管理员登录] 用户名或密码错误 - username={}", dto.getUsername());
+            log.warn("[管理员登录] 用户名或密码错误 - username={}", dto.getUsername());
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
 
         if (user.getRole() == null || user.getRole() != RoleEnum.ADMIN.getValue()) {
-            logger.warn("[管理员登录] 非管理员角色尝试登录 - username={}, role={}", dto.getUsername(), user.getRole());
+            log.warn("[管理员登录] 非管理员角色尝试登录 - username={}, role={}", dto.getUsername(), user.getRole());
             throw new BizException(ErrorCode.ADMIN_CREDENTIALS_INVALID);
         }
 
         String roleString = convertRoleToString(user.getRole());
         String token = jwtUtil.generateToken(user.getId(), roleString);
-        logger.info("[管理员登录] 管理员登录成功 - userId={}, username={}", user.getId(), user.getUsername());
+        log.info("[管理员登录] 管理员登录成功 - userId={}, username={}", user.getId(), user.getUsername());
         
         return LoginVO.builder()
                 .token(token)
@@ -185,11 +183,11 @@ public class AdminServiceImpl implements AdminService {
     @Transactional
     @CacheEvict(value = {"novelDetail", "hotRank"}, allEntries = true)
     public void reviewNovel(Long id, ReviewDTO dto, Long reviewerId) {
-        logger.info("[小说审核] 审核小说请求 - novelId={}, result={}, reason={}, reviewerId={}", id, dto.getResult(), dto.getReason(), reviewerId);
+        log.info("[小说审核] 审核小说请求 - novelId={}, result={}, reason={}, reviewerId={}", id, dto.getResult(), dto.getReason(), reviewerId);
 
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
-            logger.error("[小说审核] 小说不存在 - novelId={}", id);
+            log.error("[小说审核] 小说不存在 - novelId={}", id);
             throw new BizException(ErrorCode.NOVEL_NOT_FOUND);
         }
 
@@ -198,7 +196,7 @@ public class AdminServiceImpl implements AdminService {
         Integer newStatus = isPass
                 ? StatusEnum.NOVEL_APPROVED
                 : StatusEnum.NOVEL_REJECTED;
-        logger.debug("[小说审核] 状态变更 - novelId={}, oldStatus={}, newStatus={}", id, novel.getStatus(), newStatus);
+        log.debug("[小说审核] 状态变更 - novelId={}, oldStatus={}, newStatus={}", id, novel.getStatus(), newStatus);
 
         LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(Novel::getId, id)
@@ -206,7 +204,7 @@ public class AdminServiceImpl implements AdminService {
                 .set(Novel::getReviewReason, dto.getReason())
                 .set(Novel::getUpdateTime, LocalDateTime.now());
         novelMapper.update(null, updateWrapper);
-        logger.info("[小说审核] 小说状态更新成功 - novelId={}, newStatus={}", id, newStatus);
+        log.info("[小说审核] 小说状态更新成功 - novelId={}, newStatus={}", id, newStatus);
 
         Review review = new Review();
         review.setTargetType(Constants.TARGET_TYPE_NOVEL);
@@ -215,7 +213,7 @@ public class AdminServiceImpl implements AdminService {
         review.setResult(dto.getResult());
         review.setReason(dto.getReason());
         reviewMapper.insert(review);
-        logger.debug("[小说审核] 审核记录创建 - novelId={}, reviewResult={}, reviewerId={}", id, dto.getResult(), reviewerId);
+        log.debug("[小说审核] 审核记录创建 - novelId={}, reviewResult={}, reviewerId={}", id, dto.getResult(), reviewerId);
 
         if (notificationService != null) {
             String title = isPass ? "小说审核通过" : "小说审核被拒绝";
@@ -230,9 +228,9 @@ public class AdminServiceImpl implements AdminService {
                     novel.getId(),
                     "NOVEL"
             );
-            logger.debug("[小说审核] 发送审核通知 - novelId={}, authorId={}, title={}", id, novel.getAuthorId(), title);
+            log.debug("[小说审核] 发送审核通知 - novelId={}, authorId={}, title={}", id, novel.getAuthorId(), title);
         }
-        logger.info("[小说审核] 审核流程完成 - novelId={}, result={}", id, dto.getResult() == Constants.REVIEW_PASS ? "通过" : "拒绝");
+        log.info("[小说审核] 审核流程完成 - novelId={}, result={}", id, dto.getResult() == Constants.REVIEW_PASS ? "通过" : "拒绝");
     }
 
     @Override
@@ -655,7 +653,7 @@ public class AdminServiceImpl implements AdminService {
                     "NOVEL"
                 );
             } catch (Exception e) {
-                logger.error("发送作品上架成功通知失败: novelId={}, authorId={}, error={}",
+                log.error("发送作品上架成功通知失败: novelId={}, authorId={}, error={}",
                     novel.getId(), novel.getAuthorId(), e.getMessage());
             }
         }
@@ -707,6 +705,7 @@ public class AdminServiceImpl implements AdminService {
         IdReorganizer.reorganizeIdsWithCallback(
             novelMapper,
             Novel.class,
+            "novel",
             id,
             // 更新所有关联表的外键引用
             idMapping -> {
@@ -757,15 +756,15 @@ public class AdminServiceImpl implements AdminService {
                 if (coverFile.exists()) {
                     boolean deleted = coverFile.delete();
                     if (deleted) {
-                        logger.info("已删除小说封面文件: {}", coverPath);
+                        log.info("已删除小说封面文件: {}", coverPath);
                     } else {
-                        logger.warn("删除小说封面文件失败: {}", coverPath);
+                        log.warn("删除小说封面文件失败: {}", coverPath);
                     }
                 }
             }
         }
         
-        logger.info("[删除小说] 删除完成并执行ID重排 - novelId={}, title={}", id, novel.getTitle());
+        log.info("[删除小说] 删除完成并执行ID重排 - novelId={}, title={}", id, novel.getTitle());
     }
 
     @Override
@@ -790,7 +789,7 @@ public class AdminServiceImpl implements AdminService {
         userUpdateWrapper.eq(User::getId, userId);
         userUpdateWrapper.set(User::getRole, RoleEnum.AUTHOR.getValue());
         userMapper.update(null, userUpdateWrapper);
-        logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR", userId, user.getUsername(), oldRole, RoleEnum.AUTHOR.getDescription());
+        log.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR", userId, user.getUsername(), oldRole, RoleEnum.AUTHOR.getDescription());
 
         LambdaQueryWrapper<AuthorApply> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AuthorApply::getUserId, userId)
@@ -801,7 +800,7 @@ public class AdminServiceImpl implements AdminService {
             apply.setAdminId(null);
             apply.setHandleTime(LocalDateTime.now());
             authorApplyMapper.updateById(apply);
-            logger.info("【作者申请审批】申请ID:{}, 用户ID:{}, 审批结果:APPROVED", apply.getId(), userId);
+            log.info("【作者申请审批】申请ID:{}, 用户ID:{}, 审批结果:APPROVED", apply.getId(), userId);
         }
     }
 
@@ -1056,18 +1055,18 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional
     public String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId) {
-        logger.info("开始审核作者申请 - applyId:{}, approved:{}, adminId:{}", applyId, approved, adminId);
+        log.info("开始审核作者申请 - applyId:{}, approved:{}, adminId:{}", applyId, approved, adminId);
         
         AuthorApply apply = authorApplyMapper.selectById(applyId);
         if (apply == null) {
-            logger.error("申请记录不存在 - applyId:{}", applyId);
+            log.error("申请记录不存在 - applyId:{}", applyId);
             throw new BizException(ErrorCode.NOT_FOUND);
         }
 
-        logger.info("查询到申请记录 - applyId:{}, userId:{}, currentStatus:{}", applyId, apply.getUserId(), apply.getStatus());
+        log.info("查询到申请记录 - applyId:{}, userId:{}, currentStatus:{}", applyId, apply.getUserId(), apply.getStatus());
 
         if (apply.getStatus() != StatusEnum.APPLY_PENDING) {
-            logger.warn("申请已审核，不可重复操作 - applyId:{}, status:{}", applyId, apply.getStatus());
+            log.warn("申请已审核，不可重复操作 - applyId:{}, status:{}", applyId, apply.getStatus());
             throw new BizException(ErrorCode.REVIEW_ALREADY_PROCESSED);
         }
 
@@ -1087,14 +1086,14 @@ public class AdminServiceImpl implements AdminService {
                     }
                     int userUpdateResult = userMapper.update(null, userUpdateWrapper);
                     user.setRole(RoleEnum.AUTHOR.getValue());
-                    logger.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR, 审批管理员ID:{}", user.getId(), user.getUsername(), oldRole, adminId);
-                    logger.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
+                    log.info("【权限变更】用户ID:{}, 用户名:{}, 旧角色:{}, 新角色:AUTHOR, 审批管理员ID:{}", user.getId(), user.getUsername(), oldRole, adminId);
+                    log.info("更新用户角色 - userId:{}, newRole:{}, updateResult:{}", user.getId(), user.getRole(), userUpdateResult);
                     newToken = jwtUtil.generateToken(user.getId(), Constants.ROLE_AUTHOR);
                 } else {
-                    logger.info("【权限变更跳过】用户ID:{} 已为AUTHOR角色，无需重复更新", user.getId());
+                    log.info("【权限变更跳过】用户ID:{} 已为AUTHOR角色，无需重复更新", user.getId());
                 }
             } else {
-                logger.warn("未找到申请对应的用户 - applyId:{}, userId:{}", applyId, apply.getUserId());
+                log.warn("未找到申请对应的用户 - applyId:{}, userId:{}", applyId, apply.getUserId());
             }
         } else {
             if (rejectReason == null || rejectReason.trim().isEmpty()) {
@@ -1105,13 +1104,13 @@ public class AdminServiceImpl implements AdminService {
             }
             apply.setStatus(StatusEnum.APPLY_REJECTED);
             apply.setRejectReason(rejectReason);
-            logger.info("【作者申请拒绝】申请ID:{}, 用户ID:{}, 拒绝理由:{}, 审批管理员ID:{}", applyId, apply.getUserId(), rejectReason, adminId);
+            log.info("【作者申请拒绝】申请ID:{}, 用户ID:{}, 拒绝理由:{}, 审批管理员ID:{}", applyId, apply.getUserId(), rejectReason, adminId);
         }
 
         apply.setAdminId(adminId);
         apply.setHandleTime(LocalDateTime.now());
         int applyUpdateResult = authorApplyMapper.updateById(apply);
-        logger.info("更新申请记录 - applyId:{}, newStatus:{}, updateResult:{}", applyId, apply.getStatus(), applyUpdateResult);
+        log.info("更新申请记录 - applyId:{}, newStatus:{}, updateResult:{}", applyId, apply.getStatus(), applyUpdateResult);
 
         if (notificationService != null) {
             String title = approved ? "作者申请已通过" : "作者申请被拒绝";
@@ -1128,7 +1127,7 @@ public class AdminServiceImpl implements AdminService {
             );
         }
 
-        logger.info("审核作者申请完成 - applyId:{}, approved:{}", applyId, approved);
+        log.info("审核作者申请完成 - applyId:{}, approved:{}", applyId, approved);
         return newToken;
     }
 
@@ -1780,6 +1779,7 @@ public class AdminServiceImpl implements AdminService {
         IdReorganizer.reorganizeIdsWithCallback(
             chapterMapper,
             Chapter.class,
+            "chapter",
             id,
             // 更新所有关联表的外键引用
             idMapping -> {
@@ -1801,7 +1801,7 @@ public class AdminServiceImpl implements AdminService {
             "Chapter"
         );
         
-        logger.info("[删除章节] 删除完成并执行ID重排 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), chapter.getNovelId());
+        log.info("[删除章节] 删除完成并执行ID重排 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), chapter.getNovelId());
     }
 
     @Override
@@ -1839,7 +1839,7 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.USER_DELETE_NOT_ALLOWED);
         }
         
-        logger.info("[删除用户] 开始删除用户及其关联数据 - userId={}, username={}", id, user.getUsername());
+        log.info("[删除用户] 开始删除用户及其关联数据 - userId={}, username={}", id, user.getUsername());
         
         // 1. 删除用户的通知记录
         LambdaQueryWrapper<Notification> notificationWrapper = new LambdaQueryWrapper<>();
@@ -1942,6 +1942,7 @@ public class AdminServiceImpl implements AdminService {
         IdReorganizer.reorganizeIdsWithCallback(
             userMapper,
             User.class,
+            "user",
             id,
             // 更新所有关联表的外键引用
             idMapping -> {
@@ -2040,7 +2041,7 @@ public class AdminServiceImpl implements AdminService {
             "User"
         );
         
-        logger.info("[删除用户] 用户及其关联数据删除完成，ID重排完成 - userId={}", id);
+        log.info("[删除用户] 用户及其关联数据删除完成，ID重排完成 - userId={}", id);
     }
 
     @Override
@@ -2050,7 +2051,7 @@ public class AdminServiceImpl implements AdminService {
             return;
         }
         
-        logger.info("[批量删除用户] 开始批量删除 - count={}", ids.size());
+        log.info("[批量删除用户] 开始批量删除 - count={}", ids.size());
         
         // 批量查询用户信息，验证状态
         List<User> users = userMapper.selectBatchIds(ids);
@@ -2059,7 +2060,7 @@ public class AdminServiceImpl implements AdminService {
             if (user.getStatus() == 0) {
                 validIds.add(user.getId());
             } else {
-                logger.warn("[批量删除用户] 用户状态不为禁用，跳过删除 - userId={}, status={}", user.getId(), user.getStatus());
+                log.warn("[批量删除用户] 用户状态不为禁用，跳过删除 - userId={}, status={}", user.getId(), user.getStatus());
             }
         }
         
@@ -2133,7 +2134,7 @@ public class AdminServiceImpl implements AdminService {
         // 14. 批量删除用户
         userMapper.deleteBatchIds(validIds);
         
-        logger.info("[批量删除用户] 批量删除完成 - successCount={}", validIds.size());
+        log.info("[批量删除用户] 批量删除完成 - successCount={}", validIds.size());
     }
 
     @Override
@@ -2151,10 +2152,11 @@ public class AdminServiceImpl implements AdminService {
         IdReorganizer.reorganizeIds(
             authorApplyMapper,
             AuthorApply.class,
+            "author_apply",
             id
         );
         
-        logger.info("[删除作者申请] 删除完成并执行ID重排 - applyId={}, userId={}", id, authorApply.getUserId());
+        log.info("[删除作者申请] 删除完成并执行ID重排 - applyId={}, userId={}", id, authorApply.getUserId());
     }
 
     @Override
@@ -2178,7 +2180,7 @@ public class AdminServiceImpl implements AdminService {
         User user = userMapper.selectById(purchase.getUserId());
         String detail = String.format("订单ID:%d, 用户:%s, 小说:%s, 金额:%s元",
                 id, user != null ? user.getUsername() : "未知", purchase.getNovelId(), purchase.getAmount());
-        logger.info("[管理员操作] 删除订单 - {}", detail);
+        log.info("[管理员操作] 删除订单 - {}", detail);
 
         // 1. 删除订单记录
         purchaseMapper.deleteById(id);
@@ -2187,10 +2189,11 @@ public class AdminServiceImpl implements AdminService {
         IdReorganizer.reorganizeIds(
             purchaseMapper,
             Purchase.class,
+            "purchase",
             id
         );
         
-        logger.info("[删除订单] 删除完成并执行ID重排 - orderId={}", id);
+        log.info("[删除订单] 删除完成并执行ID重排 - orderId={}", id);
     }
 
     @Override
@@ -2422,6 +2425,7 @@ public class AdminServiceImpl implements AdminService {
         IdReorganizer.reorganizeIdsWithCallback(
             commentMapper,
             Comment.class,
+            "comment",
             maxDeletedId,
             // 更新所有关联表的外键引用
             idMapping -> {
@@ -2436,7 +2440,7 @@ public class AdminServiceImpl implements AdminService {
             "Comment"
         );
         
-        logger.info("[删除评论] 删除完成并执行ID重排 - commentId={}, maxDeletedId={}", id, maxDeletedId);
+        log.info("[删除评论] 删除完成并执行ID重排 - commentId={}, maxDeletedId={}", id, maxDeletedId);
     }
 
     /**
@@ -2635,11 +2639,11 @@ public class AdminServiceImpl implements AdminService {
             } catch (Exception e) {
                 failIds.add(targetId);
                 failReasons.add(targetId + ": " + e.getMessage());
-                logger.warn("批量审核失败 - targetId={}, error={}", targetId, e.getMessage());
+                log.warn("批量审核失败 - targetId={}, error={}", targetId, e.getMessage());
             }
         }
 
-        logger.info("批量审核完成 - 类型={}, 结果={}, 成功={}, 失败={}, 操作人={}",
+        log.info("批量审核完成 - 类型={}, 结果={}, 成功={}, 失败={}, 操作人={}",
                 dto.getTargetType(), dto.getResult() == 1 ? "通过" : "拒绝",
                 successIds.size(), failIds.size(), adminId);
 
@@ -2708,12 +2712,12 @@ public class AdminServiceImpl implements AdminService {
                             novel.getId(), "NOVEL"
                     );
                 } catch (Exception e) {
-                    logger.error("发送重新提交审核通知失败: novelId={}", novelId, e);
+                    log.error("发送重新提交审核通知失败: novelId={}", novelId, e);
                 }
             }
         }
 
-        logger.info("小说重新提交审核 - novelId={}, userId={}", novelId, userId);
+        log.info("小说重新提交审核 - novelId={}, userId={}", novelId, userId);
     }
 
     @Override
@@ -2754,12 +2758,12 @@ public class AdminServiceImpl implements AdminService {
                             chapter.getId(), "CHAPTER"
                     );
                 } catch (Exception e) {
-                    logger.error("发送重新提交审核通知失败: chapterId={}", chapterId, e);
+                    log.error("发送重新提交审核通知失败: chapterId={}", chapterId, e);
                 }
             }
         }
 
-        logger.info("章节重新提交审核 - chapterId={}, userId={}", chapterId, userId);
+        log.info("章节重新提交审核 - chapterId={}, userId={}", chapterId, userId);
     }
 
     @Override
@@ -3308,7 +3312,7 @@ public class AdminServiceImpl implements AdminService {
 
                 aiConfigMapper.updateAiConfigId(oldId, newId);
 
-                sb.append(String.format("  AI配置ID %d -> %d (名称: %s)\n", oldId, newId, config.getName()));
+                sb.append(String.format("  AI配置ID %d -> %d (提供商: %s)\n", oldId, newId, config.getProvider()));
                 reorganizeCount++;
             }
             expectedId++;

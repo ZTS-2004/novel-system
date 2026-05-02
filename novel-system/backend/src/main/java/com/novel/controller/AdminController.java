@@ -26,6 +26,7 @@ import com.novel.vo.NovelPurchaseRankVO;
 import com.novel.vo.NovelVO;
 import com.novel.vo.PurchaseVO;
 import com.novel.vo.RechargeVO;
+import com.novel.vo.RechargeListVO;
 import com.novel.vo.UserVO;
 import com.novel.vo.AdminCommentVO;
 import io.swagger.v3.oas.annotations.Operation;
