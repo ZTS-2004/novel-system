@@ -975,12 +975,14 @@
             <div class="pagination-wrapper">
               <el-pagination
                 v-if="appliesTotal > 0"
-                :current-page="applyFilter.page"
-                :page-size="10"
+                v-model:current-page="applyFilter.page"
+                v-model:page-size="applyFilter.pageSize"
                 :total="appliesTotal"
-                layout="total, prev, pager, next"
+                :page-sizes="[10, 20, 50]"
+                layout="total, sizes, prev, pager, next, jumper"
                 background
-                @current-change="handleApplyPageChange"
+                @size-change="loadAuthorApplies(true)"
+                @current-change="loadAuthorApplies(false)"
               />
             </div>
           </div>
@@ -1207,11 +1209,13 @@
                     <el-pagination
                       v-if="ordersTotal > 0"
                       :current-page="orderFilter.page"
-                      :page-size="10"
+                      :page-size="orderFilter.pageSize"
                       :total="ordersTotal"
-                      layout="total, prev, pager, next"
+                      :page-sizes="[10, 20, 50, 100]"
+                      layout="total, sizes, prev, pager, next, jumper"
                       background
                       @current-change="handleOrderPageChange"
+                      @size-change="handleOrderSizeChange"
                     />
                   </div>
                 </div>
@@ -2974,7 +2978,7 @@
   const selectedOrders = ref([])
   const ordersTotal = ref(0)
   const ordersLoading = ref(false)
-  const orderFilter = ref({ page: 1, keyword: '', status: null })
+  const orderFilter = ref({ page: 1, pageSize: 10, keyword: '', status: null })
   const orderTab = ref('purchase')
 
   const comments = ref([])
@@ -3006,7 +3010,7 @@
   const selectedAuthorApplies = ref([])
   const appliesTotal = ref(0)
   const appliesLoading = ref(false)
-  const applyFilter = ref({ page: 1, status: null, keyword: '' })
+  const applyFilter = ref({ page: 1, pageSize: 10, status: null, keyword: '' })
 
   const showRejectApplyDialog = ref(false)
   const rejectLoading = ref(false)
@@ -3720,7 +3724,7 @@
     }
     ordersLoading.value = true
     try {
-      const params = { page: orderFilter.value.page, size: 10 }
+      const params = { page: orderFilter.value.page, size: orderFilter.value.pageSize || 10 }
       if (orderFilter.value.keyword) {
         params.keyword = orderFilter.value.keyword
       }
@@ -3823,13 +3827,14 @@
         url: API.admin.recharges.path,
         params,
       })
-      recharges.value = res.data.records || res.data || []
-      rechargesTotal.value = res.data.total || recharges.value.length
+      const pageResult = res.data.pageResult || res.data
+      recharges.value = pageResult.records || pageResult.list || []
+      rechargesTotal.value = pageResult.total || recharges.value.length
 
       rechargeStats.value = {
-        totalAmount: res.data.totalAmount || recharges.value.reduce((sum, r) => sum + (r.amount || 0), 0),
-        completedCount: res.data.completedCount || recharges.value.filter((r) => r.status === 1).length,
-        pendingCount: res.data.pendingCount || recharges.value.filter((r) => r.status === 0).length,
+        totalAmount: res.data.totalAmount || 0,
+        completedCount: res.data.completedCount || 0,
+        pendingCount: res.data.pendingCount || 0,
       }
     } catch (error) {
       console.error('加载充值记录失败', error)
@@ -3913,7 +3918,8 @@
         url: API.admin.recharges.path,
         params: { ...params, page: 1, size: 10000 },
       })
-      const data = res.data.records || res.data || []
+      const pageResult = res.data.pageResult || res.data
+      const data = pageResult.records || pageResult.list || []
       const csvContent = [
         ['订单ID', '用户ID', '用户名', '订单号', '充值金额', '赠送金额', '状态', '充值时间'].join(','),
         ...data.map((r) =>
@@ -4557,6 +4563,11 @@
     orderFilter.value.page = page
     loadOrders()
   }
+  const handleOrderSizeChange = (size) => {
+    orderFilter.value.pageSize = size
+    orderFilter.value.page = 1
+    loadOrders()
+  }
 
   const handleOrderTabChange = (tab) => {
     if (tab === 'recharge') {
@@ -4723,7 +4734,7 @@
     }
     appliesLoading.value = true
     try {
-      const params = { page: applyFilter.value.page, size: 10 }
+      const params = { page: applyFilter.value.page, size: applyFilter.value.pageSize }
       if (applyFilter.value.status !== null && applyFilter.value.status !== '') {
         params.status = applyFilter.value.status
       }
@@ -4761,7 +4772,8 @@
       selectedAuthorApplies.value = selectedAuthorApplies.value.filter((a) => a.id !== apply.id)
       const currentPage = applyFilter.value.page
       const totalAfterDelete = appliesTotal.value - 1
-      const maxPage = Math.max(1, Math.ceil(totalAfterDelete / 10))
+      const pageSize = 10
+      const maxPage = Math.max(1, Math.ceil(totalAfterDelete / pageSize))
       if (currentPage > maxPage) {
         applyFilter.value.page = maxPage
       }
@@ -4886,6 +4898,7 @@
     activeMenu.value = 'novelReview'
     novelFilter.value = { status: null, category: null, keyword: '', page: 1, authorId: userId }
     loadNovels(true)
+    ElMessage.success('已跳转到该作者的作品列表')
   }
 
   const getApplyStatusType = (status) => ({ 0: 'warning', 1: 'success', 2: 'danger' })[status] || 'info'

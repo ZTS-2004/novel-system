@@ -211,9 +211,9 @@
         </el-table-column>
 
         <!-- 发布时间列 -->
-        <el-table-column prop="createdAt" label="发布时间" width="170" align="center">
+        <el-table-column prop="createTime" label="发布时间" width="170" align="center">
           <template #default="{ row }">
-            {{ formatDateTime(row.createdAt) }}
+            {{ formatDateTime(row.createTime) }}
           </template>
         </el-table-column>
 
@@ -409,10 +409,10 @@
 
         <el-descriptions :column="2" border size="small">
           <el-descriptions-item label="发布时间">
-            {{ formatDateTime(currentNews.createdAt) }}
+            {{ formatDateTime(currentNews.createTime) }}
           </el-descriptions-item>
           <el-descriptions-item label="更新时间">
-            {{ formatDateTime(currentNews.updatedAt) || '-' }}
+            {{ formatDateTime(currentNews.updateTime) || '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="浏览次数">{{ currentNews.viewCount || 0 }} 次</el-descriptions-item>
           <el-descriptions-item label="ID">
@@ -622,9 +622,7 @@
    */
   const loadStats = async () => {
     try {
-      const res = await request.get('/admin/stats', {
-        params: { type: 'news' },
-      })
+      const res = await request.get('/admin/news/stats')
       if (res.code === 200 && res.data) {
         stats.totalNews = res.data.totalNews || 0
         stats.onlineCount = res.data.onlineCount || 0

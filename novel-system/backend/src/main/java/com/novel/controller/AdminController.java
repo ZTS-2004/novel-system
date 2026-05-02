@@ -8,6 +8,7 @@ import com.novel.common.enums.ErrorCode;
 import com.novel.dto.BatchReviewDTO;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.OfflineChapterDTO;
+import com.novel.dto.ReviewAuthorApplyDTO;
 import com.novel.dto.ReviewDTO;
 import com.novel.dto.UpdateNovelCoverDTO;
 import com.novel.entity.Notification;
@@ -473,12 +474,10 @@ public class AdminController {
     public Result<String> reviewAuthorApply(
             @RequestAttribute("userId") Long adminId,
             @PathVariable Long id,
-            @RequestBody Map<String, Object> body) {
-        log.info("[管理员操作] 审核作者申请 - applyId:{}, adminId:{}, body:{}", id, adminId, body);
-        Boolean approved = body.get("approved") != null ? (Boolean) body.get("approved") : false;
-        String rejectReason = body.get("rejectReason") != null ? (String) body.get("rejectReason") : null;
-        String newToken = adminService.reviewAuthorApply(id, approved, rejectReason, adminId);
-        log.info("[管理员操作] 审核作者申请完成 - applyId:{}, approved:{}", id, approved);
+            @Valid @RequestBody ReviewAuthorApplyDTO dto) {
+        log.info("[管理员操作] 审核作者申请 - applyId:{}, adminId:{}, approved:{}", id, adminId, dto.getApproved());
+        String newToken = adminService.reviewAuthorApply(id, dto.getApproved(), dto.getRejectReason(), adminId);
+        log.info("[管理员操作] 审核作者申请完成 - applyId:{}, approved:{}", id, dto.getApproved());
         return Result.success("审核完成", newToken);
     }
 
@@ -487,7 +486,7 @@ public class AdminController {
      */
     @RequireAdmin
     @GetMapping("/recharges")
-    public Result<PageResult<RechargeVO>> getRechargeList(
+    public Result<RechargeListVO> getRechargeList(
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) String username,

@@ -298,17 +298,28 @@ CREATE TABLE `author_apply` (
 DROP TABLE IF EXISTS `news`;
 CREATE TABLE `news` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `title` VARCHAR(200) NOT NULL,
-    `content` TEXT DEFAULT NULL,
-    `type` VARCHAR(20) DEFAULT NULL,
-    `image_url` VARCHAR(500) DEFAULT NULL,
+    `title` VARCHAR(200) NOT NULL COMMENT '标题',
+    `content` TEXT DEFAULT NULL COMMENT '正文内容',
+    `summary` VARCHAR(500) DEFAULT NULL COMMENT '摘要',
+    `cover_image` VARCHAR(500) DEFAULT NULL COMMENT '封面图片URL',
+    `category` VARCHAR(50) DEFAULT NULL COMMENT '分类: ANNOUNCEMENT-系统公告, NEWS-新闻资讯, ACTIVITY-活动通知, MAINTENANCE-维护通知, OTHER-其他',
+    `publish_time` DATETIME DEFAULT NULL COMMENT '发布时间',
+    `view_count` INT NOT NULL DEFAULT 0 COMMENT '浏览量',
     `is_carousel` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否轮播: 0-否, 1-是',
-    `sort_order` INT NOT NULL DEFAULT 0,
-    `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态: 1-启用, 0-禁用',
-    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告表';
+    `carousel_order` INT NOT NULL DEFAULT 99 COMMENT '轮播排序（数值越小越靠前）',
+    `redirect_url` VARCHAR(500) DEFAULT NULL COMMENT '跳转链接',
+    `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态: 0-草稿, 1-已发布, 2-已下架',
+    `create_by` BIGINT DEFAULT NULL COMMENT '创建人ID',
+    `update_by` BIGINT DEFAULT NULL COMMENT '更新人ID',
+    `deleted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '逻辑删除: 0-正常, 1-已删除',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_category` (`category`),
+    KEY `idx_status` (`status`),
+    KEY `idx_is_carousel` (`is_carousel`),
+    KEY `idx_publish_time` (`publish_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='新闻公告表';
 
 -- ----------------------------
 -- Table structure for notification

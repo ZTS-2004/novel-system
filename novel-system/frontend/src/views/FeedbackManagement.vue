@@ -109,9 +109,9 @@
         <div class="filter-item">
           <el-select v-model="filters.priority" placeholder="优先级" clearable @change="handleFilterChange">
             <el-option label="全部优先级" value="" />
-            <el-option label="高优先级" value="HIGH" />
-            <el-option label="中优先级" value="MEDIUM" />
-            <el-option label="低优先级" value="LOW" />
+            <el-option label="紧急" :value="1" />
+            <el-option label="普通" :value="2" />
+            <el-option label="低" :value="3" />
           </el-select>
         </div>
 
@@ -160,7 +160,7 @@
           <template #default="{ row }">
             <div class="user-cell">
               <el-avatar :size="32" :src="getUserAvatar(row.userAvatar)" :icon="UserFilled" />
-              <span class="username">{{ row.username || '未知用户' }}</span>
+              <span class="username">{{ row.userNickname || row.username || '未知用户' }}</span>
             </div>
           </template>
         </el-table-column>
@@ -216,13 +216,13 @@
                 <el-button type="primary" link size="small" icon="View" @click="showDetailDialog(row)" />
               </el-tooltip>
               <el-tooltip
-                v-if="row.status !== 'CLOSED' && row.status !== 'RESOLVED'"
+                v-if="row.status !== 7 && row.status !== 4"
                 content="处理反馈"
                 placement="top"
               >
                 <el-button type="success" link size="small" icon="EditPen" @click="showHandleDialog(row)" />
               </el-tooltip>
-              <el-tooltip v-if="row.status !== 'CLOSED'" content="关闭反馈" placement="top">
+              <el-tooltip v-if="row.status !== 7" content="关闭反馈" placement="top">
                 <el-button type="warning" link size="small" icon="CircleClose" @click="handleCloseFeedback(row)" />
               </el-tooltip>
               <el-tooltip content="删除" placement="top">
@@ -469,27 +469,27 @@
   }
 
   // ==================== 配置选项 ====================
-  // 反馈类型选项
+  // 反馈类型选项（与后端FeedbackTypeEnum保持一致）
   const typeOptions = [
-    { value: 'BUG', label: 'Bug反馈', color: '#F56C6C', tagType: 'danger' },
-    { value: 'SUGGESTION', label: '功能建议', color: '#409EFF', tagType: '' },
-    { value: 'COMPLAINT', label: '投诉', color: '#E6A23C', tagType: 'warning' },
-    { value: 'OTHER', label: '其他', color: '#909399', tagType: 'info' },
+    { value: 'NOVEL', label: '小说反馈', color: '#409EFF', tagType: '' },
+    { value: 'CHAPTER', label: '章节反馈', color: '#67C23A', tagType: 'success' },
+    { value: 'COMMENT', label: '评论反馈', color: '#E6A23C', tagType: 'warning' },
+    { value: 'ORDER', label: '订单反馈', color: '#F56C6C', tagType: 'danger' },
   ]
 
-  // 优先级选项
+  // 优先级选项（与后端FeedbackPriorityEnum保持一致：1=紧急, 2=普通, 3=低）
   const priorityOptions = [
-    { value: 'HIGH', label: '高', color: '#F56C6C', tagType: 'danger' },
-    { value: 'MEDIUM', label: '中', color: '#E6A23C', tagType: 'warning' },
-    { value: 'LOW', label: '低', color: '#67C23A', tagType: 'success' },
+    { value: 1, label: '紧急', color: '#F56C6C', tagType: 'danger' },
+    { value: 2, label: '普通', color: '#E6A23C', tagType: 'warning' },
+    { value: 3, label: '低', color: '#67C23A', tagType: 'success' },
   ]
 
-  // 状态选项
+  // 状态选项（与后端FeedbackStatusEnum保持一致：0=待处理, 3=处理中, 4=已解决, 7=已关闭）
   const statusOptions = [
-    { value: 'PENDING', label: '待处理', color: '#909399', tagType: 'info' },
-    { value: 'PROCESSING', label: '处理中', color: '#409EFF', tagType: '' },
-    { value: 'RESOLVED', label: '已解决', color: '#67C23A', tagType: 'success' },
-    { value: 'CLOSED', label: '已关闭', color: '#909399', tagType: 'info' },
+    { value: 0, label: '待处理', color: '#E6A23C', tagType: 'warning' },
+    { value: 3, label: '处理中', color: '#409EFF', tagType: '' },
+    { value: 4, label: '已解决', color: '#67C23A', tagType: 'success' },
+    { value: 7, label: '已关闭', color: '#909399', tagType: 'info' },
   ]
 
   // ==================== 工具函数 ====================
@@ -513,12 +513,8 @@
    * 获取优先级标签类型
    */
   const getPriorityTagType = (priority) => {
-    const priorityMap = {
-      HIGH: 'danger',
-      MEDIUM: 'warning',
-      LOW: 'success',
-    }
-    return priorityMap[priority] || 'info'
+    const priorityOption = priorityOptions.find((item) => item.value === priority)
+    return priorityOption ? priorityOption.tagType : 'info'
   }
 
   /**

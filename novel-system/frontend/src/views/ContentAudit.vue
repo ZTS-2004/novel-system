@@ -502,8 +502,9 @@
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="200" fixed="right">
+              <el-table-column label="操作" width="260" fixed="right">
                 <template #default="{ row }">
+                  <el-button type="primary" size="small" link @click="viewCommentDetail(row)">查看详情</el-button>
                   <el-button v-if="row.status !== 3" type="danger" size="small" link @click="handleDeleteComment(row)">
                     删除
                   </el-button>
@@ -637,6 +638,57 @@
           @click="showRejectDialog('chapter', currentChapter); chapterDetailVisible = false"
         >
           驳回
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 详情弹窗 - 评论 -->
+    <el-dialog v-model="commentDetailVisible" title="评论详情" width="650px" class="detail-dialog" destroy-on-close>
+      <div v-loading="detailLoading" class="detail-content">
+        <div v-if="currentComment" class="comment-detail">
+          <div class="detail-header">
+            <div class="detail-meta full-width">
+              <h3>评论内容</h3>
+              <div class="meta-row">
+                <span>用户：{{ currentComment.username || '未知' }}</span>
+                <span>小说：{{ currentComment.novelTitle || '-' }}</span>
+              </div>
+              <div class="meta-row">
+                <span>点赞数：{{ currentComment.likeCount || 0 }}</span>
+                <span>评论时间：{{ formatTime(currentComment.createTime) }}</span>
+                <el-tag :type="getCommentStatusType(currentComment.status)" effect="dark">
+                  {{ getCommentStatusText(currentComment.status) }}
+                </el-tag>
+              </div>
+              <div v-if="currentComment.isReply" class="meta-row reply-info">
+                <span>回复评论：{{ currentComment.parentContent || '-' }}</span>
+              </div>
+            </div>
+          </div>
+          <el-divider />
+          <div class="detail-body comment-content-preview">
+            <h4>评论正文</h4>
+            <div class="content-text">
+              {{ currentComment.content || '暂无内容' }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="commentDetailVisible = false">关闭</el-button>
+        <el-button
+          v-if="currentComment && currentComment.status === 0"
+          type="success"
+          @click="handlePassComment(currentComment); commentDetailVisible = false"
+        >
+          审核通过
+        </el-button>
+        <el-button
+          v-if="currentComment && currentComment.status === 0"
+          type="danger"
+          @click="handleDeleteComment(currentComment); commentDetailVisible = false"
+        >
+          删除评论
         </el-button>
       </template>
     </el-dialog>
@@ -1046,9 +1098,11 @@
   // ==================== 详情弹窗 ====================
   const novelDetailVisible = ref(false)
   const chapterDetailVisible = ref(false)
+  const commentDetailVisible = ref(false)
   const detailLoading = ref(false)
   const currentNovel = ref(null)
   const currentChapter = ref(null)
+  const currentComment = ref(null)
 
   /** 查看小说详情 */
   const viewNovelDetail = async (row) => {
@@ -1065,6 +1119,14 @@
     detailLoading.value = true
     chapterDetailVisible.value = true
     // 如果需要额外请求详情数据（如完整内容）可在此处添加
+    detailLoading.value = false
+  }
+
+  /** 查看评论详情 */
+  const viewCommentDetail = async (row) => {
+    currentComment.value = row
+    detailLoading.value = true
+    commentDetailVisible.value = true
     detailLoading.value = false
   }
 
@@ -1799,6 +1861,25 @@
     color: var(--el-text-color-regular);
     white-space: pre-wrap;
     word-break: break-all;
+  }
+
+  /* 评论内容预览 */
+  .comment-content-preview .content-text {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--el-fill-color-lighter);
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--el-text-color-regular);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .reply-info {
+    color: #409eff;
+    font-weight: 500;
   }
 
   /* ==================== 驳回弹窗 ==================== */

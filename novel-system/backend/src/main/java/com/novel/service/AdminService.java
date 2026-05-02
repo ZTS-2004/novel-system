@@ -17,6 +17,7 @@ import com.novel.vo.NovelVO;
 import com.novel.vo.ChapterVO;
 import com.novel.vo.UserVO;
 import com.novel.vo.RechargeVO;
+import com.novel.vo.RechargeListVO;
 import com.novel.vo.PurchaseVO;
 import com.novel.vo.AdminCommentVO;
 import java.util.List;
@@ -48,7 +49,7 @@ public interface AdminService {
     DashboardStatsVO getDashboardStats();
     PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword);
     String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId);
-    PageResult<RechargeVO> getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder);
+    RechargeListVO getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder);
     PageResult<PurchaseVO> getPurchaseList(Integer page, Integer size, String username, String novelTitle);
 
     Page<Withdrawal> getPendingWithdrawals(Integer page, Integer size);
