@@ -110,6 +110,16 @@
                 <el-option label="全部" value="" />
                 <el-option v-for="cat in categoryList" :key="cat.name" :label="cat.name" :value="cat.name" />
               </el-select>
+              <el-select
+                v-model="novelFilter.sort"
+                placeholder="排序方式"
+                clearable
+                class="filter-select"
+                @change="loadNovelList(true)"
+              >
+                <el-option label="ID降序" value="id_desc" />
+                <el-option label="ID升序" value="id_asc" />
+              </el-select>
               <el-date-picker
                 v-model="novelFilter.dateRange"
                 type="daterange"
@@ -149,7 +159,7 @@
               @selection-change="handleNovelSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column prop="id" label="ID" width="80" sortable="custom" />
               <el-table-column label="小说信息" min-width="240">
                 <template #default="{ row }">
                   <div class="novel-cell">
@@ -275,6 +285,16 @@
                 <el-option label="已驳回" :value="2" />
                 <el-option label="已下架" :value="3" />
               </el-select>
+              <el-select
+                v-model="chapterFilter.sort"
+                placeholder="排序方式"
+                clearable
+                class="filter-select"
+                @change="loadChapterList(true)"
+              >
+                <el-option label="ID降序" value="id_desc" />
+                <el-option label="ID升序" value="id_asc" />
+              </el-select>
               <el-date-picker
                 v-model="chapterFilter.dateRange"
                 type="daterange"
@@ -314,7 +334,7 @@
               @selection-change="handleChapterSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column prop="id" label="ID" width="80" sortable="custom" />
               <el-table-column prop="chapterOrder" label="章节序号" width="100">
                 <template #default="{ row }">第{{ row.chapterOrder || 0 }}章</template>
               </el-table-column>
@@ -434,6 +454,8 @@
                 class="filter-select"
                 @change="loadCommentList(true)"
               >
+                <el-option label="ID降序" value="id_desc" />
+                <el-option label="ID升序" value="id_asc" />
                 <el-option label="最新" value="createTime_desc" />
                 <el-option label="最早" value="createTime_asc" />
                 <el-option label="最多点赞" value="likeCount_desc" />
@@ -478,7 +500,7 @@
               @selection-change="handleCommentSelectionChange"
             >
               <el-table-column type="selection" width="55" />
-              <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column prop="id" label="ID" width="80" sortable="custom" />
               <el-table-column label="评论信息" min-width="240">
                 <template #default="{ row }">
                   <div class="comment-cell">
@@ -844,6 +866,7 @@
     keyword: '',
     category: '',
     dateRange: null,
+    sort: 'id_desc',
   })
 
   /** 加载分类列表 */
@@ -876,6 +899,12 @@
       if (novelFilter.dateRange && novelFilter.dateRange.length === 2) {
         params.startDate = novelFilter.dateRange[0]
         params.endDate = novelFilter.dateRange[1]
+      }
+      // 解析排序方式
+      if (novelFilter.sort) {
+        const [sortField, sortOrder] = novelFilter.sort.split('_')
+        params.sortField = sortField
+        params.sortOrder = sortOrder
       }
 
       const res = await request({
@@ -912,6 +941,7 @@
     status: '',
     keyword: '',
     dateRange: null,
+    sort: 'id_desc',
   })
 
   /** 加载章节审核列表 */
@@ -928,6 +958,12 @@
       if (chapterFilter.dateRange && chapterFilter.dateRange.length === 2) {
         params.startDate = chapterFilter.dateRange[0]
         params.endDate = chapterFilter.dateRange[1]
+      }
+      // 解析排序方式
+      if (chapterFilter.sort) {
+        const [sortField, sortOrder] = chapterFilter.sort.split('_')
+        params.sortField = sortField
+        params.sortOrder = sortOrder
       }
 
       const res = await request({

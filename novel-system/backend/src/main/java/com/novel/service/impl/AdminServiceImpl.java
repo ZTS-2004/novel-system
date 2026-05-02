@@ -134,7 +134,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<NovelVO> getPendingNovels(Integer page, Integer size, String keyword, Integer status, String category) {
+    public PageResult<NovelVO> getPendingNovels(Integer page, Integer size, String keyword, Integer status, String category, String sortField, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -154,7 +154,16 @@ public class AdminServiceImpl implements AdminService {
             wrapper.eq(Novel::getCategory, category);
         }
         
-        wrapper.orderByDesc(Novel::getId);
+        // 排序处理：默认按ID降序，支持前端传入排序字段和方向
+        if ("id".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Novel::getId);
+            } else {
+                wrapper.orderByDesc(Novel::getId);
+            }
+        } else {
+            wrapper.orderByDesc(Novel::getId);
+        }
 
         Page<Novel> pageResult = novelMapper.selectPage(new Page<>(page, size), wrapper);
 
@@ -220,7 +229,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status, String startDate, String endDate) {
+    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status, String startDate, String endDate, String sortField, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -261,7 +270,16 @@ public class AdminServiceImpl implements AdminService {
             wrapper.le(Chapter::getCreateTime, endDate + " 23:59:59");
         }
 
-        wrapper.orderByDesc(Chapter::getId);
+        // 排序处理：默认按ID降序，支持前端传入排序字段和方向
+        if ("id".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(Chapter::getId);
+            } else {
+                wrapper.orderByDesc(Chapter::getId);
+            }
+        } else {
+            wrapper.orderByDesc(Chapter::getId);
+        }
 
         Page<Chapter> pageResult = chapterMapper.selectPage(new Page<>(page, size), wrapper);
 
@@ -402,7 +420,9 @@ public class AdminServiceImpl implements AdminService {
             
             boolean isAsc = "asc".equalsIgnoreCase(sortOrder);
             
-            if ("createdAt".equals(sortField) || "createTime".equals(sortField)) {
+            if ("id".equals(sortField)) {
+                wrapper.orderBy(true, isAsc, User::getId);
+            } else if ("createdAt".equals(sortField) || "createTime".equals(sortField)) {
                 wrapper.orderBy(true, isAsc, User::getCreateTime);
             } else if ("lastLoginTime".equals(sortField) || "lastLogin".equals(sortField)) {
                 wrapper.orderBy(true, isAsc, User::getLastLoginTime);
@@ -927,7 +947,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword) {
+    public PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword, String sortField, String sortOrder) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -938,7 +958,16 @@ public class AdminServiceImpl implements AdminService {
         if (keyword != null && !keyword.isEmpty()) {
             wrapper.apply("EXISTS (SELECT 1 FROM user u WHERE u.id = user_id AND u.username LIKE CONCAT('%', {0}, '%'))", keyword);
         }
-        wrapper.orderByDesc(AuthorApply::getId);
+        // 排序处理：默认按ID降序，支持前端传入排序字段和方向
+        if ("id".equals(sortField)) {
+            if ("asc".equalsIgnoreCase(sortOrder)) {
+                wrapper.orderByAsc(AuthorApply::getId);
+            } else {
+                wrapper.orderByDesc(AuthorApply::getId);
+            }
+        } else {
+            wrapper.orderByDesc(AuthorApply::getId);
+        }
 
         Page<AuthorApply> pageResult = authorApplyMapper.selectPage(new Page<>(page, size), wrapper);
 
@@ -2078,6 +2107,9 @@ public class AdminServiceImpl implements AdminService {
         boolean isAsc = "asc".equalsIgnoreCase(order);
         if ("likeCount".equalsIgnoreCase(sort)) {
             wrapper.orderBy(true, isAsc, Comment::getLikeCount);
+        } else if ("id".equalsIgnoreCase(sort)) {
+            // 按ID排序
+            wrapper.orderBy(true, isAsc, Comment::getId);
         } else {
             // 默认按创建时间排序
             wrapper.orderBy(true, isAsc, Comment::getCreateTime);

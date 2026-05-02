@@ -144,6 +144,8 @@
         <!-- 排序选择 -->
         <div class="filter-item">
           <el-select v-model="sortBy" placeholder="排序方式" @change="handleSortChange">
+            <el-option label="ID降序" value="id_desc" />
+            <el-option label="ID升序" value="id_asc" />
             <el-option label="注册时间降序" value="createTime_desc" />
             <el-option label="注册时间升序" value="createTime_asc" />
             <el-option label="最后登录降序" value="lastLoginTime_desc" />

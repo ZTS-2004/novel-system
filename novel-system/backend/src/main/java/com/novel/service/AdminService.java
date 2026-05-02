@@ -24,7 +24,7 @@ import java.util.List;
 
 public interface AdminService {
     LoginVO adminLogin(LoginDTO dto);
-    PageResult<NovelVO> getPendingNovels(Integer page, Integer size, String keyword, Integer status, String category);
+    PageResult<NovelVO> getPendingNovels(Integer page, Integer size, String keyword, Integer status, String category, String sortField, String sortOrder);
     Integer getPendingNovelsCount();
     Integer getPendingChaptersCount();
     Integer getPendingCommentsCount();
@@ -32,7 +32,7 @@ public interface AdminService {
     Integer getPendingOrdersCount();
     Integer getPendingFeedbacksCount();
     void reviewNovel(Long id, ReviewDTO dto, Long reviewerId);
-    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status, String startDate, String endDate);
+    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status, String startDate, String endDate, String sortField, String sortOrder);
     void reviewChapter(Long id, ReviewDTO dto, Long reviewerId);
     PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter, Integer status, String sort);
     void updateUserStatus(Long id, Integer status);
@@ -47,7 +47,7 @@ public interface AdminService {
     void approveAuthorApply(Long userId);
 
     DashboardStatsVO getDashboardStats();
-    PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword);
+    PageResult<AuthorApplyVO> getAuthorApplies(Integer page, Integer size, Integer status, String keyword, String sortField, String sortOrder);
     String reviewAuthorApply(Long applyId, boolean approved, String rejectReason, Long adminId);
     RechargeListVO getRechargeList(Integer page, Integer size, String username, Integer status, String sortBy, String sortOrder);
     PageResult<PurchaseVO> getPurchaseList(Integer page, Integer size, String username, String novelTitle);

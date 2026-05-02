@@ -913,6 +913,16 @@
                 <el-option label="已通过" :value="1" />
                 <el-option label="已拒绝" :value="2" />
               </el-select>
+              <el-select
+                v-model="applyFilter.sort"
+                placeholder="排序方式"
+                clearable
+                style="width: 140px"
+                @change="loadAuthorApplies"
+              >
+                <el-option label="ID降序" value="id_desc" />
+                <el-option label="ID升序" value="id_asc" />
+              </el-select>
             </div>
           </div>
 
@@ -3015,7 +3025,7 @@
   const selectedAuthorApplies = ref([])
   const appliesTotal = ref(0)
   const appliesLoading = ref(false)
-  const applyFilter = ref({ page: 1, pageSize: 10, status: null, keyword: '' })
+  const applyFilter = ref({ page: 1, pageSize: 10, status: null, keyword: '', sort: 'id_desc' })
 
   const showRejectApplyDialog = ref(false)
   const rejectLoading = ref(false)
@@ -4781,6 +4791,12 @@
       }
       if (applyFilter.value.keyword && applyFilter.value.keyword.trim()) {
         params.keyword = applyFilter.value.keyword.trim()
+      }
+      // 解析排序方式
+      if (applyFilter.value.sort) {
+        const [sortField, sortOrder] = applyFilter.value.sort.split('_')
+        params.sortField = sortField
+        params.sortOrder = sortOrder
       }
       const res = await request({
         method: 'GET',

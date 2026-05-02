@@ -130,7 +130,7 @@ public class AdminController {
     /**
      * 获取待审核小说列表
      */
-    @Operation(summary = "获取待审核小说列表", description = "分页获取待审核小说列表，支持关键词搜索")
+    @Operation(summary = "获取待审核小说列表", description = "分页获取待审核小说列表，支持关键词搜索和排序")
     @RequireAdmin
     @GetMapping("/reviews/novels")
     public Result<PageResult<NovelVO>> getPendingNovels(
@@ -138,8 +138,10 @@ public class AdminController {
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") Integer size,
             @Parameter(description = "搜索关键词") @RequestParam(required = false) String keyword,
             @Parameter(description = "状态筛选") @RequestParam(required = false) Integer status,
-            @Parameter(description = "分类筛选") @RequestParam(required = false) String category) {
-        return Result.success(adminService.getPendingNovels(page, size, keyword, status, category));
+            @Parameter(description = "分类筛选") @RequestParam(required = false) String category,
+            @Parameter(description = "排序字段") @RequestParam(required = false, defaultValue = "id") String sortField,
+            @Parameter(description = "排序方向") @RequestParam(required = false, defaultValue = "desc") String sortOrder) {
+        return Result.success(adminService.getPendingNovels(page, size, keyword, status, category, sortField, sortOrder));
     }
 
     /**
@@ -160,7 +162,7 @@ public class AdminController {
     /**
      * 获取待审核章节列表
      */
-    @Operation(summary = "获取待审核章节列表", description = "分页获取待审核章节列表")
+    @Operation(summary = "获取待审核章节列表", description = "分页获取待审核章节列表，支持排序")
     @RequireAdmin
     @GetMapping("/reviews/chapters")
     public Result<PageResult<ChapterVO>> getPendingChapters(
@@ -169,8 +171,10 @@ public class AdminController {
             @Parameter(description = "搜索关键词") @RequestParam(required = false) String keyword,
             @Parameter(description = "状态筛选") @RequestParam(required = false) Integer status,
             @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
-            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
-        return Result.success(adminService.getPendingChapters(page, size, keyword, status, startDate, endDate));
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate,
+            @Parameter(description = "排序字段") @RequestParam(required = false, defaultValue = "id") String sortField,
+            @Parameter(description = "排序方向") @RequestParam(required = false, defaultValue = "desc") String sortOrder) {
+        return Result.success(adminService.getPendingChapters(page, size, keyword, status, startDate, endDate, sortField, sortOrder));
     }
 
     /**
@@ -474,8 +478,10 @@ public class AdminController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(required = false) Integer status,
-            @RequestParam(required = false) String keyword) {
-        return Result.success(adminService.getAuthorApplies(page, size, status, keyword));
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "id") String sortField,
+            @RequestParam(required = false, defaultValue = "desc") String sortOrder) {
+        return Result.success(adminService.getAuthorApplies(page, size, status, keyword, sortField, sortOrder));
     }
 
     /**
