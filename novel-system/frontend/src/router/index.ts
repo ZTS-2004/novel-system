@@ -143,12 +143,6 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, role: 'ADMIN' },
   },
   {
-    path: '/admin/orders',
-    name: 'OrderManagement',
-    component: () => import('@/views/OrderManagement.vue'),
-    meta: { requiresAuth: true, role: 'ADMIN' },
-  },
-  {
     path: '/admin/finance',
     name: 'FinancialManagement',
     component: () => import('@/views/FinancialManagement.vue'),

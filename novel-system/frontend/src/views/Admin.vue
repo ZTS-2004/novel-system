@@ -1103,268 +1103,268 @@
           <div class="page-header animate-fadeIn">
             <div class="page-title-section">
               <h2>订单管理</h2>
-              <p>查看平台所有交易订单记录</p>
+              <p>查看平台所有交易订单记录，包含充值订单和消费订单</p>
             </div>
           </div>
 
-          <div class="filter-bar animate-fadeInUp">
-            <div class="filter-left">
-              <el-button
-                v-if="selectedOrders.length > 0"
-                type="danger"
-                class="batch-delete-btn"
-                @click="handleBatchDeleteOrders"
-              >
-                <el-icon><Delete /></el-icon>
-                批量删除 ({{ selectedOrders.length }})
-              </el-button>
-              <el-input
-                v-model="orderFilter.keyword"
-                placeholder="搜索订单号/用户名/小说名"
-                clearable
-                class="filter-input"
-                @keyup.enter="loadOrders(true)"
-                @clear="loadOrders(true)"
-              >
-                <template #prefix>
-                  <el-icon><Search /></el-icon>
-                </template>
-              </el-input>
-              <el-select
-                v-model="orderFilter.status"
-                placeholder="订单状态"
-                clearable
-                class="filter-select"
-                @change="loadOrders(true)"
-              >
-                <el-option label="待支付" :value="0" />
-                <el-option label="已支付" :value="1" />
-                <el-option label="已取消" :value="2" />
-                <el-option label="已退款" :value="3" />
-              </el-select>
-            </div>
-            <el-button type="primary" class="search-btn" @click="loadOrders(true)">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-          </div>
-
-          <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-            <el-table
-              v-loading="ordersLoading"
-              :data="orders"
-              style="width: 100%"
-              class="modern-table"
-              @selection-change="handleOrderSelectionChange"
-            >
-              <el-table-column type="selection" width="55" />
-              <el-table-column prop="id" label="订单ID" width="100" />
-              <el-table-column prop="username" label="用户" width="120" />
-              <el-table-column prop="novelTitle" label="小说" min-width="180" />
-              <el-table-column prop="amount" label="金额" width="100">
-                <template #default="{ row }">
-                  <span class="amount">¥{{ row.amount }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="statusText" label="状态" width="100">
-                <template #default="{ row }">
-                  <el-tag :type="getOrderStatusType(row.status)" size="small">
-                    {{ row.statusText || '已支付' }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="cancelReason" label="退款原因" width="150">
-                <template #default="{ row }">
-                  <span v-if="row.status === 3 && row.cancelReason" class="refund-reason">{{ row.cancelReason }}</span>
-                  <span v-else-if="row.status === 3 && !row.cancelReason" class="text-muted">-</span>
-                  <span v-else class="text-muted">-</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="createTime" label="下单时间" width="160">
-                <template #default="{ row }">
-                  {{ formatTime(row.createTime) }}
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" width="180" fixed="right">
-                <template #default="{ row }">
-                  <el-button
-                    v-if="row.status !== 3 && row.status !== 2"
-                    type="danger"
-                    size="small"
-                    @click="showRefundDialog(row)"
-                  >
-                    退款
-                  </el-button>
-                  <el-button v-if="row.status === 3" type="danger" size="small" @click="handleDeleteOrder(row)">
-                    删除
-                  </el-button>
-                  <span v-if="row.status === 2" class="text-muted">已取消</span>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div class="pagination-wrapper">
-              <el-pagination
-                v-if="ordersTotal > 0"
-                :current-page="orderFilter.page"
-                :page-size="10"
-                :total="ordersTotal"
-                layout="total, prev, pager, next"
-                background
-                @current-change="handleOrderPageChange"
-              />
-            </div>
-          </div>
-        </div>
-        <div v-else-if="activeMenu === 'recharges'" key="recharges" class="recharges-page">
-          <div class="page-header animate-fadeIn">
-            <div class="page-title-section">
-              <h2>充值订单</h2>
-              <p>查看平台所有充值订单记录，支持搜索、筛选和导出</p>
-            </div>
-          </div>
-
-          <div class="filter-bar animate-fadeInUp">
-            <div class="filter-left">
-              <el-input
-                v-model="rechargeFilter.keyword"
-                placeholder="搜索用户ID/用户名/订单号"
-                clearable
-                class="filter-input"
-                @keyup.enter="loadRecharges(true)"
-                @clear="loadRecharges(true)"
-              >
-                <template #prefix>
-                  <el-icon><Search /></el-icon>
-                </template>
-              </el-input>
-              <el-select
-                v-model="rechargeFilter.status"
-                placeholder="订单状态"
-                clearable
-                class="filter-select"
-                @change="loadRecharges(true)"
-              >
-                <el-option label="待处理" :value="0" />
-                <el-option label="已完成" :value="1" />
-                <el-option label="已取消" :value="2" />
-              </el-select>
-              <el-select
-                v-model="rechargeFilter.sortBy"
-                placeholder="排序字段"
-                class="filter-select"
-                @change="loadRecharges(true)"
-              >
-                <el-option label="按时间排序" value="createTime" />
-                <el-option label="按金额排序" value="amount" />
-              </el-select>
-              <el-select
-                v-model="rechargeFilter.sortOrder"
-                placeholder="排序方向"
-                class="filter-select"
-                @change="loadRecharges(true)"
-              >
-                <el-option label="升序" value="asc" />
-                <el-option label="降序" value="desc" />
-              </el-select>
-            </div>
-            <div class="filter-right">
-              <el-button type="success" :loading="exportLoading" @click="exportRecharges">
-                <el-icon><Download /></el-icon>
-                导出Excel
-              </el-button>
-              <el-button type="primary" class="search-btn" :loading="rechargesLoading" @click="loadRecharges(true)">
-                <el-icon><Search /></el-icon>
-                搜索
-              </el-button>
-            </div>
-          </div>
-
-          <div class="stats-cards animate-fadeInUp">
-            <div class="stat-card">
-              <div class="stat-icon-wrapper recharge-icon">
-                <el-icon><Coin /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-label">总充值金额</div>
-                <div class="stat-value">¥{{ rechargeStats.totalAmount }}</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon-wrapper completed-icon">
-                <el-icon><SuccessFilled /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-label">已完成订单</div>
-                <div class="stat-value">{{ rechargeStats.completedCount }} 笔</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon-wrapper pending-icon">
-                <el-icon><Clock /></el-icon>
-              </div>
-              <div class="stat-content">
-                <div class="stat-label">待处理订单</div>
-                <div class="stat-value">{{ rechargeStats.pendingCount }} 笔</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="table-container animate-fadeInUp" style="animation-delay: 0.1s">
-            <el-table v-loading="rechargesLoading" :data="recharges" style="width: 100%" class="modern-table">
-              <el-table-column prop="id" label="订单ID" width="100" />
-              <el-table-column prop="userId" label="用户ID" width="100" />
-              <el-table-column prop="username" label="用户名" width="120" />
-              <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip />
-              <el-table-column prop="amount" label="充值金额" width="120">
-                <template #default="{ row }">
-                  <span class="amount">¥{{ row.amount }}</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="bonus" label="赠送金额" width="100">
-                <template #default="{ row }">
-                  <span v-if="row.bonus" class="bonus-amount">+{{ row.bonus }}</span>
-                  <span v-else class="text-muted">-</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="statusText" label="状态" width="100">
-                <template #default="{ row }">
-                  <el-tag :type="getRechargeStatusType(row.status)" size="small">
-                    {{ row.statusText || (row.status === 1 ? '已完成' : row.status === 0 ? '待处理' : '已取消') }}
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="createTime" label="充值时间" width="160">
-                <template #default="{ row }">
-                  {{ formatTime(row.createTime) }}
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" width="120" fixed="right">
-                <template #default="{ row }">
-                  <div class="action-buttons">
-                    <el-button type="primary" size="small" @click="viewRechargeDetail(row)">详情</el-button>
-                    <el-button v-if="row.status === 0" type="danger" size="small" @click="handleCancelRecharge(row)">
-                      取消
+          <!-- Tab 切换 -->
+          <div class="order-tabs animate-fadeInUp">
+            <el-tabs v-model="orderTab" @tab-change="handleOrderTabChange">
+              <el-tab-pane label="消费订单" name="purchase">
+                <div class="filter-bar" style="margin-top: 16px">
+                  <div class="filter-left">
+                    <el-button
+                      v-if="selectedOrders.length > 0"
+                      type="danger"
+                      class="batch-delete-btn"
+                      @click="handleBatchDeleteOrders"
+                    >
+                      <el-icon><Delete /></el-icon>
+                      批量删除 ({{ selectedOrders.length }})
                     </el-button>
-                    <el-button v-if="row.status === 1" type="warning" size="small" @click="handleRefundRecharge(row)">
-                      退款
+                    <el-input
+                      v-model="orderFilter.keyword"
+                      placeholder="搜索订单号/用户名/小说名"
+                      clearable
+                      class="filter-input"
+                      @keyup.enter="loadOrders(true)"
+                      @clear="loadOrders(true)"
+                    >
+                      <template #prefix>
+                        <el-icon><Search /></el-icon>
+                      </template>
+                    </el-input>
+                    <el-select
+                      v-model="orderFilter.status"
+                      placeholder="订单状态"
+                      clearable
+                      class="filter-select"
+                      @change="loadOrders(true)"
+                    >
+                      <el-option label="待支付" :value="0" />
+                      <el-option label="已支付" :value="1" />
+                      <el-option label="已取消" :value="2" />
+                      <el-option label="已退款" :value="3" />
+                    </el-select>
+                  </div>
+                  <el-button type="primary" class="search-btn" @click="loadOrders(true)">
+                    <el-icon><Search /></el-icon>
+                    搜索
+                  </el-button>
+                </div>
+
+                <div class="table-container" style="margin-top: 16px">
+                  <el-table
+                    v-loading="ordersLoading"
+                    :data="orders"
+                    style="width: 100%"
+                    class="modern-table"
+                    @selection-change="handleOrderSelectionChange"
+                  >
+                    <el-table-column type="selection" width="55" />
+                    <el-table-column prop="id" label="订单ID" width="100" />
+                    <el-table-column prop="username" label="用户" width="120" />
+                    <el-table-column prop="novelTitle" label="小说" min-width="180" />
+                    <el-table-column prop="amount" label="金额" width="100">
+                      <template #default="{ row }">
+                        <span class="amount">¥{{ row.amount }}</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="statusText" label="状态" width="100">
+                      <template #default="{ row }">
+                        <el-tag :type="getOrderStatusType(row.status)" size="small">
+                          {{ row.statusText || '已支付' }}
+                        </el-tag>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="cancelReason" label="退款原因" width="150">
+                      <template #default="{ row }">
+                        <span v-if="row.status === 3 && row.cancelReason" class="refund-reason">{{ row.cancelReason }}</span>
+                        <span v-else-if="row.status === 3 && !row.cancelReason" class="text-muted">-</span>
+                        <span v-else class="text-muted">-</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="createTime" label="下单时间" width="160">
+                      <template #default="{ row }">
+                        {{ formatTime(row.createTime) }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="操作" width="180" fixed="right">
+                      <template #default="{ row }">
+                        <el-button
+                          v-if="row.status !== 3 && row.status !== 2"
+                          type="danger"
+                          size="small"
+                          @click="showRefundDialog(row)"
+                        >
+                          退款
+                        </el-button>
+                        <el-button v-if="row.status === 3" type="danger" size="small" @click="handleDeleteOrder(row)">
+                          删除
+                        </el-button>
+                        <span v-if="row.status === 2" class="text-muted">已取消</span>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  <div class="pagination-wrapper">
+                    <el-pagination
+                      v-if="ordersTotal > 0"
+                      :current-page="orderFilter.page"
+                      :page-size="10"
+                      :total="ordersTotal"
+                      layout="total, prev, pager, next"
+                      background
+                      @current-change="handleOrderPageChange"
+                    />
+                  </div>
+                </div>
+              </el-tab-pane>
+              <el-tab-pane label="充值订单" name="recharge">
+                <div class="filter-bar" style="margin-top: 16px">
+                  <div class="filter-left">
+                    <el-input
+                      v-model="rechargeFilter.keyword"
+                      placeholder="搜索用户ID/用户名/订单号"
+                      clearable
+                      class="filter-input"
+                      @keyup.enter="loadRecharges(true)"
+                      @clear="loadRecharges(true)"
+                    >
+                      <template #prefix>
+                        <el-icon><Search /></el-icon>
+                      </template>
+                    </el-input>
+                    <el-select
+                      v-model="rechargeFilter.status"
+                      placeholder="订单状态"
+                      clearable
+                      class="filter-select"
+                      @change="loadRecharges(true)"
+                    >
+                      <el-option label="待处理" :value="0" />
+                      <el-option label="已完成" :value="1" />
+                      <el-option label="已取消" :value="2" />
+                    </el-select>
+                    <el-select
+                      v-model="rechargeFilter.sortBy"
+                      placeholder="排序字段"
+                      class="filter-select"
+                      @change="loadRecharges(true)"
+                    >
+                      <el-option label="按时间排序" value="createTime" />
+                      <el-option label="按金额排序" value="amount" />
+                    </el-select>
+                    <el-select
+                      v-model="rechargeFilter.sortOrder"
+                      placeholder="排序方向"
+                      class="filter-select"
+                      @change="loadRecharges(true)"
+                    >
+                      <el-option label="升序" value="asc" />
+                      <el-option label="降序" value="desc" />
+                    </el-select>
+                  </div>
+                  <div class="filter-right">
+                    <el-button type="success" :loading="exportLoading" @click="exportRecharges">
+                      <el-icon><Download /></el-icon>
+                      导出Excel
+                    </el-button>
+                    <el-button type="primary" class="search-btn" :loading="rechargesLoading" @click="loadRecharges(true)">
+                      <el-icon><Search /></el-icon>
+                      搜索
                     </el-button>
                   </div>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div class="pagination-wrapper">
-              <el-pagination
-                v-if="rechargesTotal > 0"
-                :current-page="rechargeFilter.page"
-                :page-size="rechargeFilter.pageSize"
-                :total="rechargesTotal"
-                :page-sizes="[10, 20, 50, 100]"
-                layout="total, sizes, prev, pager, next, jumper"
-                background
-                @current-change="handleRechargePageChange"
-                @size-change="handleRechargeSizeChange"
-              />
-            </div>
+                </div>
+
+                <div class="stats-cards" style="margin-top: 16px">
+                  <div class="stat-card">
+                    <div class="stat-icon-wrapper recharge-icon">
+                      <el-icon><Coin /></el-icon>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">总充值金额</div>
+                      <div class="stat-value">¥{{ rechargeStats.totalAmount }}</div>
+                    </div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-icon-wrapper completed-icon">
+                      <el-icon><SuccessFilled /></el-icon>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">已完成订单</div>
+                      <div class="stat-value">{{ rechargeStats.completedCount }} 笔</div>
+                    </div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-icon-wrapper pending-icon">
+                      <el-icon><Clock /></el-icon>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">待处理订单</div>
+                      <div class="stat-value">{{ rechargeStats.pendingCount }} 笔</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="table-container" style="margin-top: 16px">
+                  <el-table v-loading="rechargesLoading" :data="recharges" style="width: 100%" class="modern-table">
+                    <el-table-column prop="id" label="订单ID" width="100" />
+                    <el-table-column prop="userId" label="用户ID" width="100" />
+                    <el-table-column prop="username" label="用户名" width="120" />
+                    <el-table-column prop="orderNo" label="订单号" min-width="200" show-overflow-tooltip />
+                    <el-table-column prop="amount" label="充值金额" width="120">
+                      <template #default="{ row }">
+                        <span class="amount">¥{{ row.amount }}</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="bonus" label="赠送金额" width="100">
+                      <template #default="{ row }">
+                        <span v-if="row.bonus" class="bonus-amount">+{{ row.bonus }}</span>
+                        <span v-else class="text-muted">-</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="statusText" label="状态" width="100">
+                      <template #default="{ row }">
+                        <el-tag :type="getRechargeStatusType(row.status)" size="small">
+                          {{ row.statusText || (row.status === 1 ? '已完成' : row.status === 0 ? '待处理' : '已取消') }}
+                        </el-tag>
+                      </template>
+                    </el-table-column>
+                    <el-table-column prop="createTime" label="充值时间" width="160">
+                      <template #default="{ row }">
+                        {{ formatTime(row.createTime) }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="操作" width="120" fixed="right">
+                      <template #default="{ row }">
+                        <div class="action-buttons">
+                          <el-button type="primary" size="small" @click="viewRechargeDetail(row)">详情</el-button>
+                          <el-button v-if="row.status === 0" type="danger" size="small" @click="handleCancelRecharge(row)">
+                            取消
+                          </el-button>
+                          <el-button v-if="row.status === 1" type="warning" size="small" @click="handleRefundRecharge(row)">
+                            退款
+                          </el-button>
+                        </div>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                  <div class="pagination-wrapper">
+                    <el-pagination
+                      v-if="rechargesTotal > 0"
+                      :current-page="rechargeFilter.page"
+                      :page-size="rechargeFilter.pageSize"
+                      :total="rechargesTotal"
+                      :page-sizes="[10, 20, 50, 100]"
+                      layout="total, sizes, prev, pager, next, jumper"
+                      background
+                      @current-change="handleRechargePageChange"
+                      @size-change="handleRechargeSizeChange"
+                    />
+                  </div>
+                </div>
+              </el-tab-pane>
+            </el-tabs>
           </div>
         </div>
         <div v-else-if="activeMenu === 'commentManage'" key="commentManage" class="comments-page">
@@ -2977,6 +2977,7 @@
   const ordersTotal = ref(0)
   const ordersLoading = ref(false)
   const orderFilter = ref({ page: 1, keyword: '', status: null })
+  const orderTab = ref('purchase')
 
   const comments = ref([])
   const selectedComments = ref([])
@@ -4572,6 +4573,13 @@
     orderFilter.value.page = page
     loadOrders()
   }
+
+  const handleOrderTabChange = (tab) => {
+    if (tab === 'recharge') {
+      loadRecharges()
+    }
+  }
+
   const handleApplyPageChange = (page) => {
     applyFilter.value.page = page
     loadAuthorApplies()
