@@ -1,6 +1,7 @@
 package com.novel.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.novel.common.Constants;
 import com.novel.common.PageResult;
@@ -21,6 +22,7 @@ import com.novel.exception.BizException;
 import com.novel.mapper.*;
 import com.novel.service.AuthorService;
 import com.novel.service.NotificationService;
+import com.novel.utils.IdReorganizer;
 import com.novel.vo.AuthorApplyVO;
 import com.novel.vo.AuthorPerformanceVO;
 import com.novel.vo.ChapterVO;
@@ -389,7 +391,7 @@ public class AuthorServiceImpl implements AuthorService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteNovel(Long userId, Long novelId) {
         Novel novel = novelMapper.selectById(novelId);
         if (novel == null) {
@@ -397,6 +399,7 @@ public class AuthorServiceImpl implements AuthorService {
         }
         checkNovelOwnership(userId, novel);
 
+        // 1. 删除关联数据
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, novelId);
         chapterMapper.delete(chapterWrapper);
@@ -422,13 +425,52 @@ public class AuthorServiceImpl implements AuthorService {
         } catch (Exception ignored) {
         }
 
+        // 2. 删除小说记录
         novelMapper.deleteById(novelId);
 
+        // 3. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIdsWithCallback(
+            novelMapper,
+            Novel.class,
+            novelId,
+            idMapping -> {
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Chapter> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Chapter::getNovelId, oldId)
+                                .set(Chapter::getNovelId, newId);
+                    chapterMapper.update(null, updateWrapper);
+                });
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Comment::getNovelId, oldId)
+                                .set(Comment::getNovelId, newId);
+                    commentMapper.update(null, updateWrapper);
+                });
+                if (favoriteMapper != null) {
+                    idMapping.forEach((oldId, newId) -> {
+                        LambdaUpdateWrapper<Favorite> updateWrapper = new LambdaUpdateWrapper<>();
+                        updateWrapper.eq(Favorite::getNovelId, oldId)
+                                    .set(Favorite::getNovelId, newId);
+                        favoriteMapper.update(null, updateWrapper);
+                    });
+                }
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Purchase::getNovelId, oldId)
+                                .set(Purchase::getNovelId, newId);
+                    purchaseMapper.update(null, updateWrapper);
+                });
+            },
+            "Novel"
+        );
+
+        // 4. 清理缓存
         if (novelService instanceof com.novel.service.impl.NovelServiceImpl) {
             ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelCache(novelId, novel.getCategory());
             ((com.novel.service.impl.NovelServiceImpl) novelService).clearNovelDetailCache(novelId);
         }
 
+        // 5. 删除封面文件
         if (novel.getCover() != null && !novel.getCover().isEmpty()) {
             String coverUrl = novel.getCover();
             if (coverUrl.startsWith("/upload/")) {
@@ -444,6 +486,8 @@ public class AuthorServiceImpl implements AuthorService {
                 }
             }
         }
+        
+        logger.info("[作者删除小说] 删除完成并执行ID重排 - novelId={}, userId={}", novelId, userId);
     }
 
     @Override
@@ -555,7 +599,7 @@ public class AuthorServiceImpl implements AuthorService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteChapter(Long userId, Long chapterId) {
         Chapter chapter = chapterMapper.selectById(chapterId);
         if (chapter == null) {
@@ -568,7 +612,17 @@ public class AuthorServiceImpl implements AuthorService {
         }
         checkNovelOwnership(userId, novel);
 
+        // 1. 删除章节记录
         chapterMapper.deleteById(chapterId);
+        
+        // 2. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIds(
+            chapterMapper,
+            Chapter.class,
+            chapterId
+        );
+        
+        logger.info("[作者删除章节] 删除完成并执行ID重排 - chapterId={}, userId={}", chapterId, userId);
     }
 
     @Override

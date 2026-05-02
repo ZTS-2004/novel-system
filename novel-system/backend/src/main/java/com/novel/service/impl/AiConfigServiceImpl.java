@@ -4,11 +4,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.novel.entity.AiConfig;
 import com.novel.mapper.AiConfigMapper;
 import com.novel.service.AiConfigService;
+import com.novel.utils.IdReorganizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -79,8 +81,23 @@ public class AiConfigServiceImpl implements AiConfigService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean delete(Long id) {
-        return aiConfigMapper.deleteById(id) > 0;
+        // 1. 删除AI配置记录
+        boolean deleted = aiConfigMapper.deleteById(id) > 0;
+        
+        if (deleted) {
+            // 2. 执行ID重排，保持ID连续
+            IdReorganizer.reorganizeIds(
+                aiConfigMapper,
+                AiConfig.class,
+                id
+            );
+            
+            log.info("[删除AI配置] 删除完成并执行ID重排 - aiConfigId={}", id);
+        }
+        
+        return deleted;
     }
 
     @Override

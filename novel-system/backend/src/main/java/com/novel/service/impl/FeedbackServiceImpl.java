@@ -20,6 +20,7 @@ import com.novel.mapper.FeedbackMapper;
 import com.novel.mapper.UserMapper;
 import com.novel.service.FeedbackService;
 import com.novel.service.NotificationService;
+import com.novel.utils.IdReorganizer;
 import com.novel.vo.FeedbackLogVO;
 import com.novel.vo.FeedbackVO;
 import lombok.extern.slf4j.Slf4j;
@@ -186,7 +187,7 @@ public class FeedbackServiceImpl implements FeedbackService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteFeedback(Long id) {
         Feedback feedback = feedbackMapper.selectById(id);
         if (feedback == null) {
@@ -204,7 +205,17 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
 
+        // 1. 删除反馈记录
         feedbackMapper.deleteById(id);
+        
+        // 2. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIds(
+            feedbackMapper,
+            Feedback.class,
+            id
+        );
+        
+        this.log.info("[删除反馈] 删除完成并执行ID重排 - feedbackId={}", id);
     }
 
     @Override

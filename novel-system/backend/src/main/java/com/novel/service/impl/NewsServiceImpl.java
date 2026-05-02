@@ -8,8 +8,10 @@ import com.novel.common.enums.StatusEnum;
 import com.novel.entity.News;
 import com.novel.mapper.NewsMapper;
 import com.novel.service.NewsService;
+import com.novel.utils.IdReorganizer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
@@ -101,8 +103,19 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteNews(Long id) {
+        // 1. 删除新闻记录
         newsMapper.deleteById(id);
+        
+        // 2. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIds(
+            newsMapper,
+            News.class,
+            id
+        );
+        
+        log.info("[删除新闻] 删除完成并执行ID重排 - newsId={}", id);
     }
 
     @Override

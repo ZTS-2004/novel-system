@@ -22,6 +22,7 @@ import com.novel.service.NovelService;
 import com.novel.service.NotificationService;
 import com.novel.vo.*;
 import com.novel.utils.PasswordEncoder;
+import com.novel.utils.IdReorganizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -666,7 +667,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteNovel(Long id) {
         Novel novel = novelMapper.selectById(id);
         if (novel == null) {
@@ -675,6 +676,8 @@ public class AdminServiceImpl implements AdminService {
         if (novel.getStatus() != null && novel.getStatus() != StatusEnum.NOVEL_REJECTED && novel.getStatus() != StatusEnum.NOVEL_DOWN) {
             throw new BizException(ErrorCode.NOVEL_DELETE_NOT_ALLOWED);
         }
+        
+        // 1. 删除关联数据（章节、评论、收藏、购买记录）
         LambdaQueryWrapper<Chapter> chapterWrapper = new LambdaQueryWrapper<>();
         chapterWrapper.eq(Chapter::getNovelId, id);
         chapterMapper.delete(chapterWrapper);
@@ -691,13 +694,55 @@ public class AdminServiceImpl implements AdminService {
         purchaseWrapper.eq(Purchase::getNovelId, id);
         purchaseMapper.delete(purchaseWrapper);
 
+        // 2. 删除小说记录
         novelMapper.deleteById(id);
 
+        // 3. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIdsWithCallback(
+            novelMapper,
+            Novel.class,
+            id,
+            // 更新所有关联表的外键引用
+            idMapping -> {
+                // 更新章节表的novelId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Chapter> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Chapter::getNovelId, oldId)
+                                .set(Chapter::getNovelId, newId);
+                    chapterMapper.update(null, updateWrapper);
+                });
+                // 更新评论表的novelId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Comment::getNovelId, oldId)
+                                .set(Comment::getNovelId, newId);
+                    commentMapper.update(null, updateWrapper);
+                });
+                // 更新收藏表的novelId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Favorite> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Favorite::getNovelId, oldId)
+                                .set(Favorite::getNovelId, newId);
+                    favoriteMapper.update(null, updateWrapper);
+                });
+                // 更新购买表的novelId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Purchase::getNovelId, oldId)
+                                .set(Purchase::getNovelId, newId);
+                    purchaseMapper.update(null, updateWrapper);
+                });
+            },
+            "Novel"
+        );
+
+        // 4. 清理缓存
         if (novelService instanceof NovelServiceImpl) {
             ((NovelServiceImpl) novelService).clearNovelCache(id, novel.getCategory());
             ((NovelServiceImpl) novelService).clearNovelDetailCache(id);
         }
 
+        // 5. 删除封面文件
         if (novel.getCover() != null && !novel.getCover().isEmpty()) {
             String coverUrl = novel.getCover();
             if (coverUrl.startsWith("/upload/")) {
@@ -713,6 +758,8 @@ public class AdminServiceImpl implements AdminService {
                 }
             }
         }
+        
+        logger.info("[删除小说] 删除完成并执行ID重排 - novelId={}, title={}", id, novel.getTitle());
     }
 
     @Override
@@ -1710,6 +1757,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteChapter(Long id) {
         Chapter chapter = chapterMapper.selectById(id);
         if (chapter == null) {
@@ -1718,7 +1766,36 @@ public class AdminServiceImpl implements AdminService {
         if (chapter.getStatus() != 2) {
             throw new BizException(ErrorCode.CHAPTER_DELETE_NOT_ALLOWED);
         }
+        
+        // 1. 删除章节记录
         chapterMapper.deleteById(id);
+        
+        // 2. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIdsWithCallback(
+            chapterMapper,
+            Chapter.class,
+            id,
+            // 更新所有关联表的外键引用
+            idMapping -> {
+                // 更新购买表的chapterId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Purchase::getChapterId, oldId)
+                                .set(Purchase::getChapterId, newId);
+                    purchaseMapper.update(null, updateWrapper);
+                });
+                // 更新阅读历史表的chapterId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<ReadingHistory> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(ReadingHistory::getChapterId, oldId)
+                                .set(ReadingHistory::getChapterId, newId);
+                    readingHistoryMapper.update(null, updateWrapper);
+                });
+            },
+            "Chapter"
+        );
+        
+        logger.info("[删除章节] 删除完成并执行ID重排 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), chapter.getNovelId());
     }
 
     @Override
@@ -1855,7 +1932,109 @@ public class AdminServiceImpl implements AdminService {
         // 14. 最后删除用户本身
         userMapper.deleteById(id);
         
-        logger.info("[删除用户] 用户及其关联数据删除完成 - userId={}", id);
+        // 15. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIdsWithCallback(
+            userMapper,
+            User.class,
+            id,
+            // 更新所有关联表的外键引用
+            idMapping -> {
+                // 更新通知表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Notification> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Notification::getUserId, oldId)
+                                .set(Notification::getUserId, newId);
+                    notificationMapper.update(null, updateWrapper);
+                });
+                // 更新收藏表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Favorite> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Favorite::getUserId, oldId)
+                                .set(Favorite::getUserId, newId);
+                    favoriteMapper.update(null, updateWrapper);
+                });
+                // 更新评论表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Comment::getUserId, oldId)
+                                .set(Comment::getUserId, newId);
+                    commentMapper.update(null, updateWrapper);
+                });
+                // 更新评论点赞表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<CommentLike> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(CommentLike::getUserId, oldId)
+                                .set(CommentLike::getUserId, newId);
+                    commentLikeMapper.update(null, updateWrapper);
+                });
+                // 更新阅读历史表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<ReadingHistory> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(ReadingHistory::getUserId, oldId)
+                                .set(ReadingHistory::getUserId, newId);
+                    readingHistoryMapper.update(null, updateWrapper);
+                });
+                // 更新充值表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Recharge> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Recharge::getUserId, oldId)
+                                .set(Recharge::getUserId, newId);
+                    rechargeMapper.update(null, updateWrapper);
+                });
+                // 更新购买表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Purchase::getUserId, oldId)
+                                .set(Purchase::getUserId, newId);
+                    purchaseMapper.update(null, updateWrapper);
+                });
+                // 更新反馈表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Feedback> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Feedback::getUserId, oldId)
+                                .set(Feedback::getUserId, newId);
+                    feedbackMapper.update(null, updateWrapper);
+                });
+                // 更新提现表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Withdrawal> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Withdrawal::getUserId, oldId)
+                                .set(Withdrawal::getUserId, newId);
+                    withdrawalMapper.update(null, updateWrapper);
+                });
+                // 更新VIP会员表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<VipMember> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(VipMember::getUserId, oldId)
+                                .set(VipMember::getUserId, newId);
+                    vipMemberMapper.update(null, updateWrapper);
+                });
+                // 更新作者申请表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<AuthorApply> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(AuthorApply::getUserId, oldId)
+                                .set(AuthorApply::getUserId, newId);
+                    authorApplyMapper.update(null, updateWrapper);
+                });
+                // 更新AI对话表的userId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<AiConversation> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(AiConversation::getUserId, oldId)
+                                .set(AiConversation::getUserId, newId);
+                    aiConversationMapper.update(null, updateWrapper);
+                });
+                // 更新小说表的authorId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(Novel::getAuthorId, oldId)
+                                .set(Novel::getAuthorId, newId);
+                    novelMapper.update(null, updateWrapper);
+                });
+            },
+            "User"
+        );
+        
+        logger.info("[删除用户] 用户及其关联数据删除完成，ID重排完成 - userId={}", id);
     }
 
     @Override
@@ -1952,12 +2131,24 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteAuthorApply(Long id) {
         AuthorApply authorApply = authorApplyMapper.selectById(id);
         if (authorApply == null) {
             throw new BizException(ErrorCode.NOT_FOUND);
         }
+        
+        // 1. 删除作者申请记录
         authorApplyMapper.deleteById(id);
+        
+        // 2. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIds(
+            authorApplyMapper,
+            AuthorApply.class,
+            id
+        );
+        
+        logger.info("[删除作者申请] 删除完成并执行ID重排 - applyId={}, userId={}", id, authorApply.getUserId());
     }
 
     @Override
@@ -1968,6 +2159,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteOrder(Long id) {
         Purchase purchase = purchaseMapper.selectById(id);
         if (purchase == null) {
@@ -1982,7 +2174,17 @@ public class AdminServiceImpl implements AdminService {
                 id, user != null ? user.getUsername() : "未知", purchase.getNovelId(), purchase.getAmount());
         logger.info("[管理员操作] 删除订单 - {}", detail);
 
+        // 1. 删除订单记录
         purchaseMapper.deleteById(id);
+        
+        // 2. 执行ID重排，保持ID连续
+        IdReorganizer.reorganizeIds(
+            purchaseMapper,
+            Purchase.class,
+            id
+        );
+        
+        logger.info("[删除订单] 删除完成并执行ID重排 - orderId={}", id);
     }
 
     @Override
@@ -2196,7 +2398,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deleteComment(Long id) {
         if (id == null) {
             throw new BizException(ErrorCode.COMMENT_ID_REQUIRED);
@@ -2207,25 +2409,51 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.COMMENT_NOT_FOUND);
         }
 
-        // 递归删除所有子回复
-        deleteCommentAndReplies(id);
+        // 1. 递归删除所有子回复，并记录最大被删除ID
+        Long maxDeletedId = deleteCommentAndReplies(id);
+        
+        // 2. 执行ID重排，保持ID连续（使用最大被删除ID作为基准）
+        IdReorganizer.reorganizeIdsWithCallback(
+            commentMapper,
+            Comment.class,
+            maxDeletedId,
+            // 更新所有关联表的外键引用
+            idMapping -> {
+                // 更新评论点赞表的commentId
+                idMapping.forEach((oldId, newId) -> {
+                    LambdaUpdateWrapper<CommentLike> updateWrapper = new LambdaUpdateWrapper<>();
+                    updateWrapper.eq(CommentLike::getCommentId, oldId)
+                                .set(CommentLike::getCommentId, newId);
+                    commentLikeMapper.update(null, updateWrapper);
+                });
+            },
+            "Comment"
+        );
+        
+        logger.info("[删除评论] 删除完成并执行ID重排 - commentId={}, maxDeletedId={}", id, maxDeletedId);
     }
 
     /**
      * 递归删除评论及其所有子回复
+     * @return 返回被删除的最大ID
      */
-    private void deleteCommentAndReplies(Long parentId) {
+    private Long deleteCommentAndReplies(Long parentId) {
+        Long maxDeletedId = parentId;
+        
         LambdaQueryWrapper<Comment> replyWrapper = new LambdaQueryWrapper<>();
         replyWrapper.eq(Comment::getParentId, parentId);
         List<Comment> replies = commentMapper.selectList(replyWrapper);
         
         for (Comment reply : replies) {
             // 递归删除子回复
-            deleteCommentAndReplies(reply.getId());
+            Long childMaxId = deleteCommentAndReplies(reply.getId());
+            maxDeletedId = Math.max(maxDeletedId, childMaxId);
         }
         
         // 删除当前评论
         commentMapper.deleteById(parentId);
+        
+        return maxDeletedId;
     }
 
     @Override
