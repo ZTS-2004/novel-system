@@ -1,6 +1,5 @@
 package com.novel.aspect;
 
-import com.novel.annotation.RequireAdmin;
 import com.novel.common.enums.ErrorCode;
 import com.novel.exception.BizException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,8 +25,8 @@ public class AdminAuthAspect {
      * @return 方法执行结果
      * @throws Throwable 异常
      */
-    @Around("@annotation(requireAdmin)")
-    public Object checkAdmin(ProceedingJoinPoint joinPoint, RequireAdmin requireAdmin) throws Throwable {
+    @Around("@annotation(com.novel.annotation.RequireAdmin)")
+    public Object checkAdmin(ProceedingJoinPoint joinPoint) throws Throwable {
         // 获取当前请求
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder
                 .getRequestAttributes();
