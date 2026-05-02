@@ -1368,26 +1368,12 @@
 
   /** 获取审核状态对应的 Tag 类型 */
   const getReviewStatusType = (status) => {
-    const statusMap = {
-      0: 'warning',
-      1: 'success',
-      2: 'danger',
-      3: 'info',
-      4: 'primary',
-    }
-    return statusMap[status] || 'info'
+    return NOVEL_STATUS_MAP.type[status] || 'info'
   }
 
   /** 获取审核状态文本 */
   const getReviewStatusText = (status) => {
-    const textMap = {
-      0: '待审核',
-      1: '已通过',
-      2: '已驳回',
-      3: '已下架',
-      4: '已上架',
-    }
-    return textMap[status] || '未知'
+    return NOVEL_STATUS_MAP.text[status] || '未知'
   }
 
   /** 上架小说 */
@@ -1455,24 +1441,12 @@
 
   /** 获取章节状态对应的 Tag 类型 */
   const getChapterStatusType = (status) => {
-    const statusMap = {
-      0: 'warning',
-      1: 'success',
-      2: 'danger',
-      3: 'info',
-    }
-    return statusMap[status] || 'info'
+    return CHAPTER_STATUS_MAP.type[status] || 'info'
   }
 
   /** 获取章节状态文本 */
   const getChapterStatusText = (status) => {
-    const textMap = {
-      0: '待审核',
-      1: '已通过',
-      2: '已驳回',
-      3: '已下架',
-    }
-    return textMap[status] || '未知'
+    return CHAPTER_STATUS_MAP.text[status] || '未知'
   }
 
   // ==================== 生命周期 ====================

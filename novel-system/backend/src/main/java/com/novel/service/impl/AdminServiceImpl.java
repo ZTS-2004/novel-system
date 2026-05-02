@@ -9,6 +9,7 @@ import com.novel.common.enums.ErrorCode;
 import com.novel.common.enums.RechargeStatusEnum;
 import com.novel.common.enums.RoleEnum;
 import com.novel.common.enums.StatusEnum;
+import com.novel.common.log.AdminOperationLogger;
 import com.novel.dto.LoginDTO;
 import com.novel.dto.ReviewDTO;
 import com.novel.entity.*;
@@ -100,6 +101,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private AdminOperationLogger operationLogger;
 
     @Override
     public LoginVO adminLogin(LoginDTO dto) {
@@ -1392,6 +1396,9 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.USER_NOT_FOUND);
         }
 
+        User adminUser = userMapper.selectById(adminId);
+        String adminName = adminUser != null ? adminUser.getUsername() : "管理员";
+
         BigDecimal refundAmount = purchase.getAmount();
         BigDecimal currentRecharge = user.getRechargeBalance() != null ? user.getRechargeBalance() : BigDecimal.ZERO;
         BigDecimal currentGift = user.getGiftBalance() != null ? user.getGiftBalance() : BigDecimal.ZERO;
@@ -1408,6 +1415,11 @@ public class AdminServiceImpl implements AdminService {
         purchase.setOperateId(adminId);
         purchase.setUpdateTime(LocalDateTime.now());
         purchaseMapper.updateById(purchase);
+
+        operationLogger.logSuccess(adminId, adminName, "ADMIN",
+                "REFUND_PURCHASE", "PURCHASE", purchaseId,
+                String.format("订单ID:%d, 用户:%s, 小说:%s, 退款金额:%s元, 原因:%s",
+                        purchaseId, user.getUsername(), purchase.getNovelId(), refundAmount, reason));
 
         if (notificationService != null) {
             notificationService.sendNotification(
