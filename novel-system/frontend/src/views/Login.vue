@@ -312,11 +312,11 @@
     } catch (error) {
       let errorMsg = error.message || '操作失败'
 
-      if (error.code === 4011 || errorMsg.includes('用户名已存在')) {
+      if (error.code === 1006 || errorMsg.includes('用户名已存在')) {
         errorMsg = '用户名已存在，请更换用户名'
-      } else if (error.code === 4012 || errorMsg.includes('用户名或密码错误')) {
+      } else if (error.code === 1001 || errorMsg.includes('用户名或密码错误')) {
         errorMsg = '用户名或密码错误'
-      } else if (error.code === 4010 || errorMsg.includes('账号已禁用')) {
+      } else if (error.code === 1002 || errorMsg.includes('账号已禁用')) {
         errorMsg = '该账号已被禁用，请联系管理员'
       } else if (errorMsg.includes('用户名只能包含')) {
         errorMsg = '用户名只能包含字母、数字、下划线，长度 3-20 位'

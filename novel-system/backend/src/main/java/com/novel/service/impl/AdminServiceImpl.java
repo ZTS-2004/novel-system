@@ -235,9 +235,10 @@ public class AdminServiceImpl implements AdminService {
         Page<Chapter> pageResult = chapterMapper.selectPage(new Page<>(page, size), wrapper);
 
         Map<Long, Novel> novelMap = batchLoadNovels(pageResult.getRecords());
+        Map<Long, User> authorMap = batchLoadAuthorsFromNovels(pageResult.getRecords());
 
         List<ChapterVO> records = pageResult.getRecords().stream()
-                .map(ch -> toChapterVO(ch, novelMap.get(ch.getNovelId())))
+                .map(ch -> toChapterVO(ch, novelMap.get(ch.getNovelId()), authorMap))
                 .collect(Collectors.toList());
 
         return PageResult.of(records, pageResult.getTotal(), (int) pageResult.getCurrent(), (int) pageResult.getSize());
@@ -1080,14 +1081,25 @@ public class AdminServiceImpl implements AdminService {
                 .build();
     }
 
-    private ChapterVO toChapterVO(Chapter chapter, Novel novel) {
+    private ChapterVO toChapterVO(Chapter chapter, Novel novel, Map<Long, User> authorMap) {
+        String authorName = "";
+        if (novel != null && novel.getAuthorId() != null && authorMap != null) {
+            User author = authorMap.get(novel.getAuthorId());
+            if (author != null) {
+                authorName = author.getPenName() != null && !author.getPenName().isEmpty()
+                        ? author.getPenName()
+                        : author.getUsername();
+            }
+        }
         return ChapterVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())
                 .novelTitle(novel != null ? novel.getTitle() : "")
+                .authorName(authorName)
                 .title(chapter.getTitle())
                 .content(chapter.getContent())
                 .chapterOrder(chapter.getChapterOrder())
+                .wordCount(chapter.getWordCount())
                 .status(chapter.getStatus())
                 .reviewReason(chapter.getReviewReason())
                 .createTime(chapter.getCreateTime())
@@ -1767,6 +1779,23 @@ public class AdminServiceImpl implements AdminService {
         if (novelIds.isEmpty()) return new java.util.HashMap<>();
         List<Novel> novels = novelMapper.selectBatchIds(novelIds);
         return novels.stream().collect(java.util.stream.Collectors.toMap(Novel::getId, n -> n, (a, b) -> a));
+    }
+
+    private Map<Long, User> batchLoadAuthorsFromNovels(List<Chapter> chapters) {
+        if (chapters == null || chapters.isEmpty()) return new java.util.HashMap<>();
+        Set<Long> novelIds = chapters.stream()
+                .map(Chapter::getNovelId)
+                .filter(id -> id != null)
+                .collect(java.util.stream.Collectors.toSet());
+        if (novelIds.isEmpty()) return new java.util.HashMap<>();
+        List<Novel> novels = novelMapper.selectBatchIds(novelIds);
+        Set<Long> authorIds = novels.stream()
+                .map(Novel::getAuthorId)
+                .filter(id -> id != null)
+                .collect(java.util.stream.Collectors.toSet());
+        if (authorIds.isEmpty()) return new java.util.HashMap<>();
+        List<User> authors = userMapper.selectBatchIds(authorIds);
+        return authors.stream().collect(java.util.stream.Collectors.toMap(User::getId, u -> u, (a, b) -> a));
     }
 
     private Map<Long, User> batchLoadUsersFromPurchases(List<Purchase> purchases) {

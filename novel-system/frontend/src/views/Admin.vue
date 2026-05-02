@@ -2859,8 +2859,7 @@
       children: [
         { key: 'userInfo', label: '用户信息', icon: UserFilled, badge: null },
         { key: 'authorApplies', label: '作者申请', icon: Tickets, badge: null },
-        { key: 'orders', label: '消费订单', icon: ShoppingCart, badge: null },
-        { key: 'recharges', label: '充值订单', icon: Coin, badge: null },
+        { key: 'orders', label: '订单管理', icon: ShoppingCart, badge: null },
       ],
     },
     {

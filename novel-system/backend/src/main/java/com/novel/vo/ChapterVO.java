@@ -16,9 +16,11 @@ public class ChapterVO {
     private Long id;
     private Long novelId;
     private String novelTitle;
+    private String authorName;
     private String title;
     private String content;
     private Integer chapterOrder;
+    private Integer wordCount;
     private Integer status;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;

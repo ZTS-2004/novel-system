@@ -528,7 +528,7 @@
    */
   const loadStats = async () => {
     try {
-      const res = await request.get('/admin/stats')
+      const res = await request.get('/api/admin/stats')
       if (res.code === 200 && res.data) {
         stats.totalUsers = res.data.totalUsers || 0
         stats.authorCount = res.data.authorCount || 0
@@ -644,7 +644,7 @@
         distinguishCancelAndClose: true,
       })
 
-      const res = await request.patch(`/admin/users/${user.id}/status`, {
+      const res = await request.patch(`/api/admin/users/${user.id}/status`, {
         status: newStatus,
       })
 
@@ -690,7 +690,7 @@
         }
       )
 
-      const res = await request.patch(`/admin/users/${currentEditUser.value.id}/role`, {
+      const res = await request.patch(`/api/admin/users/${currentEditUser.value.id}/role`, {
         role: newRole.value,
       })
 
