@@ -31,7 +31,7 @@ public interface AdminService {
     Integer getPendingOrdersCount();
     Integer getPendingFeedbacksCount();
     void reviewNovel(Long id, ReviewDTO dto, Long reviewerId);
-    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status);
+    PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status, String startDate, String endDate);
     void reviewChapter(Long id, ReviewDTO dto, Long reviewerId);
     PageResult<UserVO> getUserList(Integer page, Integer size, String keyword, String roleFilter, Integer status, String sort);
     void updateUserStatus(Long id, Integer status);

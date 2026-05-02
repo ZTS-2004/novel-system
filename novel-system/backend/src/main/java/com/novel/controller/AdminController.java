@@ -166,8 +166,10 @@ public class AdminController {
             @Parameter(description = "页码") @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页数量") @RequestParam(defaultValue = "20") Integer size,
             @Parameter(description = "搜索关键词") @RequestParam(required = false) String keyword,
-            @Parameter(description = "状态筛选") @RequestParam(required = false) Integer status) {
-        return Result.success(adminService.getPendingChapters(page, size, keyword, status));
+            @Parameter(description = "状态筛选") @RequestParam(required = false) Integer status,
+            @Parameter(description = "开始日期") @RequestParam(required = false) String startDate,
+            @Parameter(description = "结束日期") @RequestParam(required = false) String endDate) {
+        return Result.success(adminService.getPendingChapters(page, size, keyword, status, startDate, endDate));
     }
 
     /**

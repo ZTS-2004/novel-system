@@ -637,7 +637,7 @@
         }
       })
 
-      const res = await request.get('/admin/feedbacks', { params })
+      const res = await request.get('/api/admin/feedbacks', { params })
 
       if (res.code === 200 && res.data) {
         // 处理分页响应数据
@@ -668,12 +668,12 @@
    */
   const loadStats = async () => {
     try {
-      const res = await request.get('/admin/stats', {
+      const res = await request.get('/api/admin/stats', {
         params: { type: 'feedback' },
       })
       if (res.code === 200 && res.data) {
-        stats.pendingCount = res.data.pendingCount || 0
-        stats.todayNew = res.data.todayNewFeedbacks || 0
+        stats.pendingCount = res.data.pendingFeedbacksCount || res.data.pendingCount || 0
+        stats.todayNew = res.data.todayNewFeedbacks || res.data.todayNew || 0
         stats.avgHandleTime = formatDuration(res.data.avgHandleTime)
       }
     } catch (error) {
@@ -921,7 +921,7 @@
 
     submitLoading.value = true
     try {
-      const res = await request.post(`/admin/feedbacks/${currentHandleFeedback.value.id}/handle`, {
+      const res = await request.post(`/api/admin/feedbacks/${currentHandleFeedback.value.id}/handle`, {
         status: handleForm.status,
         result: handleForm.result.trim(),
       })
@@ -957,7 +957,7 @@
         }
       )
 
-      const res = await request.post(`/admin/feedbacks/${feedback.id}/handle`, {
+      const res = await request.post(`/api/admin/feedbacks/${feedback.id}/handle`, {
         status: 'CLOSED',
         result: '管理员手动关闭',
       })
@@ -992,7 +992,7 @@
         }
       )
 
-      const res = await request.delete(`/admin/feedbacks/${feedback.id}`)
+      const res = await request.delete(`/api/admin/feedbacks/${feedback.id}`)
 
       if (res.code === 200 || res.code === 204) {
         ElMessage.success('删除成功')
@@ -1028,8 +1028,8 @@
         }
       )
 
-      const res = await request.delete('/admin/feedbacks', {
-        data: { ids: selectedIds.value },
+      const res = await request.delete('/api/admin/feedbacks', {
+        data: selectedIds.value,
       })
 
       if (res.code === 200 || res.code === 204) {

@@ -773,11 +773,7 @@
                 class="filter-select"
                 @change="loadNovels(true)"
               >
-                <el-option label="玄幻" value="玄幻" />
-                <el-option label="都市" value="都市" />
-                <el-option label="穿越" value="穿越" />
-                <el-option label="科幻" value="科幻" />
-                <el-option label="仙侠" value="仙侠" />
+                <el-option v-for="cat in categoryList" :key="cat" :label="cat" :value="cat" />
               </el-select>
               <el-input
                 v-model="novelFilter.keyword"
@@ -2965,6 +2961,7 @@
   const novels = ref([])
   const novelsTotal = ref(0)
   const novelsLoading = ref(false)
+  const categoryList = ref([])
   const novelFilter = ref({ page: 1, status: null, category: null, keyword: '' })
 
   const users = ref([])

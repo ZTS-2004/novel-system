@@ -315,6 +315,9 @@
             >
               <el-table-column type="selection" width="55" />
               <el-table-column prop="id" label="ID" width="80" />
+              <el-table-column prop="chapterOrder" label="章节序号" width="100">
+                <template #default="{ row }">第{{ row.chapterOrder || 0 }}章</template>
+              </el-table-column>
               <el-table-column label="章节信息" min-width="240">
                 <template #default="{ row }">
                   <div class="chapter-cell">
@@ -604,6 +607,9 @@
                 <el-tag :type="getReviewStatusType(currentChapter.status)" effect="dark">
                   {{ getReviewStatusText(currentChapter.status) }}
                 </el-tag>
+              </div>
+              <div v-if="currentChapter.reviewReason" class="meta-row reject-reason">
+                <span>驳回原因：{{ currentChapter.reviewReason }}</span>
               </div>
             </div>
           </div>

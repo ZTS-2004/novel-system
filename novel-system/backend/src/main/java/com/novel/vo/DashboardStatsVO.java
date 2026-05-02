@@ -35,4 +35,8 @@ public class DashboardStatsVO {
     private Double incomeGrowthRate;
     private List<PurchaseVO> recentOrders;
     private List<UserVO> recentUsers;
+    private Long todayReviewed;
+    private Long weekReviewed;
+    private Long totalApproved;
+    private Long totalRejected;
 }

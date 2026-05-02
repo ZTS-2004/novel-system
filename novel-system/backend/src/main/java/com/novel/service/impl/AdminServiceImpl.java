@@ -198,7 +198,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status) {
+    public PageResult<ChapterVO> getPendingChapters(Integer page, Integer size, String keyword, Integer status, String startDate, String endDate) {
         page = page == null ? 1 : page;
         size = size == null ? Constants.PAGE_SIZE : size;
 
@@ -230,6 +230,13 @@ public class AdminServiceImpl implements AdminService {
                     wrapper.and(w -> w.like(Chapter::getTitle, keyword));
                 }
             }
+        }
+
+        if (startDate != null && !startDate.isEmpty()) {
+            wrapper.ge(Chapter::getCreateTime, startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isEmpty()) {
+            wrapper.le(Chapter::getCreateTime, endDate + " 23:59:59");
         }
 
         wrapper.orderByDesc(Chapter::getId);
@@ -700,6 +707,22 @@ public class AdminServiceImpl implements AdminService {
         pendingChapterWrapper.eq(Chapter::getStatus, StatusEnum.CHAPTER_PENDING);
         Long pendingChaptersCount = chapterMapper.selectCount(pendingChapterWrapper);
 
+        LambdaQueryWrapper<Review> todayReviewWrapper = new LambdaQueryWrapper<>();
+        todayReviewWrapper.ge(Review::getCreateTime, LocalDateTime.of(LocalDate.now(), LocalTime.MIN));
+        Long todayReviewed = reviewMapper.selectCount(todayReviewWrapper);
+
+        LambdaQueryWrapper<Review> weekReviewWrapper = new LambdaQueryWrapper<>();
+        weekReviewWrapper.ge(Review::getCreateTime, LocalDateTime.now().minusDays(7));
+        Long weekReviewed = reviewMapper.selectCount(weekReviewWrapper);
+
+        LambdaQueryWrapper<Review> approvedWrapper = new LambdaQueryWrapper<>();
+        approvedWrapper.eq(Review::getResult, Constants.REVIEW_PASS);
+        Long totalApproved = reviewMapper.selectCount(approvedWrapper);
+
+        LambdaQueryWrapper<Review> rejectedWrapper = new LambdaQueryWrapper<>();
+        rejectedWrapper.eq(Review::getResult, Constants.REVIEW_REJECT);
+        Long totalRejected = reviewMapper.selectCount(rejectedWrapper);
+
         LambdaQueryWrapper<AuthorApply> pendingApplyWrapper = new LambdaQueryWrapper<>();
         pendingApplyWrapper.eq(AuthorApply::getStatus, StatusEnum.APPLY_PENDING);
         Long pendingAuthorAppliesCount = authorApplyMapper.selectCount(pendingApplyWrapper);
@@ -792,6 +815,10 @@ public class AdminServiceImpl implements AdminService {
                 .incomeGrowthRate(incomeGrowthRate)
                 .recentOrders(recentOrders)
                 .recentUsers(recentUsers)
+                .todayReviewed(todayReviewed)
+                .weekReviewed(weekReviewed)
+                .totalApproved(totalApproved)
+                .totalRejected(totalRejected)
                 .build();
     }
 
@@ -1922,9 +1949,9 @@ public class AdminServiceImpl implements AdminService {
                 reviewDTO.setReason(dto.getReason());
 
                 if ("NOVEL".equals(dto.getTargetType())) {
-                    reviewNovel(targetId, reviewDTO, 0L);
+                    reviewNovel(targetId, reviewDTO, adminId);
                 } else if ("CHAPTER".equals(dto.getTargetType())) {
-                    reviewChapter(targetId, reviewDTO, 0L);
+                    reviewChapter(targetId, reviewDTO, adminId);
                 } else {
                     failIds.add(targetId);
                     failReasons.add("不支持的目标类型: " + dto.getTargetType());
