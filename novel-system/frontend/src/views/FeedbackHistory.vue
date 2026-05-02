@@ -5,7 +5,7 @@
     <main class="main-content">
       <div class="page-header">
         <h1 class="page-title">我的反馈</h1>
-        <el-button type="primary" @click="$router.push('/home')">
+        <el-button type="primary" @click="$router.push('/user')">
           <el-icon><Plus /></el-icon>
           提交新反馈
         </el-button>
@@ -24,7 +24,7 @@
       <div v-loading="loading" class="feedback-list">
         <div v-if="feedbacks.length === 0 && !loading" class="empty-state">
           <el-empty description="暂无反馈记录">
-            <el-button type="primary" @click="$router.push('/home')">去阅读小说</el-button>
+            <el-button type="primary" @click="$router.push('/user')">去提交反馈</el-button>
           </el-empty>
         </div>
 
@@ -89,7 +89,7 @@
           v-model:current-page="currentPage"
           :page-size="pageSize"
           :total="total"
-          layout="prev, pager, next"
+          layout="total, prev, pager, next, jumper"
           @current-change="loadFeedbacks"
         />
       </div>

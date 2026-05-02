@@ -367,6 +367,17 @@ public class AuthorServiceImpl implements AuthorService {
         novel.setCategory(dto.getCategory());
         novel.setIntro(dto.getIntro());
         novel.setPrice(dto.getPrice() != null ? dto.getPrice() : BigDecimal.ZERO);
+        // 修改后重置状态为待审核，确保内容变更需要重新审核
+        if (StatusEnum.NOVEL_APPROVED.equals(novel.getStatus())) {
+            novel.setStatus(StatusEnum.NOVEL_PENDING);
+            notifyAdmins(
+                novel.getAuthorName(),
+                "小说修改待审核",
+                "作者【" + novel.getAuthorName() + "】修改了小说《" + novel.getTitle() + "》，请重新审核。",
+                novel.getId(),
+                "NOVEL"
+            );
+        }
         novel.setUpdateTime(LocalDateTime.now());
         novelMapper.updateById(novel);
 

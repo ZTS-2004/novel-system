@@ -122,9 +122,11 @@ public class IncomeServiceImpl implements IncomeService {
 
     @Override
     public BigDecimal getAvailableIncome(Long authorId) {
+        // 可用余额 = 总收入 - 已提现金额 - 待结算金额
         BigDecimal totalIncome = getTotalIncome(authorId);
         BigDecimal withdrawn = getWithdrawnAmount(authorId);
-        return totalIncome.subtract(withdrawn).max(BigDecimal.ZERO);
+        BigDecimal pending = getPendingAmount(authorId);
+        return totalIncome.subtract(withdrawn).subtract(pending).max(BigDecimal.ZERO);
     }
 
     @Override
