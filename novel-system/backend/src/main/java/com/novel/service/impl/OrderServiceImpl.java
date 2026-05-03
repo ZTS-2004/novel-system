@@ -59,14 +59,16 @@ public class OrderServiceImpl implements OrderService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
 
-            Map<Long, Novel> novelMap = new HashMap<>();
+            final Map<Long, Novel> finalNovelMap;
             if (!novelIds.isEmpty()) {
                 List<Novel> novels = novelMapper.selectBatchIds(novelIds);
-                novelMap = novels.stream().collect(Collectors.toMap(Novel::getId, n -> n));
+                finalNovelMap = novels.stream().collect(Collectors.toMap(Novel::getId, n -> n));
+            } else {
+                finalNovelMap = Collections.emptyMap();
             }
 
             List<OrderVO> voList = purchasePage.getRecords().stream()
-                    .map(p -> toOrderVO(p, novelMap))
+                    .map(p -> toOrderVO(p, finalNovelMap))
                     .collect(Collectors.toList());
             return PageResult.of(voList, purchasePage.getTotal(), page, size);
         }
@@ -95,13 +97,9 @@ public class OrderServiceImpl implements OrderService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
 
-            Map<Long, Novel> novelMap = new HashMap<>();
-            if (!novelIds.isEmpty()) {
-                List<Novel> novels = novelMapper.selectBatchIds(novelIds);
-                novelMap = novels.stream().collect(Collectors.toMap(Novel::getId, n -> n));
-            }
+            final Map<Long, Novel> purchaseNovelMap = buildNovelMap(novelIds);
 
-            purchasePage.getRecords().forEach(p -> allOrders.add(toOrderVO(p, novelMap)));
+            purchasePage.getRecords().forEach(p -> allOrders.add(toOrderVO(p, purchaseNovelMap)));
         }
 
         allOrders.sort(Comparator.comparing(OrderVO::getCreateTime).reversed());
@@ -134,6 +132,14 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         return null;
+    }
+
+    private Map<Long, Novel> buildNovelMap(Set<Long> novelIds) {
+        if (novelIds == null || novelIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<Novel> novels = novelMapper.selectBatchIds(novelIds);
+        return novels.stream().collect(Collectors.toMap(Novel::getId, n -> n));
     }
 
     private OrderVO toOrderVO(Recharge r) {
