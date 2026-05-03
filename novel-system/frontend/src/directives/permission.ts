@@ -1,4 +1,4 @@
-import type { Directive, DirectiveBinding } from 'vue'
+import type { App, Directive, DirectiveBinding } from 'vue'
 import { useUserStore } from '@/stores/user'
 import type { UserRole } from '@/types'
 
@@ -27,7 +27,7 @@ function checkPermission(userRole: UserRole | undefined, requiredRole: UserRole 
   return userRole === requiredRole
 }
 
-export function setupPermission(app: any) {
+export function setupPermission(app: App) {
   app.directive('permission', vPermission)
 }
 

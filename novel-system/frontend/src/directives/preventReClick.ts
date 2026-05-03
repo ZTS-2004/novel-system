@@ -1,4 +1,4 @@
-import type { Directive, DirectiveBinding } from 'vue'
+import type { App, Directive, DirectiveBinding } from 'vue'
 
 interface ExtendedHTMLElement extends HTMLElement {
   _preventReClickTimer?: ReturnType<typeof setTimeout> | null
@@ -50,7 +50,7 @@ export const vPreventReClick: Directive<ExtendedHTMLElement> = {
   }
 }
 
-export function setupPreventReClick(app: any) {
+export function setupPreventReClick(app: App) {
   app.directive('prevent-re-click', vPreventReClick)
 }
 

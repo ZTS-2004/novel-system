@@ -41,7 +41,7 @@
 
   const router = useRouter()
 
-  const DEFAULT_COVER = '/default-cover.jpg'
+  const DEFAULT_COVER = '/default-cover.svg'
 
   const props = defineProps({
     src: {

@@ -3,13 +3,8 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosReq
 import { ElMessage } from 'element-plus'
 import router from '@/router'
 import type { ApiResponse } from '@/types'
-
-const PUBLIC_PATHS = ['/home', '/search', '/hot', '/new', '/novel', '/chapter', '/login', '/register']
-
-const isPublicPath = (): boolean => {
-  const currentPath = window.location.pathname
-  return PUBLIC_PATHS.some((path) => currentPath.startsWith(path))
-}
+import { logger } from '@/utils/logger'
+import { isPublicPath } from '@/constants'
 
 const DEFAULT_CACHE_TIME = 5 * 60 * 1000
 const MAX_CACHE_SIZE = 100
@@ -278,8 +273,29 @@ const request: AxiosInstance = axios.create({
   },
 })
 
+// 扩展 Axios 配置类型
+interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _isGetRequest?: boolean
+  _requestId?: string
+  _startTime?: number
+  _silent?: boolean
+}
+
+// 扩展错误配置类型
+interface ExtendedErrorConfig extends AxiosRequestConfig {
+  _isGetRequest?: boolean
+  _requestId?: string
+  _startTime?: number
+  _silent?: boolean
+}
+
+// 业务错误类型
+interface BusinessError extends Error {
+  code?: number
+}
+
 request.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  (config: ExtendedAxiosRequestConfig) => {
     // 从 Pinia store 的持久化 key 中读取 token
     const storedUser = localStorage.getItem('novel-user')
     let token: string | null = null
@@ -288,7 +304,7 @@ request.interceptors.request.use(
         const parsed = JSON.parse(storedUser)
         token = parsed.token || null
       } catch (e) {
-        // 如果解析失败，尝试直接从 localStorage 读取
+        // 如果解析失败,尝试直接从 localStorage 读取
         token = localStorage.getItem('token')
       }
     } else {
@@ -302,10 +318,10 @@ request.interceptors.request.use(
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type']
     }
-    ;(config as any)._isGetRequest = config.method === 'GET' || config.method === 'get'
-    ;(config as any)._requestId = generateRequestId()
-    ;(config as any)._startTime = Date.now()
-    console.log(`[API请求:${(config as any)._requestId}] ${config.method?.toUpperCase()} ${config.url}`, {
+    config._isGetRequest = config.method === 'GET' || config.method === 'get'
+    config._requestId = generateRequestId()
+    config._startTime = Date.now()
+    console.log(`[API请求:${config._requestId}] ${config.method?.toUpperCase()} ${config.url}`, {
       params: config.params,
       data: config.data instanceof FormData ? '[FormData]' : config.data,
     })
@@ -325,7 +341,7 @@ const SILENT_ERROR_CODES = [404, 409, 410, 422]
 
 request.interceptors.response.use(
   (response: AxiosResponse<ApiResponse>) => {
-    const config = response.config as any
+    const config = response.config as ExtendedAxiosRequestConfig
     const duration = Date.now() - (config._startTime || Date.now())
     console.log(`[API响应:${config._requestId}] ${config.method?.toUpperCase()} ${config.url} - ${duration}ms`, {
       code: response.data?.code,
@@ -342,7 +358,7 @@ request.interceptors.response.use(
       if (!isPublicPath()) {
         router.push('/login')
       }
-      ElMessage.warning(hadToken ? '登录已过期，请重新登录' : '请先登录')
+      ElMessage.warning(hadToken ? '登录已过期,请重新登录' : '请先登录')
       return Promise.reject(new Error(res.message || (hadToken ? '登录已过期' : '请先登录')))
     }
     if (res.code !== 200 && res.code !== 201 && res.code !== 204) {
@@ -350,14 +366,14 @@ request.interceptors.response.use(
         ElMessage.error(res.message || '请求失败')
       }
       console.warn(`[API业务错误:${config._requestId}] code=${res.code}, message=${res.message}`)
-      const err: any = new Error(res.message || '请求失败')
+      const err: BusinessError = new Error(res.message || '请求失败')
       err.code = res.code
       return Promise.reject(err)
     }
     return res
   },
   (error) => {
-    const config = (error.config || {}) as any
+    const config = (error.config || {}) as ExtendedErrorConfig
     const duration = Date.now() - (config._startTime || Date.now())
     const status = error.response?.status
     const data = error.response?.data
@@ -384,19 +400,19 @@ request.interceptors.response.use(
           router.push('/login')
         }
         if (!isSilent) {
-          ElMessage.warning('登录已过期，请重新登录')
+          ElMessage.warning('登录已过期,请重新登录')
         }
       } else if (status === 403) {
         ElMessage.error(data?.message || '没有权限访问此资源')
       } else if (status >= 500) {
-        ElMessage.error('服务器繁忙，请稍后再试')
+        ElMessage.error('服务器繁忙,请稍后再试')
         console.error(`[API服务端错误] status=${status}, url=${config.url}`, data)
       } else if (status === 404) {
         if (!isGetRequest) {
           ElMessage.error(data?.message || '请求的资源不存在')
         }
       } else if (status === 429) {
-        ElMessage.warning('操作过于频繁，请稍后再试')
+        ElMessage.warning('操作过于频繁,请稍后再试')
       } else {
         const isTokenExpiredError = data?.message?.includes('Token已过期') || data?.message?.includes('token expired')
         if (!isGetRequest || !isTokenExpiredError) {
@@ -404,17 +420,17 @@ request.interceptors.response.use(
         }
       }
       if (data && data.code !== undefined) {
-        const err: any = new Error(data.message || '请求失败')
+        const err: BusinessError = new Error(data.message || '请求失败')
         err.code = data.code
         return Promise.reject(err)
       } else {
-        const err: any = new Error(data?.message || '系统内部错误')
+        const err: BusinessError = new Error(data?.message || '系统内部错误')
         err.code = status
         return Promise.reject(err)
       }
     } else if (error.request) {
       console.error('[API网络错误] 请求未收到响应', error.request)
-      ElMessage.error('网络连接失败，请检查您的网络')
+      ElMessage.error('网络连接失败,请检查您的网络')
     } else {
       console.error('[API请求错误]', error.message)
       if (!isGetRequest) {
@@ -443,7 +459,7 @@ const requestWithCache = async (method: string, url: string, config: RequestWith
 
   const response = await request({ method, url, ...rest })
 
-  if (useCache && cacheKey && (response as any).code === 200) {
+  if (useCache && cacheKey && response.code === 200) {
     cacheManager.set(cacheKey, response, cacheTime)
   }
 

@@ -1,7 +1,0 @@
-export { default as guestTests } from './specs/guest/guest.spec'
-export { default as userTests } from './specs/user/user.spec'
-export { default as authorTests } from './specs/author/author.spec'
-export { default as adminTests } from './specs/admin/admin.spec'
-export { testUsers, testNovel, testComment, testFeedback, testRechargePackage, testWithdraw } from './data/testData'
-export * from './utils/testHelper'
-export * from './pages/pageObjects'

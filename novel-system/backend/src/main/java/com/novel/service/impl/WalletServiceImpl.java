@@ -454,7 +454,7 @@ public class WalletServiceImpl implements WalletService {
         return totalAmount;
     }
 
-    private void doRechargeWithRetry(Long userId, BigDecimal rechargeAmount, BigDecimal giftAmount) {
+    public void doRechargeWithRetry(Long userId, BigDecimal rechargeAmount, BigDecimal giftAmount) {
         int retryCount = 0;
         while (retryCount < MAX_RETRY_TIMES) {
             User user = userMapper.selectById(userId);

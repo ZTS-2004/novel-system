@@ -5,7 +5,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
   import { computed } from 'vue'
   import CustomerService from '@/components/CustomerService.vue'
   import { useUserStore } from '@/stores/user'

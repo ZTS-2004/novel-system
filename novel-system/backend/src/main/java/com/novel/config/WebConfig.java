@@ -60,7 +60,15 @@ public class WebConfig implements WebMvcConfigurer {
                         "/error",
                         // 上传文件
                         "/upload/**",
-                        "/api/upload/**"
+                        "/api/upload/**",
+                        // 前端静态资源
+                        "/*.html",
+                        "/favicon.ico",
+                        "/assets/**",
+                        "/covers/**",
+                        "/*.jpg",
+                        "/*.png",
+                        "/*.svg"
                 );
 
         // 角色权限拦截器：校验用户角色权限

@@ -3,6 +3,8 @@ import { ref, computed } from 'vue'
 import type { UserInfo } from '@/types'
 import request from '@/utils/request'
 import { API } from '@/utils/request'
+import { logger } from '@/utils/logger'
+import { STORAGE_KEYS } from '@/constants'
 
 export const useUserStore = defineStore('user', () => {
   // 使用 ref 初始化，持久化插件会自动处理 localStorage
@@ -42,7 +44,7 @@ export const useUserStore = defineStore('user', () => {
       }
       return false
     } catch (error) {
-      console.error('刷新Token失败:', error)
+      logger.error('刷新Token失败:', error)
       return false
     }
   }
@@ -68,7 +70,7 @@ export const useUserStore = defineStore('user', () => {
 }, {
   // 配置持久化插件
   persist: {
-    key: 'novel-user',
+    key: STORAGE_KEYS.USER,
     storage: localStorage,
     paths: ['user', 'token']
   }

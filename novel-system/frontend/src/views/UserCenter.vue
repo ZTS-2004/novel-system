@@ -214,7 +214,7 @@
                     loading="lazy"
                     @error="novel._coverError = true"
                   />
-                  <img v-else src="/default-cover.jpg" :alt="novel.title" class="cover-img" loading="lazy" />
+                  <img v-else src="/default-cover.svg" :alt="novel.title" class="cover-img" loading="lazy" />
                 </div>
                 <div class="novel-info">
                   <h3 class="novel-title">
@@ -252,7 +252,7 @@
                     loading="lazy"
                     @error="novel._coverError = true"
                   />
-                  <img v-else src="/default-cover.jpg" :alt="novel.title" class="cover-img" loading="lazy" />
+                  <img v-else src="/default-cover.svg" :alt="novel.title" class="cover-img" loading="lazy" />
                   <span class="purchased-badge">已购</span>
                 </div>
                 <div class="novel-info">
@@ -288,7 +288,7 @@
                     loading="lazy"
                     @error="item._coverError = true"
                   />
-                  <img v-else src="/default-cover.jpg" :alt="item.novelTitle" class="cover-img" loading="lazy" />
+                  <img v-else src="/default-cover.svg" :alt="item.novelTitle" class="cover-img" loading="lazy" />
                   <div class="reading-progress-bar">
                     <div class="reading-progress-fill" :style="{ width: item.progress + '%' }" />
                   </div>
@@ -328,7 +328,7 @@
                     loading="lazy"
                     @error="novel._coverError = true"
                   />
-                  <img v-else src="/default-cover.jpg" :alt="novel.title" class="cover-img" loading="lazy" />
+                  <img v-else src="/default-cover.svg" :alt="novel.title" class="cover-img" loading="lazy" />
                 </div>
                 <div class="novel-info">
                   <h3 class="novel-title">

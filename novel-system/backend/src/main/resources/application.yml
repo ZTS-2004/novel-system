@@ -6,10 +6,18 @@ server:
       charset: UTF-8
       enabled: true
       force: true
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json,image/svg+xml
+    min-response-size: 1024
 
 cors:
   allowed-origins: http://localhost:5173,http://localhost:5174,http://localhost:3000
   max-age: 3600
+
+# 前端静态资源配置
+frontend:
+  dist-path: ${FRONTEND_DIST_PATH:d:/code/novel-system/frontend/dist}
 
 spring:
   application:

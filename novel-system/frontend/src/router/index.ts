@@ -2,8 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
+import { PUBLIC_PATHS, isPublicPath, STORAGE_KEYS, type RoleType } from '@/constants'
 
-export type RoleType = 'USER' | 'AUTHOR' | 'ADMIN'
+export type { RoleType } from '@/constants'
 
 export interface CustomRouteMeta {
   title?: string
@@ -186,50 +187,54 @@ const router = createRouter({
   },
 })
 
-const PUBLIC_PATHS = ['/home', '/search', '/hot', '/new', '/novel', '/chapter', '/login', '/register', '/admin/login']
-
-const isPublicPath = (path: string): boolean => {
-  return PUBLIC_PATHS.some((p) => path.startsWith(p))
-}
-
 const hasPermission = (userRole: RoleType | undefined, requiredRole: RoleType | undefined): boolean => {
   if (!requiredRole) return true
   if (userRole === 'ADMIN') return true
   return userRole === requiredRole
 }
 
-// 从 Pinia store 的持久化 key 中获取 token
-const getToken = (): string | null => {
-  const storedUser = localStorage.getItem('novel-user')
-  if (storedUser) {
-    try {
-      const parsed = JSON.parse(storedUser)
-      return parsed.token || null
-    } catch (e) {
-      return localStorage.getItem('token')
+// 从 Pinia store 获取 token 和用户信息
+const getTokenFromStore = (): string | null => {
+  try {
+    const userStore = useUserStore()
+    return userStore.token || null
+  } catch {
+    // store 未初始化时的降级处理
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser)
+        return parsed.token || null
+      } catch {
+        return localStorage.getItem(STORAGE_KEYS.TOKEN)
+      }
     }
+    return localStorage.getItem(STORAGE_KEYS.TOKEN)
   }
-  return localStorage.getItem('token')
 }
 
-// 从 Pinia store 的持久化 key 中获取用户信息
-const getUser = () => {
-  const storedUser = localStorage.getItem('novel-user')
-  if (storedUser) {
-    try {
-      const parsed = JSON.parse(storedUser)
-      return parsed.user || null
-    } catch (e) {
-      return JSON.parse(localStorage.getItem('user') || 'null')
+const getUserFromStore = () => {
+  try {
+    const userStore = useUserStore()
+    return userStore.user || null
+  } catch {
+    // store 未初始化时的降级处理
+    const storedUser = localStorage.getItem(STORAGE_KEYS.USER)
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser)
+        return parsed.user || null
+      } catch {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_INFO) || 'null')
+      }
     }
+    return JSON.parse(localStorage.getItem('user') || 'null')
   }
-  return JSON.parse(localStorage.getItem('user') || 'null')
 }
 
 router.beforeEach(async (to, from) => {
-  const token = getToken()
-  const userStore = useUserStore()
-  const user = userStore.user || getUser()
+  const token = getTokenFromStore()
+  const user = getUserFromStore()
 
   // 需要登录的页面
   if (to.meta.requiresAuth && !token) {
@@ -247,7 +252,7 @@ router.beforeEach(async (to, from) => {
 
   // 作者权限检查
   if (to.meta.role === 'AUTHOR' && user?.role !== 'AUTHOR' && user?.role !== 'ADMIN') {
-    ElMessage.warning('您还没有作者权限，请先申请成为作者')
+    ElMessage.warning('您还没有作者权限,请先申请成为作者')
     return '/user'
   }
 
