@@ -111,73 +111,25 @@ public class ChapterServiceImpl implements ChapterService {
         }
 
         log.debug("[章节阅读] 章节信息 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), novel.getId());
-        int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
-        boolean isNovelFree = novel.getPrice() == null || novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
 
+        boolean isNovelFree = novel.getPrice() == null || novel.getPrice().compareTo(java.math.BigDecimal.ZERO) == 0;
         if (isNovelFree) {
             log.debug("[章节阅读] 免费小说，直接返回全文 - chapterId={}", id);
-            return ChapterContentVO.builder()
-                    .id(chapter.getId())
-                    .novelId(chapter.getNovelId())
-                    .novelTitle(novel.getTitle())
-                    .title(chapter.getTitle())
-                    .content(XssUtil.clean(chapter.getContent()))
-                    .wordCount(chapter.getWordCount())
-                    .chapterOrder(chapter.getChapterOrder())
-                    .isPurchased(true)
-                    .isFree(true)
-                    .canRead(true)
-                    .price(java.math.BigDecimal.ZERO)
-                    .build();
+            return buildFullContentVO(chapter, novel, true);
         }
 
+        int chapterOrder = chapter.getChapterOrder() != null ? chapter.getChapterOrder() : 0;
         int freeChaptersCount = getFreeChaptersCount();
         boolean isInFreeRange = chapterOrder <= freeChaptersCount;
-        log.debug("[章节阅读] 免费章节范围判断 - chapterId={}, chapterOrder={}, freeChaptersCount={}, isInFreeRange={}",
-                id, chapterOrder, freeChaptersCount, isInFreeRange);
 
         if (isInFreeRange) {
-            String previewContent = generatePreviewContent(chapter.getContent(), 500);
-            BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
-            log.debug("[章节阅读] 免费预览章节 - chapterId={}, previewLength={}", id, previewContent.length());
-            return ChapterContentVO.builder()
-                    .id(chapter.getId())
-                    .novelId(chapter.getNovelId())
-                    .novelTitle(novel.getTitle())
-                    .title(chapter.getTitle())
-                    .content(previewContent)
-                    .wordCount(chapter.getWordCount())
-                    .chapterOrder(chapter.getChapterOrder())
-                    .isPurchased(false)
-                    .isFree(false)
-                    .canRead(true)
-                    .isPreview(true)
-                    .locked(false)
-                    .needLogin(false)
-                    .novelPrice(novel.getPrice())
-                    .chapterPrice(chapterPrice)
-                    .build();
+            log.debug("[章节阅读] 免费预览章节 - chapterId={}", id);
+            return buildPreviewContentVO(chapter, novel);
         }
 
         if (userId == null) {
-            BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
-            log.debug("[章节阅读] 需要登录才能阅读 - chapterId={}, needLogin=true", id);
-            return ChapterContentVO.builder()
-                    .id(chapter.getId())
-                    .novelId(chapter.getNovelId())
-                    .novelTitle(novel.getTitle())
-                    .title(chapter.getTitle())
-                    .content(null)
-                    .wordCount(chapter.getWordCount())
-                    .chapterOrder(chapter.getChapterOrder())
-                    .isPurchased(false)
-                    .isFree(false)
-                    .canRead(false)
-                    .locked(true)
-                    .needLogin(true)
-                    .novelPrice(novel.getPrice())
-                    .chapterPrice(chapterPrice)
-                    .build();
+            log.debug("[章节阅读] 需要登录才能阅读 - chapterId={}", id);
+            return buildLoginRequiredVO(chapter, novel);
         }
 
         boolean hasPurchasedNovel = purchaseQueryUtil.hasPurchasedNovel(userId, novel.getId());
@@ -187,21 +139,72 @@ public class ChapterServiceImpl implements ChapterService {
 
         if (hasPurchasedNovel || hasPurchasedChapter) {
             log.debug("[章节阅读] 用户已购买，返回完整内容 - userId={}, chapterId={}", userId, id);
-            return ChapterContentVO.builder()
-                    .id(chapter.getId())
-                    .novelId(chapter.getNovelId())
-                    .novelTitle(novel.getTitle())
-                    .title(chapter.getTitle())
-                    .content(XssUtil.clean(chapter.getContent()))
-                    .wordCount(chapter.getWordCount())
-                    .chapterOrder(chapter.getChapterOrder())
-                    .isPurchased(true)
-                    .isFree(false)
-                    .canRead(true)
-                    .build();
+            return buildFullContentVO(chapter, novel, false);
         }
 
         log.debug("[章节阅读] 用户未购买，需要购买 - userId={}, chapterId={}", userId, id);
+        return buildPurchaseRequiredVO(chapter, novel);
+    }
+
+    private ChapterContentVO buildFullContentVO(Chapter chapter, Novel novel, boolean isFree) {
+        return ChapterContentVO.builder()
+                .id(chapter.getId())
+                .novelId(chapter.getNovelId())
+                .novelTitle(novel.getTitle())
+                .title(chapter.getTitle())
+                .content(XssUtil.clean(chapter.getContent()))
+                .wordCount(chapter.getWordCount())
+                .chapterOrder(chapter.getChapterOrder())
+                .isPurchased(true)
+                .isFree(isFree)
+                .canRead(true)
+                .price(isFree ? java.math.BigDecimal.ZERO : null)
+                .build();
+    }
+
+    private ChapterContentVO buildPreviewContentVO(Chapter chapter, Novel novel) {
+        String previewContent = generatePreviewContent(chapter.getContent(), 500);
+        BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
+        return ChapterContentVO.builder()
+                .id(chapter.getId())
+                .novelId(chapter.getNovelId())
+                .novelTitle(novel.getTitle())
+                .title(chapter.getTitle())
+                .content(previewContent)
+                .wordCount(chapter.getWordCount())
+                .chapterOrder(chapter.getChapterOrder())
+                .isPurchased(false)
+                .isFree(false)
+                .canRead(true)
+                .isPreview(true)
+                .locked(false)
+                .needLogin(false)
+                .novelPrice(novel.getPrice())
+                .chapterPrice(chapterPrice)
+                .build();
+    }
+
+    private ChapterContentVO buildLoginRequiredVO(Chapter chapter, Novel novel) {
+        BigDecimal chapterPrice = calculateUnifiedChapterPrice(novel, chapter);
+        return ChapterContentVO.builder()
+                .id(chapter.getId())
+                .novelId(chapter.getNovelId())
+                .novelTitle(novel.getTitle())
+                .title(chapter.getTitle())
+                .content(null)
+                .wordCount(chapter.getWordCount())
+                .chapterOrder(chapter.getChapterOrder())
+                .isPurchased(false)
+                .isFree(false)
+                .canRead(false)
+                .locked(true)
+                .needLogin(true)
+                .novelPrice(novel.getPrice())
+                .chapterPrice(chapterPrice)
+                .build();
+    }
+
+    private ChapterContentVO buildPurchaseRequiredVO(Chapter chapter, Novel novel) {
         return ChapterContentVO.builder()
                 .id(chapter.getId())
                 .novelId(chapter.getNovelId())

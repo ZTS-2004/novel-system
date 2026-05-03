@@ -31,25 +31,24 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public PageResult<OrderVO> getUserOrders(Long userId, Integer orderType, int page, int size) {
-        List<OrderVO> allOrders = new ArrayList<>();
-
         boolean queryRecharge = (orderType == null || orderType == 0 || orderType == 1);
         boolean queryPurchase = (orderType == null || orderType == 0 || orderType == 2);
 
-        if (queryRecharge) {
-            Page<Recharge> rechargePage = new Page<>(1, 200);
+        if (queryRecharge && !queryPurchase) {
+            Page<Recharge> rechargePage = new Page<>(page, size);
             LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
             rechargeWrapper.eq(Recharge::getUserId, userId);
             rechargeWrapper.orderByDesc(Recharge::getCreateTime);
             rechargeMapper.selectPage(rechargePage, rechargeWrapper);
-            
-            for (Recharge r : rechargePage.getRecords()) {
-                allOrders.add(toOrderVO(r));
-            }
+
+            List<OrderVO> voList = rechargePage.getRecords().stream()
+                    .map(this::toOrderVO)
+                    .collect(Collectors.toList());
+            return PageResult.of(voList, rechargePage.getTotal(), page, size);
         }
 
-        if (queryPurchase) {
-            Page<Purchase> purchasePage = new Page<>(1, 200);
+        if (queryPurchase && !queryRecharge) {
+            Page<Purchase> purchasePage = new Page<>(page, size);
             LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
             purchaseWrapper.eq(Purchase::getUserId, userId);
             purchaseWrapper.orderByDesc(Purchase::getCreateTime);
@@ -57,27 +56,60 @@ public class OrderServiceImpl implements OrderService {
 
             Set<Long> novelIds = purchasePage.getRecords().stream()
                     .map(Purchase::getNovelId)
-                    .filter(id -> id != null)
+                    .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
 
             Map<Long, Novel> novelMap = new HashMap<>();
             if (!novelIds.isEmpty()) {
                 List<Novel> novels = novelMapper.selectBatchIds(novelIds);
-                novelMap = novels.stream()
-                        .collect(Collectors.toMap(Novel::getId, n -> n));
+                novelMap = novels.stream().collect(Collectors.toMap(Novel::getId, n -> n));
             }
 
-            for (Purchase p : purchasePage.getRecords()) {
-                allOrders.add(toOrderVO(p, novelMap));
-            }
+            List<OrderVO> voList = purchasePage.getRecords().stream()
+                    .map(p -> toOrderVO(p, novelMap))
+                    .collect(Collectors.toList());
+            return PageResult.of(voList, purchasePage.getTotal(), page, size);
         }
 
-        allOrders.sort((a, b) -> b.getCreateTime().compareTo(a.getCreateTime()));
+        // 混合查询：分别查询后合并排序分页
+        List<OrderVO> allOrders = new ArrayList<>();
+
+        if (queryRecharge) {
+            Page<Recharge> rechargePage = new Page<>(1, 100);
+            LambdaQueryWrapper<Recharge> rechargeWrapper = new LambdaQueryWrapper<>();
+            rechargeWrapper.eq(Recharge::getUserId, userId);
+            rechargeWrapper.orderByDesc(Recharge::getCreateTime);
+            rechargeMapper.selectPage(rechargePage, rechargeWrapper);
+            rechargePage.getRecords().forEach(r -> allOrders.add(toOrderVO(r)));
+        }
+
+        if (queryPurchase) {
+            Page<Purchase> purchasePage = new Page<>(1, 100);
+            LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+            purchaseWrapper.eq(Purchase::getUserId, userId);
+            purchaseWrapper.orderByDesc(Purchase::getCreateTime);
+            purchaseMapper.selectPage(purchasePage, purchaseWrapper);
+
+            Set<Long> novelIds = purchasePage.getRecords().stream()
+                    .map(Purchase::getNovelId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+            Map<Long, Novel> novelMap = new HashMap<>();
+            if (!novelIds.isEmpty()) {
+                List<Novel> novels = novelMapper.selectBatchIds(novelIds);
+                novelMap = novels.stream().collect(Collectors.toMap(Novel::getId, n -> n));
+            }
+
+            purchasePage.getRecords().forEach(p -> allOrders.add(toOrderVO(p, novelMap)));
+        }
+
+        allOrders.sort(Comparator.comparing(OrderVO::getCreateTime).reversed());
 
         int total = allOrders.size();
         int start = (page - 1) * size;
         int end = Math.min(start + size, total);
-        List<OrderVO> pageData = start < total ? allOrders.subList(start, end) : new ArrayList<>();
+        List<OrderVO> pageData = start < total ? allOrders.subList(start, end) : Collections.emptyList();
 
         return new PageResult<>(pageData, total, page, size);
     }
@@ -91,13 +123,14 @@ public class OrderServiceImpl implements OrderService {
             return toOrderVO(recharge);
         }
 
-        LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
-        purchaseWrapper.eq(Purchase::getUserId, userId);
-        List<Purchase> purchases = purchaseMapper.selectList(purchaseWrapper);
-        for (Purchase p : purchases) {
-            if (p.getId().toString().equals(orderNo) || ("P" + p.getId()).equals(orderNo)) {
-                Novel novel = novelMapper.selectById(p.getNovelId());
-                return toOrderVO(p, novel);
+        if (orderNo.startsWith("P")) {
+            Long purchaseId = Long.parseLong(orderNo.substring(1));
+            LambdaQueryWrapper<Purchase> purchaseWrapper = new LambdaQueryWrapper<>();
+            purchaseWrapper.eq(Purchase::getUserId, userId).eq(Purchase::getId, purchaseId);
+            Purchase purchase = purchaseMapper.selectOne(purchaseWrapper);
+            if (purchase != null) {
+                Novel novel = novelMapper.selectById(purchase.getNovelId());
+                return toOrderVO(purchase, novel);
             }
         }
         return null;
