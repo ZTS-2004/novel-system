@@ -47,6 +47,7 @@ public class HtmlUtils {
             return content;
         }
 
-        return removeHtmlTags(escapeHtml(content));
+        String removed = removeHtmlTags(content);
+        return escapeHtml(removed);
     }
 }

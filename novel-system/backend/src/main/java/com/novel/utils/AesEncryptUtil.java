@@ -103,6 +103,7 @@ public class AesEncryptUtil {
             byte[] decrypted = cipher.doFinal(encrypted);
             return new String(decrypted, StandardCharsets.UTF_8);
         } catch (Exception e) {
+            log.debug("AES-GCM解密失败，尝试降级解密: {}", e.getMessage());
             return null;
         }
     }
@@ -118,6 +119,7 @@ public class AesEncryptUtil {
             byte[] decrypted = cipher.doFinal(Base64.getDecoder().decode(encryptedContent));
             return new String(decrypted, StandardCharsets.UTF_8);
         } catch (Exception e) {
+            log.debug("AES-ECB解密失败: {}", e.getMessage());
             return null;
         }
     }

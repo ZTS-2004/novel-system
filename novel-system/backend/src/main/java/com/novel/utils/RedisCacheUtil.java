@@ -24,7 +24,8 @@ public class RedisCacheUtil {
     @Autowired(required = false)
     private RedisTemplate<String, Object> redisTemplate;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public void set(String key, Object value, long timeout, TimeUnit unit) {
         if (redisTemplate != null) {

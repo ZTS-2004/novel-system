@@ -21,9 +21,11 @@ public class DistributedLockUtil {
             "    return 0 " +
             "end";
 
-    private static final DefaultRedisScript<Long> UNLOCK_SCRIPT = new DefaultRedisScript<>(
-            LOCK_LUA_SCRIPT, Long.class
-    );
+    private static final DefaultRedisScript<Long> UNLOCK_SCRIPT;
+
+    static {
+        UNLOCK_SCRIPT = new DefaultRedisScript<>(LOCK_LUA_SCRIPT, Long.class);
+    }
 
     @Autowired(required = false)
     private RedisTemplate<String, Object> redisTemplate;
