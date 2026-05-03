@@ -31,11 +31,11 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'http://localhost:8125',
+        target: 'http://localhost:8126',
         changeOrigin: true
       },
       '/upload': {
-        target: 'http://localhost:8125',
+        target: 'http://localhost:8126',
         changeOrigin: true,
         rewrite: (path) => `/api${path}`
       }
