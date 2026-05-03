@@ -4,6 +4,9 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.novel.entity.Review;
 import org.apache.ibatis.annotations.Mapper;
 
+/**
+ * 审核Mapper接口
+ */
 @Mapper
 public interface ReviewMapper extends BaseMapper<Review> {
 }

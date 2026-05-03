@@ -6,6 +6,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
+/**
+ * AI配置Mapper接口
+ */
 @Mapper
 public interface AiConfigMapper extends BaseMapper<AiConfig> {
 

@@ -9,6 +9,9 @@ import org.apache.ibatis.annotations.Select;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * 作者收益Mapper接口
+ */
 @Mapper
 public interface AuthorIncomeMapper extends BaseMapper<AuthorIncome> {
     
