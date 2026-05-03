@@ -3,11 +3,13 @@ package com.novel.security;
 import com.novel.common.Constants;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+@Slf4j
 @Component
 public class OptionalJwtInterceptor implements HandlerInterceptor {
 
@@ -16,7 +18,7 @@ public class OptionalJwtInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        if (request.getMethod().equals("OPTIONS")) {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
 
@@ -36,7 +38,8 @@ public class OptionalJwtInterceptor implements HandlerInterceptor {
                     request.setAttribute("role", role);
                 }
             } catch (Exception e) {
-                // Token解析失败，忽略，允许继续访问
+                // Token解析失败，忽略，允许继续访问（可选认证场景）
+                log.debug("可选Token解析失败，路径: {}", request.getRequestURI());
             }
         }
 

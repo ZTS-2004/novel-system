@@ -5,10 +5,12 @@ import com.novel.common.enums.ErrorCode;
 import com.novel.exception.BizException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+@Slf4j
 @Component
 public class RoleInterceptor implements HandlerInterceptor {
 
@@ -31,8 +33,8 @@ public class RoleInterceptor implements HandlerInterceptor {
             }
         }
 
-        // 修复：同时匹配 /api/admin 和 /admin 开头的路径
-        if ((path.startsWith("/api/admin") || path.startsWith("/admin")) && !path.contains("/login")) {
+        // 修复：同时匹配 /api/admin 和 /admin 开头的路径，精确排除登录接口
+        if ((path.startsWith("/api/admin") || path.startsWith("/admin")) && !path.endsWith("/login")) {
             if (!Constants.ROLE_ADMIN.equals(role)) {
                 throw new BizException(ErrorCode.FORBIDDEN);
             }
