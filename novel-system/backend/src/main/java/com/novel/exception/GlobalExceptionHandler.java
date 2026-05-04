@@ -38,10 +38,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Result<?>> handleBizException(BizException e) {
         log.warn("业务异常: code={}, message={}", e.getCode(), e.getMessage());
-        if (e.getCode() == 0) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Result.error(ErrorCode.INTERNAL_ERROR, e.getMessage()));
-        }
         int httpStatus = mapToHttpStatus(e.getCode());
         return ResponseEntity.status(httpStatus)
                 .body(Result.error(e.getCode(), e.getMessage()));

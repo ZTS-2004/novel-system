@@ -698,49 +698,14 @@ public class AdminServiceImpl implements AdminService {
         purchaseWrapper.eq(Purchase::getNovelId, id);
         purchaseMapper.delete(purchaseWrapper);
 
-        // 2. 删除小说记录
+        // 2. 删除小说记录（逻辑删除，MyBatis-Plus自动设置deleted=1）
         novelMapper.deleteById(id);
 
-        // 3. 执行ID重排，保持ID连续
-        IdReorganizer.reorganizeIdsWithCallback(
-            novelMapper,
-            Novel.class,
-            "novel",
-            id,
-            // 更新所有关联表的外键引用
-            idMapping -> {
-                // 更新章节表的novelId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Chapter> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Chapter::getNovelId, oldId)
-                                .set(Chapter::getNovelId, newId);
-                    chapterMapper.update(null, updateWrapper);
-                });
-                // 更新评论表的novelId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Comment::getNovelId, oldId)
-                                .set(Comment::getNovelId, newId);
-                    commentMapper.update(null, updateWrapper);
-                });
-                // 更新收藏表的novelId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Favorite> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Favorite::getNovelId, oldId)
-                                .set(Favorite::getNovelId, newId);
-                    favoriteMapper.update(null, updateWrapper);
-                });
-                // 更新购买表的novelId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Purchase::getNovelId, oldId)
-                                .set(Purchase::getNovelId, newId);
-                    purchaseMapper.update(null, updateWrapper);
-                });
-            }
-        );
+        // 注意：使用逻辑删除时不执行ID重排，因为记录仍然存在于数据库中
+        // ID重排仅适用于物理删除场景
+        log.info("[管理员删除小说] 删除完成（逻辑删除） - novelId={}", id);
 
-        // 4. 清理缓存
+        // 3. 清理缓存
         if (novelService instanceof NovelServiceImpl) {
             ((NovelServiceImpl) novelService).clearNovelCache(id, novel.getCategory());
             ((NovelServiceImpl) novelService).clearNovelDetailCache(id);
@@ -1772,35 +1737,12 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.CHAPTER_DELETE_NOT_ALLOWED);
         }
         
-        // 1. 删除章节记录
+        // 1. 删除章节记录（逻辑删除，MyBatis-Plus自动设置deleted=1）
         chapterMapper.deleteById(id);
         
-        // 2. 执行ID重排，保持ID连续
-        IdReorganizer.reorganizeIdsWithCallback(
-            chapterMapper,
-            Chapter.class,
-            "chapter",
-            id,
-            // 更新所有关联表的外键引用
-            idMapping -> {
-                // 更新购买表的chapterId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Purchase::getChapterId, oldId)
-                                .set(Purchase::getChapterId, newId);
-                    purchaseMapper.update(null, updateWrapper);
-                });
-                // 更新阅读历史表的chapterId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<ReadingHistory> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(ReadingHistory::getChapterId, oldId)
-                                .set(ReadingHistory::getChapterId, newId);
-                    readingHistoryMapper.update(null, updateWrapper);
-                });
-            }
-        );
-        
-        log.info("[删除章节] 删除完成并执行ID重排 - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), chapter.getNovelId());
+        // 注意：使用逻辑删除时不执行ID重排，因为记录仍然存在于数据库中
+        // ID重排仅适用于物理删除场景
+        log.info("[删除章节] 删除完成（逻辑删除） - chapterId={}, title={}, novelId={}", id, chapter.getTitle(), chapter.getNovelId());
     }
 
     @Override
@@ -1934,112 +1876,12 @@ public class AdminServiceImpl implements AdminService {
         aiWrapper.eq(AiConversation::getUserId, id);
         aiConversationMapper.delete(aiWrapper);
         
-        // 14. 最后删除用户本身
+        // 14. 最后删除用户本身（逻辑删除，MyBatis-Plus自动设置deleted=1）
         userMapper.deleteById(id);
         
-        // 15. 执行ID重排，保持ID连续
-        IdReorganizer.reorganizeIdsWithCallback(
-            userMapper,
-            User.class,
-            "user",
-            id,
-            // 更新所有关联表的外键引用
-            idMapping -> {
-                // 更新通知表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Notification> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Notification::getUserId, oldId)
-                                .set(Notification::getUserId, newId);
-                    notificationMapper.update(null, updateWrapper);
-                });
-                // 更新收藏表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Favorite> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Favorite::getUserId, oldId)
-                                .set(Favorite::getUserId, newId);
-                    favoriteMapper.update(null, updateWrapper);
-                });
-                // 更新评论表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Comment> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Comment::getUserId, oldId)
-                                .set(Comment::getUserId, newId);
-                    commentMapper.update(null, updateWrapper);
-                });
-                // 更新评论点赞表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<CommentLike> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(CommentLike::getUserId, oldId)
-                                .set(CommentLike::getUserId, newId);
-                    commentLikeMapper.update(null, updateWrapper);
-                });
-                // 更新阅读历史表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<ReadingHistory> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(ReadingHistory::getUserId, oldId)
-                                .set(ReadingHistory::getUserId, newId);
-                    readingHistoryMapper.update(null, updateWrapper);
-                });
-                // 更新充值表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Recharge> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Recharge::getUserId, oldId)
-                                .set(Recharge::getUserId, newId);
-                    rechargeMapper.update(null, updateWrapper);
-                });
-                // 更新购买表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Purchase> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Purchase::getUserId, oldId)
-                                .set(Purchase::getUserId, newId);
-                    purchaseMapper.update(null, updateWrapper);
-                });
-                // 更新反馈表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Feedback> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Feedback::getUserId, oldId)
-                                .set(Feedback::getUserId, newId);
-                    feedbackMapper.update(null, updateWrapper);
-                });
-                // 更新提现表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Withdrawal> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Withdrawal::getUserId, oldId)
-                                .set(Withdrawal::getUserId, newId);
-                    withdrawalMapper.update(null, updateWrapper);
-                });
-                // 更新VIP会员表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<VipMember> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(VipMember::getUserId, oldId)
-                                .set(VipMember::getUserId, newId);
-                    vipMemberMapper.update(null, updateWrapper);
-                });
-                // 更新作者申请表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<AuthorApply> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(AuthorApply::getUserId, oldId)
-                                .set(AuthorApply::getUserId, newId);
-                    authorApplyMapper.update(null, updateWrapper);
-                });
-                // 更新AI对话表的userId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<AiConversation> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(AiConversation::getUserId, oldId)
-                                .set(AiConversation::getUserId, newId);
-                    aiConversationMapper.update(null, updateWrapper);
-                });
-                // 更新小说表的authorId
-                idMapping.forEach((oldId, newId) -> {
-                    LambdaUpdateWrapper<Novel> updateWrapper = new LambdaUpdateWrapper<>();
-                    updateWrapper.eq(Novel::getAuthorId, oldId)
-                                .set(Novel::getAuthorId, newId);
-                    novelMapper.update(null, updateWrapper);
-                });
-            }
-        );
-        
-        log.info("[删除用户] 用户及其关联数据删除完成，ID重排完成 - userId={}", id);
+        // 注意：使用逻辑删除时不执行ID重排，因为记录仍然存在于数据库中
+        // ID重排仅适用于物理删除场景
+        log.info("[删除用户] 用户及其关联数据删除完成（逻辑删除） - userId={}", id);
     }
 
     @Override
@@ -2143,18 +1985,12 @@ public class AdminServiceImpl implements AdminService {
             throw new BizException(ErrorCode.NOT_FOUND);
         }
         
-        // 1. 删除作者申请记录
+        // 删除作者申请记录（逻辑删除，MyBatis-Plus自动设置deleted=1）
         authorApplyMapper.deleteById(id);
         
-        // 2. 执行ID重排，保持ID连续
-        IdReorganizer.reorganizeIds(
-            authorApplyMapper,
-            AuthorApply.class,
-            "author_apply",
-            id
-        );
-        
-        log.info("[删除作者申请] 删除完成并执行ID重排 - applyId={}, userId={}", id, authorApply.getUserId());
+        // 注意：使用逻辑删除时不执行ID重排，因为记录仍然存在于数据库中
+        // ID重排仅适用于物理删除场景
+        log.info("[删除作者申请] 删除完成（逻辑删除） - applyId={}, userId={}", id, authorApply.getUserId());
     }
 
     @Override

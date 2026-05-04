@@ -205,18 +205,12 @@ public class FeedbackServiceImpl implements FeedbackService {
         log.setCreateTime(LocalDateTime.now());
         feedbackLogMapper.insert(log);
 
-        // 1. 删除反馈记录
+        // 删除反馈记录（逻辑删除，MyBatis-Plus自动设置deleted=1）
         feedbackMapper.deleteById(id);
         
-        // 2. 执行ID重排，保持ID连续
-        IdReorganizer.reorganizeIds(
-            feedbackMapper,
-            Feedback.class,
-            "feedback",
-            id
-        );
-        
-        this.log.info("[删除反馈] 删除完成并执行ID重排 - feedbackId={}", id);
+        // 注意：使用逻辑删除时不执行ID重排，因为记录仍然存在于数据库中
+        // ID重排仅适用于物理删除场景
+        this.log.info("[删除反馈] 删除完成（逻辑删除） - feedbackId={}", id);
     }
 
     @Override

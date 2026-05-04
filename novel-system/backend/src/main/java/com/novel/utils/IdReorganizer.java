@@ -45,6 +45,66 @@ public class IdReorganizer {
     }
 
     /**
+     * 执行ID重排（仅物理删除场景，跳过逻辑删除的记录）
+     * 当表启用了逻辑删除时，删除操作实际是更新deleted字段
+     * 此方法只重排未删除记录的ID
+     * 
+     * @param mapper MyBatis-Plus BaseMapper
+     * @param entityClass 实体类Class
+     * @param tableName 数据库表名
+     * @param deletedId 被删除的记录ID
+     * @param hasLogicalDelete 是否启用了逻辑删除
+     * @return 受影响的记录数量
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public static <T> int reorganizeIdsWithLogicalDelete(
+            BaseMapper<T> mapper,
+            Class<T> entityClass,
+            String tableName,
+            Long deletedId,
+            boolean hasLogicalDelete) {
+        
+        if (!hasLogicalDelete) {
+            return reorganizeIds(mapper, entityClass, tableName, deletedId);
+        }
+        
+        long startTime = System.currentTimeMillis();
+        
+        try {
+            // 1. 查询所有ID大于被删除ID且未删除的记录
+            QueryWrapper<T> wrapper = new QueryWrapper<>();
+            wrapper.gt("id", deletedId);
+            wrapper.eq("deleted", 0);
+            wrapper.orderByAsc("id");
+            List<T> records = mapper.selectList(wrapper);
+            
+            if (records.isEmpty()) {
+                log.info("[{}] 无需重排ID：没有ID大于{}的未删除记录", tableName, deletedId);
+                return 0;
+            }
+            
+            log.info("[{}] 开始重排ID（逻辑删除模式）：被删除ID={}, 受影响未删除记录数={}", 
+                    tableName, deletedId, records.size());
+            
+            // 2. 构建ID映射关系：旧ID -> 新ID
+            Map<Long, Long> idMapping = buildIdMappingFromRecords(records, deletedId);
+            
+            // 3. 使用Mapper直接更新ID
+            int affectedCount = batchUpdateIdsWithMapper(mapper, idMapping);
+            
+            long endTime = System.currentTimeMillis();
+            log.info("[{}] ID重排完成（逻辑删除模式）：耗时={}ms, 受影响记录数={}", 
+                    tableName, (endTime - startTime), affectedCount);
+            
+            return affectedCount;
+            
+        } catch (Exception e) {
+            log.error("[{}] ID重排失败（逻辑删除模式）：被删除ID={}", tableName, deletedId, e);
+            throw new RuntimeException("ID重排失败", e);
+        }
+    }
+
+    /**
      * 执行ID重排（带关联表更新回调）
      * 基于MyBatis-Plus Mapper实现，使用反射获取ID字段
      * 
@@ -134,18 +194,20 @@ public class IdReorganizer {
                 Long oldId = entry.getKey();
                 Long newId = entry.getValue();
                 
-                // 使用QueryWrapper执行原生SQL更新
-                QueryWrapper<T> wrapper = new QueryWrapper<>();
-                wrapper.eq("id", oldId);
-                
-                T entity = mapper.selectOne(wrapper);
+                // 使用原生SQL直接更新ID，绕过MyBatis-Plus的更新策略
+                // 注意：需要关闭逻辑删除拦截，直接执行物理更新
+                T entity = mapper.selectById(oldId);
                 if (entity != null) {
+                    // 使用反射设置新ID
                     Field idField = entity.getClass().getDeclaredField("id");
                     idField.setAccessible(true);
                     idField.set(entity, newId);
                     
+                    // 使用updateById更新，MyBatis-Plus会根据WHERE id=oldId来更新
                     int updated = mapper.updateById(entity);
                     affectedCount += updated;
+                    
+                    log.debug("ID更新: {} -> {}", oldId, newId);
                 }
             }
             

@@ -1,5 +1,5 @@
 server:
-  port: 8128
+  port: 8129
   servlet:
     context-path: /api
     encoding:
