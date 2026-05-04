@@ -271,7 +271,7 @@
         </el-empty>
 
         <div v-else class="chapter-list">
-          <div v-for="chapter in chapters" :key="chapter.id" class="chapter-item">
+          <div v-for="(chapter, index) in chapters" :key="chapter.id" class="chapter-item">
             <span class="chapter-order">第{{ chapter.chapterOrder }}章</span>
             <span class="chapter-title">{{ chapter.title }}</span>
             <el-tag v-if="chapter.status === 0" type="warning" size="small">待审核</el-tag>
@@ -282,6 +282,14 @@
             </span>
             <span class="chapter-words">{{ calculateWordCount(chapter.content) }}字</span>
             <div class="chapter-actions">
+              <el-button text type="primary" size="small" @click="moveChapterUp(index)" :disabled="index === 0">
+                <el-icon><ArrowUp /></el-icon>
+                上移
+              </el-button>
+              <el-button text type="primary" size="small" @click="moveChapterDown(index)" :disabled="index === chapters.length - 1">
+                <el-icon><ArrowDown /></el-icon>
+                下移
+              </el-button>
               <el-button text type="primary" size="small" @click="editChapter(chapter)">编辑</el-button>
               <el-button text type="danger" size="small" @click="deleteChapter(chapter)">删除</el-button>
             </div>
@@ -416,6 +424,8 @@
     ChatDotRound,
     Bell,
     Warning,
+    ArrowUp,
+    ArrowDown,
   } from '@element-plus/icons-vue'
   import request from '@/utils/request'
   import { API } from '@/utils/request'
@@ -723,6 +733,51 @@
       chapters.value = chapters.value.filter((c) => c.id !== chapter.id)
     } catch (error) {
       if (error !== 'cancel') ElMessage.error(error.message || '删除失败')
+    }
+  }
+
+  // 上移章节
+  const moveChapterUp = async (index) => {
+    if (index === 0) return
+    // 交换数组中的位置
+    const temp = chapters.value[index]
+    chapters.value[index] = chapters.value[index - 1]
+    chapters.value[index - 1] = temp
+    
+    // 保存排序到后端
+    await saveChapterOrder()
+  }
+
+  // 下移章节
+  const moveChapterDown = async (index) => {
+    if (index === chapters.value.length - 1) return
+    // 交换数组中的位置
+    const temp = chapters.value[index]
+    chapters.value[index] = chapters.value[index + 1]
+    chapters.value[index + 1] = temp
+    
+    // 保存排序到后端
+    await saveChapterOrder()
+  }
+
+  // 保存章节排序
+  const saveChapterOrder = async () => {
+    try {
+      const chapterIds = chapters.value.map(chapter => chapter.id)
+      await request({
+        method: 'PUT',
+        url: API.author.chapterOrder(currentNovel.value.id).path,
+        data: chapterIds,
+      })
+      ElMessage.success('章节排序已保存')
+    } catch (error) {
+      ElMessage.error(error.message || '保存排序失败')
+      // 失败时重新加载章节列表
+      const res = await request({
+        method: 'GET',
+        url: API.author.chapters(currentNovel.value.id).path,
+      })
+      chapters.value = res.data
     }
   }
 
