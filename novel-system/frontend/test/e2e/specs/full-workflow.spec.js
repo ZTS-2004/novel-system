@@ -221,7 +221,7 @@ test.describe('完整业务流程测试', () => {
     const categoryTab = page.locator('[class*="category-tab"], [class*="tab"]').first()
     if (await categoryTab.isVisible()) {
       await categoryTab.click()
-      await expect(page.locator('[class*="featured"], [class*="novel"]')).toBeVisible({ timeout: 5000 })
+      await expect(page.locator('.featured-card').first()).toBeVisible({ timeout: 5000 })
     }
   })
   
