@@ -78,11 +78,11 @@ export default defineConfig(({ mode }) => {
       },
       proxy: {
         '/api': {
-          target: 'http://localhost:8126',
+          target: 'http://localhost:8127',
           changeOrigin: true
         },
         '/upload': {
-          target: 'http://localhost:8126',
+          target: 'http://localhost:8127',
           changeOrigin: true,
           rewrite: (path) => `/api${path}`
         }

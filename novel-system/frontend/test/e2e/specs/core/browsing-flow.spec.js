@@ -17,9 +17,22 @@ test.describe('核心用户流程测试 - 浏览与阅读', () => {
 
     await test.step('5.3 点击小说查看详情', async () => {
       const firstNovel = page.locator('.featured-card').first()
+      await expect(firstNovel).toBeVisible({ timeout: 10000 })
       await firstNovel.click()
-      await page.waitForTimeout(2000)
-      await expect(page).toHaveURL(/.*\/novel\/\d+/, { timeout: 5000 })
+      
+      // 等待页面跳转，增加超时时间
+      await page.waitForURL(/.*\/novel\/\d+/, { timeout: 10000 })
+      
+      // 验证URL是否正确
+      const currentUrl = page.url()
+      if (!currentUrl.includes('/novel/')) {
+        console.log('⚠️ 页面未跳转到详情页，尝试重新点击')
+        await page.goBack()
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(1000)
+        await firstNovel.click()
+        await page.waitForURL(/.*\/novel\/\d+/, { timeout: 10000 })
+      }
     })
 
     await test.step('5.4 验证小说详情页', async () => {

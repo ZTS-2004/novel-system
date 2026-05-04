@@ -7,7 +7,7 @@ async function globalSetup(config) {
   
   const testConfig = {
     baseURL: process.env.BASE_URL || 'http://localhost:5173',
-    apiURL: process.env.API_URL || 'http://localhost:8125/api',
+    apiURL: process.env.API_URL || 'http://localhost:8126/api',
     testUsers: {
       admin: { username: 'admin', password: 'admin123' },
       author: { username: 'testwriter001', password: '123456' },

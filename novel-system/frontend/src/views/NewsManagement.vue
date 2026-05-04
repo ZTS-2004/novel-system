@@ -597,7 +597,7 @@
         }
       })
 
-      const res = await request.get('/admin/news', { params })
+      const res = await request.get('/api/admin/news', { params })
 
       if (res.code === 200 && res.data) {
         // 处理分页响应数据
@@ -622,7 +622,7 @@
    */
   const loadStats = async () => {
     try {
-      const res = await request.get('/admin/news/stats')
+      const res = await request.get('/api/admin/news/stats')
       if (res.code === 200 && res.data) {
         stats.totalNews = res.data.totalNews || 0
         stats.onlineCount = res.data.onlineCount || 0
@@ -770,10 +770,10 @@
       let res
       if (isEditing.value) {
         // 编辑模式
-        res = await request.put(`/admin/news/${formData.id}`, data)
+        res = await request.put(`/api/admin/news/${formData.id}`, data)
       } else {
         // 创建模式
-        res = await request.post('/admin/news', data)
+        res = await request.post('/api/admin/news', data)
       }
 
       if (res.code === 200 || res.code === 201) {
@@ -805,7 +805,7 @@
         distinguishCancelAndClose: true,
       })
 
-      const res = await request.put(`/admin/news/${news.id}/status`, {
+      const res = await request.put(`/api/admin/news/${news.id}/status`, {
         status: newStatus,
       })
 
@@ -829,7 +829,7 @@
     const actionText = value ? '设为轮播' : '取消轮播'
 
     try {
-      const res = await request.put(`/admin/news/${news.id}/carousel`, {
+      const res = await request.put(`/api/admin/news/${news.id}/carousel`, {
         isCarousel: value ? 1 : 0,
       })
 
@@ -863,7 +863,7 @@
         }
       )
 
-      const res = await request.delete(`/admin/news/${news.id}`)
+      const res = await request.delete(`/api/admin/news/${news.id}`)
 
       if (res.code === 200 || res.code === 204) {
         ElMessage.success('删除成功')
@@ -916,15 +916,15 @@
     switch (type) {
       case 'status':
         confirmMsg = `确定要${actionName}选中的 ${selectedIds.value.length} 条资讯吗？`
-        apiEndpoint = '/admin/news/batch-status'
+        apiEndpoint = '/api/admin/news/batch-status'
         break
       case 'carousel':
         confirmMsg = `确定要${actionName}选中的 ${selectedIds.value.length} 条资讯吗？`
-        apiEndpoint = '/admin/news/batch-carousel'
+        apiEndpoint = '/api/admin/news/batch-carousel'
         break
       case 'delete':
         confirmMsg = `确定要${actionName}选中的 ${selectedIds.value.length} 条资讯吗？<br/><strong style="color: red;">此操作不可恢复！</strong>`
-        apiEndpoint = '/admin/news/batch-delete'
+        apiEndpoint = '/api/admin/news/batch-delete'
         break
     }
 
@@ -956,7 +956,7 @@
    * 封面上传成功回调
    */
   const handleCoverSuccess = (response) => {
-    if (response.code === 200 && response.data) {
+    if ((response.code === 200 || response.code === 201) && response.data) {
       formData.coverImage = response.data.url || response.data
       ElMessage.success('封面上传成功')
     } else {

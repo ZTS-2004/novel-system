@@ -31,18 +31,19 @@ export default defineConfig({
   ],
   globalSetup: path.resolve(__dirname, './test/e2e/setup/globalSetup.cjs'),
   globalTeardown: path.resolve(__dirname, './test/e2e/setup/globalTeardown.cjs'),
+  snapshotPathTemplate: '{testDir}/screenshots/{testFilePath}/{arg}{ext}',
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:5173',
     trace: 'retain-on-failure',
     screenshot: {
-      mode: 'only-on-failure',
+      mode: 'on',
       fullPage: true
     },
     video: {
       mode: 'retain-on-failure',
       size: { width: 1280, height: 720 }
     },
-    outputDir: 'test-results',
+    outputDir: 'test-results/screenshots',
     actionTimeout: 15000,
     navigationTimeout: 30000,
     testIdAttribute: 'data-testid',
