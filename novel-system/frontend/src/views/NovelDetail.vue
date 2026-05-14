@@ -403,9 +403,9 @@
     try {
       const res = await request({
         method: 'GET',
-        url: API.wallet.balance.path,
+        url: '/api/users/me/wallet/balance',
       })
-      userBalance.value = res.data || 0
+      userBalance.value = res.data ?? 0
     } catch (error) {
       userBalance.value = 0
     }
@@ -544,15 +544,16 @@
     try {
       const res = await request({
         method: 'GET',
-        url: API.wallet.balance.path,
+        url: '/api/users/me/wallet/balance',
       })
-      userBalance.value = res.data
+      userBalance.value = res.data ?? 0
     } catch (error) {
       if (error.code === 401 || error.message?.includes('未登录') || error.message?.includes('Token已过期')) {
         userBalance.value = 0
         return
       }
       console.error('加载用户余额失败', error)
+      userBalance.value = 0
     }
   }
 
