@@ -214,7 +214,8 @@ public class UploadServiceImpl implements UploadService {
 
     @Override
     public String getRandomCover() {
-        String picDir = "D:/code/novel-system/pic";
+        // 使用相对路径，适配不同部署环境
+        String picDir = System.getProperty("user.dir") + File.separator + "pic";
 
         try {
             List<File> imageFiles = Files.walk(Paths.get(picDir))

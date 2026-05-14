@@ -98,7 +98,7 @@ aes:
   secret: ${AES_SECRET:NovelSystem2026AesSecretKeyForEncryption}
 
 upload:
-  path: ${UPLOAD_PATH:D:/code/novel-system/backend/uploads}
+  path: ${UPLOAD_PATH:./uploads}
 
 oss:
   enabled: false

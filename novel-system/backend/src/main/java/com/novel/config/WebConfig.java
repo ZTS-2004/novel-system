@@ -94,8 +94,9 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // 配置上传文件的静态资源映射
         String uploadLocation = uploadPath.endsWith("/") ? uploadPath : uploadPath + "/";
-        // 将 /api/upload/** 和 /upload/** 请求映射到本地文件系统
-        registry.addResourceHandler("/api/upload/**", "/upload/**")
+        // 由于 context-path 为 /api，/api/upload/** 会被 Spring 处理为 /upload/**
+        // 因此这里只需要配置 /upload/** 映射即可
+        registry.addResourceHandler("/upload/**")
                 .addResourceLocations("file:" + uploadLocation);
     }
 }

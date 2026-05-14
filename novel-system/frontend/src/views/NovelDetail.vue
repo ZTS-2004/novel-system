@@ -15,7 +15,7 @@
             <section class="novel-hero">
               <div class="hero-content">
                 <div class="novel-cover">
-                  <img v-if="novel.cover" :src="getFileUrl(novel.cover)" alt="" class="cover-img" />
+                  <img v-if="novel.cover" :src="getFileUrl(novel.cover || '')" alt="" class="cover-img" />
                   <img v-else src="/default-cover.svg" alt="" class="cover-img" />
                   <div v-if="novel.price === 0" class="novel-badge">免费</div>
                   <div v-else-if="novel.price > 0 && novel.isPurchased" class="novel-badge purchased">已购买</div>
@@ -147,7 +147,7 @@
               <div class="author-avatar">
                 <el-avatar
                   :size="80"
-                  :src="novel.authorAvatar ? getFileUrl(novel.authorAvatar) : ''"
+                  :src="novel.authorAvatar ? getFileUrl(novel.authorAvatar || '') : ''"
                   :alt="novel.authorName"
                 >
                   <span class="avatar-text">{{ novel.authorName?.charAt(0) || '作' }}</span>
@@ -244,9 +244,7 @@
   const purchaseType = ref(1)
   const purchaseLoading = ref(false)
   const userBalance = ref(0)
-  const chapterPrice = ref(10)
   const purchasedChapterIds = ref(new Set())
-  const upgradePrice = ref(0)
 
   const openFeedbackDialog = () => {
     feedbackDialogRef.value?.open({
@@ -436,41 +434,18 @@
     }
 
     purchaseType.value = 1
-    chapterPrice.value = calculateChapterPrice(novel.value.price)
-    await loadWholeBookDiscountPrice()
     showChapterPurchaseDialog.value = true
   }
 
-  const wholeBookDiscountPrice = ref(0)
-
   const purchaseButtonText = computed(() => {
     if (purchaseLoading.value) return '处理中...'
-    const price = upgradePrice.value > 0 ? upgradePrice.value : chapterPrice.value
+    const price = novel.value?.price || 0
     if (price <= 0) return '免费'
     return `确认购买 (${price}阅币)`
   })
 
-  const loadWholeBookDiscountPrice = async () => {
-    try {
-      const res = await request({
-        method: 'GET',
-        url: '/api/pricing/whole-book-price',
-        params: { novelId: novelId.value },
-      })
-      if (res.code === 200) {
-        wholeBookDiscountPrice.value = res.data?.discountPrice || 0
-        upgradePrice.value = res.data?.upgradePrice || res.data?.discountPrice || 0
-      }
-    } catch (error) {
-      console.error('获取整本折扣价格失败', error)
-      wholeBookDiscountPrice.value = novel.value?.price || 0
-      upgradePrice.value = novel.value?.price || 0
-    }
-  }
-
   const confirmFullNovelPurchase = async () => {
-    await loadWholeBookDiscountPrice()
-    const price = wholeBookDiscountPrice.value
+    const price = novel.value?.price || 0
     if (userBalance.value < price) {
       sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)
       sessionStorage.setItem('pendingPurchaseType', 'novel')
@@ -533,8 +508,6 @@
     }
 
     selectedChapter.value = chapters[0]
-    chapterPrice.value = calculateChapterPrice(novel.value.price)
-    await loadWholeBookDiscountPrice()
     showChapterPurchaseDialog.value = true
   }
 
@@ -556,8 +529,6 @@
         return
       }
       selectedChapter.value = chapter
-      chapterPrice.value = chapter.price ? Number(chapter.price) : calculateChapterPrice(novel.value?.price)
-      await loadWholeBookDiscountPrice()
       showChapterPurchaseDialog.value = true
       return
     }
@@ -567,16 +538,6 @@
   const isChapterPurchased = (chapterId) => {
     if (novel.value?.isPurchased) return true
     return purchasedChapterIds.value.has(chapterId)
-  }
-
-  const calculateChapterPrice = (novelPrice) => {
-    if (novel.value?.chapters && novel.value.chapters.length > 0) {
-      const firstPaidChapter = novel.value.chapters.find((c) => !c.isFree)
-      if (firstPaidChapter && firstPaidChapter.price) {
-        return Number(firstPaidChapter.price)
-      }
-    }
-    return 10
   }
 
   const loadUserBalance = async () => {
@@ -619,7 +580,7 @@
     purchaseLoading.value = true
     try {
       await loadUserBalance()
-      const price = upgradePrice.value > 0 ? upgradePrice.value : chapterPrice.value
+      const price = novel.value?.price || 0
 
       if (userBalance.value < price) {
         sessionStorage.setItem('pendingPurchaseNovelId', novelId.value)

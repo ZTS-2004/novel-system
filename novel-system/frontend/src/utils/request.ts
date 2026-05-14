@@ -535,8 +535,8 @@ export const vLazy = {
   },
 }
 
-export const getFileUrl = (path: string): string => {
-  if (!path) return ''
+export const getFileUrl = (path: string | undefined | null): string => {
+  if (!path || typeof path !== 'string') return ''
   if (path.startsWith('http')) return path
   if (path.startsWith('/default-cover')) return path
   if (path.startsWith('/uploads')) return path.replace('/uploads', '/api/upload')
